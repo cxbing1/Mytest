@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.maoyan</groupId>
+    <artifactId>movie-taskcenter-export</artifactId>
+
+    <packaging>jar</packaging>
+    <version>1.0.0-SNAPSHOT</version>
+
+    <url>http://maven.apache.org</url>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <thrift.version>0.8.0</thrift.version>
+        <guava.version>23.0</guava.version>
+    </properties>
+    <distributionManagement>
+        <repository>
+            <id>nexus-3rd</id>
+            <url>
+                http://maven.sankuai.com/nexus/content/repositories/thirdparty/
+            </url>
+        </repository>
+        <snapshotRepository>
+            <id>nexus-snapshots-3rd</id>
+            <url>
+                http://maven.sankuai.com/nexus/content/repositories/3rdPartySnapshot/
+            </url>
+        </snapshotRepository>
+    </distributionManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.apache.thrift</groupId>
+            <artifactId>libfb303</artifactId>
+            <version>${thrift.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.thrift</groupId>
+            <artifactId>libthrift</artifactId>
+            <version>${thrift.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.maoyan.thrift</groupId>
+            <artifactId>thrift-generator</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>${guava.version}</version>
+        </dependency>
+
+
+    </dependencies>
+    <build>
+        <finalName>movie-taskcenter-export</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>2.18.1</version>
+                <configuration>
+                    <testFailureIgnore>true</testFailureIgnore>
+                </configuration>
+            </plugin>
+            <plugin>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <source>1.7</source>
+                    <target>1.7</target>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+                <version>3.8.1</version>
+            </plugin>
+            <!--deploysource-->
+            <plugin>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>2.2.1</version>
+                <configuration>
+                    <attach>true</attach>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>com.sankuai.octo</groupId>
+                <artifactId>genthrift-maven-plugin</artifactId>
+                <version>1.0.0-SNAPSHOT</version>
+                <configuration>
+                    <!--appkey根据实际情况填写 -->
+                    <appkey>com.sankuai.movie.taskcenter</appkey>
+                    <!--idl文件目录-->
+                    <idlDir>src/main/resources/thriftfiles</idlDir>
+                    <!--目标代码保存目录-->
+                    <codeDir>src/main/java</codeDir>
+                    <!--重名文件更新策略 overwrite 或者 rename -->
+                    <!--<updateStrategy>overwrite</updateStrategy>-->
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+
+</project>

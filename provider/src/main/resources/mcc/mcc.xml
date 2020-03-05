@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <bean id="mtConfigClient" class="com.sankuai.meituan.config.MtConfigClient" init-method="init" destroy-method="destroy">
+        <!-- 1.0.0及后面版本使用-->
+        <property name="model" value="v2"/>
+        <!-- 配置实例的标识(id),必须在服务进程内全局唯一-->
+        <property name="id" value="com.sankuai.movie.taskcenter"/>
+        <!-- octo上申请的appkey-->
+        <property name="appkey" value="com.sankuai.movie.taskcenter" />
+        <!-- 可选，扫描注解的根目录，默认全部扫描, jar包里面的也会扫描-->
+        <property name="scanBasePackage" value="com.maoyan.movie.taskcenter.common.mcc"/>
+    </bean>
+
+</beans>

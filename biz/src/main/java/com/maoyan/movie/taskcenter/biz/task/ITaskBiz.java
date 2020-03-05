@@ -1,0 +1,38 @@
+package com.maoyan.movie.taskcenter.biz.task;
+
+import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
+
+/**
+ * 对应任务的处理
+ * 实际上是将任务的各种方法，挪到了这个任务模块上
+ */
+public interface ITaskBiz {
+
+    /**
+     * 判断任务是否在进行中
+     * @return
+     */
+    boolean isTaskRunning(Task task);
+
+    /**
+     * 获取taskId对应的在进行中的任务
+     * @param taskId
+     * @return
+     */
+    Task getRunningTask(int taskId);
+
+    /**
+     * 判断任务是否需要该用户事件
+     * @param task
+     * @param userEvent
+     * @return
+     */
+    boolean checkTaskCustomRules(Task task, UserEvent userEvent);
+
+    /**
+     * 尝试通过事件计算任务
+     */
+    UserTaskProcessResult processTaskByEvent(Task task, UserEvent event);
+}

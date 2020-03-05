@@ -1,0 +1,269 @@
+package com.maoyan.movie.taskcenter.domain.task.po;
+
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 任务的基本属性
+ */
+public class TaskPO {
+
+    private int id;
+
+    private String name;
+
+    private int onlineStatus;
+
+    private Date startTime;
+
+    private Date endTime;
+
+    private int autoDraw; // 0：用户触发领取；1：用户自动领取
+
+    private int taskType; // 0：通过条件达成任务；1：通过其他任务达成
+
+    private int enableRollback;
+
+    private String title;
+
+    private String subTitle;
+
+    private String imageUrl;
+
+    private String redirectDesc;
+
+    private String redirectUrl;
+
+    private int repeatablePeriodType; // 可重复完成的周期类型
+
+    private long repeatablePeriod; // 可重复完成的周期长度，毫秒
+
+    private int repeatableCountInPeriod; // 单周期内可重复完成的次数
+
+    private int repeatableTotalCount; // 可重复完成的总次数
+
+    private List<TaskNoticeWrapperPO> taskNoticeList; // 是否启用默认的MQ通知
+
+    private String createrMis;
+
+    private String lastUpdaterMis;
+
+    private int deleted;
+
+    private Date created;
+
+    private Date updated;
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getOnlineStatus() {
+        return onlineStatus;
+    }
+
+    public void setOnlineStatus(int onlineStatus) {
+        this.onlineStatus = onlineStatus;
+    }
+
+    public Date getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(Date startTime) {
+        this.startTime = startTime;
+    }
+
+    public Date getEndTime() {
+        return endTime;
+    }
+
+    public void setEndTime(Date endTime) {
+        this.endTime = endTime;
+    }
+
+    public int getAutoDraw() {
+        return autoDraw;
+    }
+
+    public void setAutoDraw(int autoDraw) {
+        this.autoDraw = autoDraw;
+    }
+
+    public int getTaskType() {
+        return taskType;
+    }
+
+    public void setTaskType(int taskType) {
+        this.taskType = taskType;
+    }
+
+    public int getEnableRollback() {
+        return enableRollback;
+    }
+
+    public void setEnableRollback(int enableRollback) {
+        this.enableRollback = enableRollback;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getSubTitle() {
+        return subTitle;
+    }
+
+    public void setSubTitle(String subTitle) {
+        this.subTitle = subTitle;
+    }
+
+    public String getRedirectDesc() {
+        return redirectDesc;
+    }
+
+    public void setRedirectDesc(String redirectDesc) {
+        this.redirectDesc = redirectDesc;
+    }
+
+    public String getRedirectUrl() {
+        return redirectUrl;
+    }
+
+    public void setRedirectUrl(String redirectUrl) {
+        this.redirectUrl = redirectUrl;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public int getRepeatablePeriodType() {
+        return repeatablePeriodType;
+    }
+
+    public void setRepeatablePeriodType(int repeatablePeriodType) {
+        this.repeatablePeriodType = repeatablePeriodType;
+    }
+
+    public long getRepeatablePeriod() {
+        return repeatablePeriod;
+    }
+
+    public void setRepeatablePeriod(long repeatablePeriod) {
+        this.repeatablePeriod = repeatablePeriod;
+    }
+
+    public int getRepeatableCountInPeriod() {
+        return repeatableCountInPeriod;
+    }
+
+    public void setRepeatableCountInPeriod(int repeatableCountInPeriod) {
+        this.repeatableCountInPeriod = repeatableCountInPeriod;
+    }
+
+    public int getRepeatableTotalCount() {
+        return repeatableTotalCount;
+    }
+
+    public void setRepeatableTotalCount(int repeatableTotalCount) {
+        this.repeatableTotalCount = repeatableTotalCount;
+    }
+
+    public List<TaskNoticeWrapperPO> getTaskNoticeList() {
+        return taskNoticeList;
+    }
+
+    public void setTaskNoticeList(List<TaskNoticeWrapperPO> taskNoticeList) {
+        this.taskNoticeList = taskNoticeList;
+    }
+
+    public String getCreaterMis() {
+        return createrMis;
+    }
+
+    public void setCreaterMis(String createrMis) {
+        this.createrMis = createrMis;
+    }
+
+    public String getLastUpdaterMis() {
+        return lastUpdaterMis;
+    }
+
+    public void setLastUpdaterMis(String lastUpdaterMis) {
+        this.lastUpdaterMis = lastUpdaterMis;
+    }
+
+    public int getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(int deleted) {
+        this.deleted = deleted;
+    }
+
+    public Date getCreated() {
+        return created;
+    }
+
+    public void setCreated(Date created) {
+        this.created = created;
+    }
+
+    public Date getUpdated() {
+        return updated;
+    }
+
+    public void setUpdated(Date updated) {
+        this.updated = updated;
+    }
+
+    @Override
+    public String toString() {
+        return "TaskPO{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", onlineStatus=" + onlineStatus +
+                ", startTime=" + startTime +
+                ", endTime=" + endTime +
+                ", autoDraw=" + autoDraw +
+                ", taskType=" + taskType +
+                ", enableRollback=" + enableRollback +
+                ", title='" + title + '\'' +
+                ", subTitle='" + subTitle + '\'' +
+                ", imageUrl='" + imageUrl + '\'' +
+                ", redirectDesc='" + redirectDesc + '\'' +
+                ", redirectUrl='" + redirectUrl + '\'' +
+                ", repeatablePeriodType=" + repeatablePeriodType +
+                ", repeatablePeriod=" + repeatablePeriod +
+                ", repeatableCountInPeriod=" + repeatableCountInPeriod +
+                ", repeatableTotalCount=" + repeatableTotalCount +
+                ", taskNoticeList=" + taskNoticeList +
+                ", createrMis='" + createrMis + '\'' +
+                ", lastUpdaterMis='" + lastUpdaterMis + '\'' +
+                ", deleted=" + deleted +
+                ", created=" + created +
+                ", updated=" + updated +
+                '}';
+    }
+}

@@ -1,0 +1,106 @@
+package com.maoyan.movie.taskcenter.domain.user.taskprogress.po;
+
+import java.util.Date;
+
+public class TaskConditionUserProgressPO {
+
+    private int id; // 任务条件的用户进度ID
+    private int taskId; // 任务ID
+    private int taskProgressId; // 任务的用户进度ID
+    private long userId; // 用户ID
+    private int taskConditionId; // 任务条件ID
+    private long current; // 当前进度
+    private int finished; // 是否已完成
+    private String relatedBizIdSet;
+    private int deleted;
+    private Date created;
+    private Date updated;
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public int getTaskId() {
+        return taskId;
+    }
+
+    public void setTaskId(int taskId) {
+        this.taskId = taskId;
+    }
+
+    public int getTaskProgressId() {
+        return taskProgressId;
+    }
+
+    public void setTaskProgressId(int taskProgressId) {
+        this.taskProgressId = taskProgressId;
+    }
+
+    public long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(long userId) {
+        this.userId = userId;
+    }
+
+    public int getTaskConditionId() {
+        return taskConditionId;
+    }
+
+    public void setTaskConditionId(int taskConditionId) {
+        this.taskConditionId = taskConditionId;
+    }
+
+    public long getCurrent() {
+        return current;
+    }
+
+    public void setCurrent(long current) {
+        this.current = current;
+    }
+
+    public int getFinished() {
+        return finished;
+    }
+
+    public void setFinished(int finished) {
+        this.finished = finished;
+    }
+
+    public String getRelatedBizIdSet() {
+        return relatedBizIdSet;
+    }
+
+    public void setRelatedBizIdSet(String relatedBizIdSet) {
+        this.relatedBizIdSet = relatedBizIdSet;
+    }
+
+    public int getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(int deleted) {
+        this.deleted = deleted;
+    }
+
+    public Date getCreated() {
+        return created;
+    }
+
+    public void setCreated(Date created) {
+        this.created = created;
+    }
+
+    public Date getUpdated() {
+        return updated;
+    }
+
+    public void setUpdated(Date updated) {
+        this.updated = updated;
+    }
+}

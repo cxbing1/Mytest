@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <import resource="classpath:crane/crane-config.xml"/>
+    <import resource="classpath:cache/spring-cache.xml"/>
+    <!--<import resource="classpath:mafka/mafka-producer-config.xml"/>-->
+    <import resource="classpath:mcc/mcc.xml"/>
+    <import resource="classpath:oceanus/oceanus-config.xml"/>
+    <import resource="classpath:thrift/thrift-client.xml"/>
+    <import resource="classpath:thrift/thrift-server.xml"/>
+</beans>

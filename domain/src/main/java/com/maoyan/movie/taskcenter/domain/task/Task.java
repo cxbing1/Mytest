@@ -1,0 +1,273 @@
+package com.maoyan.movie.taskcenter.domain.task;
+
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
+import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
+import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
+
+import java.io.Serializable;
+import java.util.Date;
+import java.util.List;
+
+public class Task implements Serializable {
+
+    private static final long serialVersionUID = 6684242916359187152L;
+
+    private int id; // 任务ID
+
+    private String name; // 任务名称
+
+    private int onlineStatus; // 上线状态，0：未上线，1：已上线
+
+    private Date startTime; // 任务开始时间
+
+    private Date endTime; // 任务结束时间
+
+    private boolean autoDraw; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
+
+    private boolean enableRollback; // 任务是否启用进度的回滚机制
+
+    private String title; // 标题
+
+    private String subTitle; // 副标题
+
+    private String imageUrl; // 图片链接
+
+    private String redirectDesc; // 跳转文案
+
+    private String redirectUrl; // 跳转链接
+
+    private TaskPeriodTypeEnum repeatablePeriodType; // 重复完成周期类型
+
+    private long repeatablePeriod; // 自定义重复周期长度，毫秒，仅repeatablePeriodType=CUSTOM
+
+    private int repeatableCountInPeriod; // 单周期内可重复完成的次数
+
+    private int repeatableTotalCount; // 可重复完成的总次数，0：不限制，正数：限制所有周期的次数总和上限
+
+    private TaskConditionComposer conditionComposer;
+
+    private List<TaskReward> rewardList;
+
+    private List<TaskNotice> taskNoticeList;
+
+    private String createrMis; // 创建人mis号
+
+    private String lastUpdaterMis; // 最后更新人mis号
+
+    private Date created;
+
+    private Date updated;
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getOnlineStatus() {
+        return onlineStatus;
+    }
+
+    public void setOnlineStatus(int onlineStatus) {
+        this.onlineStatus = onlineStatus;
+    }
+
+    public Date getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(Date startTime) {
+        this.startTime = startTime;
+    }
+
+    public Date getEndTime() {
+        return endTime;
+    }
+
+    public void setEndTime(Date endTime) {
+        this.endTime = endTime;
+    }
+
+    public boolean isAutoDraw() {
+        return autoDraw;
+    }
+
+    public void setAutoDraw(boolean autoDraw) {
+        this.autoDraw = autoDraw;
+    }
+
+    public boolean isEnableRollback() {
+        return enableRollback;
+    }
+
+    public void setEnableRollback(boolean enableRollback) {
+        this.enableRollback = enableRollback;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getSubTitle() {
+        return subTitle;
+    }
+
+    public void setSubTitle(String subTitle) {
+        this.subTitle = subTitle;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public String getRedirectDesc() {
+        return redirectDesc;
+    }
+
+    public void setRedirectDesc(String redirectDesc) {
+        this.redirectDesc = redirectDesc;
+    }
+
+    public String getRedirectUrl() {
+        return redirectUrl;
+    }
+
+    public void setRedirectUrl(String redirectUrl) {
+        this.redirectUrl = redirectUrl;
+    }
+
+    public TaskPeriodTypeEnum getRepeatablePeriodType() {
+        return repeatablePeriodType;
+    }
+
+    public void setRepeatablePeriodType(TaskPeriodTypeEnum repeatablePeriodType) {
+        this.repeatablePeriodType = repeatablePeriodType;
+    }
+
+    public long getRepeatablePeriod() {
+        return repeatablePeriod;
+    }
+
+    public void setRepeatablePeriod(long repeatablePeriod) {
+        this.repeatablePeriod = repeatablePeriod;
+    }
+
+    public int getRepeatableCountInPeriod() {
+        return repeatableCountInPeriod;
+    }
+
+    public void setRepeatableCountInPeriod(int repeatableCountInPeriod) {
+        this.repeatableCountInPeriod = repeatableCountInPeriod;
+    }
+
+    public int getRepeatableTotalCount() {
+        return repeatableTotalCount;
+    }
+
+    public void setRepeatableTotalCount(int repeatableTotalCount) {
+        this.repeatableTotalCount = repeatableTotalCount;
+    }
+
+    public TaskConditionComposer getConditionComposer() {
+        return conditionComposer;
+    }
+
+    public void setConditionComposer(TaskConditionComposer conditionComposer) {
+        this.conditionComposer = conditionComposer;
+    }
+
+    public List<TaskReward> getRewardList() {
+        return rewardList;
+    }
+
+    public void setRewardList(List<TaskReward> rewardList) {
+        this.rewardList = rewardList;
+    }
+
+    public List<TaskNotice> getTaskNoticeList() {
+        return taskNoticeList;
+    }
+
+    public void setTaskNoticeList(List<TaskNotice> taskNoticeList) {
+        this.taskNoticeList = taskNoticeList;
+    }
+
+    public String getCreaterMis() {
+        return createrMis;
+    }
+
+    public void setCreaterMis(String createrMis) {
+        this.createrMis = createrMis;
+    }
+
+    public String getLastUpdaterMis() {
+        return lastUpdaterMis;
+    }
+
+    public void setLastUpdaterMis(String lastUpdaterMis) {
+        this.lastUpdaterMis = lastUpdaterMis;
+    }
+
+    public Date getCreated() {
+        return created;
+    }
+
+    public void setCreated(Date created) {
+        this.created = created;
+    }
+
+    public Date getUpdated() {
+        return updated;
+    }
+
+    public void setUpdated(Date updated) {
+        this.updated = updated;
+    }
+
+    @Override
+    public String toString() {
+        return "Task{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", onlineStatus=" + onlineStatus +
+                ", startTime=" + startTime +
+                ", endTime=" + endTime +
+                ", autoDraw=" + autoDraw +
+                ", enableRollback=" + enableRollback +
+                ", title='" + title + '\'' +
+                ", subTitle='" + subTitle + '\'' +
+                ", imageUrl='" + imageUrl + '\'' +
+                ", redirectDesc='" + redirectDesc + '\'' +
+                ", redirectUrl='" + redirectUrl + '\'' +
+                ", repeatablePeriodType=" + repeatablePeriodType +
+                ", repeatablePeriod=" + repeatablePeriod +
+                ", repeatableCountInPeriod=" + repeatableCountInPeriod +
+                ", repeatableTotalCount=" + repeatableTotalCount +
+                ", conditionComposer=" + conditionComposer +
+                ", rewardList=" + rewardList +
+                ", taskNoticeList=" + taskNoticeList +
+                ", createrMis='" + createrMis + '\'' +
+                ", lastUpdaterMis='" + lastUpdaterMis + '\'' +
+                ", created=" + created +
+                ", updated=" + updated +
+                '}';
+    }
+}

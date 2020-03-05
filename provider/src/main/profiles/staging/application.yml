@@ -1,0 +1,15 @@
+server:
+  port: 8080
+  displayName: movie-taskcenter
+jetty:
+  threadPool:
+      maxThreads: 200
+      minThreads: 10
+      idleTimeout: 30000
+
+zebra:
+  jdbcRef: movie_snsadmin_moviesns_admin_product
+  poolType: druid
+
+mybatis:
+    configLocation: classpath:/mybatis-config.xml

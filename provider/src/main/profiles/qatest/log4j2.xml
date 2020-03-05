@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Properties>
+        <Property name="LOG_HOME">/opt/logs/mobile/movie-taskcenter</Property>
+    </Properties>
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{yyyy/MM/dd HH:mm:ss.SSS} %t [%p] %c{1} (%F:%L) %msg%n" />
+        </Console>
+
+        <!--xmdFilePath="${LOG_HOME}" addAppkeyToFilePath="false" 自定义路径 compressionLevel="5" 压缩-->
+        <XMDFile name="infoLog"  fileName="info.log"  append="true">
+            <Filters>
+                <ThresholdFilter level="error" onMatch="DENY" onMismatch="NEUTRAL"/>
+                <ThresholdFilter level="warn" onMatch="DENY" onMismatch="NEUTRAL"/>
+                <ThresholdFilter level="info" onMatch="ACCEPT" onMismatch="DENY"/>
+                <ThresholdFilter level="debug" onMatch="ACCEPT" onMismatch="DENY"/>
+            </Filters>
+        </XMDFile>
+        <XMDFile name="warnLog"  fileName="warn.log"  append="true">
+            <Filters>
+                <ThresholdFilter level="error" onMatch="DENY" onMismatch="NEUTRAL"/>
+                <ThresholdFilter level="warn" onMatch="ACCEPT" onMismatch="DENY"/>
+            </Filters>
+        </XMDFile>
+        <XMDFile name="errorLog"  fileName="error.log"  append="true">
+            <Filters>
+                <ThresholdFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY"/>
+            </Filters>
+        </XMDFile>
+        <!-- crane专有配置 -->
+        <CraneAppender name="Crane"/>
+        <CatAppender name="CatAppender"/>
+        <Scribe name="ScribeAppender">
+            <LcLayout/>
+        </Scribe>
+        <Async name="ScribeAsyncAppender" blocking="false">
+            <AppenderRef ref="ScribeAppender"/>
+        </Async>
+    </Appenders>
+
+    <Loggers>
+        <!--  第三方的软件日志级别 -->
+        <logger name="org.springframework" level="info" additivity="false">
+            <AppenderRef ref="infoLog"/>
+            <AppenderRef ref="warnLog"/>
+            <AppenderRef ref="errorLog"/>
+        </logger>
+        <logger name="com.meituan.service.mobile.mtthrift.client.cluster.DynamicAgentCluster" level="warn" additivity="false">
+            <AppenderRef ref="warnLog"/>
+            <AppenderRef ref="errorLog"/>
+        </logger>
+
+        <!-- 应用的日志级别  -->
+        <logger name="com.maoyan" level="info" additivity="false">
+            <AppenderRef ref="infoLog"/>
+            <AppenderRef ref="warnLog"/>
+            <AppenderRef ref="errorLog"/>
+            <AppenderRef ref="CatAppender" />
+            <!-- crane专有配置 -->
+            <AppenderRef ref="Crane"/>
+            <AppenderRef ref="ScribeAsyncAppender"/>
+        </logger>
+
+        <!-- 剩余其他的日志级别 -->
+`        <Root level="warn" includeLocation="true">
+            <AppenderRef ref="warnLog"/>
+            <AppenderRef ref="errorLog"/>
+            <!-- crane专有配置 -->
+            <AppenderRef ref="Crane"/>
+            <AppenderRef ref="CatAppender" />
+            <AppenderRef ref="ScribeAsyncAppender"/>
+        </Root>
+    </Loggers>
+
+</Configuration>

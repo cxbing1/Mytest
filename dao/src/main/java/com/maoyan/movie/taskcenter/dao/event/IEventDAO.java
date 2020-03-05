@@ -1,0 +1,61 @@
+package com.maoyan.movie.taskcenter.dao.event;
+
+import com.maoyan.movie.taskcenter.domain.event.po.EventPO;
+import org.apache.ibatis.annotations.*;
+
+public interface IEventDAO {
+
+    @Insert({"INSERT INTO event",
+            "(name, ",
+            "short_name, ",
+            "detail, ",
+            "is_system_event, ",
+            "admin_mis_list, ",
+            "service_appkey_list, ",
+            "can_rollback, ",
+            "status, ",
+            "custom_param_list, ",
+            "data_sample, ",
+            "creater_mis, ",
+            "updater_mis, ",
+            ")",
+            "VALUES(",
+            "#{name}, ",
+            "#{shortName}, ",
+            "#{detail}, ",
+            "#{isSystemEvent}, ",
+            "#{adminMisList}, ",
+            "#{serviceAppkeyList}, ",
+            "#{canRollback}, ",
+            "#{status}, ",
+            "#{customParamList}, ",
+            "#{dataSample}, ",
+            "#{createrMis}, ",
+            "#{updaterMis}, ",
+            ")"
+    })
+    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    int add(EventPO taskPO);
+
+    @Update({"UPDATE event SET ",
+            "name = #{name}, ",
+            "short_name = #{shortName}, ",
+            "detail = #{detail}, ",
+            "is_system_event = #{isSystemEvent}, ",
+            "admin_mis_list = #{adminMisList}, ",
+            "service_appkey_list = #{serviceAppkeyList}, ",
+            "can_rollback = #{canRollback}, ",
+            "status = #{status}, ",
+            "custom_param_list = #{customParamList}, ",
+            "data_sample = #{dataSample}, ",
+            "creater_mis = #{createrMis}, ",
+            "updater_mis = #{updater_mis} ",
+            "WHERE id = #{id}"})
+    void update(EventPO taskPO);
+
+    @Update("UPDATE event SET status = #{deletedStatus} WHERE id = #{id}")
+    void delete(@Param("id") int id, @Param("deletedStatus") int deletedStatus);
+
+    @Select("SELECT * FROM event WHERE id=#{id} AND deleted = 0")
+    EventPO get(@Param("id") int id);
+}

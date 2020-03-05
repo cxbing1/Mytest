@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd
+       http://www.springframework.org/schema/mvc
+       http://www.springframework.org/schema/mvc/spring-mvc.xsd">
+
+
+    <bean id="oceanusBean" class="com.sankuai.inf.octo.mns.hlb.HttpServerPublisher" init-method="publish"
+          destroy-method="destroy">
+        <property name="appKey" value="${oceanus_appkey}"/>
+        <property name="port" value="${oceanus_jetty_port}"/>
+        <property name="configStatus"> <!-- 可不配置，默认initStatus=“DEAD”-->
+            <bean class="com.sankuai.sgagent.thrift.model.ConfigStatus">
+                <property name="initStatus" value="DEAD"/> <!-- DEAD(未启动)/ALIVE(正常)/STOPPED（禁用） -->
+            </bean>
+        </property>
+    </bean>
+
+    <bean class="oceanus.sdk.core.OceanusBeanPostProcessor">
+        <property name="basePackage" value="com.maoyan.movie.taskcenter"></property> <!--扫描注解时的根目录，默认为 com.meituan 和 com.maoyan-->
+        <property name="appkey" value="${oceanus_appkey}"></property> <!--服务标示，默认使用 META-INF/app.properties 文件中的 app.name-->
+        <property name="rpcTimeOutMillis" value="200"></property> <!--配置调用流控断言服务超时时间，不配置则默认为 20 ms-->
+    </bean>
+
+    <mvc:annotation-driven/>
+    <mvc:interceptors>
+        <!-- 加入TraceHandlerInterceptor -->
+        <mvc:interceptor>
+            <mvc:mapping path="${mapping_path}"/> <!-- 想加入监控的url -->
+            <bean class="com.meituan.mtrace.http.TraceHandlerInterceptor">
+                <!-- 服务标识，在octo平台申请 -->
+                <property name="appkey" value="${oceanus_appkey}"/>
+                <!-- http服务监听端口, 即jetty.port -->
+                <property name="port" value="${oceanus_jetty_port}"/>
+            </bean>
+        </mvc:interceptor>
+        <!-- 其它配置 -->
+    </mvc:interceptors>
+
+</beans>

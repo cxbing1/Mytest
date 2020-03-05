@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans
+        xmlns="http://www.springframework.org/schema/beans"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd"
+        default-lazy-init="false">
+
+    <!--
+     squirrel 参考文档
+        https://wiki.maoyan.com/pages/viewpage.action?pageId=22042785
+     -->
+
+    <bean id="redisClient" class="com.dianping.squirrel.client.impl.redis.spring.RedisClientBeanFactory">
+        <property name="clusterName" value="${redis_cluster}"/>
+        <property name="readTimeout" value="${readTimeout}"/>
+        <property name="routerType" value="${routerType}"/>
+        <property name="poolMaxIdle" value="${poolMaxIdle}"/>
+        <property name="poolMaxTotal" value="${poolMaxTotal}"/>
+        <property name="poolWaitMillis" value="${poolWaitMillis}"/>
+        <property name="poolMinIdle" value="${poolMinIdle}"/>
+    </bean>
+
+</beans>

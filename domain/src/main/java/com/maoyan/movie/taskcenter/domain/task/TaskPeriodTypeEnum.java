@@ -1,0 +1,39 @@
+package com.maoyan.movie.taskcenter.domain.task;
+
+/**
+ * 任务周期类型
+ */
+public enum TaskPeriodTypeEnum {
+
+    ONCE(0, "仅一次"),
+    DAY(1, "自然日"),
+    WEEK(2, "自然周"),
+    MONTH(3, "自然月"),
+    YEAR(4, "自然年"),
+    CUSTOM(5, "自定义");
+
+    private int code;
+    private String name;
+
+    public int getCode() {
+        return code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    TaskPeriodTypeEnum(int code, String name) {
+        this.code = code;
+        this.name = name;
+    }
+
+    public static TaskPeriodTypeEnum getByCode(int code) {
+        for (TaskPeriodTypeEnum e : values()) {
+            if (e.getCode() == code) {
+                return e;
+            }
+        }
+        throw new RuntimeException("invalid TaskPeriodTypeEnum code: " + code);
+    }
+}

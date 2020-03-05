@@ -1,0 +1,36 @@
+package com.maoyan.movie.taskcenter.export.notice.enums;
+
+import java.security.InvalidParameterException;
+
+/**
+ * 用户的任务进度状态
+ */
+public enum TUserTaskProgressStatusEnum {
+
+    NOT_START(0, "未领取"), // 暂不支持
+    WORKING(1, "进行中"), // 暂不支持
+    COMPLETED(2, "已完成"),
+    ROLLBACK(3, "已回滚"); // 暂不支持
+
+
+    private int code;
+    private String desc;
+
+    TUserTaskProgressStatusEnum(int code, String desc) {
+        this.code = code;
+        this.desc = desc;
+    }
+
+    public static TUserTaskProgressStatusEnum getByCode(int code) {
+        for (TUserTaskProgressStatusEnum eventEnum : values()) {
+            if (eventEnum.getCode() == code) {
+                return eventEnum;
+            }
+        }
+        throw new InvalidParameterException("TUserTaskProgressStatusEnum code unknown: " + code);
+
+    }
+    public int getCode() {
+        return this.code;
+    }
+}

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd"
+       default-autowire="byName">
+
+
+    <!--  thrift client 配置示例
+    <bean id="mtThriftPoolConfig" class="com.meituan.service.mobile.mtthrift.client.pool.MTThriftPoolConfig">
+        <property name="maxActive" value="400" />
+        <property name="maxIdle" value="20" />
+        <property name="minIdle" value="20" />
+        <property name="maxWait" value="3000" />
+        <property name="testOnBorrow" value="false" />
+        <property name="testOnReturn" value="false" />
+        <property name="testWhileIdle" value="true" />
+    </bean>
+
+    <bean id="activityGroupRemoteService" class="com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy" destroy-method="destroy">
+        <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig" />
+        <property name="serviceInterface" value="com.meituan.service.mobile.movie.thrift.inventory.activitygroup.ActivityGroupRemoteService" />
+        <property name="appKey" value="com.meituan.movie.activity" />
+        <property name="remoteAppkey" value="com.meituan.movie.inventory.activitygroup" />
+        <property name="timeout" value="3000" />
+    </bean>
+
+  -->
+
+    <bean id="mtThriftPoolConfig" class="com.meituan.service.mobile.mtthrift.client.pool.MTThriftPoolConfig">
+        <property name="maxActive" value="128"/>
+        <property name="maxIdle" value="32"/>
+        <property name="minIdle" value="8"/>
+        <property name="maxWait" value="3000"/>
+        <property name="testOnBorrow" value="true"/>
+        <property name="testOnReturn" value="false"/>
+        <property name="testWhileIdle" value="false"/>
+    </bean>
+
+    <bean id="ugcThriftService" class="com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy" destroy-method="destroy">
+        <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig" />
+        <property name="serviceInterface" value="com.maoyan.review.core.thrift.service.TUgcService" />
+        <property name="appKey" value="${oceanus_appkey}"/>
+        <property name="remoteAppkey" value="com.sankuai.movie.ugc.review" />
+        <property name="timeout" value="999999"/>
+    </bean>
+
+    <bean id="mediaAdminLogService" class="com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy" destroy-method="destroy">
+        <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig" />
+        <property name="serviceInterface" value="com.maoyan.media.movie.adminlog.export.MediaAdminLogService" />
+        <property name="appKey" value="${oceanus_appkey}"/>
+        <property name="remoteAppkey" value="com.sankuai.movie.mmdb.adminlog" />
+        <property name="timeout" value="9901"/>
+    </bean>
+
+    <!--发券接口-->
+    <bean id="movieMarketingThriftService" class="com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy"
+          destroy-method="destroy">
+        <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig"/>
+        <property name="serviceInterface" value="com.meituan.service.mobile.movie.thrift.marketing.MarketingService"/>
+        <property name="remoteAppkey" value="com.meituan.movie.marketing"/>
+        <property name="appKey" value="${oceanus_appkey}"/>
+        <property name="remoteServerPort" value="9610"/>
+        <property name="timeout" value="5000"/>
+    </bean>
+
+</beans>

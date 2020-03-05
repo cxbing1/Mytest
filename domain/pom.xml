@@ -1,0 +1,540 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>movie-taskcenter</artifactId>
+        <groupId>com.maoyan</groupId>
+        <version>1.0.0</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>movie-taskcenter-domain</artifactId>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <testFailureIgnore>true</testFailureIgnore>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-deploy-plugin</artifactId>
+                <configuration>
+                    <skip>true</skip>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+    <dependencies>
+
+        <!-- logger -->
+        <dependency>
+            <groupId>com.meituan.inf</groupId>
+            <artifactId>xmd-log4j2</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.meituan.log</groupId>
+            <artifactId>scribe-log4j2</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.meituan.inf</groupId>
+                    <artifactId>xmd-log4j2</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- spring-boot -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jetty</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-tomcat</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-log4j2</artifactId>
+        </dependency>
+
+
+
+
+        <!-- squirrel -->
+        <dependency>
+            <groupId>com.dianping.squirrel</groupId>
+            <artifactId>squirrel-client</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>jackson-annotations</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>jackson-databind</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- mafka -->
+        <dependency>
+            <groupId>com.meituan.mafka</groupId>
+            <artifactId>mafka-client_2.10</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework</groupId>
+                    <artifactId>spring-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.springframework</groupId>
+                    <artifactId>spring-beans</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.springframework</groupId>
+                    <artifactId>spring-context</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.springframework</groupId>
+                    <artifactId>spring-expression</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+
+        <!-- crane -->
+        <dependency>
+            <groupId>com.cip.crane</groupId>
+            <artifactId>crane-client</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>jackson-databind</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>jackson-annotations</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>jackson-core</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+
+
+
+
+        <dependency>
+            <groupId>common-money</groupId>
+            <artifactId>money</artifactId>
+        </dependency>
+
+
+        <dependency>
+            <groupId>com.meituan.movie</groupId>
+            <artifactId>movie-common</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>jackson-annotations</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>jackson-databind</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>jackson-core</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- thrift -->
+        <dependency>
+            <groupId>com.meituan.service.mobile</groupId>
+            <artifactId>movie-common-thrift</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.meituan.service.mobile</groupId>
+            <artifactId>mtthrift</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.sankuai.octo</groupId>
+                    <artifactId>mns-invoker</artifactId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>jackson-databind</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.thrift</groupId>
+            <artifactId>libfb303</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.thrift</groupId>
+            <artifactId>libthrift</artifactId>
+        </dependency>
+
+
+        <!-- druid -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>druid</artifactId>
+        </dependency>
+
+        <!-- zookeeper -->
+        <dependency>
+            <groupId>org.apache.zookeeper</groupId>
+            <artifactId>zookeeper</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>slf4j-log4j12</artifactId>
+                    <groupId>org.slf4j</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>log4j</artifactId>
+                    <groupId>log4j</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- HLB -->
+        <dependency>
+            <groupId>com.sankuai.octo</groupId>
+            <artifactId>mns-invoker</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>spring-asm</artifactId>
+                    <groupId>org.springframework</groupId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.alibaba</groupId>
+                    <artifactId>fastjson</artifactId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>jackson-databind</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- excel export support -->
+        <dependency>
+            <groupId>com.meituan.movie</groupId>
+            <artifactId>export-common</artifactId>
+        </dependency>
+
+        <!--zebra-->
+        <dependency>
+            <groupId>com.meituan.mtrace</groupId>
+            <artifactId>mtrace-zebra</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dianping.zebra</groupId>
+            <artifactId>zebra-ds-monitor-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dianping.zebra</groupId>
+            <artifactId>zebra-api</artifactId>
+        </dependency>
+
+        <!-- cat -->
+        <dependency>
+            <groupId>com.dianping.cat</groupId>
+            <artifactId>cat-client</artifactId>
+        </dependency>
+
+        <!-- common-lang -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>commons-collections</groupId>
+            <artifactId>commons-collections</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>commons-beanutils</groupId>
+            <artifactId>commons-beanutils</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>commons-codec</groupId>
+            <artifactId>commons-codec</artifactId>
+        </dependency>
+
+
+        <!-- guava -->
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+        </dependency>
+
+
+        <!-- httpClient -->
+        <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpclient</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>commons-logging</artifactId>
+                    <groupId>commons-logging</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpclient-cache</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>commons-logging</artifactId>
+                    <groupId>commons-logging</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpmime</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpcore</artifactId>
+        </dependency>
+
+
+        <!-- joda -->
+        <dependency>
+            <groupId>joda-time</groupId>
+            <artifactId>joda-time</artifactId>
+        </dependency>
+
+
+        <!-- json -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>fastjson</artifactId>
+        </dependency>
+
+
+        <!-- mtrace -->
+        <dependency>
+            <groupId>com.meituan.mtrace</groupId>
+            <artifactId>mtrace</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.meituan.mtrace</groupId>
+            <artifactId>mtrace-http</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.meituan</groupId>
+            <artifactId>jmonitor</artifactId>
+        </dependency>
+
+
+        <dependency>
+            <groupId>com.sankuai.meituan</groupId>
+            <artifactId>scribe-log4j2</artifactId>
+        </dependency>
+
+
+        <!-- mysql -->
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.github.pagehelper</groupId>
+            <artifactId>pagehelper</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.service.mobile</groupId>
+            <artifactId>maoyan-user-exp</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.service.mobile</groupId>
+            <artifactId>movie-sns-thrift</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.maoyan</groupId>
+            <artifactId>inf-user-center.export</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.service.mobile</groupId>
+            <artifactId>movie-utils</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.movie</groupId>
+            <artifactId>media-cache</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.service.mobile</groupId>
+            <artifactId>movie-tair-serializer</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.service.mobile</groupId>
+            <artifactId>movie-message-center-thrift</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.service.mobile</groupId>
+            <artifactId>movie-order-thrift</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.service.mobile</groupId>
+            <artifactId>mmdb-movie-thrift</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.sankuai.wpt.user.retrieve</groupId>
+            <artifactId>retrieve-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.service.mobile</groupId>
+            <artifactId>movie-comment-thrift</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.movie</groupId>
+            <artifactId>cache-adapter</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.dianping.zebra</groupId>
+            <artifactId>zebra-dao</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-beans</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.databus</groupId>
+            <artifactId>dbusUtils</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.maoyan.review</groupId>
+            <artifactId>review-core-thrift</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.service.mobile</groupId>
+            <artifactId>maoyan-order-gdomain</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.service.mobile</groupId>
+            <artifactId>movie-comment-thrift</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>fastjson</artifactId>
+        </dependency>
+
+        <!-- mybatis-code-gen -->
+        <dependency>
+            <groupId>com.maoyan.service</groupId>
+            <artifactId>mybatis-code-generator</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework</groupId>
+                    <artifactId>spring-context</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.springframework</groupId>
+                    <artifactId>spring-tx</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.springframework</groupId>
+                    <artifactId>spring-beans</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.mybatis</groupId>
+                    <artifactId>mybatis-spring</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.maoyan</groupId>
+            <artifactId>movie-number-sdk</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.meituan.service.mobile</groupId>
+            <artifactId>movie-marketing-thrift</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.maoyan</groupId>
+            <artifactId>movie-oceanus-sdk</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>javax.servlet</groupId>
+                    <artifactId>javax.servlet-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+    </dependencies>
+
+</project>

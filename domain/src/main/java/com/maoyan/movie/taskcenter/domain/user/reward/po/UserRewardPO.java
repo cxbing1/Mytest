@@ -1,0 +1,106 @@
+package com.maoyan.movie.taskcenter.domain.user.reward.po;
+
+import java.util.Date;
+
+public class UserRewardPO {
+
+    private int id;
+    private int taskId;
+    private int taskProgressId;
+    private long userId;
+    private int channelId;
+    private int rewardType;
+    private int typeRewardId;
+    private int deliverStatus;
+    private Date deliverTime;
+    private Date created;
+    private Date updated;
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public int getTaskId() {
+        return taskId;
+    }
+
+    public void setTaskId(int taskId) {
+        this.taskId = taskId;
+    }
+
+    public int getTaskProgressId() {
+        return taskProgressId;
+    }
+
+    public void setTaskProgressId(int taskProgressId) {
+        this.taskProgressId = taskProgressId;
+    }
+
+    public long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(long userId) {
+        this.userId = userId;
+    }
+
+    public int getChannelId() {
+        return channelId;
+    }
+
+    public void setChannelId(int channelId) {
+        this.channelId = channelId;
+    }
+
+    public int getRewardType() {
+        return rewardType;
+    }
+
+    public void setRewardType(int rewardType) {
+        this.rewardType = rewardType;
+    }
+
+    public int getTypeRewardId() {
+        return typeRewardId;
+    }
+
+    public void setTypeRewardId(int typeRewardId) {
+        this.typeRewardId = typeRewardId;
+    }
+
+    public int getDeliverStatus() {
+        return deliverStatus;
+    }
+
+    public void setDeliverStatus(int deliverStatus) {
+        this.deliverStatus = deliverStatus;
+    }
+
+    public Date getDeliverTime() {
+        return deliverTime;
+    }
+
+    public void setDeliverTime(Date deliverTime) {
+        this.deliverTime = deliverTime;
+    }
+
+    public Date getCreated() {
+        return created;
+    }
+
+    public void setCreated(Date created) {
+        this.created = created;
+    }
+
+    public Date getUpdated() {
+        return updated;
+    }
+
+    public void setUpdated(Date updated) {
+        this.updated = updated;
+    }
+}

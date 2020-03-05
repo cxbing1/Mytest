@@ -1,0 +1,52 @@
+package com.maoyan.movie.taskcenter.biz.taskpool.impl;
+
+import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
+import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
+import com.maoyan.movie.taskcenter.domain.event.Event;
+import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.taskpool.po.EventTaskMapPO;
+import com.maoyan.movie.taskcenter.service.taskpool.IEventTaskMapRepository;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 事件-任务映射管理器
+ *
+ * 用户事件与任务的映射关系，是一个独立的逻辑，将其独立出来，可使该逻辑的性能更好，更精准，且与其他模块的耦合更小
+ */
+@Service
+class EventTaskMapperManager {
+
+    @Resource
+    private IUserEventBiz userEventBiz;
+    @Resource
+    private IEventTaskMapRepository eventTaskMapRepository;
+    @Resource
+    private ITaskBiz taskBiz;
+
+    /**
+     * 获取需要该用户事件的任务
+     * @param userEvent
+     * @return
+     */
+    List<Task> getRelatedTasksByUserEvent(UserEvent userEvent) {
+        // 读取与用户事件类型匹配的任务，从一个事件映射器中检查
+        Event matchedEvent = userEventBiz.getMatchedEventByUserEvent(userEvent);
+        List<EventTaskMapPO> eventTaskMapList = eventTaskMapRepository.getByEvent(matchedEvent.getId());
+        if (eventTaskMapList == null) {
+            return null;
+        }
+        // 读取当前进行中的任务，检查进行中状态，防止上游任务下线流程的不及时同步问题
+        return eventTaskMapList.stream()
+                .map(EventTaskMapPO::getTaskId)
+                .distinct()
+                .map(taskId -> taskBiz.getRunningTask(taskId))
+                .filter(task -> taskBiz.checkTaskCustomRules(task, userEvent))
+                .collect(Collectors.toList());
+    }
+
+}
