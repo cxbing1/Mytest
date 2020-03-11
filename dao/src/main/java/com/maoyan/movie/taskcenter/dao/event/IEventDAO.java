@@ -9,6 +9,8 @@ public interface IEventDAO {
             "(name, ",
             "short_name, ",
             "detail, ",
+            "behavior_event_id, ",
+            "behavior_sub_event_id, ",
             "is_system_event, ",
             "admin_mis_list, ",
             "service_appkey_list, ",
@@ -23,6 +25,8 @@ public interface IEventDAO {
             "#{name}, ",
             "#{shortName}, ",
             "#{detail}, ",
+            "#{behaviorEventId}, ",
+            "#{behaviorSubEventId}, ",
             "#{isSystemEvent}, ",
             "#{adminMisList}, ",
             "#{serviceAppkeyList}, ",
@@ -41,6 +45,8 @@ public interface IEventDAO {
             "name = #{name}, ",
             "short_name = #{shortName}, ",
             "detail = #{detail}, ",
+            "behavior_event_id = #{behaviorEventId}, ",
+            "behavior_sub_event_id = #{behaviorSubEventId}, ",
             "is_system_event = #{isSystemEvent}, ",
             "admin_mis_list = #{adminMisList}, ",
             "service_appkey_list = #{serviceAppkeyList}, ",
@@ -57,5 +63,8 @@ public interface IEventDAO {
     void delete(@Param("id") int id, @Param("deletedStatus") int deletedStatus);
 
     @Select("SELECT * FROM event WHERE id=#{id} AND deleted = 0")
-    EventPO get(@Param("id") int id);
+    EventPO getById(@Param("id") int id);
+
+    @Select("SELECT id FROM event WHERE behavior_event_id = #{behaviorEventId} AND behavior_sub_event_id = #{behaviorSubEventId} AND deleted = 0")
+    Integer getByBehaviorEvent(@Param("behaviorEventId") int behaviorEventId, @Param("behaviorSubEventId") int behaviorSubEventId);
 }

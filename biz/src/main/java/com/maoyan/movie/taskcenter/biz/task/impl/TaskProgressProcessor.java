@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.biz.task.impl;
 
 import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
+import com.google.common.base.Preconditions;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
@@ -19,7 +20,6 @@ import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import joptsimple.internal.Strings;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.util.Asserts;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -88,18 +88,18 @@ class TaskProgressProcessor {
          */
 
         // 一些静态参数检查，比如是否已过期、回滚消息而且任务启用了
-        Asserts.check(context != null, "context cannot be null");
-        Asserts.check(context.getCurrentTask() != null, "current task cannot be null");
-        Asserts.check(context.getUserId() > 0, "user id must be positive");
-        Asserts.check(context.getChannelId() > 0, "channel id must be positive");
-        Asserts.check(context.getTimestamp() > 0, "timestamp must be positive");
-        Asserts.check(context.getCurrentUserDataType() != null, "current user data type cannot be null");
-        Asserts.check(context.getCurrentUserData() != null, "current user data cannot be null");
-        Asserts.check(StringUtils.isNotBlank(context.getCurrentUserDataUniqueId()), "current user data unique id cannot be blank");
-        Asserts.check(context.getAddConditionProgressCount() > 0, "current user data must be positive");
-        Asserts.check(!context.isRollback(), "rollback is not supported now");
+        Preconditions.checkArgument(context != null, "context cannot be null");
+        Preconditions.checkArgument(context.getCurrentTask() != null, "current task cannot be null");
+        Preconditions.checkArgument(context.getUserId() > 0, "user id must be positive");
+        Preconditions.checkArgument(context.getChannelId() > 0, "channel id must be positive");
+        Preconditions.checkArgument(context.getTimestamp() > 0, "timestamp must be positive");
+        Preconditions.checkArgument(context.getCurrentUserDataType() != null, "current user data type cannot be null");
+        Preconditions.checkArgument(context.getCurrentUserData() != null, "current user data cannot be null");
+        Preconditions.checkArgument(StringUtils.isNotBlank(context.getCurrentUserDataUniqueId()), "current user data unique id cannot be blank");
+        Preconditions.checkArgument(context.getAddConditionProgressCount() > 0, "current user data must be positive");
+        Preconditions.checkArgument(!context.isRollback(), "rollback is not supported now");
         if (context.getCurrentUserDataType() == TaskConditionTypeEnum.SUB_TASK) {
-            Asserts.check(context.getPreviousContext() != null, "previous context cannot be null if current data type is SUB_TASK");
+            Preconditions.checkArgument(context.getPreviousContext() != null, "previous context cannot be null if current data type is SUB_TASK");
         }
 
         final Task task = context.getCurrentTask();
@@ -121,15 +121,15 @@ class TaskProgressProcessor {
                 // 没有可用的进度，或者进度已经是完成了的，都不能继续执行
                 return null;
             }
-            Asserts.check(taskUserProgress.getConditionProgressMap() != null, "taskUserProgress conditionProgressMap cannot be null");
+            Preconditions.checkArgument(taskUserProgress.getConditionProgressMap() != null, "taskUserProgress conditionProgressMap cannot be null");
 
             // 查找出userEvent对应的条件是哪个，并检查是否未完成；已处理过周期任务的周期性
             TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, taskUserProgress);
             if (targetConditionPair == null) {
                 return null;
             }
-            Asserts.check(targetConditionPair.getCondition() != null, "target condition cannot be null");
-            Asserts.check(targetConditionPair.getProgress() != null, "target progress cannot be null");
+            Preconditions.checkArgument(targetConditionPair.getCondition() != null, "target condition cannot be null");
+            Preconditions.checkArgument(targetConditionPair.getProgress() != null, "target progress cannot be null");
 
             TaskCondition targetCondition = targetConditionPair.getCondition();
             TaskConditionUserProgress targetConditionProgress = targetConditionPair.getProgress();
@@ -190,7 +190,7 @@ class TaskProgressProcessor {
 
             // 存储变更的用户进度
             taskProgressRepository.addOrUpdate(taskUserProgress);
-            Asserts.check(taskUserProgress.getId() > 0, "targetConditionProgress id should not be 0 after saving");
+            Preconditions.checkArgument(taskUserProgress.getId() > 0, "targetConditionProgress id should not be 0 after saving");
 
             UserTaskProcessResult processResult = new UserTaskProcessResult();
             processResult.setTaskUserProgressId(taskUserProgress.getId());
@@ -279,7 +279,7 @@ class TaskProgressProcessor {
             return false;
         }
         if (condition.getType() == TaskConditionTypeEnum.EVENT) {
-            Asserts.check(context.getCurrentUserData() instanceof UserEvent, "current context user data is not UserEvent");
+            Preconditions.checkArgument(context.getCurrentUserData() instanceof UserEvent, "current context user data is not UserEvent");
 
             TaskConditionEventDetail detail = (TaskConditionEventDetail) condition.getDetail();
             UserEvent userEvent = (UserEvent)context.getCurrentUserData();
@@ -290,7 +290,7 @@ class TaskProgressProcessor {
                 return false;
             }
         } else {
-            Asserts.check(context.getCurrentUserData() instanceof Task, "current context user data is not Task");
+            Preconditions.checkArgument(context.getCurrentUserData() instanceof Task, "current context user data is not Task");
 
             Task subTask = (Task)context.getCurrentUserData();
             TaskConditionSubTaskDetail detail = (TaskConditionSubTaskDetail) condition.getDetail();

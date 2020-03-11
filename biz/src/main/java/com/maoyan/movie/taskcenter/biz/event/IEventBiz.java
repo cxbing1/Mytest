@@ -8,4 +8,6 @@ import com.maoyan.movie.taskcenter.domain.event.Event;
 public interface IEventBiz {
 
     Event getById(int eventId);
+
+    Event getByBehaviorEvent(int behaviorEventId, int behaviorSubEventId);
 }

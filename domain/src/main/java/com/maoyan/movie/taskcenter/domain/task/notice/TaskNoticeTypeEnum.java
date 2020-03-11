@@ -38,6 +38,6 @@ public enum TaskNoticeTypeEnum {
                 return e;
             }
         }
-        throw new RuntimeException("invalid TaskNoticeTypeEnum code: " + code);
+        throw new IllegalArgumentException("invalid TaskNoticeTypeEnum code: " + code);
     }
 }

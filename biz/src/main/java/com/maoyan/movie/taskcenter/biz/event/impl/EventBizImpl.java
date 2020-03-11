@@ -17,4 +17,9 @@ public class EventBizImpl implements IEventBiz {
     public Event getById(int eventId) {
         return eventRepository.getById(eventId);
     }
+
+    @Override
+    public Event getByBehaviorEvent(int behaviorEventId, int behaviorSubEventId) {
+        return eventRepository.getByBehaviorEvent(behaviorEventId, behaviorSubEventId);
+    }
 }

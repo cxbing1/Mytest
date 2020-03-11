@@ -1,6 +1,6 @@
 package com.maoyan.movie.taskcenter.domain.task.condition;
 
-import org.apache.http.util.Asserts;
+import com.google.common.base.Preconditions;
 
 import java.io.Serializable;
 
@@ -20,7 +20,7 @@ public class TaskConditionSubTaskDetail implements TaskConditionDetail, Serializ
 
     @Override
     public void validate() {
-        Asserts.check(subTaskId > 0, "condition sub task id must be greater than 0");
+        Preconditions.checkArgument(subTaskId > 0, "condition sub task id must be greater than 0");
     }
 
     @Override

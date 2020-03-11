@@ -15,18 +15,6 @@ public interface ITaskCenterApp {
      */
     void processUserEvent(UserEvent event);
 
-    /**
-     * 处理MQ输入的用户事件
-     * @param userMissionBehavior 老任务中心的输入消息
-     */
-    void processUserEventFromMQ(UserMissionBehavior userMissionBehavior);
-
-    /**
-     * 处理MQ输入的用户事件，仅用于向后兼容
-     * @param userBehavior 老任务中心的输入消息
-     */
-    void processOldUserEventFromMQ(UserBehavior userBehavior);
-
 //    // 获取任务的详细内容
 //    void getTaskDetail();
 //

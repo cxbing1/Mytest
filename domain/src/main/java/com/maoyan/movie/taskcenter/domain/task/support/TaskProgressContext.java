@@ -1,9 +1,9 @@
 package com.maoyan.movie.taskcenter.domain.task.support;
 
+import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
-import org.apache.http.util.Asserts;
 
 import java.util.Map;
 
@@ -55,7 +55,7 @@ public class TaskProgressContext {
      */
     public static TaskProgressContext createFromSubTaskPreviousContext(Task currentTask, Task subTask, long timestamp,
                                                                 TaskProgressContext previousContext) {
-        Asserts.check(previousContext != null, "previousContext cannot be null");
+        Preconditions.checkArgument(previousContext != null, "previousContext cannot be null");
         return new TaskProgressContext(
                 currentTask,
                 previousContext.getUserId(),

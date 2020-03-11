@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.service.support.notice.impl;
 
+import com.google.common.base.Preconditions;
 import com.google.common.cache.*;
 import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskThriftNotice;
 import com.maoyan.movie.taskcenter.export.notice.enums.TUserTaskProgressStatusEnum;
@@ -9,7 +10,6 @@ import com.maoyan.movie.taskcenter.service.support.notice.IOctoThriftService;
 import com.meituan.service.mobile.mtthrift.client.pool.MTThriftPoolConfig;
 import com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.util.Asserts;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -119,15 +119,15 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
 
     @Override
     public void send(UserTaskThriftNotice userTaskThriftNotice) {
-        Asserts.check(userTaskThriftNotice != null, "userTaskMQNotice cannot be null");
-        Asserts.check(StringUtils.isNotBlank(userTaskThriftNotice.getRemoteAppkey()), "remoteAppkey cannot be blank");
-        Asserts.check(userTaskThriftNotice.getRemoteServerPort() >= 0, "remoteServerPort cannot be negative");
-        Asserts.check(userTaskThriftNotice.getUserId() > 0, "userId must be positive");
-        Asserts.check(userTaskThriftNotice.getChannelId() > 0, "channelId must be positive");
-        Asserts.check(userTaskThriftNotice.getTaskId() > 0, "taskId must be positive");
-        Asserts.check(userTaskThriftNotice.getProgressId() > 0, "progressId must be positive");
-        Asserts.check(userTaskThriftNotice.getProgressStatus() != null, "timestamp must not be null");
-        Asserts.check(userTaskThriftNotice.getTimestamp() > 0, "timestamp must be positive");
+        Preconditions.checkArgument(userTaskThriftNotice != null, "userTaskMQNotice cannot be null");
+        Preconditions.checkArgument(StringUtils.isNotBlank(userTaskThriftNotice.getRemoteAppkey()), "remoteAppkey cannot be blank");
+        Preconditions.checkArgument(userTaskThriftNotice.getRemoteServerPort() >= 0, "remoteServerPort cannot be negative");
+        Preconditions.checkArgument(userTaskThriftNotice.getUserId() > 0, "userId must be positive");
+        Preconditions.checkArgument(userTaskThriftNotice.getChannelId() > 0, "channelId must be positive");
+        Preconditions.checkArgument(userTaskThriftNotice.getTaskId() > 0, "taskId must be positive");
+        Preconditions.checkArgument(userTaskThriftNotice.getProgressId() > 0, "progressId must be positive");
+        Preconditions.checkArgument(userTaskThriftNotice.getProgressStatus() != null, "timestamp must not be null");
+        Preconditions.checkArgument(userTaskThriftNotice.getTimestamp() > 0, "timestamp must be positive");
 
         if (closed.get()) {
             return;
@@ -145,7 +145,7 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
                 return;
             }
             TaskNoticeRemoteService taskNoticeRemoteService = (TaskNoticeRemoteService) thriftClientProxy.getObject();
-            Asserts.check(taskNoticeRemoteService != null, "taskNoticeRemoteService cannot be null, thriftClientPair: " + thriftClientPair);
+            Preconditions.checkArgument(taskNoticeRemoteService != null, "taskNoticeRemoteService cannot be null, thriftClientPair: " + thriftClientPair);
 
             TNotifyUserTaskCompletedRequest req = new TNotifyUserTaskCompletedRequest();
             req.setUserId(userTaskThriftNotice.getUserId());

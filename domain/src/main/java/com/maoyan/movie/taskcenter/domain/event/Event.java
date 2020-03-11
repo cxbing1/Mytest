@@ -22,6 +22,9 @@ public class Event implements Serializable {
 
     private String detail; // 详细说明
 
+    private int behaviorEventId; // 用户事件服务的事件ID
+    private int behaviorSubEventId; // 用户事件服务的子事件ID
+
     private boolean isSystemEvent; // 是否为系统统一接入消息，仅限于管理员统一接入
     private List<String> adminMisList; // 管理员mis列表，仅isSystemEvent=false时可由业务方设置
     private List<String> serviceAppkeyList; // 消息所属服务appkey列表，仅isSystemEvent=false时可由业务方设置
@@ -69,6 +72,22 @@ public class Event implements Serializable {
 
     public void setDetail(String detail) {
         this.detail = detail;
+    }
+
+    public int getBehaviorEventId() {
+        return behaviorEventId;
+    }
+
+    public void setBehaviorEventId(int behaviorEventId) {
+        this.behaviorEventId = behaviorEventId;
+    }
+
+    public int getBehaviorSubEventId() {
+        return behaviorSubEventId;
+    }
+
+    public void setBehaviorSubEventId(int behaviorSubEventId) {
+        this.behaviorSubEventId = behaviorSubEventId;
     }
 
     public boolean isSystemEvent() {
@@ -170,6 +189,8 @@ public class Event implements Serializable {
                 ", name='" + name + '\'' +
                 ", shortName='" + shortName + '\'' +
                 ", detail='" + detail + '\'' +
+                ", behaviorEventId=" + behaviorEventId +
+                ", behaviorSubEventId=" + behaviorSubEventId +
                 ", isSystemEvent=" + isSystemEvent +
                 ", adminMisList=" + adminMisList +
                 ", serviceAppkeyList=" + serviceAppkeyList +

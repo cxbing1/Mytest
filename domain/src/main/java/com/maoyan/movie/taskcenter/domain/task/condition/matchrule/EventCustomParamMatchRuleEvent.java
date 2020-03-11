@@ -1,12 +1,12 @@
 package com.maoyan.movie.taskcenter.domain.task.condition.matchrule;
 
+import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamConfig;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamValuePair;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.util.Asserts;
 
 import java.io.Serializable;
 import java.util.Map;
@@ -55,12 +55,12 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
 
     @Override
     public void validate(Event event) {
-        Asserts.check(StringUtils.isNotBlank(key), "key cannot be null");
-        Asserts.check(value != null, "value cannot be null");
-        Asserts.check(event != null, "event cannot be null");
-        Asserts.check(CollectionUtils.isNotEmpty(event.getCustomParamList()), "eventCustomParamList cannot be empty");
+        Preconditions.checkArgument(StringUtils.isNotBlank(key), "key cannot be null");
+        Preconditions.checkArgument(value != null, "value cannot be null");
+        Preconditions.checkArgument(event != null, "event cannot be null");
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getCustomParamList()), "eventCustomParamList cannot be empty");
         EventParamConfig eventParamConfig = event.getCustomParamAsMap().get(key);
-        Asserts.check(eventParamConfig != null, "key of EventCustomParamMatchRuleEvent does not exist in eventParamConfig");
+        Preconditions.checkArgument(eventParamConfig != null, "key of EventCustomParamMatchRuleEvent does not exist in eventParamConfig");
 
         // 检测value的类型是否匹配、是否在Event的合法值范围内
         switch (eventParamConfig.getType()) {
@@ -73,12 +73,12 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
                             break;
                         }
                     }
-                    Asserts.check(anyValid, "long value is not in validValueList");
+                    Preconditions.checkArgument(anyValid, "long value is not in validValueList");
                 }
                 break;
             case LONG:
                 Long longValue = Long.getLong(this.value);
-                Asserts.check(longValue == null, "value is not long");
+                Preconditions.checkArgument(longValue == null, "value is not long");
                 if (CollectionUtils.isNotEmpty(eventParamConfig.getValidValueList())) {
                     boolean anyValid = false;
                     for (EventParamValuePair paramValuePair : eventParamConfig.getValidValueList()) {
@@ -88,7 +88,7 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
                             break;
                         }
                     }
-                    Asserts.check(anyValid, "long value is not in validValueList");
+                    Preconditions.checkArgument(anyValid, "long value is not in validValueList");
                 }
                 break;
             case DOUBLE:
@@ -96,7 +96,7 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
                 try {
                     doubleValue = Double.parseDouble(this.value);
                 } catch (NumberFormatException e) {
-                    Asserts.check(false, "value is not double");
+                    Preconditions.checkArgument(false, "value is not double");
                 }
 
                 if (CollectionUtils.isNotEmpty(eventParamConfig.getValidValueList())) {
@@ -109,11 +109,11 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
                             break;
                         }
                     }
-                    Asserts.check(anyValid, "double value is not in validValueList");
+                    Preconditions.checkArgument(anyValid, "double value is not in validValueList");
                 }
                 break;
             default:
-                Asserts.check(false, "eventParamConfig type is not supported");
+                Preconditions.checkArgument(false, "eventParamConfig type is not supported");
                 break;
         }
     }

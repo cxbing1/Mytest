@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.service.task.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.dao.task.ITaskRewardDAO;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
@@ -10,7 +11,6 @@ import com.maoyan.movie.taskcenter.domain.task.po.TaskRewardPO;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardDetail;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
-import org.apache.http.util.Asserts;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,10 +54,10 @@ class TaskRewardRepository {
         if (rewardList != null) {
             for (TaskReward taskReward : rewardList) {
                 // 检查必填字段
-                Asserts.check(taskReward != null, "reward cannot be null");
-                Asserts.check(taskReward.getId() >= 0, "reward id cannot be negative");
-                Asserts.check(taskReward.getType() != null, "reward type cannot be null");
-                Asserts.check(taskReward.getDetail() != null, "reward detail cannot be null");
+                Preconditions.checkArgument(taskReward != null, "reward cannot be null");
+                Preconditions.checkArgument(taskReward.getId() >= 0, "reward id cannot be negative");
+                Preconditions.checkArgument(taskReward.getType() != null, "reward type cannot be null");
+                Preconditions.checkArgument(taskReward.getDetail() != null, "reward detail cannot be null");
                 taskReward.getDetail().validate();
             }
         }
@@ -65,7 +65,7 @@ class TaskRewardRepository {
 
     @Transactional
     void save(int taskId, List<TaskReward> rewardList) {
-        Asserts.check(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
 
         // 修改照片列表
         if (rewardList == null) {

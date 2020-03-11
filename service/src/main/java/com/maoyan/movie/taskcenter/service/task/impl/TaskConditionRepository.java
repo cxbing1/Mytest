@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.service.task.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.dao.task.ITaskConditionComposerDAO;
@@ -8,14 +9,13 @@ import com.maoyan.movie.taskcenter.dao.task.ITaskConditionDAO;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.TargetObjectMatchRuleEvent;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.TargetBizIDMatchRuleEvent;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskConditionComposerPO;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskConditionEventRuleWrapperPO;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskConditionPO;
 import com.maoyan.movie.taskcenter.service.event.IEventRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
-import org.apache.http.util.Asserts;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -60,28 +60,28 @@ class TaskConditionRepository {
      * @param composer
      */
     void validate(TaskConditionComposer composer) {
-        Asserts.check(composer != null, "condition composer cannot be null");
-        Asserts.check(composer.getComposeType() != null, "composer type cannot be null");
-        Asserts.check(composer.getTaskId() > 0, "composer's task id must be greater than 0");
+        Preconditions.checkArgument(composer != null, "condition composer cannot be null");
+        Preconditions.checkArgument(composer.getComposeType() != null, "composer type cannot be null");
+        Preconditions.checkArgument(composer.getTaskId() > 0, "composer's task id must be greater than 0");
 
         if (composer.getTaskConditionList() != null) {
             for (TaskCondition condition : composer.getTaskConditionList()) {
-                Asserts.check(condition != null, "condition cannot be null");
-                Asserts.check(condition.getType() != null, "condition type cannot be null");
-                Asserts.check(condition.getDetail() != null, "condition detail cannot be null");
+                Preconditions.checkArgument(condition != null, "condition cannot be null");
+                Preconditions.checkArgument(condition.getType() != null, "condition type cannot be null");
+                Preconditions.checkArgument(condition.getDetail() != null, "condition detail cannot be null");
                 condition.getDetail().validate();
 
-                Asserts.check(condition.getTargetNum() > 0, "condition target num must be greater than 0");
+                Preconditions.checkArgument(condition.getTargetNum() > 0, "condition target num must be greater than 0");
 
                 if (condition.getType() == TaskConditionTypeEnum.EVENT) {
                     TaskConditionEventDetail eventDetail = (TaskConditionEventDetail)condition.getDetail();
-                    Asserts.check(eventDetail != null, "condition eventDetail cannot be null");
+                    Preconditions.checkArgument(eventDetail != null, "condition eventDetail cannot be null");
                     Event event = eventRepository.getById(eventDetail.getEventId());
-                    Asserts.check(event != null, "condition's event is not exists");
+                    Preconditions.checkArgument(event != null, "condition's event is not exists");
                     if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
                         for (EventConditionMatchRule rule : condition.getEventConditionMatchRules()) {
-                            Asserts.check(rule != null, "condition match rule list cannot contain null element");
-                            Asserts.check(rule.shouldProcessEventType(event), "condition match rule %s cannot process event %d", rule.getType(), event.getId());
+                            Preconditions.checkArgument(rule != null, "condition match rule list cannot contain null element");
+                            Preconditions.checkArgument(rule.shouldProcessEventType(event), "condition match rule %s cannot process event %d", rule.getType(), event.getId());
                             rule.validate(event);
                         }
                     }
@@ -92,7 +92,7 @@ class TaskConditionRepository {
 
     @Transactional
     void save(int taskId, TaskConditionComposer newComposer) {
-        Asserts.check(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
 
         if (newComposer != null) {
             newComposer.setTaskId(taskId);
@@ -173,10 +173,7 @@ class TaskConditionRepository {
      */
     TaskConditionComposer load(int taskId) {
         TaskConditionComposerPO composerPO = taskConditionComposerDAO.getByTaskId(taskId);
-        if (composerPO == null) {
-            logger.error("taskConditionComposerPO must not be null，taskId: {}", taskId);
-            throw new RuntimeException("taskConditionComposerPO must not be null，taskId:" + taskId);
-        }
+        Preconditions.checkArgument(composerPO == null, "composerPO must not be null，taskId: {}", taskId);
 
         List<TaskConditionPO> taskConditionPOList = taskConditionDAO.getByComposerId(composerPO.getId());
         List<TaskCondition> taskConditionList = Lists.newArrayList();
@@ -249,17 +246,14 @@ class TaskConditionRepository {
         } else if (TaskConditionTypeEnum.SUB_TASK.getCode() == taskConditionPO.getType()) {
             detail = JSON.parseObject(taskConditionPO.getDetail(), TaskConditionSubTaskDetail.class);
         }
-        if (detail == null) {
-            logger.error("invalid condition detail, taskId: {}, conditionPO: {}", taskConditionPO.getTaskId(), taskConditionPO);
-            throw new RuntimeException("invalid condition detail, taskId: " + taskConditionPO.getTaskId() + ", eventId: " + taskConditionPO.getId());
-        }
+        Preconditions.checkArgument(detail == null, "invalid condition detail, taskId: {}, conditionPO: {}", taskConditionPO.getTaskId(), taskConditionPO);
         condition.setDetail(detail);
 
         return condition;
     }
 
     private TaskConditionPO transformConditionToPO(TaskCondition taskCondition) {
-        Asserts.check(taskCondition != null, "taskCondition cannot be null");
+        Preconditions.checkArgument(taskCondition != null, "taskCondition cannot be null");
         TaskConditionPO conditionPO = new TaskConditionPO();
         conditionPO.setId(taskCondition.getId());
         conditionPO.setTaskId(taskCondition.getTaskId());
@@ -283,7 +277,7 @@ class TaskConditionRepository {
         }
         conditionPO.setConditionMatchRules(wrapperList);
 
-        Asserts.check(taskCondition.getDetail() != null,
+        Preconditions.checkArgument(taskCondition.getDetail() != null,
                 "condition detail cannot be null, taskId: " + taskCondition.getTaskId() + ", eventId: " + taskCondition.getId());
         conditionPO.setDetail(JSON.toJSONString(taskCondition.getDetail()));
 
@@ -298,8 +292,8 @@ class TaskConditionRepository {
     private EventConditionMatchRule buildConditionMatchEventRule(TaskConditionEventRuleWrapperPO ruleWrapperPO) {
         Class<? extends EventConditionMatchRule> ruleTypeClass = null;
 
-        if (EventConditionMatchRuleTypeEnum.OBJECT_ID.getCode() == ruleWrapperPO.getRuleType()) {
-            ruleTypeClass = TargetObjectMatchRuleEvent.class;
+        if (EventConditionMatchRuleTypeEnum.BIZ_ID.getCode() == ruleWrapperPO.getRuleType()) {
+            ruleTypeClass = TargetBizIDMatchRuleEvent.class;
         }
 
         if (ruleTypeClass != null) {

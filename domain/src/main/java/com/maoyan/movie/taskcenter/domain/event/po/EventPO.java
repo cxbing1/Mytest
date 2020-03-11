@@ -13,6 +13,9 @@ public class EventPO {
 
     private String detail; // 详细说明
 
+    private int behaviorEventId; // 用户事件服务的事件ID
+    private int behaviorSubEventId; // 用户事件服务的子事件ID
+
     private int isSystemEvent; // 是否为系统统一接入消息，仅限于管理员统一接入，0：否，1：是
     private String adminMisList; // 管理员mis列表
     private String serviceAppkeyList; // 消息所属服务appkey列表
@@ -60,6 +63,22 @@ public class EventPO {
 
     public void setDetail(String detail) {
         this.detail = detail;
+    }
+
+    public int getBehaviorEventId() {
+        return behaviorEventId;
+    }
+
+    public void setBehaviorEventId(int behaviorEventId) {
+        this.behaviorEventId = behaviorEventId;
+    }
+
+    public int getBehaviorSubEventId() {
+        return behaviorSubEventId;
+    }
+
+    public void setBehaviorSubEventId(int behaviorSubEventId) {
+        this.behaviorSubEventId = behaviorSubEventId;
     }
 
     public int getIsSystemEvent() {

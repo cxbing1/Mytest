@@ -31,6 +31,6 @@ public enum EventStatusEnum {
                 return e;
             }
         }
-        throw new RuntimeException("invalid EventStatusEnum code: " + code);
+        throw new IllegalArgumentException("invalid EventStatusEnum code: " + code);
     }
 }

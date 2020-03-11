@@ -1,6 +1,6 @@
 package com.maoyan.movie.taskcenter.domain.task.reward;
 
-import org.apache.http.util.Asserts;
+import com.google.common.base.Preconditions;
 
 import java.io.Serializable;
 
@@ -29,8 +29,8 @@ public class TaskRewardCouponDetail implements TaskRewardDetail, Serializable {
 
     @Override
     public void validate() {
-        Asserts.check(couponProjectId >= 0, "couponProjectId cannot be negative");
-        Asserts.check(riskCouponProjectId >= 0, "riskCouponProjectId cannot be negative");
+        Preconditions.checkArgument(couponProjectId >= 0, "couponProjectId cannot be negative");
+        Preconditions.checkArgument(riskCouponProjectId >= 0, "riskCouponProjectId cannot be negative");
     }
 
     @Override

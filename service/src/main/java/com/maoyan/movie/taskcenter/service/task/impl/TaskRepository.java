@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.service.task.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.dao.task.ITaskDAO;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
@@ -15,7 +16,6 @@ import com.maoyan.movie.taskcenter.domain.task.po.TaskPO;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.util.Asserts;
 import org.assertj.core.util.Lists;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -56,10 +56,10 @@ public class TaskRepository implements ITaskRepository {
     @CacheEvict(value = "taskcenter", key = "'task:'+#task.id")
     @Transactional(rollbackFor = Exception.class)
     public void update(Task task) {
-        Asserts.check(task.getId() > 0, "task id must be greater than 0");
+        Preconditions.checkArgument(task.getId() > 0, "task id must be greater than 0");
         validate(task);
         TaskPO taskPO = transformToPO(task);
-        Asserts.check(taskPO != null && taskPO.getDeleted() != 0, "task does not exist");
+        Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() != 0, "task does not exist");
         taskDAO.update(taskPO);
         taskConditionRepository.save(task.getId(), task.getConditionComposer());
         taskRewardRepository.save(task.getId(), task.getRewardList());
@@ -69,9 +69,9 @@ public class TaskRepository implements ITaskRepository {
     @CacheEvict(value = "taskcenter", key = "'task:'+#task.id")
     @Transactional(rollbackFor = Exception.class)
     public void remove(Task task) {
-        Asserts.check(task.getId() > 0, "task id must be greater than 0");
+        Preconditions.checkArgument(task.getId() > 0, "task id must be greater than 0");
         TaskPO taskPO = transformToPO(task);
-        Asserts.check(taskPO != null && taskPO.getDeleted() != 0, "task does not exist");
+        Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() != 0, "task does not exist");
         taskDAO.delete(taskPO);
         taskConditionRepository.save(task.getId(), null);
         taskRewardRepository.save(task.getId(), null);
@@ -92,23 +92,23 @@ public class TaskRepository implements ITaskRepository {
 
     private void validate(Task task) {
 
-        Asserts.check(task != null, "task cannot be null");
-        Asserts.check(StringUtils.isNotBlank(task.getName()), "name cannot be null");
+        Preconditions.checkArgument(task != null, "task cannot be null");
+        Preconditions.checkArgument(StringUtils.isNotBlank(task.getName()), "name cannot be null");
 
-        Asserts.check(task.getOnlineStatus() == 0 || task.getOnlineStatus() == 1, "onlineStatus invalid value: {}", task.getOnlineStatus());
-        Asserts.check(task.getStartTime() != null, "startTime cannot be null");
-        Asserts.check(task.getEndTime() == null || task.getEndTime().after(task.getStartTime()), "endTime must be null or after startTime");
-        Asserts.check(task.getRepeatablePeriodType() != null, "repeatablePeriodType cannot be null");
-        Asserts.check(StringUtils.isNotBlank(task.getCreaterMis()), "createMis cannot be null");
-        Asserts.check(StringUtils.isNotBlank(task.getLastUpdaterMis()), "lastUpdaterMis cannot be null");
-        Asserts.check(task.getConditionComposer() != null, "conditionComposer cannot be null");
+        Preconditions.checkArgument(task.getOnlineStatus() == 0 || task.getOnlineStatus() == 1, "onlineStatus invalid value: {}", task.getOnlineStatus());
+        Preconditions.checkArgument(task.getStartTime() != null, "startTime cannot be null");
+        Preconditions.checkArgument(task.getEndTime() == null || task.getEndTime().after(task.getStartTime()), "endTime must be null or after startTime");
+        Preconditions.checkArgument(task.getRepeatablePeriodType() != null, "repeatablePeriodType cannot be null");
+        Preconditions.checkArgument(StringUtils.isNotBlank(task.getCreaterMis()), "createMis cannot be null");
+        Preconditions.checkArgument(StringUtils.isNotBlank(task.getLastUpdaterMis()), "lastUpdaterMis cannot be null");
+        Preconditions.checkArgument(task.getConditionComposer() != null, "conditionComposer cannot be null");
 
         taskConditionRepository.validate(task.getConditionComposer());
         taskRewardRepository.validate(task.getRewardList());
 
         if (CollectionUtils.isNotEmpty(task.getTaskNoticeList())) {
             for (TaskNotice taskNotice : task.getTaskNoticeList()) {
-                Asserts.check(taskNotice != null, "taskNotice cannot be null");
+                Preconditions.checkArgument(taskNotice != null, "taskNotice cannot be null");
                 taskNotice.validate();
             }
         }

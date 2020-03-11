@@ -11,12 +11,29 @@ public class UserEvent {
     private long userId; // 用户ID
     private int channelId; // 用户渠道号
     private String bizId; // 业务记录ID
-    private String uniqueKey; // 业务记录的幂等键，可以与bizId不同
-    private String objectId; // 用户事件对应的目标对象ID
+//    private String uniqueKey; // 业务记录的幂等键，可以与bizId不同
+//    private String objectId; // 用户事件对应的目标对象ID
     private long valueCount; // 事件包含的数量，不填则默认1
     private long timestamp; // 事件发生的时间戳
     private boolean isRollbackMsg; // 是否为回滚事件
     private Map<String, String> extInfo; // 事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套
+
+    public UserEvent() {
+    }
+
+    public UserEvent(int eventId, long userId, int channelId, String bizId,
+                     long valueCount, long timestamp, boolean isRollbackMsg, Map<String, String> extInfo) {
+        this.eventId = eventId;
+        this.userId = userId;
+        this.channelId = channelId;
+        this.bizId = bizId;
+//        this.uniqueKey = uniqueKey;
+//        this.objectId = objectId;
+        this.valueCount = valueCount;
+        this.timestamp = timestamp;
+        this.isRollbackMsg = isRollbackMsg;
+        this.extInfo = extInfo;
+    }
 
     public int getEventId() {
         return eventId;
@@ -48,22 +65,6 @@ public class UserEvent {
 
     public void setBizId(String bizId) {
         this.bizId = bizId;
-    }
-
-    public String getUniqueKey() {
-        return uniqueKey;
-    }
-
-    public void setUniqueKey(String uniqueKey) {
-        this.uniqueKey = uniqueKey;
-    }
-
-    public String getObjectId() {
-        return objectId;
-    }
-
-    public void setObjectId(String objectId) {
-        this.objectId = objectId;
     }
 
     public long getValueCount() {
@@ -105,8 +106,6 @@ public class UserEvent {
                 ", userId=" + userId +
                 ", channelId=" + channelId +
                 ", bizId='" + bizId + '\'' +
-                ", uniqueKey='" + uniqueKey + '\'' +
-                ", objectId='" + objectId + '\'' +
                 ", valueCount=" + valueCount +
                 ", timestamp=" + timestamp +
                 ", isRollbackMsg=" + isRollbackMsg +

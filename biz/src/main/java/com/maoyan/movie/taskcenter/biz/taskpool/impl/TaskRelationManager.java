@@ -1,9 +1,9 @@
 package com.maoyan.movie.taskcenter.biz.taskpool.impl;
 
+import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.service.taskpool.ITaskRelationRepository;
-import org.apache.http.util.Asserts;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -25,7 +25,7 @@ class TaskRelationManager {
      * @return
      */
     List<Task> getRunningParentTaskList(Task task) {
-        Asserts.check(task != null, "task cannot be null");
+        Preconditions.checkArgument(task != null, "task cannot be null");
         if (!taskBiz.isTaskRunning(task)) {
             return null;
         }

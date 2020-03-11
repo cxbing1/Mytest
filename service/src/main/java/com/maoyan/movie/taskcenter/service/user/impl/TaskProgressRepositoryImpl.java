@@ -5,6 +5,7 @@ import com.alibaba.fastjson.TypeReference;
 import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.dianping.zebra.util.StringUtils;
+import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskConditionUserProgressDAO;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskUserProgressDAO;
@@ -15,7 +16,6 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressP
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
-import org.apache.http.util.Asserts;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -87,7 +87,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             taskUserProgress.setId(progressPO.getId());
         } else {
             TaskUserProgressPO oldProgressPO = taskUserProgressDAO.getById(taskUserProgress.getId());
-            Asserts.check(oldProgressPO != null, "taskUserProgress does not exist");
+            Preconditions.checkArgument(oldProgressPO != null, "taskUserProgress does not exist");
             taskUserProgressDAO.update(progressPO);
             clearCache = true;
         }
@@ -102,9 +102,9 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     @Override
     public TaskUserProgress getProgress(long userId, int channelId, int taskId) {
-        Asserts.check(userId > 0, "userId must be greater than 0");
-        Asserts.check(channelId > 0, "channelId must be greater than 0");
-        Asserts.check(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
+        Preconditions.checkArgument(channelId > 0, "channelId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
 
         Integer progressId = taskUserProgressDAO.getIdByUserTask(userId, channelId, taskId);
         if (progressId == null) {
@@ -115,20 +115,20 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     @Override
     public int getFinishedProgressCount(long userId, int channelId, int taskId) {
-        Asserts.check(userId > 0, "userId must be greater than 0");
-        Asserts.check(channelId > 0, "channelId must be greater than 0");
-        Asserts.check(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
+        Preconditions.checkArgument(channelId > 0, "channelId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
 
         return taskUserProgressDAO.getFinishedProgressCount(userId, channelId, taskId);
     }
 
     @Override
     public TaskUserProgress getProgressInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
-        Asserts.check(userId > 0, "userId must be greater than 0");
-        Asserts.check(channelId > 0, "channelId must be greater than 0");
-        Asserts.check(taskId > 0, "taskId must be greater than 0");
-        Asserts.check(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
-        Asserts.check(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
+        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
+        Preconditions.checkArgument(channelId > 0, "channelId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
+        Preconditions.checkArgument(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
 
         Integer progressId = taskUserProgressDAO.getProgressIdInTimeRange(userId, channelId, taskId, beginTime, endTime);
         if (progressId == null) {
@@ -139,22 +139,22 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     @Override
     public int getProgressCountInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
-        Asserts.check(userId > 0, "userId must be greater than 0");
-        Asserts.check(channelId > 0, "channelId must be greater than 0");
-        Asserts.check(taskId > 0, "taskId must be greater than 0");
-        Asserts.check(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
-        Asserts.check(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
+        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
+        Preconditions.checkArgument(channelId > 0, "channelId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
+        Preconditions.checkArgument(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
 
         return taskUserProgressDAO.getProgressCountInTimeRange(userId, channelId, taskId, beginTime, endTime);
     }
 
     @Override
     public TaskUserProgress getUnfinishedProgressInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
-        Asserts.check(userId > 0, "userId must be greater than 0");
-        Asserts.check(channelId > 0, "channelId must be greater than 0");
-        Asserts.check(taskId > 0, "taskId must be greater than 0");
-        Asserts.check(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
-        Asserts.check(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
+        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
+        Preconditions.checkArgument(channelId > 0, "channelId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
+        Preconditions.checkArgument(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
 
         Integer progressId = taskUserProgressDAO.getUnfinishedProgressInTimeRange(userId, channelId, taskId, beginTime, endTime);
         if (progressId == null) {
@@ -173,25 +173,25 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     }
 
     private void validate(TaskUserProgress taskUserProgress) {
-        Asserts.check(taskUserProgress != null, "taskUserProgress cannot be null");
-        Asserts.check(taskUserProgress.getId() >= 0, "taskUserProgress id cannot be negative");
-        Asserts.check(taskUserProgress.getTaskId() > 0, "taskUserProgress taskId greater than 0");
-        Asserts.check(taskUserProgress.getUserId() > 0, "progress userId must be greater than 0");
-        Asserts.check(taskUserProgress.getChannelId() > 0, "progress channelId must be greater than 0");
-        Asserts.check(taskUserProgress.getCreatedTime() != null && taskUserProgress.getCreatedTime().getTime() > 0, "progress createTime must be greater than 0");
+        Preconditions.checkArgument(taskUserProgress != null, "taskUserProgress cannot be null");
+        Preconditions.checkArgument(taskUserProgress.getId() >= 0, "taskUserProgress id cannot be negative");
+        Preconditions.checkArgument(taskUserProgress.getTaskId() > 0, "taskUserProgress taskId greater than 0");
+        Preconditions.checkArgument(taskUserProgress.getUserId() > 0, "progress userId must be greater than 0");
+        Preconditions.checkArgument(taskUserProgress.getChannelId() > 0, "progress channelId must be greater than 0");
+        Preconditions.checkArgument(taskUserProgress.getCreatedTime() != null && taskUserProgress.getCreatedTime().getTime() > 0, "progress createTime must be greater than 0");
 
         if (taskUserProgress.getConditionProgressMap() != null) {
             taskUserProgress.getConditionProgressMap().forEach((conditionId, conditionUserProgress) -> {
-                Asserts.check(conditionId > 0, "condition progress conditionId must be greater than 0");
-                Asserts.check(conditionUserProgress.getTaskConditionId() == conditionId,
+                Preconditions.checkArgument(conditionId > 0, "condition progress conditionId must be greater than 0");
+                Preconditions.checkArgument(conditionUserProgress.getTaskConditionId() == conditionId,
                         "condition progress taskConditionId must be same with conditionId");
-                Asserts.check(conditionUserProgress.getCurrentValue() >= 0, "condition progress cannot be negative");
-                Asserts.check(!conditionUserProgress.isFinished() || conditionUserProgress.getCurrentValue() > 0,
+                Preconditions.checkArgument(conditionUserProgress.getCurrentValue() >= 0, "condition progress cannot be negative");
+                Preconditions.checkArgument(!conditionUserProgress.isFinished() || conditionUserProgress.getCurrentValue() > 0,
                         "condition progress finished cannot be true while currentValue equal to 0");
 
                 if (conditionUserProgress.getRelatedBizIdSet() != null) {
                     conditionUserProgress.getRelatedBizIdSet().forEach(bizId -> {
-                        Asserts.check(StringUtils.isNotBlank(bizId), "condition progress relatedBizIdSet cannot contain blank element");
+                        Preconditions.checkArgument(StringUtils.isNotBlank(bizId), "condition progress relatedBizIdSet cannot contain blank element");
                     });
                 }
             });

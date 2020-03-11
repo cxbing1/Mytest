@@ -5,7 +5,7 @@ package com.maoyan.movie.taskcenter.domain.task.condition.matchrule;
  */
 public enum EventConditionMatchRuleTypeEnum {
 
-    OBJECT_ID(0, "目标对象匹配", "判断用户事件的目标对象objectId是否为预配置的值", TargetObjectMatchRuleEvent.class),
+    BIZ_ID(0, "业务ID匹配", "判断用户事件的业务ID是否为预配置的值", TargetBizIDMatchRuleEvent.class),
     EVENT_CUSTOM_PARAM(1, "事件自定义参数匹配", "判断用户事件的某一个自定义参数是否为预配置的值", EventCustomParamMatchRuleEvent.class);
 
     private int code;
@@ -38,6 +38,6 @@ public enum EventConditionMatchRuleTypeEnum {
                 return e;
             }
         }
-        throw new RuntimeException("invalid EventConditionMatchRuleTypeEnum code: " + code);
+        throw new IllegalArgumentException("invalid EventConditionMatchRuleTypeEnum code: " + code);
     }
 }
