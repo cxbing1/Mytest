@@ -16,10 +16,6 @@
             <groupId>com.maoyan</groupId>
             <artifactId>movie-taskcenter-service</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.maoyan</groupId>
-            <artifactId>movie-sns-behavior.export</artifactId>
-        </dependency>
     </dependencies>
 
     <build>

@@ -65,6 +65,6 @@ public interface IEventDAO {
     @Select("SELECT * FROM event WHERE id=#{id} AND deleted = 0")
     EventPO getById(@Param("id") int id);
 
-    @Select("SELECT id FROM event WHERE behavior_event_id = #{behaviorEventId} AND behavior_sub_event_id = #{behaviorSubEventId} AND deleted = 0")
+    @Select("SELECT id FROM event WHERE behavior_event_id = #{behaviorEventId} AND behavior_sub_event_id = #{behaviorSubEventId} AND deleted = 0 LIMIT 1")
     Integer getByBehaviorEvent(@Param("behaviorEventId") int behaviorEventId, @Param("behaviorSubEventId") int behaviorSubEventId);
 }

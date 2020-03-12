@@ -36,6 +36,7 @@ public interface IEventRepository {
     /**
      * 获取与behavior服务中的用户事件类型相关的事件；任务中心的Event是独立配置的，但数据源头是事件服务中的用户事件，Event依靠与他们的
      * 类型ID和子类型ID绑定进行匹配
+     * 目前先定了一对一绑定，不可重复绑定
      * @param behaviorEventId 事件服务中的类型ID
      * @param behaviorSubEventId 事件服务中的子类型ID
      * @return

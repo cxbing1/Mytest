@@ -25,6 +25,11 @@
             <groupId>com.maoyan.media</groupId>
             <artifactId>media-log</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>com.maoyan</groupId>
+            <artifactId>movie-user-behavior-export</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

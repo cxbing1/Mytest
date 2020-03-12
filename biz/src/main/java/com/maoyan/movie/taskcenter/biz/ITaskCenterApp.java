@@ -1,8 +1,6 @@
 package com.maoyan.movie.taskcenter.biz;
 
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
-import com.meituan.service.mobile.userexp.model.UserBehavior;
-import com.meituan.service.mobile.usermission.model.UserMissionBehavior;
 
 /**
  * 任务中心业务

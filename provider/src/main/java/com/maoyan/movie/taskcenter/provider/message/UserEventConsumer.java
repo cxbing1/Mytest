@@ -67,7 +67,7 @@ public class UserEventConsumer {
                         userEventAdapter.process((String) mafkaMessage.getBody());
                     } catch (Exception e) {
                         logger.error("recvMessage parsing failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
-                        return ConsumeStatus.CONSUME_SUCCESS;
+                        throw e;
                     }
                     return ConsumeStatus.CONSUME_SUCCESS;
                 }

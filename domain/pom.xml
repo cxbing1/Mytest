@@ -392,11 +392,6 @@
 
         <dependency>
             <groupId>com.meituan.service.mobile</groupId>
-            <artifactId>maoyan-user-exp</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>com.meituan.service.mobile</groupId>
             <artifactId>movie-sns-thrift</artifactId>
         </dependency>
 
