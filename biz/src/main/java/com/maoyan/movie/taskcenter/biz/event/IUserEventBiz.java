@@ -9,9 +9,9 @@ import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 public interface IUserEventBiz {
 
     /**
-     * 将用户事件转换为事件
+     * 将用户事件转换为相匹配事件
      * @param userEvent
      * @return
      */
-    Event getMatchedEventByUserEvent(UserEvent userEvent);
+    Event getMatchedEventByType(UserEvent userEvent);
 }

@@ -15,7 +15,8 @@ public class UserEventBizImpl implements IUserEventBiz {
     private IEventBiz eventBiz;
 
     @Override
-    public Event getMatchedEventByUserEvent(UserEvent userEvent) {
+    public Event getMatchedEventByType(UserEvent userEvent) {
+        // 现在简单的直接用eventId查找，如果以后有类型之外的动态匹配逻辑，适合放在这里
         return eventBiz.getById(userEvent.getEventId());
     }
 }

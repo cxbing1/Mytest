@@ -11,8 +11,6 @@ public class UserEvent {
     private long userId; // 用户ID
     private int channelId; // 用户渠道号
     private String bizId; // 业务记录ID
-//    private String uniqueKey; // 业务记录的幂等键，可以与bizId不同
-//    private String objectId; // 用户事件对应的目标对象ID
     private long valueCount; // 事件包含的数量，不填则默认1
     private long timestamp; // 事件发生的时间戳
     private boolean isRollbackMsg; // 是否为回滚事件
@@ -27,8 +25,6 @@ public class UserEvent {
         this.userId = userId;
         this.channelId = channelId;
         this.bizId = bizId;
-//        this.uniqueKey = uniqueKey;
-//        this.objectId = objectId;
         this.valueCount = valueCount;
         this.timestamp = timestamp;
         this.isRollbackMsg = isRollbackMsg;

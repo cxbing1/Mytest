@@ -1,8 +1,12 @@
 package com.maoyan.movie.taskcenter.biz.event.impl;
 
+import com.dianping.zebra.util.StringUtils;
+import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.event.IEventBiz;
 import com.maoyan.movie.taskcenter.domain.event.Event;
+import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
 import com.maoyan.movie.taskcenter.service.event.IEventRepository;
+import deps.redis.clients.util.CollectionUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -14,6 +18,53 @@ public class EventBizImpl implements IEventBiz {
     private IEventRepository eventRepository;
 
     @Override
+    public void addEvent(Event event, String mis) {
+        eventRepository.add(event);
+    }
+
+    @Override
+    public void updateEvent(Event event, String mis) {
+        eventRepository.update(event);
+    }
+
+    @Override
+    public void removeEvent(int eventId, String mis) {
+        Event event = eventRepository.getById(eventId);
+        Preconditions.checkArgument(event != null, "事件不存在，ID=" + eventId);
+        Preconditions.checkArgument(event.getStatus() == EventStatusEnum.NOT_ONLINE, "不能删除事件，仅未上线过的事件才允许删除");
+
+        // TODO 需要允许系统管理员经过验证后，确定已下线的事件可以被删除
+
+        validAdminMis(event, mis);
+
+        eventRepository.remove(event);
+    }
+
+    @Override
+    public void onlineEvent(int eventId, String mis) {
+        Event event = eventRepository.getById(eventId);
+        Preconditions.checkArgument(event != null, "事件不存在，ID=" + eventId);
+        Preconditions.checkArgument(event.getStatus() != EventStatusEnum.ONLINE, "事件已经上线，不需要再次上线");
+
+        validAdminMis(event, mis);
+
+        event.setStatus(EventStatusEnum.ONLINE);
+        eventRepository.update(event);
+    }
+
+    @Override
+    public void offlineEvent(int eventId, String mis) {
+        Event event = eventRepository.getById(eventId);
+        Preconditions.checkArgument(event != null, "事件不存在，ID=" + eventId);
+        Preconditions.checkArgument(event.getStatus() == EventStatusEnum.ONLINE, "事件未上线，不需要下线");
+
+        validAdminMis(event, mis);
+
+        event.setStatus(EventStatusEnum.OFFLINE);
+        eventRepository.update(event);
+    }
+
+    @Override
     public Event getById(int eventId) {
         return eventRepository.getById(eventId);
     }
@@ -21,5 +72,11 @@ public class EventBizImpl implements IEventBiz {
     @Override
     public Event getByBehaviorEvent(int behaviorEventId, int behaviorSubEventId) {
         return eventRepository.getByBehaviorEvent(behaviorEventId, behaviorSubEventId);
+    }
+
+    private void validAdminMis(Event event, String mis) {
+        Preconditions.checkArgument(StringUtils.isNotBlank(mis), "管理员mis不能为空");
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getAdminMisList()), "事件管理员为空，不可编辑");
+        Preconditions.checkArgument(event.getAdminMisList().contains(mis), "无权限修改事件");
     }
 }

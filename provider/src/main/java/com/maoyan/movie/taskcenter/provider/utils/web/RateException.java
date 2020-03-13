@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.domain.support.web;
+package com.maoyan.movie.taskcenter.provider.utils.web;
 
 /**
  * @Author wuwenliang

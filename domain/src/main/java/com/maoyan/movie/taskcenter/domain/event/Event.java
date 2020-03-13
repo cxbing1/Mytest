@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.domain.event;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamConfig;
 
 import java.io.Serializable;
@@ -34,7 +35,7 @@ public class Event implements Serializable {
 
     private List<EventParamConfig> customParamList; // 自定义参数
 
-    private String dataSample; // 数据样例
+    private String dataSample; // 对应用户事件的数据样例
 
     private String createrMis; // 创建人mis
     private String updaterMis; // 更新人mis
@@ -138,6 +139,7 @@ public class Event implements Serializable {
         this.customParamList = customParamList;
     }
 
+    @JSONField(serialize = false)
     public final Map<String, EventParamConfig> getCustomParamAsMap() {
         return customParamList.stream().collect(Collectors.toMap(EventParamConfig::getKey, Function.identity()));
     }

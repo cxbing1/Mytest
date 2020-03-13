@@ -107,6 +107,7 @@ public class EventRepositoryImpl implements IEventRepository {
                 Preconditions.checkArgument(StringUtils.isNotBlank(paramConfig.getKey()), "custom param key cannot be blank");
                 Preconditions.checkArgument(paramConfig.getType() != null && paramConfig.getType() != EventParamTypeEnum.NOT_SUPPORTE,
                         "custom param type cannot be null or not supported");
+                Preconditions.checkArgument(StringUtils.isNotBlank(paramConfig.getDesc()), "custom param desc cannot be blank");
                 if (CollectionUtils.isNotEmpty(paramConfig.getValidValueList())) {
                     for (EventParamValuePair paramValuePair : paramConfig.getValidValueList()) {
                         Preconditions.checkArgument(paramValuePair != null, "event param valid value list cannot contain null");

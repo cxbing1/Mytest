@@ -60,6 +60,7 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
         Preconditions.checkArgument(event != null, "event cannot be null");
         Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getCustomParamList()), "eventCustomParamList cannot be empty");
         EventParamConfig eventParamConfig = event.getCustomParamAsMap().get(key);
+        // TODO 要对变量被后期删除的情况做容错的处理
         Preconditions.checkArgument(eventParamConfig != null, "key of EventCustomParamMatchRuleEvent does not exist in eventParamConfig");
 
         // 检测value的类型是否匹配、是否在Event的合法值范围内
@@ -138,38 +139,44 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
         if (userEvent.getEventId() != event.getId()) {
             return false;
         }
+        String userEventValue = userEvent.getExtInfo().get(this.key);
         Map<String, EventParamConfig> customParamMap = event.getCustomParamAsMap();
         if (customParamMap == null || !customParamMap.containsKey(this.key)) {
-            return false;
-        }
-        EventParamConfig paramConfig = customParamMap.get(this.key);
-        String userEventValue = userEvent.getExtInfo().get(this.key);
-        switch (paramConfig.getType()) {
-            case STRING:
-                if (!Objects.equals(userEventValue, this.value)) {
-                    return false;
-                }
-                break;
-            case LONG:
-                Long userLongValue = Long.getLong(userEventValue);
-                Long configLongValue = Long.getLong(this.value);
-                if (!Objects.equals(userLongValue, configLongValue)) {
-                    return false;
-                }
-                break;
-            case DOUBLE:
-                try {
-                    double userDoubleValue = Double.parseDouble(userEventValue);
-                    double configDoubleValue = Double.parseDouble(this.value);
-                    if (!Objects.equals(userDoubleValue, configDoubleValue)) {
+            // 在事件中找不到对应的预配置的参数，说明在配置任务条件后，事件的配置被修改并删除了这个参数；这种操作不应该出现，破坏了事件的
+            // 向后兼容性，但为了防止这种误操作带来的破坏性，保障运行中的任务能够正确，应该做兼容，这种情况直接使用条件中配置的value和
+            // 用户事件中的value做相等匹配
+            if (!Objects.equals(userEventValue, this.value)) {
+                return false;
+            }
+        } else {
+            EventParamConfig paramConfig = customParamMap.get(this.key);
+            switch (paramConfig.getType()) {
+                case STRING:
+                    if (!Objects.equals(userEventValue, this.value)) {
                         return false;
                     }
-                } catch (NumberFormatException e) {
+                    break;
+                case LONG:
+                    Long userLongValue = Long.getLong(userEventValue);
+                    Long configLongValue = Long.getLong(this.value);
+                    if (!Objects.equals(userLongValue, configLongValue)) {
+                        return false;
+                    }
+                    break;
+                case DOUBLE:
+                    try {
+                        double userDoubleValue = Double.parseDouble(userEventValue);
+                        double configDoubleValue = Double.parseDouble(this.value);
+                        if (!Objects.equals(userDoubleValue, configDoubleValue)) {
+                            return false;
+                        }
+                    } catch (NumberFormatException e) {
+                        return false;
+                    }
+                    break;
+                default:
                     return false;
-                }
-                break;
-            default:
-                return false;
+            }
         }
         return true;
     }

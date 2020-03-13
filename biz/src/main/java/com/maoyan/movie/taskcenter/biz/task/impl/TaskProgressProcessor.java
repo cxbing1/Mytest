@@ -306,7 +306,7 @@ class TaskProgressProcessor {
     private boolean isEventConditionRuleMatch(TaskCondition condition, UserEvent userEvent) {
         if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
             for (EventConditionMatchRule matchRule : condition.getEventConditionMatchRules()) {
-                Event event = userEventBiz.getMatchedEventByUserEvent(userEvent);
+                Event event = userEventBiz.getMatchedEventByType(userEvent);
                 if (event == null) {
                     // 未知的事件，不应该出现
                     LOGGER.error("isTargetCondition found unknown event, should not happened, condition: {}, userEvent: {}", condition, userEvent);

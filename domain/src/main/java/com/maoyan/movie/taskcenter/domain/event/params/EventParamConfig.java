@@ -12,6 +12,7 @@ public class EventParamConfig implements Serializable {
 
     private String key; // 参数名称
     private EventParamTypeEnum type; // 参数值类型，0: 字符串，1：long, 2: double
+    private String desc; // 说明
     private List<EventParamValuePair> validValueList; // 可用值
 
     public String getKey() {
@@ -30,6 +31,14 @@ public class EventParamConfig implements Serializable {
         this.type = type;
     }
 
+    public String getDesc() {
+        return desc;
+    }
+
+    public void setDesc(String desc) {
+        this.desc = desc;
+    }
+
     public List<EventParamValuePair> getValidValueList() {
         return validValueList;
     }
@@ -43,6 +52,7 @@ public class EventParamConfig implements Serializable {
         return "EventParamConfig{" +
                 "key='" + key + '\'' +
                 ", type=" + type +
+                ", desc='" + desc + '\'' +
                 ", validValueList=" + validValueList +
                 '}';
     }
