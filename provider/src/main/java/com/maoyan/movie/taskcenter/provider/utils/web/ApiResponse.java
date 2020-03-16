@@ -1,5 +1,11 @@
 package com.maoyan.movie.taskcenter.provider.utils.web;
 
+import com.google.common.base.Preconditions;
+import com.google.common.collect.ImmutableMap;
+
+import java.util.HashMap;
+import java.util.Map;
+
 public class ApiResponse {
 
     private boolean success;
@@ -18,9 +24,22 @@ public class ApiResponse {
         return response;
     }
 
-    public static  ApiResponse buildSuccess(Object data) {
+    public static ApiResponse buildSuccess(Object data) {
         ApiResponse response = new ApiResponse();
         response.setData(data);
+        response.setSuccess(true);
+        return response;
+    }
+
+    public static ApiResponse buildSuccessData(Object... objects) {
+        Preconditions.checkArgument(objects.length % 2 == 0);
+        ImmutableMap.Builder<String, Object> builder = ImmutableMap.builder();
+        for (int i = 0; i < objects.length - 1; i = i + 2) {
+            builder.put((String) objects[i], objects[i + 1]);
+        }
+
+        ApiResponse response = new ApiResponse();
+        response.setData(builder.build());
         response.setSuccess(true);
         return response;
     }

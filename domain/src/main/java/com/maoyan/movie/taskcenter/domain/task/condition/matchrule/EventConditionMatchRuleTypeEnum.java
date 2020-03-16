@@ -25,6 +25,10 @@ public enum EventConditionMatchRuleTypeEnum {
         return desc;
     }
 
+    public Class<? extends EventConditionMatchRule> getRuleClass() {
+        return ruleClass;
+    }
+
     EventConditionMatchRuleTypeEnum(int code, String name, String desc, Class<? extends EventConditionMatchRule> ruleClass) {
         this.code = code;
         this.name = name;
@@ -32,7 +36,7 @@ public enum EventConditionMatchRuleTypeEnum {
         this.ruleClass = ruleClass;
     }
 
-    public EventConditionMatchRuleTypeEnum getByCode(int code) {
+    public static EventConditionMatchRuleTypeEnum getByCode(int code) {
         for (EventConditionMatchRuleTypeEnum e : values()) {
             if (e.getCode() == code) {
                 return e;

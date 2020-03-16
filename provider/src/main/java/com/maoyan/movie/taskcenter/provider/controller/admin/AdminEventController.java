@@ -11,16 +11,19 @@ import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamConfig;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamTypeEnum;
+import com.maoyan.movie.taskcenter.domain.event.support.SearchEventRequest;
+import com.maoyan.movie.taskcenter.provider.controller.vo.event.BriefEventVO;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
-import com.maoyan.movie.taskcenter.provider.controller.vo.EventVO;
+import com.maoyan.movie.taskcenter.provider.controller.vo.event.EventVO;
 import com.maoyan.review.core.thrift.enums.UgcTypeEnum;
+import deps.redis.clients.util.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/admin/taskcenter/event")
@@ -85,13 +88,56 @@ public class AdminEventController {
                                     @RequestParam(value = "createrMis", required = false, defaultValue = "") String createrMis,
                                     @RequestParam(value = "updaterMis", required = false, defaultValue = "") String updaterMis) throws IOException {
 
-        return ApiResponse.buildSuccess();
+        SearchEventRequest request = new SearchEventRequest();
+        if (eventId > 0) {
+            request.setEventId(eventId);
+        }
+        if (StringUtils.isNotBlank(name)) {
+            request.setName(name);
+        }
+        if (behaviorEventId > 0) {
+            request.setBehaviorEventId(behaviorEventId);
+        }
+        if (behaviorSubEventId > 0) {
+            request.setBehaviorSubEventId(behaviorSubEventId);
+        }
+        if (isSystemEvent == 0 || isSystemEvent == 1) {
+            request.setIsSystemEvent(isSystemEvent);
+        }
+        if (StringUtils.isNotBlank(adminMis)) {
+            request.setAdminMis(adminMis);
+        }
+        if (StringUtils.isNotBlank(serviceAppkey)) {
+            request.setServiceAppkey(serviceAppkey);
+        }
+        if (StringUtils.isNotBlank(createrMis)) {
+            request.setCreaterMis(createrMis);
+        }
+        if (StringUtils.isNotBlank(updaterMis)) {
+            request.setUpdaterMis(updaterMis);
+        }
+        List<EventVO> list = null;
+        List<Event> eventList = eventBiz.searchEvents(request);
+        if (CollectionUtils.isEmpty(eventList)) {
+            list = Collections.emptyList();
+        } else {
+            list = eventList.stream().map(EventVO::new).collect(Collectors.toList());
+        }
+
+        return ApiResponse.buildSuccessData("list", list);
     }
 
     @RequestMapping(value = "/list/brief.json", method = RequestMethod.GET)
     public ApiResponse getBriefOnlineEventList() throws IOException {
+        List<BriefEventVO> list = null;
+        List<Event> eventList = eventBiz.getAllOnlineEvents();
+        if (CollectionUtils.isEmpty(eventList)) {
+            list = Collections.emptyList();
+        } else {
+            list = eventList.stream().map(BriefEventVO::new).collect(Collectors.toList());
+        }
 
-        return ApiResponse.buildSuccess();
+        return ApiResponse.buildSuccessData("list", list);
     }
 
     public static void main(String[] a) {

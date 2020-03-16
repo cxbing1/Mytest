@@ -2,6 +2,9 @@ package com.maoyan.movie.taskcenter.service.event;
 
 
 import com.maoyan.movie.taskcenter.domain.event.Event;
+import com.maoyan.movie.taskcenter.domain.event.support.SearchEventRequest;
+
+import java.util.List;
 
 /**
  * 事件仓库，包含已注册的各项事件
@@ -42,4 +45,17 @@ public interface IEventRepository {
      * @return
      */
     Event getByBehaviorEvent(int behaviorEventId, int behaviorSubEventId);
+
+    /**
+     * 获取所有已上线的事件
+     * @return
+     */
+    List<Event> getAllOnlineEvents();
+
+    /**
+     * 按条件搜索事件
+     * @param searchEventRequest 包含搜索条件的各项条件，条件内按与逻辑搜索
+     * @return
+     */
+    List<Event> searchEvents(SearchEventRequest searchEventRequest);
 }

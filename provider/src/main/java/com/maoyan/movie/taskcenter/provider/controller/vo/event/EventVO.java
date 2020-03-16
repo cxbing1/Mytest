@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.provider.controller.vo;
+package com.maoyan.movie.taskcenter.provider.controller.vo.event;
 
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.domain.event.Event;

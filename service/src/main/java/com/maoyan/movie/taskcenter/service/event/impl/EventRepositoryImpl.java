@@ -9,6 +9,7 @@ import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamTypeEnum;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamValuePair;
 import com.maoyan.movie.taskcenter.domain.event.po.EventPO;
+import com.maoyan.movie.taskcenter.domain.event.support.SearchEventRequest;
 import com.maoyan.movie.taskcenter.service.event.IEventRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -76,6 +77,24 @@ public class EventRepositoryImpl implements IEventRepository {
             return null;
         }
         return eventRepository.getById(eventId);
+    }
+
+    @Override
+    public List<Event> getAllOnlineEvents() {
+        List<Integer> allOnlineEventIdList = eventDAO.getAllOnlineEventIdList();
+        if (CollectionUtils.isEmpty(allOnlineEventIdList)) {
+            return null;
+        }
+        return allOnlineEventIdList.stream().map(eventRepository::getById).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Event> searchEvents(SearchEventRequest searchEventRequest) {
+        List<Integer> allOnlineEventIdList = eventDAO.searchEventIdList(searchEventRequest);
+        if (CollectionUtils.isEmpty(allOnlineEventIdList)) {
+            return null;
+        }
+        return allOnlineEventIdList.stream().map(eventRepository::getById).collect(Collectors.toList());
     }
 
     private void validate(Event event) {

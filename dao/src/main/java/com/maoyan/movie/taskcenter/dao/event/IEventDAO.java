@@ -1,7 +1,11 @@
 package com.maoyan.movie.taskcenter.dao.event;
 
 import com.maoyan.movie.taskcenter.domain.event.po.EventPO;
+import com.maoyan.movie.taskcenter.domain.event.provider.EventSQLProvider;
+import com.maoyan.movie.taskcenter.domain.event.support.SearchEventRequest;
 import org.apache.ibatis.annotations.*;
+
+import java.util.List;
 
 public interface IEventDAO {
 
@@ -67,4 +71,10 @@ public interface IEventDAO {
 
     @Select("SELECT id FROM event WHERE behavior_event_id = #{behaviorEventId} AND behavior_sub_event_id = #{behaviorSubEventId} AND deleted = 0 LIMIT 1")
     Integer getByBehaviorEvent(@Param("behaviorEventId") int behaviorEventId, @Param("behaviorSubEventId") int behaviorSubEventId);
+
+    @Select("SELECT id FROM event WHERE deleted = 0")
+    List<Integer> getAllOnlineEventIdList();
+
+    @SelectProvider(type = EventSQLProvider.class, method = "searchEventIdList")
+    List<Integer> searchEventIdList(SearchEventRequest searchEventRequest);
 }

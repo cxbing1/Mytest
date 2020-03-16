@@ -5,8 +5,8 @@ package com.maoyan.movie.taskcenter.domain.task.notice;
  */
 public enum TaskNoticeTypeEnum {
 
-    DEFAULT_MQ(0, "默认消息队列"),
-    OCTO_THRIFT(1, "OCTO Thrift");
+    DEFAULT_MQ(0, "默认消息队列", DefaultMQNotice.class),
+    OCTO_THRIFT(1, "OCTO Thrift", OctoThriftNotice.class);
 
 
     // TODO 后期逐一实现
@@ -18,6 +18,7 @@ public enum TaskNoticeTypeEnum {
 
     private int code;
     private String name;
+    private Class<? extends TaskNotice> noticeClass;
 
     public int getCode() {
         return code;
@@ -27,9 +28,14 @@ public enum TaskNoticeTypeEnum {
         return name;
     }
 
-    TaskNoticeTypeEnum(int code, String name) {
+    public Class<? extends TaskNotice> getNoticeClass() {
+        return noticeClass;
+    }
+
+    TaskNoticeTypeEnum(int code, String name, Class<? extends TaskNotice> noticeClass) {
         this.code = code;
         this.name = name;
+        this.noticeClass = noticeClass;
     }
 
     public static TaskNoticeTypeEnum getByCode(int code) {
