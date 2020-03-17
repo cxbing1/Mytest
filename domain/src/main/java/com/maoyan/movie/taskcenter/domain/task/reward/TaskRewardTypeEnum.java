@@ -1,5 +1,8 @@
 package com.maoyan.movie.taskcenter.domain.task.reward;
 
+/**
+ * 任务奖励的类型
+ */
 public enum TaskRewardTypeEnum {
 
     UNKNOWN(0, "未知奖励", null),

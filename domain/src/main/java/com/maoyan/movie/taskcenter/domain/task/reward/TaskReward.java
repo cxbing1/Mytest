@@ -2,6 +2,9 @@ package com.maoyan.movie.taskcenter.domain.task.reward;
 
 import java.io.Serializable;
 
+/**
+ * 任务奖励
+ */
 public class TaskReward implements Serializable {
 
     private static final long serialVersionUID = -2061469607938862672L;

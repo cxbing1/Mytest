@@ -4,6 +4,9 @@ import com.google.common.base.Preconditions;
 
 import java.io.Serializable;
 
+/**
+ * 子任务类型的条件内容
+ */
 public class TaskConditionSubTaskDetail implements TaskConditionDetail, Serializable {
 
     private static final long serialVersionUID = -2803153509518070547L;

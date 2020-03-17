@@ -44,13 +44,13 @@ public class Task implements Serializable {
 
     private int repeatableTotalCount; // 可重复完成的总次数，0：不限制，正数：限制所有周期的次数总和上限
 
-    private TaskConditionComposer conditionComposer;
+    private TaskConditionComposer conditionComposer; // 条件的组合器
 
-    private List<TaskReward> rewardList;
+    private List<TaskReward> rewardList; // 奖励配置列表
 
-    private List<TaskNotice> taskNoticeList;
+    private List<TaskNotice> taskNoticeList; // 通知配置列表
 
-    private List<String> adminMisList;
+    private List<String> adminMisList; // 管理员mis列表
 
     private String creatorMis; // 创建人mis号
 

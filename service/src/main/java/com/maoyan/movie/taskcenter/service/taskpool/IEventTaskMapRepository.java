@@ -14,7 +14,9 @@ public interface IEventTaskMapRepository {
 
     void remove(int eventId, int taskId);
 
-    EventTaskMapPO get(int eventId, int taskId);
+    boolean isExist(int eventId, int taskId);
 
-    List<EventTaskMapPO> getByEvent(int eventId);
+    List<Integer> getTasksByEvent(int eventId);
+
+    List<Integer> getEventsByTask(int taskId);
 }

@@ -20,4 +20,10 @@ public interface ITaskPoolBiz {
      * @return
      */
     List<Task> getRunningParentTaskList(Task task);
+
+    /**
+     * 更新任务与事件、子任务之间的关联关系
+     * @param task
+     */
+    void updateTaskRelations(Task task);
 }

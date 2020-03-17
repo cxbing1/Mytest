@@ -1,7 +1,6 @@
 package com.maoyan.movie.taskcenter.service.taskpool.impl;
 
 import com.maoyan.movie.taskcenter.dao.taskpool.IEventTaskMapDAO;
-import com.maoyan.movie.taskcenter.domain.taskpool.po.EventTaskMapPO;
 import com.maoyan.movie.taskcenter.service.taskpool.IEventTaskMapRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -17,29 +16,44 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
     @Resource
     private IEventTaskMapDAO eventTaskMapDAO;
 
-    @CacheEvict(value = "taskcenter", key = "'taskpool:eventtaskmap:list'+#eventId")
+    @Override
+    @Caching(evict = {
+            @CacheEvict(value = "taskcenter", key = "'taskpool:eventtaskmap:list:event:'+#eventId"),
+            @CacheEvict(value = "taskcenter", key = "'taskpool:eventtaskmap:list:task:'+#taskId")
+    })
     public void add(int eventId, int taskId) {
         eventTaskMapDAO.add(eventId, taskId);
     }
 
+    @Override
     @Caching(evict = {
             @CacheEvict(value = "taskcenter", key = "'taskpool:eventtaskmap:record:'+#eventId+':'+#taskId"),
-            @CacheEvict(value = "taskcenter", key = "'taskpool:eventtaskmap:list'+#eventId")
+            @CacheEvict(value = "taskcenter", key = "'taskpool:eventtaskmap:list:event:'+#eventId"),
+            @CacheEvict(value = "taskcenter", key = "'taskpool:eventtaskmap:list:task:'+#taskId")
     })
     public void remove(int eventId, int taskId) {
-        EventTaskMapPO eventTaskMapPO = eventTaskMapDAO.get(eventId, taskId);
-        if (eventTaskMapPO != null) {
-            eventTaskMapDAO.delete(eventTaskMapPO);
+        Integer id = eventTaskMapDAO.getId(eventId, taskId);
+        if (id != null && id > 0) {
+            eventTaskMapDAO.delete(id);
         }
     }
 
+    @Override
     @Cacheable(value = "taskcenter", key = "'taskpool:eventtaskmap:record:'+#eventId+':'+#taskId")
-    public EventTaskMapPO get(int eventId, int taskId) {
-        return eventTaskMapDAO.get(eventId, taskId);
+    public boolean isExist(int eventId, int taskId) {
+        Integer id = eventTaskMapDAO.getId(eventId, taskId);
+        return id != null && id > 0;
     }
 
-    @Cacheable(value = "taskcenter", key = "'taskpool:eventtaskmap:list'+#eventId")
-    public List<EventTaskMapPO> getByEvent(int eventId) {
-        return eventTaskMapDAO.getByEventID(eventId);
+    @Override
+    @Cacheable(value = "taskcenter", key = "'taskpool:eventtaskmap:list:event:'+#eventId")
+    public List<Integer> getTasksByEvent(int eventId) {
+        return eventTaskMapDAO.getTaskIdListByEventId(eventId);
+    }
+
+    @Override
+    @Cacheable(value = "taskcenter", key = "'taskpool:eventtaskmap:list:task:'+#taskId")
+    public List<Integer> getEventsByTask(int taskId) {
+        return eventTaskMapDAO.getEventIdListByTaskId(taskId);
     }
 }

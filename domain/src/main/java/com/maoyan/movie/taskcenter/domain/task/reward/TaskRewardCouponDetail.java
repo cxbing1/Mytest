@@ -4,6 +4,9 @@ import com.google.common.base.Preconditions;
 
 import java.io.Serializable;
 
+/**
+ * 任务奖励-优惠券
+ */
 public class TaskRewardCouponDetail implements TaskRewardDetail, Serializable {
 
     private static final long serialVersionUID = 1728364686364212790L;

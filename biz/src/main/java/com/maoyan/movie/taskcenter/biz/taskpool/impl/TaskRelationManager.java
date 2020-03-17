@@ -38,4 +38,8 @@ class TaskRelationManager {
                 .filter(taskBiz::isTaskRunning)
                 .collect(Collectors.toList());
     }
+
+    void updateRelatedTasks(Task task) {
+
+    }
 }

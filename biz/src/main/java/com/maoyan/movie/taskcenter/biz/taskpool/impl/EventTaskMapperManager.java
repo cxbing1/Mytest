@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 /**
  * 事件-任务映射管理器
  *
- * 用户事件与任务的映射关系，是一个独立的逻辑，将其独立出来，可使该逻辑的性能更好，更精准，且与其他模块的耦合更小
+ * 用户事件与任务的映射关系，是一个独立的逻辑，将其独立出来，可使该逻辑在需要扩展时，性能更好，更精准，且与其他模块的耦合更小
  */
 @Service
 class EventTaskMapperManager {
@@ -36,17 +36,21 @@ class EventTaskMapperManager {
     List<Task> getRelatedTasksByUserEvent(UserEvent userEvent) {
         // 读取与用户事件类型匹配的任务，从一个事件映射器中检查
         Event matchedEvent = userEventBiz.getMatchedEventByType(userEvent);
-        List<EventTaskMapPO> eventTaskMapList = eventTaskMapRepository.getByEvent(matchedEvent.getId());
-        if (eventTaskMapList == null) {
+        List<Integer> taskIdList = eventTaskMapRepository.getTasksByEvent(matchedEvent.getId());
+        if (taskIdList == null) {
             return null;
         }
         // 读取当前进行中的任务，检查进行中状态，防止上游任务下线流程的不及时同步问题
-        return eventTaskMapList.stream()
-                .map(EventTaskMapPO::getTaskId)
+        return taskIdList.stream()
                 .distinct()
+                .filter(id -> id != null && id > 0)
                 .map(taskId -> taskBiz.getRunningTask(taskId))
                 .filter(task -> taskBiz.checkTaskCustomRules(task, userEvent))
                 .collect(Collectors.toList());
     }
 
+    void updateRelatedEvents(Task task) {
+        List<Integer> eventIdList = eventTaskMapRepository.getEventsByTask(task.getId());
+        // TODO
+    }
 }
