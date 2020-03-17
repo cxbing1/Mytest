@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.domain.event.provider;
+package com.maoyan.movie.taskcenter.dao.event.provider;
 
 import com.maoyan.movie.taskcenter.domain.event.support.SearchEventRequest;
 import org.apache.commons.lang3.StringUtils;
@@ -14,7 +14,7 @@ public class EventSQLProvider {
         sql.WHERE("deleted = 0");
 
         if (searchEventRequest.getEventId() != null && searchEventRequest.getEventId() > 0) {
-            sql.WHERE("eventId = #{eventId}");
+            sql.WHERE("id = #{eventId}");
         }
         if (StringUtils.isNotBlank(searchEventRequest.getName())) {
             SQL nameLike = new SQL();
@@ -25,28 +25,28 @@ public class EventSQLProvider {
         }
         if (searchEventRequest.getBehaviorEventId() != null && searchEventRequest.getBehaviorEventId() > 0) {
             // 0值不能用，虽然behavior有，但是我们知道这个是废弃的，忽略掉
-            sql.WHERE("behaviorEventId = #{behaviorEventId}");
+            sql.WHERE("behavior_event_id = #{behaviorEventId}");
         }
         if (searchEventRequest.getBehaviorSubEventId() != null && searchEventRequest.getBehaviorSubEventId() > 0) {
             // 0值不能用，虽然behavior有，但是我们知道这个是废弃的，忽略掉
-            sql.WHERE("behaviorSubEventId = #{behaviorSubEventId}");
+            sql.WHERE("behavior_sub_event_id = #{behaviorSubEventId}");
         }
         if (searchEventRequest.getIsSystemEvent() != null && searchEventRequest.getIsSystemEvent() >= 0 && searchEventRequest.getIsSystemEvent() <= 1) {
             // boolean value
-            sql.WHERE("isSystemEvent = #{isSystemEvent}");
+            sql.WHERE("is_system_event = #{isSystemEvent}");
         }
 
         if (StringUtils.isNotBlank(searchEventRequest.getAdminMis())) {
-            sql.WHERE("adminMis LIKE '%" + searchEventRequest.getAdminMis() + "%'");
+            sql.WHERE("admin_mis_list LIKE '%" + searchEventRequest.getAdminMis() + "%'");
         }
         if (StringUtils.isNotBlank(searchEventRequest.getServiceAppkey())) {
-            sql.WHERE("serviceAppkey LIKE '%" + searchEventRequest.getServiceAppkey() + "%'");
+            sql.WHERE("service_appkey_list LIKE '%" + searchEventRequest.getServiceAppkey() + "%'");
         }
-        if (StringUtils.isNotBlank(searchEventRequest.getCreaterMis())) {
-            sql.WHERE("createrMis LIKE '%" + searchEventRequest.getCreaterMis() + "%'");
+        if (StringUtils.isNotBlank(searchEventRequest.getCreatorMis())) {
+            sql.WHERE("creator_mis LIKE '%" + searchEventRequest.getCreatorMis() + "%'");
         }
         if (StringUtils.isNotBlank(searchEventRequest.getUpdaterMis())) {
-            sql.WHERE("updaterMis LIKE '%" + searchEventRequest.getUpdaterMis() + "%'");
+            sql.WHERE("updater_mis LIKE '%" + searchEventRequest.getUpdaterMis() + "%'");
         }
         return sql.toString();
     }

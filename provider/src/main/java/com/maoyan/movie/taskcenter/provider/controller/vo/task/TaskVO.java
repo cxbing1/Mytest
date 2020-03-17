@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.provider.controller.vo.task;
 
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.util.Collections;
@@ -49,7 +50,7 @@ public class TaskVO {
 
     private List<TaskNoticeVO> taskNoticeList;
 
-    private String createrMis; // 创建人mis号
+    private String creatorMis; // 创建人mis号
 
     private String lastUpdaterMis; // 最后更新人mis号
 
@@ -209,12 +210,12 @@ public class TaskVO {
         this.taskNoticeList = taskNoticeList;
     }
 
-    public String getCreaterMis() {
-        return createrMis;
+    public String getCreatorMis() {
+        return creatorMis;
     }
 
-    public void setCreaterMis(String createrMis) {
-        this.createrMis = createrMis;
+    public void setCreatorMis(String creatorMis) {
+        this.creatorMis = creatorMis;
     }
 
     public String getLastUpdaterMis() {
@@ -247,7 +248,7 @@ public class TaskVO {
     public TaskVO(Task task) {
         this.id = task.getId();
         this.name = task.getName();
-        this.onlineStatus = task.getOnlineStatus();
+        this.onlineStatus = task.getOnlineStatus().getCode();
         this.startTime = task.getStartTime().getTime();
         this.endTime = task.getEndTime().getTime();
         this.autoDraw = task.isAutoDraw();
@@ -276,7 +277,7 @@ public class TaskVO {
             this.taskNoticeList = task.getTaskNoticeList().stream().map(TaskNoticeVO::new).collect(Collectors.toList());
         }
 
-        this.createrMis = task.getCreaterMis();
+        this.creatorMis = task.getCreatorMis();
         this.lastUpdaterMis = task.getLastUpdaterMis();
         this.created = task.getCreated();
         this.updated = task.getUpdated();
@@ -287,7 +288,7 @@ public class TaskVO {
 
         task.setId(this.id);
         task.setName(this.name);
-        task.setOnlineStatus(this.onlineStatus);
+        task.setOnlineStatus(TaskStatusEnum.getByCode(this.onlineStatus));
         task.setStartTime(new Date(this.startTime));
         task.setEndTime(new Date(this.endTime));
         task.setAutoDraw(this.autoDraw);
@@ -312,7 +313,7 @@ public class TaskVO {
             task.setTaskNoticeList(this.taskNoticeList.stream().map(TaskNoticeVO::toTaskNotice).collect(Collectors.toList()));
         }
 
-        task.setCreaterMis(this.createrMis);
+        task.setCreatorMis(this.creatorMis);
         task.setLastUpdaterMis(this.lastUpdaterMis);
         task.setCreated(this.created);
         task.setUpdated(this.updated);

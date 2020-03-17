@@ -1,8 +1,12 @@
 package com.maoyan.movie.taskcenter.dao.task;
 
 import com.maoyan.movie.taskcenter.dao.fieldhandler.TaskNoticeWrapperHandler;
+import com.maoyan.movie.taskcenter.dao.task.provider.TaskSQLProvider;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskPO;
+import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import org.apache.ibatis.annotations.*;
+
+import java.util.List;
 
 public interface ITaskDAO {
 
@@ -24,7 +28,8 @@ public interface ITaskDAO {
             "repeatable_count_in_period, ",
             "repeatable_total_count, ",
             "task_notice_list, ",
-            "creater_mis, ",
+            "admin_mis_list, ",
+            "creator_mis, ",
             "last_updater_mis, ",
             "deleted",
             ")",
@@ -46,7 +51,8 @@ public interface ITaskDAO {
             "#{repeatableCountInPeriod}, ",
             "#{repeatableTotalCount}, ",
             "#{taskNoticeList, typehandler=com.maoyan.movie.taskcenter.dao.taskcenter.fieldhandler.TaskNoticeWrapperHandler}, ",
-            "#{createrMis}, ",
+            "#{adminMisList}, ",
+            "#{creatorMis}, ",
             "#{lastUpdaterMis}, ",
             "0",
             ")"
@@ -72,12 +78,13 @@ public interface ITaskDAO {
             "repeatable_count_in_period = #{repeatableCountInPeriod}, ",
             "repeatable_total_count = #{repeatableTotalCount}, ",
             "task_notice_list = #{taskNoticeList, typehandler=com.maoyan.movie.taskcenter.dao.taskcenter.fieldhandler.TaskNoticeWrapperHandler}, ",
-            "creater_mis = #{createrMis}, ",
+            "admin_mis_list = #{adminMisList}, ",
+            "creator_mis = #{creatorMis}, ",
             "last_updater_mis = #{lastUpdaterMis} ",
             "WHERE id = #{id}"})
     void update(TaskPO taskPO);
 
-    @Update("UPDATE task SET deleted = 1 WHERE id = #{id}")
+    @Update("UPDATE task SET deleted = 1, last_updater_mis=#{lastUpdaterMis} WHERE id = #{id}")
     void delete(TaskPO taskPO);
 
     @Select("SELECT * FROM task WHERE id=#{id} AND deleted = 0")
@@ -85,4 +92,7 @@ public interface ITaskDAO {
             @Result(column = "task_notice_list", property = "taskNoticeList", typeHandler = TaskNoticeWrapperHandler.class)
     })
     TaskPO get(@Param("id") int id);
+
+    @SelectProvider(type = TaskSQLProvider.class, method = "searchEventIdList")
+    List<Integer> searchTaskList(SearchTaskRequest searchTaskRequest);
 }

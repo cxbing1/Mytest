@@ -31,7 +31,7 @@ public class EventVO {
 
     private String dataSample; // 对应用户事件的数据样例
 
-    private String createrMis; // 创建人mis
+    private String creatorMis; // 创建人mis
     private String updaterMis; // 更新人mis
 
     private long created; // 创建时间
@@ -141,12 +141,12 @@ public class EventVO {
         this.dataSample = dataSample;
     }
 
-    public String getCreaterMis() {
-        return createrMis;
+    public String getCreatorMis() {
+        return creatorMis;
     }
 
-    public void setCreaterMis(String createrMis) {
-        this.createrMis = createrMis;
+    public void setCreatorMis(String creatorMis) {
+        this.creatorMis = creatorMis;
     }
 
     public String getUpdaterMis() {
@@ -194,7 +194,7 @@ public class EventVO {
             this.customParamList = event.getCustomParamList().stream().map(EventParamConfigVO::new).collect(Collectors.toList());
         }
         this.dataSample = event.getDataSample();
-        this.createrMis = event.getCreaterMis();
+        this.creatorMis = event.getCreatorMis();
         this.updaterMis = event.getUpdaterMis();
         this.created = event.getCreated().getTime();
         this.updated = event.getUpdated().getTime();
@@ -218,7 +218,7 @@ public class EventVO {
             event.setCustomParamList(this.customParamList.stream().map(EventParamConfigVO::toEventParamConfig).collect(Collectors.toList()));
         }
         event.setDataSample(this.dataSample);
-        event.setCreaterMis(this.createrMis);
+        event.setCreatorMis(this.creatorMis);
         event.setUpdaterMis(this.updaterMis);
         event.setCreated(new Date(this.created));
         event.setUpdated(new Date(this.updated));

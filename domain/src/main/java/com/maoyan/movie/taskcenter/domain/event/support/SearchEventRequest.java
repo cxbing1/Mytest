@@ -9,7 +9,7 @@ public class SearchEventRequest {
     private Integer isSystemEvent;
     private String adminMis;
     private String serviceAppkey;
-    private String createrMis;
+    private String creatorMis;
     private String updaterMis;
 
     public Integer getEventId() {
@@ -68,12 +68,12 @@ public class SearchEventRequest {
         this.serviceAppkey = serviceAppkey;
     }
 
-    public String getCreaterMis() {
-        return createrMis;
+    public String getCreatorMis() {
+        return creatorMis;
     }
 
-    public void setCreaterMis(String createrMis) {
-        this.createrMis = createrMis;
+    public void setCreatorMis(String creatorMis) {
+        this.creatorMis = creatorMis;
     }
 
     public String getUpdaterMis() {
@@ -94,7 +94,7 @@ public class SearchEventRequest {
                 ", isSystemEvent=" + isSystemEvent +
                 ", adminMis='" + adminMis + '\'' +
                 ", serviceAppkey='" + serviceAppkey + '\'' +
-                ", createrMis='" + createrMis + '\'' +
+                ", creatorMis='" + creatorMis + '\'' +
                 ", updaterMis='" + updaterMis + '\'' +
                 '}';
     }

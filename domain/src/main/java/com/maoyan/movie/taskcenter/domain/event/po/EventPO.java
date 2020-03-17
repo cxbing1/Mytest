@@ -27,7 +27,7 @@ public class EventPO {
 
     private String dataSample; // 数据样例
 
-    private String createrMis; // 创建人mis
+    private String creatorMis; // 创建人mis
     private String updaterMis; // 更新人mis
 
     private Date created; // 创建时间
@@ -137,12 +137,12 @@ public class EventPO {
         this.dataSample = dataSample;
     }
 
-    public String getCreaterMis() {
-        return createrMis;
+    public String getCreatorMis() {
+        return creatorMis;
     }
 
-    public void setCreaterMis(String createrMis) {
-        this.createrMis = createrMis;
+    public void setCreatorMis(String creatorMis) {
+        this.creatorMis = creatorMis;
     }
 
     public String getUpdaterMis() {

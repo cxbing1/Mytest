@@ -44,7 +44,9 @@ public class TaskPO {
 
     private List<TaskNoticeWrapperPO> taskNoticeList; // 是否启用默认的MQ通知
 
-    private String createrMis;
+    private String adminMisList; // 管理员mis列表
+
+    private String creatorMis;
 
     private String lastUpdaterMis;
 
@@ -198,12 +200,20 @@ public class TaskPO {
         this.taskNoticeList = taskNoticeList;
     }
 
-    public String getCreaterMis() {
-        return createrMis;
+    public String getAdminMisList() {
+        return adminMisList;
     }
 
-    public void setCreaterMis(String createrMis) {
-        this.createrMis = createrMis;
+    public void setAdminMisList(String adminMisList) {
+        this.adminMisList = adminMisList;
+    }
+
+    public String getCreatorMis() {
+        return creatorMis;
+    }
+
+    public void setCreatorMis(String creatorMis) {
+        this.creatorMis = creatorMis;
     }
 
     public String getLastUpdaterMis() {
@@ -259,7 +269,8 @@ public class TaskPO {
                 ", repeatableCountInPeriod=" + repeatableCountInPeriod +
                 ", repeatableTotalCount=" + repeatableTotalCount +
                 ", taskNoticeList=" + taskNoticeList +
-                ", createrMis='" + createrMis + '\'' +
+                ", adminMisList='" + adminMisList + '\'' +
+                ", creatorMis='" + creatorMis + '\'' +
                 ", lastUpdaterMis='" + lastUpdaterMis + '\'' +
                 ", deleted=" + deleted +
                 ", created=" + created +

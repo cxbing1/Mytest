@@ -1,7 +1,7 @@
 package com.maoyan.movie.taskcenter.dao.event;
 
 import com.maoyan.movie.taskcenter.domain.event.po.EventPO;
-import com.maoyan.movie.taskcenter.domain.event.provider.EventSQLProvider;
+import com.maoyan.movie.taskcenter.dao.event.provider.EventSQLProvider;
 import com.maoyan.movie.taskcenter.domain.event.support.SearchEventRequest;
 import org.apache.ibatis.annotations.*;
 
@@ -22,7 +22,7 @@ public interface IEventDAO {
             "status, ",
             "custom_param_list, ",
             "data_sample, ",
-            "creater_mis, ",
+            "creator_mis, ",
             "updater_mis, ",
             ")",
             "VALUES(",
@@ -38,7 +38,7 @@ public interface IEventDAO {
             "#{status}, ",
             "#{customParamList}, ",
             "#{dataSample}, ",
-            "#{createrMis}, ",
+            "#{creatorMis}, ",
             "#{updaterMis}, ",
             ")"
     })
@@ -58,13 +58,13 @@ public interface IEventDAO {
             "status = #{status}, ",
             "custom_param_list = #{customParamList}, ",
             "data_sample = #{dataSample}, ",
-            "creater_mis = #{createrMis}, ",
+            "creator_mis = #{creatorMis}, ",
             "updater_mis = #{updater_mis} ",
             "WHERE id = #{id}"})
     void update(EventPO taskPO);
 
-    @Update("UPDATE event SET status = #{deletedStatus} WHERE id = #{id}")
-    void delete(@Param("id") int id, @Param("deletedStatus") int deletedStatus);
+    @Update("UPDATE event SET status = #{deletedStatus}, updater_mis = #{updater_mis} WHERE id = #{id}")
+    void delete(@Param("id") int id, @Param("deletedStatus") int deletedStatus, @Param("updateMis") String updateMis);
 
     @Select("SELECT * FROM event WHERE id=#{id} AND deleted = 0")
     EventPO getById(@Param("id") int id);

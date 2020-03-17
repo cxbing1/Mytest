@@ -66,7 +66,7 @@ public class AdminEventController {
                                          @RequestParam("eventId") int eventId,
                                          @RequestParam("status") int status) throws IOException {
         EventStatusEnum statusEnum = EventStatusEnum.getByCode(status);
-        Preconditions.checkArgument(statusEnum != null, "错误的状态");
+        Preconditions.checkArgument(statusEnum != null, "错误的事件状态");
         Preconditions.checkArgument(statusEnum != EventStatusEnum.NOT_ONLINE && statusEnum != EventStatusEnum.DELETED,
                 "不正确的状态值");
         if (statusEnum == EventStatusEnum.ONLINE) {
@@ -78,14 +78,15 @@ public class AdminEventController {
     }
 
     @RequestMapping(value = "/list.json", method = RequestMethod.GET)
-    public ApiResponse getEventList(@RequestParam(value = "eventId", required = false, defaultValue = "-1") int eventId,
+    public ApiResponse getEventList(@RequestParam("mis") String mis,
+                                    @RequestParam(value = "eventId", required = false, defaultValue = "-1") int eventId,
                                     @RequestParam(value = "name", required = false, defaultValue = "") String name,
                                     @RequestParam(value = "behaviorEventId", required = false, defaultValue = "-1") int behaviorEventId,
                                     @RequestParam(value = "behaviorSubEventId", required = false, defaultValue = "-1") int behaviorSubEventId,
                                     @RequestParam(value = "isSystemEvent", required = false, defaultValue = "-1") int isSystemEvent,
                                     @RequestParam(value = "adminMis", required = false, defaultValue = "") String adminMis,
                                     @RequestParam(value = "serviceAppkey", required = false, defaultValue = "") String serviceAppkey,
-                                    @RequestParam(value = "createrMis", required = false, defaultValue = "") String createrMis,
+                                    @RequestParam(value = "creatorMis", required = false, defaultValue = "") String creatorMis,
                                     @RequestParam(value = "updaterMis", required = false, defaultValue = "") String updaterMis) throws IOException {
 
         SearchEventRequest request = new SearchEventRequest();
@@ -110,8 +111,8 @@ public class AdminEventController {
         if (StringUtils.isNotBlank(serviceAppkey)) {
             request.setServiceAppkey(serviceAppkey);
         }
-        if (StringUtils.isNotBlank(createrMis)) {
-            request.setCreaterMis(createrMis);
+        if (StringUtils.isNotBlank(creatorMis)) {
+            request.setCreatorMis(creatorMis);
         }
         if (StringUtils.isNotBlank(updaterMis)) {
             request.setUpdaterMis(updaterMis);
@@ -204,7 +205,7 @@ public class AdminEventController {
         ue.setExtInfo(extInfo);
         e.setDataSample(JSON.toJSONString(ue));
 
-        e.setCreaterMis("yangying14");
+        e.setCreatorMis("yangying14");
         e.setUpdaterMis("yangying14");
 
         System.out.println(JSON.toJSONString(e,

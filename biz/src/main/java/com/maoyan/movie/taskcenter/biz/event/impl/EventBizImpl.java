@@ -21,11 +21,26 @@ public class EventBizImpl implements IEventBiz {
 
     @Override
     public void addEvent(Event event, String mis) {
+        event.setCreatorMis(mis);
+        event.setUpdaterMis(mis);
         eventRepository.add(event);
     }
 
     @Override
     public void updateEvent(Event event, String mis) {
+        Event oldEvent = eventRepository.getById(event.getId());
+        Preconditions.checkArgument(oldEvent != null, "事件不存在，ID=" + event.getId());
+        validAdminMis(oldEvent, mis);
+
+        // 上线时不能动态修改、需要细化修改判断的字段
+        if (oldEvent.getStatus() == EventStatusEnum.ONLINE) {
+            Preconditions.checkArgument(
+                    event.getBehaviorEventId() == oldEvent.getBehaviorEventId() &&
+                            event.getBehaviorSubEventId() == oldEvent.getBehaviorSubEventId(),
+                    "事件已上线，不能修改关联的用户事件服务的事件类型ID");
+        }
+
+        event.setUpdaterMis(mis);
         eventRepository.update(event);
     }
 
@@ -39,6 +54,7 @@ public class EventBizImpl implements IEventBiz {
 
         validAdminMis(event, mis);
 
+        event.setUpdaterMis(mis);
         eventRepository.remove(event);
     }
 
@@ -51,6 +67,7 @@ public class EventBizImpl implements IEventBiz {
         validAdminMis(event, mis);
 
         event.setStatus(EventStatusEnum.ONLINE);
+        event.setUpdaterMis(mis);
         eventRepository.update(event);
     }
 
@@ -63,6 +80,7 @@ public class EventBizImpl implements IEventBiz {
         validAdminMis(event, mis);
 
         event.setStatus(EventStatusEnum.OFFLINE);
+        event.setUpdaterMis(mis);
         eventRepository.update(event);
     }
 
@@ -87,8 +105,8 @@ public class EventBizImpl implements IEventBiz {
     }
 
     private void validAdminMis(Event event, String mis) {
-        Preconditions.checkArgument(StringUtils.isNotBlank(mis), "管理员mis不能为空");
-        Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getAdminMisList()), "事件管理员为空，不可编辑");
+        Preconditions.checkArgument(StringUtils.isNotBlank(mis), "编辑管理员mis不能为空");
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getAdminMisList()), "管理员为空，不可编辑");
         Preconditions.checkArgument(event.getAdminMisList().contains(mis), "无权限修改事件");
     }
 }

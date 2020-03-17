@@ -16,7 +16,7 @@ public class Task implements Serializable {
 
     private String name; // 任务名称
 
-    private int onlineStatus; // 上线状态，0：未上线，1：已上线
+    private TaskStatusEnum onlineStatus; // 上线状态
 
     private Date startTime; // 任务开始时间
 
@@ -50,7 +50,9 @@ public class Task implements Serializable {
 
     private List<TaskNotice> taskNoticeList;
 
-    private String createrMis; // 创建人mis号
+    private List<String> adminMisList;
+
+    private String creatorMis; // 创建人mis号
 
     private String lastUpdaterMis; // 最后更新人mis号
 
@@ -74,11 +76,11 @@ public class Task implements Serializable {
         this.name = name;
     }
 
-    public int getOnlineStatus() {
+    public TaskStatusEnum getOnlineStatus() {
         return onlineStatus;
     }
 
-    public void setOnlineStatus(int onlineStatus) {
+    public void setOnlineStatus(TaskStatusEnum onlineStatus) {
         this.onlineStatus = onlineStatus;
     }
 
@@ -210,12 +212,20 @@ public class Task implements Serializable {
         this.taskNoticeList = taskNoticeList;
     }
 
-    public String getCreaterMis() {
-        return createrMis;
+    public List<String> getAdminMisList() {
+        return adminMisList;
     }
 
-    public void setCreaterMis(String createrMis) {
-        this.createrMis = createrMis;
+    public void setAdminMisList(List<String> adminMisList) {
+        this.adminMisList = adminMisList;
+    }
+
+    public String getCreatorMis() {
+        return creatorMis;
+    }
+
+    public void setCreatorMis(String creatorMis) {
+        this.creatorMis = creatorMis;
     }
 
     public String getLastUpdaterMis() {
@@ -264,7 +274,8 @@ public class Task implements Serializable {
                 ", conditionComposer=" + conditionComposer +
                 ", rewardList=" + rewardList +
                 ", taskNoticeList=" + taskNoticeList +
-                ", createrMis='" + createrMis + '\'' +
+                ", adminMisList=" + adminMisList +
+                ", creatorMis='" + creatorMis + '\'' +
                 ", lastUpdaterMis='" + lastUpdaterMis + '\'' +
                 ", created=" + created +
                 ", updated=" + updated +

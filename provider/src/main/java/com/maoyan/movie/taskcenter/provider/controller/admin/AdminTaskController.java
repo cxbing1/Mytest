@@ -2,9 +2,11 @@ package com.maoyan.movie.taskcenter.provider.controller.admin;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventCustomParamMatchRuleEvent;
@@ -14,15 +16,20 @@ import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardCouponDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
-import com.meituan.mobile.movie.common.response.ApiResponse;
+import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
+import deps.redis.clients.util.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.assertj.core.util.Lists;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/admin/taskcenter/task")
@@ -32,45 +39,113 @@ public class AdminTaskController {
     private ITaskBiz taskBiz;
 
     @RequestMapping(value = "add.json", method = RequestMethod.POST)
-    public ApiResponse<Object> addTask(@RequestParam("mis") String mis,
-                                       @RequestBody TaskVO taskVO) throws IOException {
-        return ApiResponse.buildSuccess();
+    public ApiResponse addTask(@RequestParam("mis") String mis,
+                               @RequestBody TaskVO taskVO) throws IOException {
+        Task task = taskVO.toTask();
+        taskBiz.addTask(task, mis);
+        return ApiResponse.buildSuccessData("id", task.getId());
     }
 
     @RequestMapping(value = "update.json", method = RequestMethod.POST)
-    public ApiResponse<Object> updateTask(@RequestParam("mis") String mis,
-                                          @RequestBody TaskVO taskVO) throws IOException {
+    public ApiResponse updateTask(@RequestParam("mis") String mis,
+                                  @RequestBody TaskVO taskVO) throws IOException {
+        Task task = taskVO.toTask();
+        taskBiz.updateTask(task, mis);
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "delete.json", method = RequestMethod.POST)
-    public ApiResponse<Object> deleteTask(@RequestParam("mis") String mis,
-                                          @RequestParam("taskId") int taskId) throws IOException {
+    public ApiResponse deleteTask(@RequestParam("mis") String mis,
+                                  @RequestParam("taskId") int taskId) throws IOException {
+        taskBiz.removeTask(taskId, mis);
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "detail.json", method = RequestMethod.GET)
-    public ApiResponse<Object> getTaskDetail() throws IOException {
-        return ApiResponse.buildSuccess();
+    public ApiResponse getTaskDetail(@RequestParam("mis") String mis,
+                                     @RequestParam("taskId") int taskId) throws IOException {
+        Task task = taskBiz.getTaskDetail(taskId);
+        return ApiResponse.buildSuccess(new TaskVO(task));
     }
 
     @RequestMapping(value = "status.json", method = RequestMethod.POST)
-    public ApiResponse<Object> updateTaskStatus(@RequestParam("mis") String mis,
-                                                @RequestParam("taskId") int taskId,
-                                                @RequestParam("status") int status) throws IOException {
+    public ApiResponse updateTaskStatus(@RequestParam("mis") String mis,
+                                        @RequestParam("taskId") int taskId,
+                                        @RequestParam("status") int status) throws IOException {
+        TaskStatusEnum statusEnum = TaskStatusEnum.getByCode(status);
+        Preconditions.checkArgument(statusEnum != null, "错误的任务状态");
+        Preconditions.checkArgument(statusEnum != TaskStatusEnum.NEW, "不正确的状态值");
+        if (statusEnum == TaskStatusEnum.ONLINE) {
+            taskBiz.onlineTask(taskId, mis);
+        } else if (statusEnum == TaskStatusEnum.OFFLINE) {
+            taskBiz.offlineTask(taskId, mis);
+        }
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "list.json", method = RequestMethod.GET)
-    public ApiResponse<Object> getTaskList() throws IOException {
-        return ApiResponse.buildSuccess();
+    public ApiResponse getTaskList(@RequestParam("mis") String mis,
+                                   @RequestParam(value = "taskId", required = false, defaultValue = "-1") int taskId,
+                                   @RequestParam(value = "name", required = false, defaultValue = "") String name,
+                                   @RequestParam(value = "createTimeBegin", required = false, defaultValue = "-1") long createTimeBegin,
+                                   @RequestParam(value = "createTimeEnd", required = false, defaultValue = "-1") long createTimeEnd,
+                                   @RequestParam(value = "startTimeBegin", required = false, defaultValue = "-1") long startTimeBegin,
+                                   @RequestParam(value = "startTimeEnd", required = false, defaultValue = "-1") long startTimeEnd,
+                                   @RequestParam(value = "endTimeBegin", required = false, defaultValue = "-1") long endTimeBegin,
+                                   @RequestParam(value = "endTimeEnd", required = false, defaultValue = "-1") long endTimeEnd,
+                                   @RequestParam(value = "adminMis", required = false, defaultValue = "") String adminMis,
+                                   @RequestParam(value = "creatorMis", required = false, defaultValue = "") String creatorMis,
+                                   @RequestParam(value = "updaterMis", required = false, defaultValue = "") String updaterMis) throws IOException {
+        SearchTaskRequest request = new SearchTaskRequest();
+        if (taskId > 0) {
+            request.setTaskId(taskId);
+        }
+        if (StringUtils.isNotBlank(name)) {
+            request.setName(name);
+        }
+        if (createTimeBegin > 0) {
+            request.setCreateTimeBegin(createTimeBegin);
+        }
+        if (createTimeEnd > 0) {
+            request.setCreateTimeEnd(createTimeEnd);
+        }
+        if (startTimeBegin > 0) {
+            request.setStartTimeBegin(startTimeBegin);
+        }
+        if (startTimeEnd > 0) {
+            request.setStartTimeEnd(startTimeEnd);
+        }
+        if (endTimeBegin > 0) {
+            request.setEndTimeBegin(endTimeBegin);
+        }
+        if (endTimeEnd > 0) {
+            request.setEndTimeEnd(endTimeEnd);
+        }
+        if (StringUtils.isNotBlank(adminMis)) {
+            request.setAdminMis(adminMis);
+        }
+        if (StringUtils.isNotBlank(creatorMis)) {
+            request.setCreatorMis(creatorMis);
+        }
+        if (StringUtils.isNotBlank(updaterMis)) {
+            request.setUpdaterMis(updaterMis);
+        }
+        List<TaskVO> list = null;
+        List<Task> taskList = taskBiz.searchTaskList(request);
+        if (CollectionUtils.isEmpty(taskList)) {
+            list = Collections.emptyList();
+        } else {
+            list = taskList.stream().map(TaskVO::new).collect(Collectors.toList());
+        }
+
+        return ApiResponse.buildSuccessData("list", list);
     }
 
     public static void main(String[] a) {
         Task task = new Task();
         task.setId(1);
         task.setName("每日看视频领取优惠券");
-        task.setOnlineStatus(1);
+        task.setOnlineStatus(TaskStatusEnum.ONLINE);
         task.setStartTime(new Date());
         task.setEndTime(new Date());
         task.setAutoDraw(false);
@@ -128,7 +203,7 @@ public class AdminTaskController {
         TaskNotice n2 = new OctoThriftNotice();
         task.setTaskNoticeList(Lists.newArrayList(n1, n2));
 
-        task.setCreaterMis("yangying14");
+        task.setCreatorMis("yangying14");
         task.setLastUpdaterMis("yangying14");
         task.setCreated(new Date());
         task.setUpdated(new Date());

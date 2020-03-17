@@ -2,13 +2,30 @@ package com.maoyan.movie.taskcenter.biz.task;
 
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
+
+import java.util.List;
 
 /**
  * 对应任务的处理
  * 实际上是将任务的各种方法，挪到了这个任务模块上
  */
 public interface ITaskBiz {
+
+    void addTask(Task task, String mis);
+
+    void updateTask(Task task, String mis);
+
+    void removeTask(int taskId, String mis);
+
+    void onlineTask(int taskId, String mis);
+
+    void offlineTask(int taskId, String mis);
+
+    Task getTaskDetail(int taskId);
+
+    List<Task> searchTaskList(SearchTaskRequest searchTaskRequest);
 
     /**
      * 判断任务是否在进行中

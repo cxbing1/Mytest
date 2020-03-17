@@ -56,7 +56,7 @@ public class EventRepositoryImpl implements IEventRepository {
         Preconditions.checkArgument(event.getId() > 0, "event id must be greater than 0");
         EventPO eventPO = transformToPO(event);
         Preconditions.checkArgument(eventPO != null && eventPO.getStatus() != EventStatusEnum.DELETED.getCode(), "event does not exist");
-        eventDAO.delete(eventPO.getId(), EventStatusEnum.DELETED.getCode());
+        eventDAO.delete(eventPO.getId(), EventStatusEnum.DELETED.getCode(), eventPO.getUpdaterMis());
     }
 
     @Override
@@ -108,6 +108,7 @@ public class EventRepositoryImpl implements IEventRepository {
         if (!event.isSystemEvent()) {
             // 校验
             Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getAdminMisList()), "event admin mis list cannot be empty when it's system event");
+            Preconditions.checkArgument(event.getAdminMisList().size() >= 2, "event admin mis list must contain 2 admin at least");
             event.getAdminMisList().forEach(mis -> {
                 Preconditions.checkArgument(StringUtils.isNotBlank(mis), "admin mis cannot be blank");
             });
@@ -152,7 +153,7 @@ public class EventRepositoryImpl implements IEventRepository {
             }
         }
         Preconditions.checkArgument(StringUtils.isNotBlank(event.getDataSample()), "event sample cannot be blank");
-        Preconditions.checkArgument(StringUtils.isNotBlank(event.getCreaterMis()), "event createrMis cannot be blank");
+        Preconditions.checkArgument(StringUtils.isNotBlank(event.getCreatorMis()), "event creatorMis cannot be blank");
         Preconditions.checkArgument(StringUtils.isNotBlank(event.getUpdaterMis()), "event updaterMis cannot be blank");
     }
 
@@ -174,7 +175,7 @@ public class EventRepositoryImpl implements IEventRepository {
         event.setStatus(EventStatusEnum.getByCode(eventPO.getStatus()));
         event.setCustomParamList(JSON.parseArray(eventPO.getCustomParamList(), EventParamConfig.class));
         event.setDataSample(eventPO.getDataSample());
-        event.setCreaterMis(eventPO.getCreaterMis());
+        event.setCreatorMis(eventPO.getCreatorMis());
         event.setUpdaterMis(eventPO.getUpdaterMis());
         event.setCreated(eventPO.getCreated());
         event.setUpdated(eventPO.getUpdated());
@@ -199,7 +200,7 @@ public class EventRepositoryImpl implements IEventRepository {
         eventPO.setStatus(event.getStatus().getCode());
         eventPO.setCustomParamList(JSON.toJSONString(event.getCustomParamList()));
         eventPO.setDataSample(event.getDataSample());
-        eventPO.setCreaterMis(event.getCreaterMis());
+        eventPO.setCreatorMis(event.getCreatorMis());
         eventPO.setUpdaterMis(event.getUpdaterMis());
         eventPO.setCreated(event.getCreated());
         eventPO.setUpdated(event.getUpdated());

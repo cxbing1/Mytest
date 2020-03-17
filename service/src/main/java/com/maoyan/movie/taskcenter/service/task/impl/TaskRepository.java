@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.service.task.impl;
 import com.alibaba.fastjson.JSON;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.dao.task.ITaskDAO;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
@@ -13,6 +14,7 @@ import com.maoyan.movie.taskcenter.domain.task.po.TaskNoticeWrapperPO;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskPO;
+import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -26,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service("taskRepository")
 public class TaskRepository implements ITaskRepository {
@@ -34,6 +37,9 @@ public class TaskRepository implements ITaskRepository {
 
     @Resource
     private ITaskDAO taskDAO;
+
+    @Resource
+    private ITaskRepository taskRepository;
 
     @Resource
     private TaskConditionRepository taskConditionRepository;
@@ -90,16 +96,30 @@ public class TaskRepository implements ITaskRepository {
         return buildTask(taskPO, taskRewardList, taskConditionComposer);
     }
 
+    @Override
+    public List<Task> searchTaskList(SearchTaskRequest searchTaskRequest) {
+        List<Integer> idList = taskDAO.searchTaskList(searchTaskRequest);
+        if (idList == null) {
+            return null;
+        }
+        return idList.stream().map(taskRepository::getById).collect(Collectors.toList());
+    }
+
     private void validate(Task task) {
 
         Preconditions.checkArgument(task != null, "task cannot be null");
         Preconditions.checkArgument(StringUtils.isNotBlank(task.getName()), "name cannot be null");
 
-        Preconditions.checkArgument(task.getOnlineStatus() == 0 || task.getOnlineStatus() == 1, "onlineStatus invalid value: {}", task.getOnlineStatus());
+        Preconditions.checkArgument(task.getOnlineStatus() != null, "onlineStatus invalid value: {}", task.getOnlineStatus());
         Preconditions.checkArgument(task.getStartTime() != null, "startTime cannot be null");
         Preconditions.checkArgument(task.getEndTime() == null || task.getEndTime().after(task.getStartTime()), "endTime must be null or after startTime");
         Preconditions.checkArgument(task.getRepeatablePeriodType() != null, "repeatablePeriodType cannot be null");
-        Preconditions.checkArgument(StringUtils.isNotBlank(task.getCreaterMis()), "createMis cannot be null");
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(task.getAdminMisList()), "adminMisList cannot be empty");
+        Preconditions.checkArgument(task.getAdminMisList().size() >= 2, "adminMisList must contain 2 admin at least");
+        task.getAdminMisList().forEach(mis ->
+                Preconditions.checkArgument(StringUtils.isNotBlank(mis), "adminMis cannot be blank")
+        );
+        Preconditions.checkArgument(StringUtils.isNotBlank(task.getCreatorMis()), "createMis cannot be null");
         Preconditions.checkArgument(StringUtils.isNotBlank(task.getLastUpdaterMis()), "lastUpdaterMis cannot be null");
         Preconditions.checkArgument(task.getConditionComposer() != null, "conditionComposer cannot be null");
 
@@ -125,7 +145,7 @@ public class TaskRepository implements ITaskRepository {
         Task task = new Task();
         task.setId(taskPO.getId());
         task.setName(taskPO.getName());
-        task.setOnlineStatus(taskPO.getOnlineStatus());
+        task.setOnlineStatus(TaskStatusEnum.getByCode(taskPO.getOnlineStatus()));
         task.setStartTime(taskPO.getStartTime());
         task.setEndTime(taskPO.getEndTime());
         task.setAutoDraw(taskPO.getAutoDraw() == 1);
@@ -140,7 +160,8 @@ public class TaskRepository implements ITaskRepository {
         task.setRepeatableCountInPeriod(taskPO.getRepeatableCountInPeriod());
         task.setRepeatableTotalCount(taskPO.getRepeatableTotalCount());
         task.setTaskNoticeList(transformNoticeFromPO(taskPO.getTaskNoticeList()));
-        task.setCreaterMis(taskPO.getCreaterMis());
+        task.setAdminMisList(JSON.parseArray(taskPO.getAdminMisList(), String.class));
+        task.setCreatorMis(taskPO.getCreatorMis());
         task.setLastUpdaterMis(taskPO.getLastUpdaterMis());
         task.setCreated(taskPO.getCreated());
         task.setUpdated(taskPO.getUpdated());
@@ -152,7 +173,7 @@ public class TaskRepository implements ITaskRepository {
 
         taskPO.setId(task.getId());
         taskPO.setName(task.getName());
-        taskPO.setOnlineStatus(task.getOnlineStatus());
+        taskPO.setOnlineStatus(task.getOnlineStatus().getCode());
         taskPO.setStartTime(task.getStartTime());
         taskPO.setEndTime(task.getEndTime());
         taskPO.setAutoDraw(task.isAutoDraw() ? 1 : 0);
@@ -167,7 +188,8 @@ public class TaskRepository implements ITaskRepository {
         taskPO.setRepeatableCountInPeriod(task.getRepeatableCountInPeriod());
         taskPO.setRepeatableTotalCount(task.getRepeatableTotalCount());
         taskPO.setTaskNoticeList(transformNoticeToPO(task.getTaskNoticeList()));
-        taskPO.setCreaterMis(task.getCreaterMis());
+        taskPO.setAdminMisList(JSON.toJSONString(task.getAdminMisList()));
+        taskPO.setCreatorMis(task.getCreatorMis());
         taskPO.setLastUpdaterMis(task.getLastUpdaterMis());
         taskPO.setCreated(task.getCreated());
         taskPO.setUpdated(task.getUpdated());
