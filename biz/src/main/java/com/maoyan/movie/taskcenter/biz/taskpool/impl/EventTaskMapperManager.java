@@ -43,6 +43,9 @@ class EventTaskMapperManager {
     List<Task> getRelatedTasksByUserEvent(UserEvent userEvent) {
         // 读取与用户事件类型匹配的任务，从一个事件映射器中检查
         Event matchedEvent = userEventBiz.getMatchedEventByType(userEvent);
+        if (matchedEvent == null) {
+            return null;
+        }
         List<Integer> taskIdList = eventTaskMapRepository.getTasksByEvent(matchedEvent.getId());
         if (taskIdList == null) {
             return null;
