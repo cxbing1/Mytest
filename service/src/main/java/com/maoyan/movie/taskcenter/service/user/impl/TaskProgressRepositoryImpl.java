@@ -32,7 +32,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     @Resource
     private ITaskConditionUserProgressDAO taskConditionUserProgressDAO;
     @Resource(name = "redisClient")
-    private RedisStoreClient storeClient;
+    private RedisStoreClient redisClient;
 
     private static final TypeReference<HashSet<String>> TYPE_REFERENCE_SET_STRING = new TypeReference<HashSet<String>>() {};
 
@@ -96,7 +96,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
         if (clearCache) {
             StoreKey cacheKey = getProgressCacheKey(taskUserProgress.getId());
-            storeClient.delete(cacheKey);
+            redisClient.delete(cacheKey);
         }
     }
 
@@ -200,7 +200,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     private TaskUserProgress getById(int progressId) {
         StoreKey cacheKey = getProgressCacheKey(progressId);
-        TaskUserProgress taskUserProgress = storeClient.get(cacheKey);
+        TaskUserProgress taskUserProgress = redisClient.get(cacheKey);
         if (taskUserProgress != null) {
             return taskUserProgress;
         }
@@ -210,7 +210,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         }
         List<TaskConditionUserProgressPO> conditionProgressPOList = taskConditionUserProgressDAO.getByProgressId(taskUserProgressPO.getUserId(), taskUserProgressPO.getId());
         taskUserProgress = createTaskProgress(taskUserProgressPO, conditionProgressPOList);
-        storeClient.set(cacheKey, taskUserProgress, 1800);
+        redisClient.set(cacheKey, taskUserProgress, 1800);
         return taskUserProgress;
     }
 

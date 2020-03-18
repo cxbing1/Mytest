@@ -28,7 +28,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
     @Resource
     private ICouponRewardRecordDAO couponRewardRecordDAO;
     @Resource(name = "redisClient")
-    private RedisStoreClient storeClient;
+    private RedisStoreClient redisClient;
 
     @Override
     @Transactional
@@ -54,7 +54,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         rewardRecordDAO.update(userRewardPO);
 
         StoreKey key = getRewardCacheKey(userRewardPO.getId());
-        storeClient.delete(key);
+        redisClient.delete(key);
     }
 
     void validate(UserReward userReward) {
@@ -78,7 +78,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
 
     private UserReward getById(int id) {
         StoreKey key = getRewardCacheKey(id);
-        UserReward userRward = (UserReward)storeClient.get(key);
+        UserReward userRward = (UserReward) redisClient.get(key);
         if (userRward != null) {
             return userRward;
         }
@@ -88,7 +88,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         UserReward userReward = transformUserRewardFromPO(rewardPO);
         userReward.setRewardDetail(detail);
 
-        storeClient.add(key, userReward);
+        redisClient.add(key, userReward);
 
         return userReward;
     }

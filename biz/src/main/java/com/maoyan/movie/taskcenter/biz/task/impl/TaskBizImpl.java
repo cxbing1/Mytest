@@ -38,11 +38,13 @@ public class TaskBizImpl implements ITaskBiz {
     private TaskPostCompleteProcessor taskPostCompleteProcessor;
 
     @Override
+    @Transactional
     public void addTask(Task task, String mis) {
         task.setOnlineStatus(TaskStatusEnum.NEW);
         task.setCreatorMis(mis);
         task.setLastUpdaterMis(mis);
         taskRepository.add(task);
+        taskPoolBiz.updateTaskRelations(task);
     }
 
     @Override
@@ -55,6 +57,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setCreatorMis(oldTask.getCreatorMis());
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
+        taskPoolBiz.updateTaskRelations(task);
     }
 
     private void checkDangerousChangeds(Task task, Task oldTask) {
@@ -117,6 +120,7 @@ public class TaskBizImpl implements ITaskBiz {
         validAdminMis(task, mis);
         task.setLastUpdaterMis(mis);
         taskRepository.remove(task);
+        taskPoolBiz.updateTaskRelations(task);
     }
 
     @Override
@@ -129,6 +133,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setOnlineStatus(TaskStatusEnum.ONLINE);
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
+        taskPoolBiz.updateTaskRelations(task);
     }
 
     @Override
@@ -141,6 +146,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setOnlineStatus(TaskStatusEnum.OFFLINE);
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
+        taskPoolBiz.updateTaskRelations(task);
     }
 
     @Override

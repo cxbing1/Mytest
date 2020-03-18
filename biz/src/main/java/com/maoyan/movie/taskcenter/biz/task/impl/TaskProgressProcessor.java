@@ -45,7 +45,7 @@ class TaskProgressProcessor {
     @Resource
     private ITaskProgressRepository taskProgressRepository;
     @Resource(name = "redisClient")
-    private RedisStoreClient storeClient;
+    private RedisStoreClient redisClient;
 
     private static class TargetConditionProgressPair {
         private TaskCondition condition = null;
@@ -322,7 +322,7 @@ class TaskProgressProcessor {
 
     private void lock(long userId, int taskId) {
         for (int i = 0; i < 10; i++) {
-            boolean locked = storeClient.setnx(new StoreKey("taskcenter", String.format("usertasklock:%d:%d", userId, taskId)), Strings.EMPTY, 60);
+            boolean locked = redisClient.setnx(new StoreKey("taskcenter", String.format("usertasklock:%d:%d", userId, taskId)), Strings.EMPTY, 60);
             if (locked) {
                 return;
             }
@@ -332,7 +332,7 @@ class TaskProgressProcessor {
     }
 
     private void unlock(long userId, int taskId) {
-        storeClient.delete(new StoreKey("taskcenter", String.format("usertasklock:%d:%d", userId, taskId)));
+        redisClient.delete(new StoreKey("taskcenter", String.format("usertasklock:%d:%d", userId, taskId)));
     }
 
     /**

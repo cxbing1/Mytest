@@ -1,14 +1,19 @@
 package com.maoyan.movie.taskcenter.service.taskpool.impl;
 
+import com.google.common.base.Preconditions;
+import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.taskpool.IEventTaskMapDAO;
+import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.taskpool.IEventTaskMapRepository;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.cache.annotation.Caching;
+import org.apache.commons.collections4.CollectionUtils;
+import org.assertj.core.util.Sets;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 @Service("eventTaskMapRepository")
 public class EventTaskMapRepository implements IEventTaskMapRepository {
@@ -16,44 +21,88 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
     @Resource
     private IEventTaskMapDAO eventTaskMapDAO;
 
-    @Override
-    @Caching(evict = {
-            @CacheEvict(value = "taskcenter", key = "'taskpool:eventtaskmap:list:event:'+#eventId"),
-            @CacheEvict(value = "taskcenter", key = "'taskpool:eventtaskmap:list:task:'+#taskId")
-    })
-    public void add(int eventId, int taskId) {
-        eventTaskMapDAO.add(eventId, taskId);
-    }
+    @Resource
+    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
 
-    @Override
-    @Caching(evict = {
-            @CacheEvict(value = "taskcenter", key = "'taskpool:eventtaskmap:record:'+#eventId+':'+#taskId"),
-            @CacheEvict(value = "taskcenter", key = "'taskpool:eventtaskmap:list:event:'+#eventId"),
-            @CacheEvict(value = "taskcenter", key = "'taskpool:eventtaskmap:list:task:'+#taskId")
-    })
-    public void remove(int eventId, int taskId) {
-        Integer id = eventTaskMapDAO.getId(eventId, taskId);
-        if (id != null && id > 0) {
-            eventTaskMapDAO.delete(id);
+    // 任务->事件列表
+    private ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>> taskToEventFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>>() {
+        @Override
+        public String category() {
+            return CacheConsts.CATEGORY_TASKCENTER;
         }
+
+        @Override
+        public String key(Integer taskId) {
+            return "taskpool:eventtaskmap:list:task:"+taskId;
+        }
+
+        @Override
+        public List<Integer> get(Integer taskId) {
+            return eventTaskMapDAO.getEventIdListByTaskId(taskId);
+        }
+
+        @Override
+        public int timeOut() {
+            return 30 * MinuteUnit;
+        }
+    };
+
+    // 事件->任务列表
+    private ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>> eventToTaskFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>>() {
+        @Override
+        public String category() {
+            return CacheConsts.CATEGORY_TASKCENTER;
+        }
+
+        @Override
+        public String key(Integer eventId) {
+            return "taskpool:eventtaskmap:list:event:"+eventId;
+        }
+
+        @Override
+        public List<Integer> get(Integer eventId) {
+            return eventTaskMapDAO.getTaskIdListByEventId(eventId);
+        }
+
+        @Override
+        public int timeOut() {
+            return 30 * MinuteUnit;
+        }
+    };
+
+    @Override
+    @Transactional
+    public void updateTaskEventRelations(int taskId, List<Integer> newEventIdList) {
+        Preconditions.checkArgument(taskId > 0, "任务ID无效");
+        List<Integer> oldEventList =  eventTaskMapDAO.getEventIdListByTaskId(taskId);
+
+        final Set<Integer> oldEvents = oldEventList != null ? Sets.newHashSet(oldEventList) : Collections.emptySet();
+        final Set<Integer> newEvents = newEventIdList != null ? Sets.newHashSet(newEventIdList) : Collections.emptySet();
+
+        // 增
+        List<Integer> addList = (List<Integer>) CollectionUtils.removeAll(newEvents, oldEvents);
+        addList.forEach(eventId -> eventTaskMapDAO.add(eventId, taskId));
+        squirrelTransactionBindingCacheService.evict(taskId, taskToEventFn);
+
+        // 删
+        List<Integer> deleteList = (List<Integer>) CollectionUtils.removeAll(oldEvents, newEvents);
+        deleteList.forEach(eventId -> {
+            Integer id = eventTaskMapDAO.getId(eventId, taskId);
+            if (id != null && id > 0) {
+                eventTaskMapDAO.delete(id);
+                squirrelTransactionBindingCacheService.evict(eventId, eventToTaskFn);
+            }
+        });
+
     }
 
     @Override
-    @Cacheable(value = "taskcenter", key = "'taskpool:eventtaskmap:record:'+#eventId+':'+#taskId")
-    public boolean isExist(int eventId, int taskId) {
-        Integer id = eventTaskMapDAO.getId(eventId, taskId);
-        return id != null && id > 0;
-    }
-
-    @Override
-    @Cacheable(value = "taskcenter", key = "'taskpool:eventtaskmap:list:event:'+#eventId")
     public List<Integer> getTasksByEvent(int eventId) {
-        return eventTaskMapDAO.getTaskIdListByEventId(eventId);
+        return squirrelTransactionBindingCacheService.getWithPut(eventId, eventToTaskFn);
     }
 
     @Override
-    @Cacheable(value = "taskcenter", key = "'taskpool:eventtaskmap:list:task:'+#taskId")
     public List<Integer> getEventsByTask(int taskId) {
-        return eventTaskMapDAO.getEventIdListByTaskId(taskId);
+        return squirrelTransactionBindingCacheService.getWithPut(taskId, taskToEventFn);
     }
 }

@@ -51,7 +51,6 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
     @Override
     @Transactional
     public void updateTaskRelations(Task task) {
-        // TODO
         Preconditions.checkArgument(task != null, "任务不能为空");
         eventTaskMapperManager.updateRelatedEvents(task);
         taskRelationManager.updateRelatedTasks(task);

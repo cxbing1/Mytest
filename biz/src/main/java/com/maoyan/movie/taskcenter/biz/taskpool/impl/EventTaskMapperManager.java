@@ -5,12 +5,19 @@ import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
-import com.maoyan.movie.taskcenter.domain.taskpool.po.EventTaskMapPO;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.service.taskpool.IEventTaskMapRepository;
+import org.apache.commons.collections4.CollectionUtils;
+import org.assertj.core.util.Sets;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -49,8 +56,16 @@ class EventTaskMapperManager {
                 .collect(Collectors.toList());
     }
 
+    @Transactional
     void updateRelatedEvents(Task task) {
-        List<Integer> eventIdList = eventTaskMapRepository.getEventsByTask(task.getId());
-        // TODO
+        List<Integer> newEventList = null;
+        if (task.getConditionComposer() != null && CollectionUtils.isNotEmpty(task.getConditionComposer().getTaskConditionList())) {
+            newEventList = task.getConditionComposer().getTaskConditionList().stream().
+                    filter(Objects::nonNull).
+                    filter(e -> e.getType() == TaskConditionTypeEnum.EVENT).
+                    map(e -> ((TaskConditionEventDetail)e.getDetail()).getEventId()).
+                    collect(Collectors.toList());
+        }
+        eventTaskMapRepository.updateTaskEventRelations(task.getId(), newEventList);
     }
 }
