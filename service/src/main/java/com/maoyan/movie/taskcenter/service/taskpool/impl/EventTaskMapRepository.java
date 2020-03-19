@@ -98,11 +98,11 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
 
     @Override
     public List<Integer> getTasksByEvent(int eventId) {
-        return squirrelTransactionBindingCacheService.getWithPut(eventId, eventToTaskFn);
+        return squirrelTransactionBindingCacheService.getCache(eventId, eventToTaskFn);
     }
 
     @Override
     public List<Integer> getEventsByTask(int taskId) {
-        return squirrelTransactionBindingCacheService.getWithPut(taskId, taskToEventFn);
+        return squirrelTransactionBindingCacheService.getCache(taskId, taskToEventFn);
     }
 }

@@ -92,11 +92,11 @@ public class TaskRelationRepositoryImpl implements ITaskRelationRepository {
 
     @Override
     public List<Integer> getParentTaskList(int subTaskId) {
-        return squirrelTransactionBindingCacheService.getWithPut(subTaskId, parentTaskRelationsFn);
+        return squirrelTransactionBindingCacheService.getCache(subTaskId, parentTaskRelationsFn);
     }
 
     @Override
     public List<Integer> getSubTaskList(int parentTaskId) {
-        return squirrelTransactionBindingCacheService.getWithPut(parentTaskId, subTaskRelationsFn);
+        return squirrelTransactionBindingCacheService.getCache(parentTaskId, subTaskRelationsFn);
     }
 }

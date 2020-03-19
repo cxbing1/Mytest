@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 @Service("squirrelTransactionBindingCacheService")
 public class SquirrelTransactionBindingCacheServiceImpl implements ISquirrelTransactionBindingCacheService {
 
-    private Logger logger = LoggerFactory.getLogger(SquirrelTransactionBindingCacheServiceImpl.class);
+    private Logger LOGGER = LoggerFactory.getLogger(SquirrelTransactionBindingCacheServiceImpl.class);
 
     @Resource
     private RedisStoreClient redisClient;
@@ -44,27 +44,9 @@ public class SquirrelTransactionBindingCacheServiceImpl implements ISquirrelTran
                 return v;
             }
         } catch (Exception e) {
-            logger.error("SquirrelTransactionBindingCacheServiceImpl.put", e);
+            LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.put", e);
         }
-        logger.error("SquirrelTransactionBindingCacheServiceImpl.put category: {}, key:{}, value:null", fn.category(), fn.key(k));
-        return null;
-    }
-
-    @Override
-    public <K, V> V getWithPut(K k, Fn<K, V> fn) {
-        try {
-            if (k == null) {
-                return null;
-            }
-            V v = fn.get(k);
-            if (v == null) {
-                return null;
-            }
-            return put(k, v, fn);
-        } catch (Exception e) {
-            logger.error("SquirrelTransactionBindingCacheServiceImpl.getCache", e);
-        }
-        logger.error("SquirrelTransactionBindingCacheServiceImpl.put category: {}, key:{}, value:null", fn.category(), fn.key(k));
+        LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.put category: {}, key:{}, value:null", fn.category(), fn.key(k));
         return null;
     }
 
@@ -88,7 +70,7 @@ public class SquirrelTransactionBindingCacheServiceImpl implements ISquirrelTran
             });
             return list;
         } catch (Exception e) {
-            logger.error("SquirrelTransactionBindingCacheServiceImpl.getCacheList", e);
+            LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.getCacheList", e);
         }
         return null;
     }
@@ -123,7 +105,7 @@ public class SquirrelTransactionBindingCacheServiceImpl implements ISquirrelTran
             }
             return smap.entrySet().stream().collect(Collectors.toMap(e -> skeyMap.get(e.getKey()), Map.Entry::getValue));
         } catch (Exception e) {
-            logger.error("SquirrelTransactionBindingCacheServiceImpl.getCacheMap", e);
+            LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.getCacheMap", e);
         }
         return null;
     }
@@ -143,7 +125,32 @@ public class SquirrelTransactionBindingCacheServiceImpl implements ISquirrelTran
             List<StoreKey> storeKeys = keys.stream().map(key -> new StoreKey(fn.category(), key)).collect(Collectors.toList());
             TransactionUtils.appendAfterCommit(() -> redisClient.multiDelete(storeKeys));
         } catch (Exception e) {
-            logger.error("SquirrelTransactionBindingCacheServiceImpl.evict", e);
+            LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.evict", e);
         }
+    }
+
+    /**
+     * 从fn中读取原始数据，写入缓存并返回
+     * @param k
+     * @param fn
+     * @param <K>
+     * @param <V>
+     * @return
+     */
+    private <K, V> V getWithPut(K k, Fn<K, V> fn) {
+        try {
+            if (k == null) {
+                return null;
+            }
+            V v = fn.get(k);
+            if (v == null) {
+                return null;
+            }
+            return put(k, v, fn);
+        } catch (Exception e) {
+            LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.getCache", e);
+        }
+        LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.put category: {}, key:{}, value:null", fn.category(), fn.key(k));
+        return null;
     }
 }
