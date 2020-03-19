@@ -2,27 +2,30 @@ package com.maoyan.movie.taskcenter.export.task.services;
 
 import com.facebook.swift.service.ThriftMethod;
 import com.facebook.swift.service.ThriftService;
-import com.maoyan.movie.taskcenter.export.task.params.TGetTaskRequest;
-import com.maoyan.movie.taskcenter.export.task.params.TGetTaskResponse;
+import com.maoyan.movie.taskcenter.export.task.params.*;
 
 @ThriftService
 public interface ITaskCenterRemoteService {
 
-    /* 任务模块 */
-
     /**
      * 获取任务信息
-     * @param request
-     * @return
      */
     @ThriftMethod
     TGetTaskResponse getTask(TGetTaskRequest request);
 
-    // 用户数据模块
-    void startTaskForUser(int taskId, long userId, int channelId);
+    /**
+     * 用户领取任务，开启进度
+     * 暂未实现
+     */
+    TStartUserTaskProgressResponse startUserTaskProgress(TStartUserTaskProgressRequest request);
 
-    void getUserProgress(int taskId, long userId, int channelId);
+    /**
+     * 获取用户的任务进度
+     */
+    TGetUserTaskProgressResponse getUserTaskProgress(TGetUserTaskProgressRequest request);
 
-    // 事件上报
-    void appendUserEvent(long userId, int channelId);
+    /**
+     * 同步上报事件并取得相关任务的处理结果
+     */
+    TAddUserEventResponse addUserEvent(TAddUserEventRequest request);
 }

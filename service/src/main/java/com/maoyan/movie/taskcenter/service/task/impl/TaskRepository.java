@@ -148,7 +148,7 @@ public class TaskRepository implements ITaskRepository {
         task.setOnlineStatus(TaskStatusEnum.getByCode(taskPO.getOnlineStatus()));
         task.setStartTime(taskPO.getStartTime());
         task.setEndTime(taskPO.getEndTime());
-        task.setAutoDraw(taskPO.getAutoDraw() == 1);
+        task.setAutoStart(taskPO.getAutoStart() == 1);
         task.setEnableRollback(taskPO.getEnableRollback() == 1);
         task.setTitle(taskPO.getTitle());
         task.setSubTitle(taskPO.getSubTitle());
@@ -176,7 +176,7 @@ public class TaskRepository implements ITaskRepository {
         taskPO.setOnlineStatus(task.getOnlineStatus().getCode());
         taskPO.setStartTime(task.getStartTime());
         taskPO.setEndTime(task.getEndTime());
-        taskPO.setAutoDraw(task.isAutoDraw() ? 1 : 0);
+        taskPO.setAutoStart(task.isAutoStart() ? 1 : 0);
         taskPO.setEnableRollback(task.isEnableRollback() ? 1 : 0);
         taskPO.setTitle(task.getTitle());
         taskPO.setSubTitle(task.getSubTitle());

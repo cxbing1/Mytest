@@ -202,7 +202,7 @@ public class TaskBizImpl implements ITaskBiz {
             taskPostCompleteProcessor.postProcessCompletedTask(currentProgressContext, currentProcessResult);
 
             // 仅在任务刚刚完成时，处理父任务
-            if (!currentProcessResult.isTaskCompletedOldStatus() && currentProcessResult.isTaskCompletedNewStatus()) {
+            if (!currentProcessResult.isProgressCompletedOldStatus() && currentProcessResult.isProgressCompletedNewStatus()) {
                 // 逐一检查父任务是否能够完成
                 List<UserTaskProcessResult> resultList = null;
                 List<Task> parentTaskList = taskPoolBiz.getRunningParentTaskList(task);

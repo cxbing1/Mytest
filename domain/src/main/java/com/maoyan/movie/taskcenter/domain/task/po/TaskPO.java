@@ -18,7 +18,7 @@ public class TaskPO {
 
     private Date endTime;
 
-    private int autoDraw; // 0：用户触发领取；1：用户自动领取
+    private int autoStart; // 0：用户触发领取；1：用户自动领取
 
     private int taskType; // 0：通过条件达成任务；1：通过其他任务达成
 
@@ -96,12 +96,12 @@ public class TaskPO {
         this.endTime = endTime;
     }
 
-    public int getAutoDraw() {
-        return autoDraw;
+    public int getAutoStart() {
+        return autoStart;
     }
 
-    public void setAutoDraw(int autoDraw) {
-        this.autoDraw = autoDraw;
+    public void setAutoStart(int autoStart) {
+        this.autoStart = autoStart;
     }
 
     public int getTaskType() {
@@ -256,7 +256,7 @@ public class TaskPO {
                 ", onlineStatus=" + onlineStatus +
                 ", startTime=" + startTime +
                 ", endTime=" + endTime +
-                ", autoDraw=" + autoDraw +
+                ", autoStart=" + autoStart +
                 ", taskType=" + taskType +
                 ", enableRollback=" + enableRollback +
                 ", title='" + title + '\'' +

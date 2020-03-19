@@ -34,12 +34,12 @@ class TaskPostCompleteProcessor {
     void postProcessCompletedTask(TaskProgressContext processContext, UserTaskProcessResult processResult) {
         Preconditions.checkArgument(processResult != null, "processResult cannot be null");
         // 1、完成后同步发放奖励
-        if (!processResult.isTaskCompletedOldStatus() && processResult.isTaskCompletedNewStatus()) {
+        if (!processResult.isProgressCompletedOldStatus() && processResult.isProgressCompletedNewStatus()) {
             taskRewardProcessor.deliverReward(processContext, processResult);
         }
 
         // 2、通知
-        if (processResult.isTaskCompletedOldStatus() != processResult.isTaskCompletedNewStatus()) {
+        if (processResult.isProgressCompletedOldStatus() != processResult.isProgressCompletedNewStatus()) {
             // 通知，TODO 可能需要回滚参数
             taskNoticeManager.notifyCompletedTask(processContext,  processResult);
         }

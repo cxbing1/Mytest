@@ -4,29 +4,17 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd"
        default-autowire="byName">
 
-
-    <!--  thrift server 配置示例
-    <bean id="activityShowPriceRemoteService"  class="com.meituan.service.movie.iceage.biz.facade.thrift.ActivityShowPriceRemoteServiceImpl"/>
-    <bean class="com.meituan.service.mobile.mtthrift.proxy.ThriftServerPublisher"
+    <bean id="taskCenterRemoteServiceProcessor" class="com.maoyan.movie.taskcenter.provider.thrift.TaskCenterRemoteServiceImpl" />
+    <bean id="taskCenterRemoteServicePublisher" class="com.meituan.service.mobile.mtthrift.proxy.ThriftServerPublisher"
           init-method="publish" destroy-method="destroy">
-        <property name="serviceInterface" value="com.meituan.service.movie.thrift.activity.service.ActivityShowPriceRemoteService"/>
-        <property name="serviceImpl" ref="activityShowPriceRemoteService"/>
-        <property name="appKey" value="com.sankuai.movie.activity.showprice"/>
+        <property name="serviceInterface" value="com.maoyan.movie.taskcenter.export.task.services.ITaskCenterRemoteService"/>
+        <property name="serviceImpl" ref="taskCenterRemoteServiceProcessor"/>
+        <property name="appKey" value="com.sankuai.movie.taskcenter"/>
+        <property name="port" value="9000"/>
+        <property name="shutdownWaitTime" value="0" />
         <property name="selectorThreads" value="8"/>
-        <property name="minWorkerThreads" value="20"/>
-        <property name="port" value="9897"/>
+        <property name="minWorkerThreads" value="10" />
+        <property name="maxWorkerThreads" value="400"/>
         <property name="daemon" value="true"/>
-        <property name="clusterManager" value="octo"/>
     </bean>
-   -->
-
-    <!--<bean id="movieMissionProcessor" class="com.maoyan.movie.taskcenter.provider.thrift.mission.MovieMissionRemoteServiceImpl" />-->
-    <!--<bean id="movieMissionPublisher" class="com.meituan.service.mobile.mtthrift.proxy.ThriftServerPublisher" init-method="publish" destroy-method="destroy">-->
-        <!--<property name="serviceInterface" value="com.maoyan.movie.taskcenter.export.mission.MovieMissionRemoteService"/>-->
-        <!--<property name="serviceImpl" ref="movieMissionProcessor"/>-->
-        <!--<property name="appKey" value="com.sankuai.movie.taskcenter"/>-->
-        <!--<property name="port" value="9000"/>-->
-        <!--<property name="shutdownWaitTime" value="0" />-->
-        <!--<property name="maxWorkerThreads" value="400"/>-->
-    <!--</bean>-->
 </beans>

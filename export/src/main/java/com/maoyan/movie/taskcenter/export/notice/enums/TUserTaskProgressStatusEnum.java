@@ -31,4 +31,7 @@ public enum TUserTaskProgressStatusEnum {
     public int getCode() {
         return this.code;
     }
-}
+
+    public String getDesc() {
+        return desc;
+    }}

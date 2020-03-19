@@ -8,6 +8,13 @@ public class TGetTaskRequest {
 
     private int taskId;
 
+    public TGetTaskRequest() {
+    }
+
+    public TGetTaskRequest(int taskId) {
+        this.taskId = taskId;
+    }
+
     @ThriftField(1)
     public int getTaskId() {
         return taskId;

@@ -44,7 +44,7 @@ class TaskRewardProcessor {
         Preconditions.checkArgument(context.getChannelId() > 0, "channelId must be greater than 0");
         Preconditions.checkArgument(context.getTimestamp() > 0, "eventTime must be greater than 0");
         Preconditions.checkArgument(processResult != null, "processResult cannot be null");
-        Preconditions.checkArgument(processResult.getTaskUserProgressId() > 0, "taskUserProgressId must be greater than 0");
+        Preconditions.checkArgument(processResult.getTaskProgressId() > 0, "taskUserProgressId must be greater than 0");
 
         Task task = context.getCurrentTask();
         if (CollectionUtils.isEmpty(task.getRewardList())) {
@@ -91,7 +91,7 @@ class TaskRewardProcessor {
 
                 UserReward userReward = new UserReward();
                 userReward.setTaskId(task.getId());
-                userReward.setTaskProgressId(processResult.getTaskUserProgressId());
+                userReward.setTaskProgressId(processResult.getTaskProgressId());
                 userReward.setUserId(context.getUserId());
                 userReward.setChannelId(context.getChannelId());
                 userReward.setDeliverTime(new Date());
@@ -104,11 +104,11 @@ class TaskRewardProcessor {
 
     private AssignProjectResultDO assignCoupon(TaskProgressContext context, UserTaskProcessResult processResult, String couponType, int couponProjectId) {
         try {
-            String couponUniqueKey = getCouponUniqueKey(couponType, context.getCurrentTask().getId(), processResult.getTaskUserProgressId(), context.getUserId(), context.getChannelId());
+            String couponUniqueKey = getCouponUniqueKey(couponType, context.getCurrentTask().getId(), processResult.getTaskProgressId(), context.getUserId(), context.getChannelId());
             return marketingService.assignCoupon(context.getUserId(), context.getChannelId(), couponProjectId, couponUniqueKey, context.getSourceExtInfo());
         } catch (Exception e) {
             LOGGER.error("assignCoupon failed, taskId: {}, progressId: {}, userId: {}, couponType: {}, couponProjectId: {}",
-                    context.getCurrentTask().getId(), processResult.getTaskUserProgressId(), context.getUserId(), couponType, couponProjectId);
+                    context.getCurrentTask().getId(), processResult.getTaskProgressId(), context.getUserId(), couponType, couponProjectId);
             return null;
         }
     }

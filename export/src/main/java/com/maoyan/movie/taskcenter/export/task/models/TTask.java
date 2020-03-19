@@ -24,7 +24,7 @@ public class TTask {
 
     private Date endTime; // 任务结束时间
 
-    private boolean autoDraw; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
+    private boolean autoStart; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
 
     private String title; // 标题
 
@@ -105,13 +105,13 @@ public class TTask {
     }
 
     @ThriftField(6)
-    public boolean isAutoDraw() {
-        return autoDraw;
+    public boolean isAutoStart() {
+        return autoStart;
     }
 
     @ThriftField
-    public void setAutoDraw(boolean autoDraw) {
-        this.autoDraw = autoDraw;
+    public void setAutoStart(boolean autoStart) {
+        this.autoStart = autoStart;
     }
 
     @ThriftField(7)
@@ -262,7 +262,7 @@ public class TTask {
                 ", onlineStatus=" + onlineStatus +
                 ", startTime=" + startTime +
                 ", endTime=" + endTime +
-                ", autoDraw=" + autoDraw +
+                ", autoStart=" + autoStart +
                 ", title='" + title + '\'' +
                 ", subTitle='" + subTitle + '\'' +
                 ", imageUrl='" + imageUrl + '\'' +

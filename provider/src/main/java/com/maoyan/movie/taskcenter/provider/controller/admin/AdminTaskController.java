@@ -148,7 +148,7 @@ public class AdminTaskController {
         task.setOnlineStatus(TaskStatusEnum.ONLINE);
         task.setStartTime(new Date());
         task.setEndTime(new Date());
-        task.setAutoDraw(false);
+        task.setAutoStart(false);
         task.setEnableRollback(false);
         task.setTitle("每日看视频领取优惠券");
         task.setSubTitle("每日看3部视频，累计5分钟");

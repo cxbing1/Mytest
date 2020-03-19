@@ -8,7 +8,9 @@ import com.maoyan.movie.taskcenter.export.task.models.TTask;
 public class TGetTaskResponse {
 
     private boolean success;
+
     private Error error;
+
     private TTask data;
 
     @ThriftField(1)

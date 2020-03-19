@@ -22,7 +22,7 @@ public class TaskVO {
 
     private long endTime; // 任务结束时间
 
-    private boolean autoDraw; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
+    private boolean autoStart; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
 
     private boolean enableRollback; // 任务是否启用进度的回滚机制
 
@@ -98,12 +98,12 @@ public class TaskVO {
         this.endTime = endTime;
     }
 
-    public boolean isAutoDraw() {
-        return autoDraw;
+    public boolean isAutoStart() {
+        return autoStart;
     }
 
-    public void setAutoDraw(boolean autoDraw) {
-        this.autoDraw = autoDraw;
+    public void setAutoStart(boolean autoStart) {
+        this.autoStart = autoStart;
     }
 
     public boolean isEnableRollback() {
@@ -251,7 +251,7 @@ public class TaskVO {
         this.onlineStatus = task.getOnlineStatus().getCode();
         this.startTime = task.getStartTime().getTime();
         this.endTime = task.getEndTime().getTime();
-        this.autoDraw = task.isAutoDraw();
+        this.autoStart = task.isAutoStart();
         this.enableRollback = task.isEnableRollback();
         this.title = task.getTitle();
         this.subTitle = task.getSubTitle();
@@ -291,7 +291,7 @@ public class TaskVO {
         task.setOnlineStatus(TaskStatusEnum.getByCode(this.onlineStatus));
         task.setStartTime(new Date(this.startTime));
         task.setEndTime(new Date(this.endTime));
-        task.setAutoDraw(this.autoDraw);
+        task.setAutoStart(this.autoStart);
         task.setEnableRollback(this.enableRollback);
         task.setTitle(this.title);
         task.setSubTitle(this.subTitle);

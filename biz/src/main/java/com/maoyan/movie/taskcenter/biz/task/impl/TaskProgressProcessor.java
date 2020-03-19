@@ -134,6 +134,15 @@ class TaskProgressProcessor {
             TaskCondition targetCondition = targetConditionPair.getCondition();
             TaskConditionUserProgress targetConditionProgress = targetConditionPair.getProgress();
 
+            UserTaskProcessResult processResult = new UserTaskProcessResult();
+            processResult.setTaskId(task.getId());
+            processResult.setTaskProgressId(taskUserProgress.getId());
+            processResult.setProgressCompletedOldStatus(taskUserProgress.isFinished());
+            processResult.setTaskConditionId(targetCondition.getId());
+            processResult.setTaskConditionProgressOldFinishedStatus(targetConditionProgress.isFinished());
+            processResult.setTaskConditionProgressOldValue(targetConditionProgress.getCurrentValue());
+            processResult.setTaskConditionProgressTargetValue(targetCondition.getTargetNum());
+
             // 回滚流程或一般流程
             if (context.isRollback()) {
                 if (!task.isEnableRollback()) {
@@ -150,7 +159,7 @@ class TaskProgressProcessor {
                 // TODO 能否回滚，包括：
                 //  有序条件组合时，在已完成的多个连续条件中，如何处理中间条件的回滚
                 //  有些奖励无法撤回(优惠券)，回滚无意义
-                //  思考回滚的根本意义、应用场景、价值
+                //  考虑回滚的根本意义、应用场景、价值
                 return null;
 
                 // TODO 回滚，按照上面的多种情况，如何回滚？
@@ -179,6 +188,9 @@ class TaskProgressProcessor {
                     targetConditionProgress.getRelatedBizIdSet().add(context.getCurrentUserDataUniqueId());
                 }
                 taskUserProgress.getConditionProgressMap().put(targetCondition.getId(), targetConditionProgress);
+
+                processResult.setTaskConditionProgressNewValue(targetConditionProgress.getCurrentValue());
+                processResult.setTaskConditionProgressNewFinishedStatus(targetConditionProgress.isFinished());
             }
 
             // 如果对应的条件已完成，整个任务是否会完成
@@ -187,16 +199,12 @@ class TaskProgressProcessor {
                 taskUserProgress.setFinished(true);
                 taskUserProgress.setFinishedTime(new Date());
             }
+            processResult.setProgressCompletedNewStatus(taskUserProgress.isFinished()); // 新状态
+            processResult.setTaskProgressCompletedTime(taskUserProgress.getFinishedTime());
 
             // 存储变更的用户进度
             taskProgressRepository.addOrUpdate(taskUserProgress);
             Preconditions.checkArgument(taskUserProgress.getId() > 0, "targetConditionProgress id should not be 0 after saving");
-
-            UserTaskProcessResult processResult = new UserTaskProcessResult();
-            processResult.setTaskUserProgressId(taskUserProgress.getId());
-            processResult.setRelatedConditionId(targetCondition.getId());
-            processResult.setTaskCompletedOldStatus(taskUserProgress.isFinished());
-            processResult.setTaskCompletedNewStatus(isTaskCompleted);
 
             return processResult;
         } finally {

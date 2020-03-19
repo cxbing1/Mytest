@@ -22,7 +22,7 @@ public class Task implements Serializable {
 
     private Date endTime; // 任务结束时间
 
-    private boolean autoDraw; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
+    private boolean autoStart; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
 
     private boolean enableRollback; // 任务是否启用进度的回滚机制
 
@@ -100,12 +100,12 @@ public class Task implements Serializable {
         this.endTime = endTime;
     }
 
-    public boolean isAutoDraw() {
-        return autoDraw;
+    public boolean isAutoStart() {
+        return autoStart;
     }
 
-    public void setAutoDraw(boolean autoDraw) {
-        this.autoDraw = autoDraw;
+    public void setAutoStart(boolean autoStart) {
+        this.autoStart = autoStart;
     }
 
     public boolean isEnableRollback() {
@@ -260,7 +260,7 @@ public class Task implements Serializable {
                 ", onlineStatus=" + onlineStatus +
                 ", startTime=" + startTime +
                 ", endTime=" + endTime +
-                ", autoDraw=" + autoDraw +
+                ", autoStart=" + autoStart +
                 ", enableRollback=" + enableRollback +
                 ", title='" + title + '\'' +
                 ", subTitle='" + subTitle + '\'' +

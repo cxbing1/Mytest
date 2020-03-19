@@ -10,11 +10,11 @@ public class TaskConditionUserProgress implements Serializable {
 
     private static final long serialVersionUID = -7804947413966551721L;
 
-    private int id;
-    private int taskConditionId;
-    private long currentValue;
-    private boolean finished;
-    private Set<String> relatedBizIdSet;
+    private int id; // 条件进度的ID
+    private int taskConditionId; // 任务条件ID
+    private long currentValue; // 当前进度值
+    private boolean finished; // 是否已完成
+    private Set<String> relatedBizIdSet; // 进度相关的bizId
 
     public int getId() {
         return id;

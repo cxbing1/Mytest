@@ -10,6 +10,21 @@ public class Error {
     private String message;
     private String traceInfo;
 
+    public Error() {
+    }
+
+    public Error(ErrorCodeEnum errorCodeEnum, String traceInfo) {
+        this.code = errorCodeEnum.getCode();
+        this.message = errorCodeEnum.getDesc();
+        this.traceInfo = traceInfo;
+    }
+
+    public Error(long code, String message, String traceInfo) {
+        this.code = code;
+        this.message = message;
+        this.traceInfo = traceInfo;
+    }
+
     @ThriftField(1)
     public long getCode() {
         return this.code;

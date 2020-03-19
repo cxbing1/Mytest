@@ -72,9 +72,9 @@ class TaskNoticeManager {
         userTaskMQNotice.setUserId(processContext.getUserId());
         userTaskMQNotice.setChannelId(processContext.getChannelId());
         userTaskMQNotice.setTaskId(processContext.getCurrentTask().getId());
-        userTaskMQNotice.setProgressId(processResult.getTaskUserProgressId());
+        userTaskMQNotice.setProgressId(processResult.getTaskProgressId());
         userTaskMQNotice.setProgressStatus(UserTaskProgressStatusEnum.COMPLETED.getCode());
-        userTaskMQNotice.setTimestamp(processResult.getTaskCompletedTime().getTime());
+        userTaskMQNotice.setTimestamp(processResult.getTaskProgressCompletedTime().getTime());
         userTaskMQNotice.setCustomParams(defaultMQNotice.getCustomParams());
         defaultMQService.send(userTaskMQNotice);
     }
@@ -84,9 +84,9 @@ class TaskNoticeManager {
         userTaskThriftNotice.setUserId(processContext.getUserId());
         userTaskThriftNotice.setChannelId(processContext.getChannelId());
         userTaskThriftNotice.setTaskId(processContext.getCurrentTask().getId());
-        userTaskThriftNotice.setProgressId(processResult.getTaskUserProgressId());
+        userTaskThriftNotice.setProgressId(processResult.getTaskProgressId());
         userTaskThriftNotice.setProgressStatus(UserTaskProgressStatusEnum.COMPLETED);
-        userTaskThriftNotice.setTimestamp(processResult.getTaskCompletedTime().getTime());
+        userTaskThriftNotice.setTimestamp(processResult.getTaskProgressCompletedTime().getTime());
         userTaskThriftNotice.setCustomParams(octoThriftNotice.getCustomParams());
         userTaskThriftNotice.setRemoteAppkey(octoThriftNotice.getRemoteAppkey());
         userTaskThriftNotice.setRemoteServerPort(octoThriftNotice.getRemoteServerPort());
