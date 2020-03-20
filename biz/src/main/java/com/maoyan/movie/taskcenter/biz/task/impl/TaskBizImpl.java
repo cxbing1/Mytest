@@ -161,14 +161,18 @@ public class TaskBizImpl implements ITaskBiz {
 
     @Override
     public boolean isTaskRunning(Task task) {
+        return isTaskRunning(task, new Date());
+    }
+
+    @Override
+    public boolean isTaskRunning(Task task, Date atDate) {
         if (task == null || task.getOnlineStatus() != TaskStatusEnum.ONLINE) {
             return false;
         }
-        Date now = new Date();
-        if (now.before(task.getStartTime())) {
+        if (atDate.before(task.getStartTime())) {
             return false;
         }
-        if (task.getEndTime() != null && task.getEndTime().before(now)) {
+        if (task.getEndTime() != null && task.getEndTime().before(atDate)) {
             return false;
         }
         return true;
@@ -231,5 +235,100 @@ public class TaskBizImpl implements ITaskBiz {
         Preconditions.checkArgument(StringUtils.isNotBlank(mis), "管理员mis不能为空");
         Preconditions.checkArgument(CollectionUtils.isNotEmpty(task.getAdminMisList()), "任务的管理员为空，不可编辑");
         Preconditions.checkArgument(task.getAdminMisList().contains(mis), "无权限修改任务");
+    }
+
+    @Override
+    public Date calculateTaskThisPeriodStartTime(Task task, long eventTime) {
+        long startTime = 0;
+        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
+            startTime = task.getStartTime().getTime();
+        } else if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.CUSTOM) {
+            startTime = getStartTimeForCustomPeriodType(eventTime, task.getStartTime().getTime(), task.getRepeatablePeriod());
+        } else {
+            Calendar instance = Calendar.getInstance();
+            instance.setTimeInMillis(eventTime);
+            instance.set(Calendar.HOUR_OF_DAY, 0);
+            instance.set(Calendar.MINUTE, 0);
+            instance.set(Calendar.SECOND, 0);
+            instance.set(Calendar.MILLISECOND, 0);
+            switch (task.getRepeatablePeriodType()) {
+                case DAY:
+                    break;
+                case WEEK:
+                    instance.set(Calendar.DAY_OF_WEEK, 2);
+                    break;
+                case MONTH:
+                    instance.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                case YEAR:
+                    instance.set(Calendar.DAY_OF_YEAR, 1);
+                    break;
+                default:
+                    throw new RuntimeException("not supported period type: " + task.getRepeatablePeriodType());
+            }
+            startTime = instance.getTimeInMillis();
+        }
+        if (startTime < task.getStartTime().getTime()) {
+            startTime = task.getStartTime().getTime();
+        }
+        return new Date(startTime);
+    }
+
+    @Override
+    public Date calculateTaskThisPeriodEndTime(Task task, long eventTime) {
+        long endTime = 0;
+        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
+            // 任务可能没有截止时间
+            if (task.getEndTime() != null) {
+                endTime = task.getEndTime().getTime();
+            }
+        } else if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.CUSTOM) {
+            endTime = getEndTimeForCustomPeriodType(eventTime, task.getStartTime().getTime(), task.getRepeatablePeriod());
+        } else {
+            Calendar instance = Calendar.getInstance();
+            instance.setTime(calculateTaskThisPeriodStartTime(task, eventTime));
+            switch (task.getRepeatablePeriodType()) {
+                case DAY:
+                    instance.add(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                case WEEK:
+                    instance.add(Calendar.WEEK_OF_MONTH, 1);
+                    break;
+                case MONTH:
+                    instance.add(Calendar.MONTH, 1);
+                    break;
+                case YEAR:
+                    instance.add(Calendar.YEAR, 1);
+                    break;
+                default:
+                    throw new RuntimeException("not supported period type: " + task.getRepeatablePeriodType());
+            }
+            endTime = instance.getTimeInMillis();
+        }
+        if (task.getEndTime() != null) {
+            if (endTime > task.getEndTime().getTime()) {
+                endTime = task.getEndTime().getTime();
+            }
+        }
+        if (endTime == 0) {
+            return null;
+        } else {
+            return new Date(endTime);
+        }
+    }
+
+    // 自定义周期类型时，eventTime所在周期的开始时间
+    private long getStartTimeForCustomPeriodType(long eventTime, long taskStartTime, long taskPeriodSeconds) {
+        // TODO 存在一个闰秒的BUG，晚点修复
+        long periodInMill = taskPeriodSeconds * 1000;
+        long durFromStartMS = eventTime - taskStartTime; // 距离任务开始的时间
+        long pastFullPeriodCount = durFromStartMS / periodInMill; // 任务开始后已产生的完整的周期数
+        return taskStartTime + pastFullPeriodCount * periodInMill; // 本周期结束时间
+    }
+
+    // 自定义周期类型时，eventTime所在周期的结束时间
+    private long getEndTimeForCustomPeriodType(long eventTime, long taskStartTime, long taskPeriodSeconds) {
+        // 简单的在周期开始时间上加一个周期
+        return getStartTimeForCustomPeriodType(eventTime, taskStartTime, taskPeriodSeconds) + taskPeriodSeconds;
     }
 }

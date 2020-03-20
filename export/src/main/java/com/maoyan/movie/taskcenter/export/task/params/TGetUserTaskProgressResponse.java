@@ -4,6 +4,8 @@ import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
 
+import java.util.List;
+
 @ThriftStruct
 public class TGetUserTaskProgressResponse {
 
@@ -11,7 +13,7 @@ public class TGetUserTaskProgressResponse {
 
     private Error error;
 
-    private TUserTaskProgress data; // 用户的任务进度
+    private List<TUserTaskProgress> data; // 用户的任务进度
 
     @ThriftField(1)
     public boolean isSuccess() {
@@ -34,12 +36,12 @@ public class TGetUserTaskProgressResponse {
     }
 
     @ThriftField(3)
-    public TUserTaskProgress getData() {
+    public List<TUserTaskProgress> getData() {
         return data;
     }
 
     @ThriftField
-    public void setData(TUserTaskProgress data) {
+    public void setData(List<TUserTaskProgress> data) {
         this.data = data;
     }
 

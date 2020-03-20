@@ -15,7 +15,7 @@ public class TUserTaskProcessResult {
     private int taskId; // 任务ID
 
     private int taskProgressId; // 用户的任务进度的ID，任务可重复完成时，用户会有多个进度ID
-    private boolean taskPprogressCompletedNewStatus; // 用户事件后的任务完成状态
+    private boolean taskProgressCompletedNewStatus; // 用户事件后的任务完成状态
     private boolean taskProgressCompletedOldStatus; // 用户事件前的任务完成状态
     private Date taskProgressCompletedTime; // 任务完成的事件，仅用在本次用户事件完成了任务进度时
 
@@ -49,13 +49,13 @@ public class TUserTaskProcessResult {
     }
 
     @ThriftField(3)
-    public boolean isTaskPprogressCompletedNewStatus() {
-        return taskPprogressCompletedNewStatus;
+    public boolean isTaskProgressCompletedNewStatus() {
+        return taskProgressCompletedNewStatus;
     }
 
     @ThriftField
-    public void setTaskPprogressCompletedNewStatus(boolean taskPprogressCompletedNewStatus) {
-        this.taskPprogressCompletedNewStatus = taskPprogressCompletedNewStatus;
+    public void setTaskProgressCompletedNewStatus(boolean taskProgressCompletedNewStatus) {
+        this.taskProgressCompletedNewStatus = taskProgressCompletedNewStatus;
     }
 
     @ThriftField(4)
@@ -150,7 +150,7 @@ public class TUserTaskProcessResult {
         return "TUserTaskProcessResult{" +
                 "taskId=" + taskId +
                 ", taskProgressId=" + taskProgressId +
-                ", taskPprogressCompletedNewStatus=" + taskPprogressCompletedNewStatus +
+                ", taskProgressCompletedNewStatus=" + taskProgressCompletedNewStatus +
                 ", taskProgressCompletedOldStatus=" + taskProgressCompletedOldStatus +
                 ", taskProgressCompletedTime=" + taskProgressCompletedTime +
                 ", taskConditionId=" + taskConditionId +

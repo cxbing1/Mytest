@@ -4,9 +4,11 @@ import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 @Service("taskCenterApp")
 public class TaskCenterAppImpl implements ITaskCenterApp {
@@ -17,10 +19,9 @@ public class TaskCenterAppImpl implements ITaskCenterApp {
     @Resource
     private ITaskBiz taskBiz;
 
-    // TODO 需要补充调用方：用户事件的输入流程
     @Override
-    public void processUserEvent(UserEvent userEvent) {
-        taskPoolBiz.processUserEvent(userEvent);
+    public List<UserTaskProcessResult> processUserEvent(UserEvent userEvent) {
+        return taskPoolBiz.processUserEvent(userEvent);
     }
 
 }

@@ -1,30 +1,14 @@
 package com.maoyan.movie.taskcenter.service.user;
 
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * 用户任务进度仓库，包括工厂方法和数据管理
  */
 public interface ITaskProgressRepository {
-
-    /**
-     * 创建一个初始化的用户任务进度，返回时不会保存
-     * @param userId
-     * @param channelId
-     * @param taskId
-     * @return
-     */
-    TaskUserProgress createNewTaskProgress(long userId, int channelId, int taskId);
-
-    /**
-     * 创建一个初始化的用户任务条件进度，返回时不会保存
-     * @param conditionId
-     * @return
-     */
-    TaskConditionUserProgress createNewTaskConditionProgress(int conditionId);
 
     /**
      * 新增或更新一个用户任务进度
@@ -33,7 +17,7 @@ public interface ITaskProgressRepository {
     void addOrUpdate(TaskUserProgress taskUserProgress);
 
     /**
-     * 获取一个用户任务进度
+     * 获取用户在任务中的任意一个进度，仅适用于任务只有唯一进度的情况
      * @param userId 用户ID
      * @param channelId 用户渠道号
      * @param taskId 任务ID
@@ -60,6 +44,17 @@ public interface ITaskProgressRepository {
      * @return
      */
     TaskUserProgress getProgressInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime);
+
+    /**
+     * 获取一个指定时间段内的用户任务进度
+     * @param userId
+     * @param channelId
+     * @param taskId
+     * @param beginTime
+     * @param endTime
+     * @return
+     */
+    List<TaskUserProgress> getProgressListInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime);
 
     /**
      * 获取一个指定时间段内的用户任务进度的总数，包括已完成的和进行中的

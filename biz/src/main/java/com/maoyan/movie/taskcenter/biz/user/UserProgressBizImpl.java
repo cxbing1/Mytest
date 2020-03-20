@@ -1,0 +1,176 @@
+package com.maoyan.movie.taskcenter.biz.user;
+
+import com.google.common.base.Preconditions;
+import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
+import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
+import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+
+/**
+ * 用户进度服务
+ */
+@Service("userProgressBiz")
+public class UserProgressBizImpl implements IUserProgressBiz {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserProgressBizImpl.class);
+
+    @Resource
+    private ITaskProgressRepository taskProgressRepository;
+    @Resource
+    private ITaskBiz taskBiz;
+
+    @Override
+    public TaskUserProgress newTaskProgress(long userId, int channelId, int taskId, Date createTime) {
+        TaskUserProgress progress = new TaskUserProgress();
+        progress.setId(0);
+        progress.setTaskId(taskId);
+        progress.setUserId(userId);
+        progress.setChannelId(channelId);
+        progress.setCreatedTime(createTime);
+        progress.setFinished(false);
+        progress.setFinishedTime(null);
+        progress.setConditionProgressMap(new HashMap<>());
+        return progress;
+    }
+
+    @Override
+    public TaskConditionUserProgress newTaskConditionProgress(int conditionId) {
+        TaskConditionUserProgress p = new TaskConditionUserProgress();
+        p.setId(0);
+        p.setTaskConditionId(conditionId);
+        p.setCurrentValue(0);
+        p.setRelatedBizIdSet(new HashSet<>());
+        p.setFinished(false);
+        return p;
+    }
+
+    @Override
+    public TaskUserProgress getRunningProgressAtTimeForRunningTask(long userId, int channelId, Task task, long progressAtTime) {
+        /*
+          什么是当前进度？
+          1 简单说就是用户当前正在使用的任务进度
+          2 如果任务是单次任务，进度就是唯一的
+          2.1 如果任务运行中，没问题，仍然是该唯一进度
+          2.2 如果任务结束了，当前进度是什么？是已经结束了的那个，还是按当前来说的空？
+          3 如果任务是可重复完成的，那就是当前时间所在周期内的进度
+          3.1 如果当前周期可完成多次，进度应该是哪一个？业务上很可能多个都需要
+          3.2 如果任务结束了，当前进度是什么？是已经结束了的那个周期对应的，还是按当前来说的空？
+
+          结论：
+          1 任务运行中和结束后，看来不应该在这一个接口内处理，应该区分不同的接口，灵活的应对调用方需求
+         */
+        Date time = new Date(progressAtTime);
+        Preconditions.checkArgument(taskBiz.isTaskRunning(task, time), "参数错误，只能查找运行中的任务");
+
+        // 检查总次数
+        if (task.getRepeatablePeriodType() != TaskPeriodTypeEnum.ONCE && task.getRepeatableTotalCount() > 0) {
+            int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, channelId, task.getId());
+            if (currentFinishedCount >= task.getRepeatableTotalCount()) {
+                // 已达到总次数上限，不能再继续完成了
+                return null;
+            }
+        }
+
+        // 从已完成或已开始的进度中，找到一个已开始的且未完成的
+        List<TaskUserProgress> progressList = getProgressListAtTimeForRunningTask(userId, channelId, task, progressAtTime);
+        if (progressList == null) {
+            return null;
+        }
+        for (TaskUserProgress progress : progressList) {
+            if (progress == null || progress.isFinished()) {
+                continue;
+            }
+            return progress;
+        }
+
+        // 没有已开始且未完成的，检查已完成的是否超过本周期最大数
+        if (progressList.size() >= task.getRepeatableCountInPeriod()) {
+            return null;
+        }
+
+        // 检查任务是否为自动开始的 TODO 待测试
+        if (task.isAutoStart()) {
+            // 没有已开始且未完成的，而且没有超过最大数，生成一个新的
+            return newTaskProgress(userId, channelId, task.getId(), time);
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public List<TaskUserProgress> getProgressListAtTimeForRunningTask(long userId, int channelId, Task task, long progressAtTime) {
+        Date periodBeginTimeForEvent = taskBiz.calculateTaskThisPeriodStartTime(task, progressAtTime);
+        Date periodEndTimeForEvent = taskBiz.calculateTaskThisPeriodEndTime(task, progressAtTime);
+
+        List<TaskUserProgress> taskUserProgressList = taskProgressRepository.getProgressListInTimeRange(userId,
+                channelId, task.getId(), periodBeginTimeForEvent, periodEndTimeForEvent);
+
+        if (taskUserProgressList != null) {
+            int maxProgressCount = 0;
+            if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
+                maxProgressCount = 1;
+            } else {
+                if (task.getRepeatableCountInPeriod() <= 1) {
+                    maxProgressCount = 1;
+                } else {
+                    maxProgressCount = task.getRepeatableCountInPeriod();
+                }
+            }
+
+            if (maxProgressCount > 0 && taskUserProgressList.size() > maxProgressCount) {
+                // 容错：这种情况通常不应该出现，除非有一些任务动态的修改，导致周期内最大次数变少了，但用户已经完成的次数已经超过了更新后的最大次数
+                taskUserProgressList = taskUserProgressList.subList(0, maxProgressCount);
+            }
+        }
+        return taskUserProgressList;
+    }
+
+    @Override
+    public void save(TaskUserProgress taskUserProgress) {
+        taskProgressRepository.addOrUpdate(taskUserProgress);
+    }
+
+    @Override
+    @Transactional
+    public TaskUserProgress startTaskProgress(long userId, int channelId, int taskId) {
+        Task task = taskBiz.getTaskDetail(taskId);
+        Preconditions.checkArgument(task != null, "任务不存在");
+        Preconditions.checkArgument(taskBiz.isTaskRunning(task), "任务已结束");
+
+        TaskUserProgress progress = newTaskProgress(userId, channelId, task.getId(), new Date());
+        save(progress);
+        return progress;
+    }
+
+//    @Override
+//    public int getFinishedProgressCount(long userId, int channelId, int taskId) {
+//        return taskProgressRepository.getFinishedProgressCount(userId, channelId, taskId);
+//    }
+//
+//    @Override
+//    public TaskUserProgress getProgressInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
+//        return taskProgressRepository.getProgressInTimeRange(userId, channelId, taskId, beginTime, endTime);
+//    }
+//
+//    @Override
+//    public int getProgressCountInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
+//        return taskProgressRepository.getProgressCountInTimeRange(userId, channelId, taskId, beginTime, endTime);
+//    }
+//
+//    @Override
+//    public TaskUserProgress getUnfinishedProgressInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
+//        return taskProgressRepository.getUnfinishedProgressInTimeRange(userId, channelId, taskId, beginTime, endTime);
+//    }
+}

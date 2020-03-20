@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.export.task.params;
 
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
+import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
 
 /**
  * 用户领取任务的结果
@@ -13,7 +14,7 @@ public class TStartUserTaskProgressResponse {
 
     private Error error;
 
-    private boolean data; // 用户领取任务是否成功
+    private TUserTaskProgress data; // 用户领取任务后的新进度信息
 
     @ThriftField(1)
     public boolean isSuccess() {
@@ -36,12 +37,12 @@ public class TStartUserTaskProgressResponse {
     }
 
     @ThriftField(3)
-    public boolean getData() {
+    public TUserTaskProgress getData() {
         return data;
     }
 
     @ThriftField
-    public void setData(boolean data) {
+    public void setData(TUserTaskProgress data) {
         this.data = data;
     }
 

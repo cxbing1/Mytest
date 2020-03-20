@@ -4,6 +4,7 @@ import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
 import com.google.common.util.concurrent.Uninterruptibles;
+import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
@@ -16,7 +17,6 @@ import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import joptsimple.internal.Strings;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -43,7 +43,8 @@ class TaskProgressProcessor {
     @Resource
     private ITaskBiz taskBiz;
     @Resource
-    private ITaskProgressRepository taskProgressRepository;
+    private IUserProgressBiz userProgressBiz;
+
     @Resource(name = "redisClient")
     private RedisStoreClient redisClient;
 
@@ -115,8 +116,9 @@ class TaskProgressProcessor {
         lock(context.getUserId(), task.getId());
 
         try {
-            // 读任务进度，并检查是否尚未达成
-            TaskUserProgress taskUserProgress = getTaskUserProgressRunning(task, context.getUserId(), context.getChannelId(), context.getTimestamp());
+            // 查找一个可继续使用的、未达成的进度
+            TaskUserProgress taskUserProgress = userProgressBiz.getRunningProgressAtTimeForRunningTask(
+                    context.getUserId(), context.getChannelId(), task, context.getTimestamp());
             if (taskUserProgress == null || taskUserProgress.isFinished()) {
                 // 没有可用的进度，或者进度已经是完成了的，都不能继续执行
                 return null;
@@ -203,7 +205,7 @@ class TaskProgressProcessor {
             processResult.setTaskProgressCompletedTime(taskUserProgress.getFinishedTime());
 
             // 存储变更的用户进度
-            taskProgressRepository.addOrUpdate(taskUserProgress);
+            userProgressBiz.save(taskUserProgress);
             Preconditions.checkArgument(taskUserProgress.getId() > 0, "targetConditionProgress id should not be 0 after saving");
 
             return processResult;
@@ -277,7 +279,7 @@ class TaskProgressProcessor {
         }
         if (target != null && target.getCondition() != null && target.getProgress() == null) {
             // 条件已找到，但进度尚未开始，创建一个初始的空进度
-            target.setProgress(taskProgressRepository.createNewTaskConditionProgress(target.getCondition().getId()));
+            target.setProgress(userProgressBiz.newTaskConditionProgress(target.getCondition().getId()));
         }
         return target;
     }
@@ -341,60 +343,6 @@ class TaskProgressProcessor {
 
     private void unlock(long userId, int taskId) {
         redisClient.delete(new StoreKey("taskcenter", String.format("usertasklock:%d:%d", userId, taskId)));
-    }
-
-    /**
-     * 获取用户的任务进度，与任务的周期相关
-     *
-     * @param task
-     * @return
-     */
-    private TaskUserProgress getTaskUserProgressRunning(Task task, long userId, int channelId, long timestamp) {
-        TaskUserProgress taskUserProgress = null;
-        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
-            // 一次性任务，查找记录
-            taskUserProgress = taskProgressRepository.getProgress(userId, channelId, task.getId());
-        } else {
-            if (task.getRepeatableTotalCount() > 0) {
-                int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, channelId, task.getId());
-                if (currentFinishedCount >= task.getRepeatableTotalCount()) {
-                    // 已达到总次数上限，不能再继续完成了
-                    return null;
-                }
-            }
-            // 周期性任务
-            Date periodBeginTimeForEvent = calcTaskPeriodStartTime(task, timestamp);
-            Date periodEndTimeForEvent = calcTaskPeriodEndTime(task, timestamp);
-
-            if (task.getRepeatableCountInPeriod() <= 1) {
-                // 周期内仅一次，直接查找
-                taskUserProgress = taskProgressRepository.getProgressInTimeRange(userId, channelId, task.getId(),
-                        periodBeginTimeForEvent, periodEndTimeForEvent);
-            } else {
-                // 周期内多次，要找到一个未完成的，进行中的进度
-                int currentProgressCount = taskProgressRepository.getProgressCountInTimeRange(userId, channelId, task.getId(),
-                        periodBeginTimeForEvent, periodEndTimeForEvent);
-                if (currentProgressCount > task.getRepeatableCountInPeriod()) {
-                    // 这个不太可能出现，除非任务在运行中时，有人修改了getRepeatableCountInPeriod()，这个操作容易出错，一般不允许
-                    return null;
-                }
-                taskUserProgress = taskProgressRepository.getUnfinishedProgressInTimeRange(userId, channelId, task.getId(),
-                        periodBeginTimeForEvent, periodEndTimeForEvent);
-                if (taskUserProgress == null && currentProgressCount == task.getRepeatableCountInPeriod()) {
-                    // 没有未完成的进度，而且本周期进度数已达到最大数，说明本周期全部完成了
-                    return null;
-                }
-            }
-        }
-        // 找到了对应的进度，但已完成，退出
-        if (taskUserProgress != null && taskUserProgress.isFinished()) {
-            return null;
-        }
-        // 没有进行中的进度，说明尚未开始
-        if (taskUserProgress == null) {
-            taskUserProgress = taskProgressRepository.createNewTaskProgress(userId, channelId, task.getId());
-        }
-        return taskUserProgress;
     }
 
     private Date calcTaskPeriodStartTime(Task task, long eventTime) {

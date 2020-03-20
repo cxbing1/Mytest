@@ -3,17 +3,18 @@ package com.maoyan.movie.taskcenter.provider.thrift;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardCouponDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.export.task.enums.*;
 import com.maoyan.movie.taskcenter.export.task.models.*;
-import deps.redis.clients.util.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
+import org.mockito.internal.util.collections.Sets;
 
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * thrift接口类型转换器
@@ -98,5 +99,67 @@ class Transformer {
         tTask.setUpdated(task.getUpdated());
 
         return tTask;
+    }
+
+    static TUserTaskProgress buildTaskProgress(Task task, TaskUserProgress progress) {
+        Preconditions.checkArgument(task != null, "任务不能为空");
+        Preconditions.checkArgument(task.getConditionComposer() != null, "任务条件组合不能为空");
+
+        TUserTaskProgress tProgress = new TUserTaskProgress();
+        tProgress.setId(progress.getId());
+        tProgress.setFinished(progress.isFinished());
+        tProgress.setFinishedTime(progress.getFinishedTime());
+        tProgress.setCreatedTime(progress.getCreatedTime());
+
+        if (progress.getConditionProgressMap() != null && progress.getConditionProgressMap().isEmpty()) {
+            Map<Integer, TUserTaskConditionProgress> tConditionProgressMap = new HashMap<>();
+            progress.getConditionProgressMap().forEach((conditionId, conditionProgress) -> {
+                TUserTaskConditionProgress tConditionProgress = new TUserTaskConditionProgress();
+                tConditionProgress.setId(conditionProgress.getId());
+                tConditionProgress.setTaskConditionId(conditionProgress.getTaskConditionId());
+                tConditionProgress.setFinished(conditionProgress.isFinished());
+                tConditionProgress.setCurrentValue(conditionProgress.getCurrentValue());
+                tConditionProgress.setRelatedBizIdSet(new HashSet<>(conditionProgress.getRelatedBizIdSet()));
+
+                // 不会为空，如果有，这里不处理这种意外的问题
+                if (task.getConditionComposer().getTaskConditionList() != null) {
+                    for (TaskCondition condition : task.getConditionComposer().getTaskConditionList()) {
+                        if (condition != null && condition.getId() == tConditionProgress.getTaskConditionId()) {
+                            tConditionProgress.setTargetValue(condition.getTargetNum());
+                        }
+                    }
+                }
+                tConditionProgressMap.put(conditionId, tConditionProgress);
+            });
+            tProgress.setConditionProgressMap(tConditionProgressMap);
+        }
+
+        return tProgress;
+    }
+
+    static TUserTaskProcessResult buildUserTaskProcessResult(UserTaskProcessResult result) {
+        Preconditions.checkArgument(result != null, "processResult不能为空");
+
+        TUserTaskProcessResult tResult = new TUserTaskProcessResult();
+        tResult.setTaskId(result.getTaskId());
+        tResult.setTaskProgressId(result.getTaskProgressId());
+        tResult.setTaskProgressCompletedNewStatus(result.isProgressCompletedNewStatus());
+        tResult.setTaskProgressCompletedOldStatus(result.isProgressCompletedOldStatus());
+        tResult.setTaskProgressCompletedTime(result.getTaskProgressCompletedTime());
+        tResult.setTaskConditionId(result.getTaskConditionId());
+        tResult.setTaskConditionProgressNewFinishedStatus(result.isTaskConditionProgressNewFinishedStatus());
+        tResult.setTaskConditionProgressOldFinishedStatus(result.isTaskConditionProgressOldFinishedStatus());
+        tResult.setTaskConditionProgressNewValue(result.getTaskConditionProgressNewValue());
+        tResult.setTaskConditionProgressOldValue(result.getTaskConditionProgressOldValue());
+        tResult.setTaskConditionProgressTargetValue(result.getTaskConditionProgressTargetValue());
+
+        if (result.getParentUserTaskProcessResultList() != null) {
+            tResult.setParentTaskResultList(result.getParentUserTaskProcessResultList().stream().
+                    filter(Objects::nonNull).
+                    map(Transformer::buildUserTaskProcessResult).
+                    collect(Collectors.toList()));
+        }
+
+        return tResult;
     }
 }

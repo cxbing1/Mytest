@@ -50,30 +50,8 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         }
     };
 
-    @Override
-    public TaskUserProgress createNewTaskProgress(long userId, int channelId, int taskId) {
-        TaskUserProgress progress = new TaskUserProgress();
-        progress.setId(0);
-        progress.setTaskId(taskId);
-        progress.setUserId(userId);
-        progress.setChannelId(channelId);
-        progress.setCreatedTime(new Date());
-        progress.setFinished(false);
-        progress.setFinishedTime(null);
-        progress.setConditionProgressMap(new HashMap<>());
-        return progress;
-    }
-
-    @Override
-    public TaskConditionUserProgress createNewTaskConditionProgress(int conditionId) {
-        TaskConditionUserProgress p = new TaskConditionUserProgress();
-        p.setId(0);
-        p.setTaskConditionId(conditionId);
-        p.setCurrentValue(0);
-        p.setRelatedBizIdSet(new HashSet<>());
-        p.setFinished(false);
-        return p;
-    }
+    // 进度顺序，不依赖与任务进度完成的先后顺序
+    private static final Comparator<TaskUserProgress> SAME_PERIOD_PROGRESS_COMPARATOR = Comparator.comparing(TaskUserProgress::getCreatedTime);
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -135,6 +113,21 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             return null;
         }
         return getById(progressId);
+    }
+
+    @Override
+    public List<TaskUserProgress> getProgressListInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
+        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
+        Preconditions.checkArgument(channelId > 0, "channelId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
+        Preconditions.checkArgument(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
+
+        List<Integer> progressIdList = taskUserProgressDAO.getProgressIdListInTimeRange(userId, channelId, taskId, beginTime, endTime);
+        if (CollectionUtils.isEmpty(progressIdList)) {
+            return null;
+        }
+        return progressIdList.stream().map(this::getById).filter(Objects::nonNull).sorted(SAME_PERIOD_PROGRESS_COMPARATOR).collect(Collectors.toList());
     }
 
     @Override

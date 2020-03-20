@@ -5,6 +5,7 @@ import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -34,6 +35,12 @@ public interface ITaskBiz {
     boolean isTaskRunning(Task task);
 
     /**
+     * 判断任务在date时间时，是否处于进行中
+     * @return
+     */
+    boolean isTaskRunning(Task task, Date atDate);
+
+    /**
      * 获取taskId对应的在进行中的任务
      * @param taskId
      * @return
@@ -52,4 +59,9 @@ public interface ITaskBiz {
      * 尝试通过事件计算任务
      */
     UserTaskProcessResult processTaskByEvent(Task task, UserEvent event);
+
+
+    Date calculateTaskThisPeriodStartTime(Task task, long eventTime);
+
+    Date calculateTaskThisPeriodEndTime(Task task, long eventTime);
 }
