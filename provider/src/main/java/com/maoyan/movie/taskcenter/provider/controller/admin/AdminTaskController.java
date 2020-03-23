@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.provider.controller.admin;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
@@ -19,9 +20,8 @@ import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
-import deps.redis.clients.util.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.assertj.core.util.Lists;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;

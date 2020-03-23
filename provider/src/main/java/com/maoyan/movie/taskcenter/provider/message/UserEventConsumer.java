@@ -13,13 +13,11 @@ import com.meituan.mafka.client.consumer.IMessageListener;
 import com.meituan.mafka.client.message.MafkaMessage;
 import com.meituan.mafka.client.message.MessagetContext;
 
-import java.util.List;
 import java.util.Properties;
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import javax.annotation.Resource;
 
-import deps.redis.clients.util.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;

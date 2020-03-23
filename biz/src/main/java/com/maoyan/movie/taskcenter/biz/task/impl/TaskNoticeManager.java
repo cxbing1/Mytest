@@ -10,7 +10,7 @@ import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskProgressSt
 import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskThriftNotice;
 import com.maoyan.movie.taskcenter.service.support.notice.IDefaultMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IOctoThriftService;
-import deps.redis.clients.util.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

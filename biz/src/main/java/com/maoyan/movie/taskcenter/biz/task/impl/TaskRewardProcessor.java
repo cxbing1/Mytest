@@ -13,7 +13,7 @@ import com.maoyan.movie.taskcenter.domain.user.reward.UserCouponReward;
 import com.maoyan.movie.taskcenter.domain.user.reward.UserReward;
 import com.maoyan.movie.taskcenter.service.support.IMarketingService;
 import com.maoyan.movie.taskcenter.service.user.IRewardRecordRepository;
-import deps.redis.clients.util.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

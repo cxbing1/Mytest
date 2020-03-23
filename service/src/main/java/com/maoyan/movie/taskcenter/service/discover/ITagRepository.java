@@ -1,0 +1,42 @@
+package com.maoyan.movie.taskcenter.service.discover;
+
+import com.maoyan.movie.taskcenter.domain.discover.Tag;
+
+import java.util.List;
+
+/**
+ * 标签仓库，负责标签信息的增删改查
+ */
+public interface ITagRepository {
+
+    /**
+     * 新增标签
+     * @param tag
+     */
+    void add(Tag tag);
+
+    /**
+     * 更新标签
+     * @param tag
+     */
+    void update(Tag tag);
+
+    /**
+     * 删除标签
+     * @param tag
+     */
+    void remove(Tag tag);
+
+    /**
+     * 获取标签
+     * @param taskTagId 标签ID
+     * @return
+     */
+    Tag getById(int taskTagId);
+    /**
+     * 按条件搜索标签
+     * @param name 包含搜索条件的各项条件，条件内按与逻辑搜索
+     * @return
+     */
+    List<Tag> searchTagsByName(String name);
+}

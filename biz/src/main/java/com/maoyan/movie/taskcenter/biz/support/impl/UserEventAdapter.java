@@ -1,29 +1,18 @@
 package com.maoyan.movie.taskcenter.biz.support.impl;
 
 import com.alibaba.fastjson.JSONException;
-import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
-import com.maoyan.movie.taskcenter.biz.event.IEventBiz;
 import com.maoyan.movie.taskcenter.biz.support.IUserEventAdapter;
 import com.maoyan.movie.taskcenter.biz.support.impl.processor.AbstractUserEventProcessor;
 import com.maoyan.movie.taskcenter.biz.support.impl.processor.ProcessorContext;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
-import com.maoyan.movie.taskcenter.service.support.IUgcRemoteService;
-import com.maoyan.movie.user.behavior.export.enums.UserEventTypeEnum;
 import com.maoyan.movie.user.behavior.export.model.UserEventMsg;
-import com.maoyan.review.core.thrift.enums.UgcTypeEnum;
-import com.maoyan.review.core.thrift.model.TUgc;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
 
 @Service("userEventAdapter")
 public class UserEventAdapter extends AbstractUserEventProcessor implements IUserEventAdapter {
@@ -36,9 +25,6 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
 
     @Resource
     private ITaskCenterApp taskCenterApp;
-
-    @Resource
-    private IEventBiz eventBiz;
 
 //    @Autowired
 //    private IUgcRemoteService ugcRemoteService;
@@ -66,7 +52,7 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
         //initUserEventList(context);
 
         int subEventId = userEventMsg.getSubEventId();
-        Event event = eventBiz.getByBehaviorEvent(userEventMsg.getEventId(), subEventId);
+        Event event = taskCenterApp.getEventByBehaviorEvent(userEventMsg.getEventId(), subEventId);
         if (event == null) {
             // 只处理配置了映射关系的事件
             return false;

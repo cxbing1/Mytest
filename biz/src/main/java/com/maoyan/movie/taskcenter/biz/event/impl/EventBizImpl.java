@@ -7,7 +7,7 @@ import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.event.support.SearchEventRequest;
 import com.maoyan.movie.taskcenter.service.event.IEventRepository;
-import deps.redis.clients.util.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;

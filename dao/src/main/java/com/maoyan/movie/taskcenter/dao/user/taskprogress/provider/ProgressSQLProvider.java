@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.dao.user.taskprogress;
+package com.maoyan.movie.taskcenter.dao.user.taskprogress.provider;
 
 import org.apache.ibatis.jdbc.SQL;
 

@@ -16,7 +16,7 @@ import com.maoyan.movie.taskcenter.provider.controller.vo.event.BriefEventVO;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.provider.controller.vo.event.EventVO;
 import com.maoyan.review.core.thrift.enums.UgcTypeEnum;
-import deps.redis.clients.util.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 

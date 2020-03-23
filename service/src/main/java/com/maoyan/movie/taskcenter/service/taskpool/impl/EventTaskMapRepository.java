@@ -1,12 +1,12 @@
 package com.maoyan.movie.taskcenter.service.taskpool.impl;
 
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Sets;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.taskpool.IEventTaskMapDAO;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.taskpool.IEventTaskMapRepository;
 import org.apache.commons.collections4.CollectionUtils;
-import org.assertj.core.util.Sets;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -93,7 +93,6 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
                 squirrelTransactionBindingCacheService.evict(eventId, eventToTaskFn);
             }
         });
-
     }
 
     @Override

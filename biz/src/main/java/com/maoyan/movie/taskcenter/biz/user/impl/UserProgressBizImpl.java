@@ -1,7 +1,8 @@
-package com.maoyan.movie.taskcenter.biz.user;
+package com.maoyan.movie.taskcenter.biz.user.impl;
 
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
+import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
@@ -101,6 +102,8 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         }
 
         // 检查任务是否为自动开始的 TODO 待测试
+        // 任务是否自动开启的逻辑，现在由于比较简单，耦合在这里，以后如果这部分逻辑变复杂，应该将自动和手动开启的管理和查找，提炼至
+        // ITaskPoolBiz中，这里只留下直接开启新进度的逻辑，不判断是否自动领取
         if (task.isAutoStart()) {
             // 没有已开始且未完成的，而且没有超过最大数，生成一个新的
             return newTaskProgress(userId, channelId, task.getId(), time);

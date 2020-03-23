@@ -9,15 +9,12 @@ import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetai
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.service.taskpool.IEventTaskMapRepository;
 import org.apache.commons.collections4.CollectionUtils;
-import org.assertj.core.util.Sets;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 /**

@@ -43,7 +43,7 @@ public interface IEventDAO {
             ")"
     })
     @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
-    int add(EventPO taskPO);
+    int add(EventPO eventPO);
 
     @Update({"UPDATE event SET ",
             "name = #{name}, ",
@@ -61,7 +61,7 @@ public interface IEventDAO {
             "creator_mis = #{creatorMis}, ",
             "updater_mis = #{updater_mis} ",
             "WHERE id = #{id}"})
-    void update(EventPO taskPO);
+    void update(EventPO eventPO);
 
     @Update("UPDATE event SET status = #{deletedStatus}, updater_mis = #{updater_mis} WHERE id = #{id}")
     void delete(@Param("id") int id, @Param("deletedStatus") int deletedStatus, @Param("updateMis") String updateMis);

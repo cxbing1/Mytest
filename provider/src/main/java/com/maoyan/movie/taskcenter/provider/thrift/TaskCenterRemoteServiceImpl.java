@@ -2,14 +2,11 @@ package com.maoyan.movie.taskcenter.provider.thrift;
 
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
-import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
-import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.export.task.models.TUserEvent;
-import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProcessResult;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
 import com.maoyan.movie.taskcenter.export.task.params.*;
 import com.maoyan.movie.taskcenter.export.task.params.Error;
@@ -18,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -28,17 +26,13 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
 
     @Resource
     private ITaskCenterApp taskCenterApp;
-    @Resource
-    private ITaskBiz taskBiz;
-    @Resource
-    private IUserProgressBiz userProgressBiz;
 
     @Override
     public TGetTaskResponse getTask(TGetTaskRequest request) {
         TGetTaskResponse response = new TGetTaskResponse();
         try {
             Preconditions.checkArgument(request != null && request.getTaskId() > 0, "请求参数无效");
-            Task task = taskBiz.getTaskDetail(request.getTaskId());
+            Task task = taskCenterApp.getTask(request.getTaskId());
             Preconditions.checkArgument(task != null, "任务不存在");
             response.setData(Transformer.buildTTask(task));
             response.setSuccess(true);
@@ -59,10 +53,10 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             Preconditions.checkArgument(request != null && request.getTaskId() > 0 && request.getUserId() > 0 && request.getChannelId() > 0,
                     "请求参数无效: " + request);
 
-            Task task = taskBiz.getTaskDetail(request.getTaskId());
+            Task task = taskCenterApp.getTask(request.getTaskId());
             Preconditions.checkArgument(task.isAutoStart(), "任务会为用户自动开始，不需要手动领取");
 
-            TaskUserProgress taskUserProgress = userProgressBiz.startTaskProgress(request.getUserId(), request.getChannelId(), request.getChannelId());
+            TaskUserProgress taskUserProgress = taskCenterApp.startTaskProgress(request.getUserId(), request.getChannelId(), request.getChannelId());
             response.setData(Transformer.buildTaskProgress(task, taskUserProgress));
             response.setSuccess(true);
 
@@ -82,14 +76,16 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             Preconditions.checkArgument(request != null && request.getTaskId() > 0 && request.getUserId() > 0 && request.getChannelId() > 0,
                     "请求参数无效: " + request);
 
-            final Task task = taskBiz.getTaskDetail(request.getTaskId());
-            List<TaskUserProgress> progressList = userProgressBiz.getProgressListAtTimeForRunningTask(
+            final Task task = taskCenterApp.getTask(request.getTaskId());
+            List<TaskUserProgress> progressList = taskCenterApp.getProgressList(
                     request.getUserId(), request.getChannelId(), task, System.currentTimeMillis());
+            if (progressList == null) {
+                progressList = Collections.emptyList();
+            }
 
             List<TUserTaskProgress> tProgressList = progressList.stream().
-                    filter(Objects::nonNull).
-                    map(progress -> Transformer.buildTaskProgress(task, progress)).
-                    collect(Collectors.toList());
+                        map(progress -> Transformer.buildTaskProgress(task, progress)).
+                        collect(Collectors.toList());
             response.setData(tProgressList);
             response.setSuccess(true);
 

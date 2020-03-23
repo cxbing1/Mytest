@@ -1,14 +1,28 @@
 package com.maoyan.movie.taskcenter.biz;
 
+import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 
 import java.util.List;
 
 /**
- * 任务中心业务
+ * 任务中心的对外业务
+ *
+ * 1、仅用于对外提供服务的封装，如thrift/mq等，这样对外提供服务时可以统一增加监控、统计等
+ * 2、任务中心模块内部的调用不需要使用该服务，直接使用各个模块的biz顶层接口
  */
 public interface ITaskCenterApp {
+
+    /**
+     * 查找与用户事件服务的事件ID相关联的任务中心事件
+     * @param behaviorEventId
+     * @param behaviorSubEventId
+     * @return
+     */
+    Event getEventByBehaviorEvent(int behaviorEventId, int behaviorSubEventId);
 
     /**
      * 处理新的用户事件
@@ -17,12 +31,32 @@ public interface ITaskCenterApp {
      */
     List<UserTaskProcessResult> processUserEvent(UserEvent event);
 
-//    // 获取任务的详细内容
-//    void getTaskDetail();
-//
-//    // 获取用户的任务进度详情
-//    void getUserTaskDetail();
-//
+    /**
+     * 获取任务的详细内容
+     * @param taskId
+     * @return
+     */
+    Task getTask(int taskId);
+
+    /**
+     * 用户手动开始任务
+     * @param userId
+     * @param channelId
+     * @param taskId
+     * @return
+     */
+    TaskUserProgress startTaskProgress(long userId, int channelId, int taskId);
+
+    /**
+     * 读取用户对一个任务在某一时间的进度列表；在任务可在一个周期内重复完成时，会返回所有已完成和刚已开始的进度
+     * @param userId
+     * @param channelId
+     * @param task
+     * @param progressAtTime
+     * @return
+     */
+    List<TaskUserProgress> getProgressList(long userId, int channelId, Task task, long progressAtTime);
+
 //    // 获取用户的简要任务进度
 //    void getUserTaskBriefProgress();
 //

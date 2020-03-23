@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.dao.user.taskprogress;
 
+import com.maoyan.movie.taskcenter.dao.user.taskprogress.provider.ProgressSQLProvider;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressPO;
 import org.apache.ibatis.annotations.*;
 

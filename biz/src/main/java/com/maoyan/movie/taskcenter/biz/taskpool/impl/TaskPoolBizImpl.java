@@ -57,6 +57,11 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
     }
 
     private List<Task> getRelatedRunningTasksByUserEvent(UserEvent userEvent) {
+        /*
+        关于手动领取和自动领取的任务；
+        1、现在直接用事件和任务的关联关系；
+        2、如果以后要扩展领取功能，需要在这里做查询，现在由于逻辑比较简单，已经耦合在查找用户进度的逻辑中
+         */
         return eventTaskMapperManager.getRelatedTasksByUserEvent(userEvent);
     }
 }
