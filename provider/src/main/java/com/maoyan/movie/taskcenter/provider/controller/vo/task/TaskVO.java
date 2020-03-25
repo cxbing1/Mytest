@@ -50,6 +50,8 @@ public class TaskVO {
 
     private List<TaskNoticeVO> taskNoticeList;
 
+    private List<TaskTagVO> taskTagList;
+
     private String creatorMis; // 创建人mis号
 
     private String lastUpdaterMis; // 最后更新人mis号
@@ -210,6 +212,14 @@ public class TaskVO {
         this.taskNoticeList = taskNoticeList;
     }
 
+    public List<TaskTagVO> getTaskTagList() {
+        return taskTagList;
+    }
+
+    public void setTaskTagList(List<TaskTagVO> taskTagList) {
+        this.taskTagList = taskTagList;
+    }
+
     public String getCreatorMis() {
         return creatorMis;
     }
@@ -277,6 +287,12 @@ public class TaskVO {
             this.taskNoticeList = task.getTaskNoticeList().stream().map(TaskNoticeVO::new).collect(Collectors.toList());
         }
 
+        if (CollectionUtils.isEmpty(task.getTaskTagList())) {
+            this.taskTagList = Collections.emptyList();
+        } else {
+            this.taskTagList = task.getTaskTagList().stream().map(TaskTagVO::new).collect(Collectors.toList());
+        }
+
         this.creatorMis = task.getCreatorMis();
         this.lastUpdaterMis = task.getLastUpdaterMis();
         this.created = task.getCreated();
@@ -311,6 +327,10 @@ public class TaskVO {
 
         if (CollectionUtils.isNotEmpty(task.getTaskNoticeList())) {
             task.setTaskNoticeList(this.taskNoticeList.stream().map(TaskNoticeVO::toTaskNotice).collect(Collectors.toList()));
+        }
+
+        if (CollectionUtils.isNotEmpty(task.getTaskTagList())) {
+            task.setTaskTagList(this.taskTagList.stream().map(TaskTagVO::toTaskTag).collect(Collectors.toList()));
         }
 
         task.setCreatorMis(this.creatorMis);

@@ -22,8 +22,6 @@ public class TagRepositoryImpl implements ITagRepository {
     @Resource
     private ITagDAO tagDAO;
     @Resource
-    private ITagRepository tagRepository;
-    @Resource
     private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
 
     // 标签关系ID->标签关系

@@ -2,12 +2,15 @@ package com.maoyan.movie.taskcenter.biz.task.impl;
 
 import com.dianping.zebra.util.StringUtils;
 import com.google.common.base.Preconditions;
+import com.maoyan.movie.taskcenter.biz.discover.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
+import com.maoyan.movie.taskcenter.domain.discover.Tag;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskTag;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
@@ -36,10 +39,13 @@ public class TaskBizImpl implements ITaskBiz {
     private TaskProgressProcessor taskProgressProcessor;
     @Resource
     private TaskPostCompleteProcessor taskPostCompleteProcessor;
+    @Resource
+    private ITagBiz tagBiz;
 
     @Override
     @Transactional
     public void addTask(Task task, String mis) {
+        checkTags(task);
         task.setOnlineStatus(TaskStatusEnum.NEW);
         task.setCreatorMis(mis);
         task.setLastUpdaterMis(mis);
@@ -52,8 +58,9 @@ public class TaskBizImpl implements ITaskBiz {
     public void updateTask(Task task, String mis) {
         Task oldTask = taskRepository.getById(task.getId());
         Preconditions.checkArgument(oldTask != null, "任务不存在");
-        validAdminMis(oldTask, mis);
+        checkAdminMis(oldTask, mis);
         checkDangerousChangeds(task, oldTask);
+        checkTags(task);
         task.setCreatorMis(oldTask.getCreatorMis());
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
@@ -111,13 +118,40 @@ public class TaskBizImpl implements ITaskBiz {
         }
     }
 
+    private void checkTags(Task task) {
+        if (CollectionUtils.isNotEmpty(task.getTaskTagList())) {
+            // 检查标签是否存在
+            Map<Integer, Tag> tagMap = task.getTaskTagList().stream().map(TaskTag::getTagId).
+                    filter(id -> id > 0).
+                    distinct().
+                    map(tagBiz::getById).
+                    filter(Objects::nonNull).
+                    collect(Collectors.toMap(Tag::getId, Function.identity()));
+
+            task.getTaskTagList().forEach(taskTag -> {
+                Preconditions.checkArgument(taskTag.getTagId() > 0, "无效的标签ID:" + taskTag.getTagId());
+                Tag tag = tagMap.get(taskTag.getTagId());
+                Preconditions.checkArgument(tag != null, "不存在的标签:" + taskTag.getTagId());
+            });
+            List<Integer> duplicateTagIdList = task.getTaskTagList().
+                    stream().
+                    collect(Collectors.groupingBy(TaskTag::getTagId, Collectors.counting())). // tagId分组并计数为Map<Integer, Long>
+                    entrySet().
+                    stream().
+                    filter(e -> e.getValue() > 1).
+                    map(Map.Entry::getKey).
+                    collect(Collectors.toList());
+            Preconditions.checkArgument(duplicateTagIdList.isEmpty(), "包含重复的标签，标签ID：" + duplicateTagIdList.toString());
+        }
+    }
+
     @Override
     @Transactional
     public void removeTask(int taskId, String mis) {
         Task task = taskRepository.getById(taskId);
         Preconditions.checkArgument(task != null, "任务不存在");
         Preconditions.checkArgument(task.getOnlineStatus() != TaskStatusEnum.ONLINE, "不能删除上线中的任务，必须先谨慎下线");
-        validAdminMis(task, mis);
+        checkAdminMis(task, mis);
         task.setLastUpdaterMis(mis);
         taskRepository.remove(task);
         taskPoolBiz.updateTaskRelations(task);
@@ -129,7 +163,7 @@ public class TaskBizImpl implements ITaskBiz {
         Task task = taskRepository.getById(taskId);
         Preconditions.checkArgument(task != null, "任务不存在");
         Preconditions.checkArgument(task.getOnlineStatus() != TaskStatusEnum.ONLINE, "任务已上线，无需再次上线");
-        validAdminMis(task, mis);
+        checkAdminMis(task, mis);
         task.setOnlineStatus(TaskStatusEnum.ONLINE);
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
@@ -142,7 +176,7 @@ public class TaskBizImpl implements ITaskBiz {
         Task task = taskRepository.getById(taskId);
         Preconditions.checkArgument(task != null, "任务不存在");
         Preconditions.checkArgument(task.getOnlineStatus() != TaskStatusEnum.OFFLINE, "任务已下线，无需再次下线");
-        validAdminMis(task, mis);
+        checkAdminMis(task, mis);
         task.setOnlineStatus(TaskStatusEnum.OFFLINE);
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
@@ -231,7 +265,7 @@ public class TaskBizImpl implements ITaskBiz {
         return processTaskProgress(task, currentProgressContext);
     }
 
-    private void validAdminMis(Task task, String mis) {
+    private void checkAdminMis(Task task, String mis) {
         Preconditions.checkArgument(StringUtils.isNotBlank(mis), "管理员mis不能为空");
         Preconditions.checkArgument(CollectionUtils.isNotEmpty(task.getAdminMisList()), "任务的管理员为空，不可编辑");
         Preconditions.checkArgument(task.getAdminMisList().contains(mis), "无权限修改任务");

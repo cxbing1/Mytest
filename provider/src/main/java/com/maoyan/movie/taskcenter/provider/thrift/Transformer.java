@@ -11,7 +11,6 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.export.task.enums.*;
 import com.maoyan.movie.taskcenter.export.task.models.*;
 import org.apache.commons.collections4.CollectionUtils;
-import org.mockito.internal.util.collections.Sets;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -92,6 +91,17 @@ class Transformer {
                 tRewardList.add(tReward);
             });
             tTask.setRewardList(tRewardList);
+        }
+
+        if (CollectionUtils.isNotEmpty(task.getTaskTagList())) {
+            List<TTaskTag> tTagList = Lists.newArrayListWithCapacity(task.getTaskTagList().size());
+            task.getTaskTagList().forEach(tag -> {
+                TTaskTag tTag = new TTaskTag();
+                tTag.setTagId(tag.getTagId());
+                tTag.setTagKey(tag.getTagKey());
+                tTagList.add(tTag);
+            });
+            tTask.setTaskTagList(tTagList);
         }
 
         tTask.setAdminMisList(task.getAdminMisList());

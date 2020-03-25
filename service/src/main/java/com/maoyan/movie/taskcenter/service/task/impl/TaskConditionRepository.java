@@ -62,7 +62,6 @@ class TaskConditionRepository {
     void validate(TaskConditionComposer composer) {
         Preconditions.checkArgument(composer != null, "condition composer cannot be null");
         Preconditions.checkArgument(composer.getComposeType() != null, "composer type cannot be null");
-        Preconditions.checkArgument(composer.getTaskId() > 0, "composer's task id must be greater than 0");
 
         if (composer.getTaskConditionList() != null) {
             for (TaskCondition condition : composer.getTaskConditionList()) {
@@ -116,27 +115,34 @@ class TaskConditionRepository {
             taskConditionComposerDAO.add(newComposerPO);
             newComposer.setId(newComposerPO.getId());
 
-            saveConditions(newComposer.getTaskConditionList(), null);
+            saveConditions(taskId, newComposerPO.getId(), newComposer.getTaskConditionList(), null);
         }
 
-        List<TaskConditionPO> oldConditionPOList = oldComposer != null ? taskConditionDAO.getByComposerId(oldComposer.getId()) : Lists.newArrayList();
+        List<TaskConditionPO> oldConditionPOList = taskConditionDAO.getByComposerId(oldComposer.getId());
         // 删除
-        if (newComposer == null && oldComposer != null) {
+        if (newComposer == null) {
             taskConditionComposerDAO.delete(oldComposer);
-            saveConditions(null, oldConditionPOList);
+            saveConditions(taskId, oldComposer.getId(), null, oldConditionPOList);
         }
 
         // 修改
-        if (newComposer != null && oldComposer != null) {
+        if (newComposer != null) {
             newComposer.setId(oldComposer.getId());
             taskConditionComposerDAO.update(transformComposerToPO(newComposer));
-            saveConditions(newComposer.getTaskConditionList(), oldConditionPOList);
+            saveConditions(taskId, oldComposer.getId(), newComposer.getTaskConditionList(), oldConditionPOList);
         }
     }
 
-    private void saveConditions(List<TaskCondition> newConditionList, List<TaskConditionPO> oldList) {
+    private void saveConditions(int taskId, int composerId, List<TaskCondition> newConditionList, List<TaskConditionPO> oldList) {
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(composerId > 0, "taskComposerId must be greater than 0");
         if (newConditionList == null) {
             newConditionList = Lists.newArrayList();
+        } else {
+            newConditionList.forEach(c -> {
+                c.setTaskId(taskId);
+                c.setComposerId(composerId);
+            });
         }
 
         if (oldList == null) {

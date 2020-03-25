@@ -50,6 +50,8 @@ public class Task implements Serializable {
 
     private List<TaskNotice> taskNoticeList; // 通知配置列表
 
+    private List<TaskTag> taskTagList; // 标签列表
+
     private List<String> adminMisList; // 管理员mis列表
 
     private String creatorMis; // 创建人mis号
@@ -212,6 +214,14 @@ public class Task implements Serializable {
         this.taskNoticeList = taskNoticeList;
     }
 
+    public List<TaskTag> getTaskTagList() {
+        return taskTagList;
+    }
+
+    public void setTaskTagList(List<TaskTag> taskTagList) {
+        this.taskTagList = taskTagList;
+    }
+
     public List<String> getAdminMisList() {
         return adminMisList;
     }
@@ -274,6 +284,7 @@ public class Task implements Serializable {
                 ", conditionComposer=" + conditionComposer +
                 ", rewardList=" + rewardList +
                 ", taskNoticeList=" + taskNoticeList +
+                ", taskTagList=" + taskTagList +
                 ", adminMisList=" + adminMisList +
                 ", creatorMis='" + creatorMis + '\'' +
                 ", lastUpdaterMis='" + lastUpdaterMis + '\'' +

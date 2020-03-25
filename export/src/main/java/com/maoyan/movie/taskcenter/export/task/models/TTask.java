@@ -48,6 +48,8 @@ public class TTask {
 
     private List<TTaskReward> rewardList; // 奖励配置列表
 
+    private List<TTaskTag> taskTagList; // 标签列表
+
     private List<String> adminMisList; // 管理员mis列表
 
     private Date created;
@@ -225,6 +227,16 @@ public class TTask {
     }
 
     @ThriftField(18)
+    public List<TTaskTag> getTaskTagList() {
+        return taskTagList;
+    }
+
+    @ThriftField
+    public void setTaskTagList(List<TTaskTag> taskTagList) {
+        this.taskTagList = taskTagList;
+    }
+
+    @ThriftField(19)
     public List<String> getAdminMisList() {
         return adminMisList;
     }
@@ -234,7 +246,7 @@ public class TTask {
         this.adminMisList = adminMisList;
     }
 
-    @ThriftField(19)
+    @ThriftField(20)
     public Date getCreated() {
         return created;
     }
@@ -244,7 +256,7 @@ public class TTask {
         this.created = created;
     }
 
-    @ThriftField(20)
+    @ThriftField(21)
     public Date getUpdated() {
         return updated;
     }
@@ -274,6 +286,7 @@ public class TTask {
                 ", repeatableTotalCount=" + repeatableTotalCount +
                 ", conditionComposer=" + conditionComposer +
                 ", rewardList=" + rewardList +
+                ", taskTagList=" + taskTagList +
                 ", adminMisList=" + adminMisList +
                 ", created=" + created +
                 ", updated=" + updated +

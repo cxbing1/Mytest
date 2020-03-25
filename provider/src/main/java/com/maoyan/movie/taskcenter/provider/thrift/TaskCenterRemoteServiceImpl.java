@@ -47,6 +47,27 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     }
 
     @Override
+    public TGetTaskByTagsResponse getTaskByTags(TGetTaskByTagsRequest request) {
+        TGetTaskByTagsResponse response = new TGetTaskByTagsResponse();
+        try {
+            Preconditions.checkArgument(request != null && request.getTagId() > 0, "请求参数无效");
+
+            List<Task> taskList = taskCenterApp.getTaskByTags(request.getTagId(), request.getTagKey(), request.isRunningOnly());
+            if (taskList != null) {
+                response.setData(taskList.stream().map(Transformer::buildTTask).collect(Collectors.toList()));
+            }
+            response.setSuccess(true);
+
+        } catch (IllegalArgumentException e) {
+            response.setError(new Error(ErrorCodeEnum.INVALID_PARAM, e.getMessage()));
+        } catch (Exception e) {
+            LOGGER.error("getTaskByTags failed, request: {}", request, e);
+            response.setError(new Error(ErrorCodeEnum.SERVER_ERROR, e.getMessage()));
+        }
+        return response;
+    }
+
+    @Override
     public TStartUserTaskProgressResponse startUserTaskProgress(TStartUserTaskProgressRequest request) {
         TStartUserTaskProgressResponse response = new TStartUserTaskProgressResponse();
         try {
@@ -63,7 +84,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
         } catch (IllegalArgumentException e) {
             response.setError(new Error(ErrorCodeEnum.INVALID_PARAM, e.getMessage()));
         } catch (Exception e) {
-            LOGGER.error("getUserTaskProgress failed, request: {}", request, e);
+            LOGGER.error("startUserTaskProgress failed, request: {}", request, e);
             response.setError(new Error(ErrorCodeEnum.SERVER_ERROR, e.getMessage()));
         }
         return response;
@@ -130,7 +151,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
         } catch (IllegalArgumentException e) {
             response.setError(new Error(ErrorCodeEnum.INVALID_PARAM, e.getMessage()));
         } catch (Exception e) {
-            LOGGER.error("getUserTaskProgress failed, request: {}", request, e);
+            LOGGER.error("addUserEvent failed, request: {}", request, e);
             response.setError(new Error(ErrorCodeEnum.SERVER_ERROR, e.getMessage()));
         }
         return response;

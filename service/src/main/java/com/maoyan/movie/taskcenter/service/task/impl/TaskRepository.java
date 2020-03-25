@@ -3,8 +3,10 @@ package com.maoyan.movie.taskcenter.service.task.impl;
 import com.alibaba.fastjson.JSON;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
+import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.task.ITaskDAO;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskTag;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
@@ -16,19 +18,19 @@ import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskPO;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
+import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.assertj.core.util.Sets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Set;
 
 @Service("taskRepository")
 public class TaskRepository implements ITaskRepository {
@@ -39,13 +41,39 @@ public class TaskRepository implements ITaskRepository {
     private ITaskDAO taskDAO;
 
     @Resource
-    private ITaskRepository taskRepository;
-
-    @Resource
     private TaskConditionRepository taskConditionRepository;
 
     @Resource
     private TaskRewardRepository taskRewardRepository;
+
+    @Resource
+    private TaskTagRepository taskTagRepository;
+
+    @Resource
+    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+
+    // 标签关系ID->标签关系
+    private ISquirrelTransactionBindingCacheService.Fn<Integer, Task> taskCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, Task>() {
+        @Override
+        public String category() {
+            return CacheConsts.CATEGORY_TASKCENTER;
+        }
+
+        @Override
+        public String key(Integer taskId) {
+            return "task:"+taskId;
+        }
+
+        @Override
+        public Task get(Integer taskId) {
+            return getFromDB(taskId);
+        }
+
+        @Override
+        public int timeOut() {
+            return 30 * MinuteUnit;
+        }
+    };
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -56,10 +84,10 @@ public class TaskRepository implements ITaskRepository {
         task.setId(taskPO.getId());
         taskConditionRepository.save(task.getId(), task.getConditionComposer());
         taskRewardRepository.save(task.getId(), task.getRewardList());
+        taskTagRepository.save(task.getId(), task.getTaskTagList());
     }
 
     @Override
-    @CacheEvict(value = "taskcenter", key = "'task:'+#task.id")
     @Transactional(rollbackFor = Exception.class)
     public void update(Task task) {
         Preconditions.checkArgument(task.getId() > 0, "task id must be greater than 0");
@@ -69,10 +97,11 @@ public class TaskRepository implements ITaskRepository {
         taskDAO.update(taskPO);
         taskConditionRepository.save(task.getId(), task.getConditionComposer());
         taskRewardRepository.save(task.getId(), task.getRewardList());
+        taskTagRepository.save(task.getId(), task.getTaskTagList());
+        squirrelTransactionBindingCacheService.evict(task.getId(), taskCacheFn);
     }
 
     @Override
-    @CacheEvict(value = "taskcenter", key = "'task:'+#task.id")
     @Transactional(rollbackFor = Exception.class)
     public void remove(Task task) {
         Preconditions.checkArgument(task.getId() > 0, "task id must be greater than 0");
@@ -81,28 +110,63 @@ public class TaskRepository implements ITaskRepository {
         taskDAO.delete(taskPO);
         taskConditionRepository.save(task.getId(), null);
         taskRewardRepository.save(task.getId(), null);
+        taskTagRepository.save(task.getId(), null);
+        squirrelTransactionBindingCacheService.evict(task.getId(), taskCacheFn);
     }
 
     @Override
-    @Cacheable(value = "taskcenter", key = "'task:'+#taskId")
     public Task getById(int taskId) {
+        return squirrelTransactionBindingCacheService.getCache(taskId, taskCacheFn);
+    }
+
+    private Task getFromDB(int taskId) {
         TaskPO taskPO = taskDAO.get(taskId);
         if (taskPO == null || taskPO.getDeleted() == 1) {
             return null;
         }
         TaskConditionComposer taskConditionComposer = taskConditionRepository.load(taskId);
         List<TaskReward> taskRewardList = taskRewardRepository.load(taskId);
+        List<TaskTag> taskTagList = taskTagRepository.getTaskTagList(taskId);
 
-        return buildTask(taskPO, taskRewardList, taskConditionComposer);
+        return buildTask(taskPO, taskRewardList, taskConditionComposer, taskTagList);
+    }
+
+    // 合并任务ID小工具，直接使用第一个非空列表，然后并集合并
+    private static class MergeTaskList {
+        private Set<Integer> currentSet = null;
+
+        void merge(List<Integer> taskIdList) {
+            if (CollectionUtils.isEmpty(taskIdList)) {
+                return;
+            }
+            if (currentSet == null) {
+                currentSet = Sets.newHashSet(taskIdList);
+            } else {
+                currentSet = (Set<Integer>) CollectionUtils.retainAll(currentSet, Sets.newHashSet(taskIdList));
+            }
+        }
+
+        List<Integer> get() {
+            return currentSet == null ? null : Lists.newArrayList(currentSet);
+        }
     }
 
     @Override
     public List<Task> searchTaskList(SearchTaskRequest searchTaskRequest) {
-        List<Integer> idList = taskDAO.searchTaskList(searchTaskRequest);
+        MergeTaskList mergeTaskIds = new MergeTaskList();
+        if (searchTaskRequest.isValidTag()) {
+            List<Integer> idByTag = taskTagRepository.getTaskIdByTag(searchTaskRequest.getTagId(), searchTaskRequest.getTagKey());
+            mergeTaskIds.merge(idByTag);
+        }
+        if (searchTaskRequest.isValidBasic()) {
+            List<Integer> idByBasic = taskDAO.searchTaskList(searchTaskRequest);
+            mergeTaskIds.merge(idByBasic);
+        }
+        List<Integer> idList = mergeTaskIds.get();
         if (idList == null) {
             return null;
         }
-        return idList.stream().map(taskRepository::getById).collect(Collectors.toList());
+        return squirrelTransactionBindingCacheService.getCacheList(idList, taskCacheFn);
     }
 
     private void validate(Task task) {
@@ -125,6 +189,7 @@ public class TaskRepository implements ITaskRepository {
 
         taskConditionRepository.validate(task.getConditionComposer());
         taskRewardRepository.validate(task.getRewardList());
+        taskTagRepository.validate(task.getTaskTagList());
 
         if (CollectionUtils.isNotEmpty(task.getTaskNoticeList())) {
             for (TaskNotice taskNotice : task.getTaskNoticeList()) {
@@ -134,10 +199,13 @@ public class TaskRepository implements ITaskRepository {
         }
     }
 
-    private Task buildTask(TaskPO taskPO, List<TaskReward> taskRewardList, TaskConditionComposer taskConditionComposer) {
+    private Task buildTask(TaskPO taskPO, List<TaskReward> taskRewardList,
+                           TaskConditionComposer taskConditionComposer,
+                           List<TaskTag> taskTagList) {
         Task task = transformFromPO(taskPO);
         task.setRewardList(taskRewardList);
         task.setConditionComposer(taskConditionComposer);
+        task.setTaskTagList(taskTagList);
         return task;
     }
 

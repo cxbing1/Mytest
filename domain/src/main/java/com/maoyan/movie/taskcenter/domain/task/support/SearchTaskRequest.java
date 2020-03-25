@@ -2,20 +2,53 @@ package com.maoyan.movie.taskcenter.domain.task.support;
 
 /**
  * 搜索任务的请求参数
+ *
+ * 注意：
+ * 1、在使用该搜索条件前，要确认性能问题，如果QPS较高，需确保对应mysql表存在优化了的索引
+ * 2、必须传入至少任一参数，因为性能问题，现在不支持无任务条件的搜索，查询实例必须满足isValid，否则不查询
  */
 public class SearchTaskRequest {
 
-    private Integer taskId;
-    private String name;
-    private Long createTimeBegin;
-    private Long createTimeEnd;
-    private Long startTimeBegin;
-    private Long startTimeEnd;
-    private Long endTimeBegin;
-    private Long endTimeEnd;
-    private String adminMis;
-    private String creatorMis;
-    private String updaterMis;
+    private Integer taskId;             // 任务ID
+    private String name;                // 任务名称
+    private Integer onlineStatus;       // 上线状态
+    private Integer tagId;              // 标签ID
+    private String tagKey;              // 标签key
+    private Long createTimeAfterEqual;  // 任务创建时间，大于等于该时间
+    private Long createTimeBefore;      // 任务创建时间，小于该时间
+    private Long startTimeAfterEqual;   // 任务开始时间，大于等于该时间
+    private Long startTimeBefore;       // 任务开始时间，小于该时间
+    private Long endTimeAfterEqual;     // 任务结束时间，大于等于该时间
+    private Long endTimeBefore;         // 任务结束时间，小于该时间
+    private String adminMis;            // 管理员mis
+    private String creatorMis;          // 创建人mis
+    private String updaterMis;          // 最后更新人mis
+
+    // 检查搜索条件是否合法
+    public boolean isValid() {
+        return isValidBasic() || isValidTag();
+    }
+
+    // 检查搜索条件是否合法：任务基本信息
+    public boolean isValidBasic() {
+        return taskId != null ||
+                name != null ||
+                onlineStatus != null ||
+                createTimeAfterEqual != null ||
+                createTimeBefore != null ||
+                startTimeAfterEqual != null ||
+                startTimeBefore != null ||
+                endTimeAfterEqual != null ||
+                endTimeBefore != null ||
+                adminMis != null ||
+                creatorMis != null ||
+                updaterMis != null;
+    }
+
+    // 检查搜索条件是否合法：标签
+    public boolean isValidTag() {
+        return tagId != null;
+    }
 
     public Integer getTaskId() {
         return taskId;
@@ -33,52 +66,76 @@ public class SearchTaskRequest {
         this.name = name;
     }
 
-    public Long getCreateTimeBegin() {
-        return createTimeBegin;
+    public Integer getOnlineStatus() {
+        return onlineStatus;
     }
 
-    public void setCreateTimeBegin(Long createTimeBegin) {
-        this.createTimeBegin = createTimeBegin;
+    public void setOnlineStatus(Integer onlineStatus) {
+        this.onlineStatus = onlineStatus;
     }
 
-    public Long getCreateTimeEnd() {
-        return createTimeEnd;
+    public Integer getTagId() {
+        return tagId;
     }
 
-    public void setCreateTimeEnd(Long createTimeEnd) {
-        this.createTimeEnd = createTimeEnd;
+    public void setTagId(Integer tagId) {
+        this.tagId = tagId;
     }
 
-    public Long getStartTimeBegin() {
-        return startTimeBegin;
+    public String getTagKey() {
+        return tagKey;
     }
 
-    public void setStartTimeBegin(Long startTimeBegin) {
-        this.startTimeBegin = startTimeBegin;
+    public void setTagKey(String tagKey) {
+        this.tagKey = tagKey;
     }
 
-    public Long getStartTimeEnd() {
-        return startTimeEnd;
+    public Long getCreateTimeAfterEqual() {
+        return createTimeAfterEqual;
     }
 
-    public void setStartTimeEnd(Long startTimeEnd) {
-        this.startTimeEnd = startTimeEnd;
+    public void setCreateTimeAfterEqual(Long createTimeAfterEqual) {
+        this.createTimeAfterEqual = createTimeAfterEqual;
     }
 
-    public Long getEndTimeBegin() {
-        return endTimeBegin;
+    public Long getCreateTimeBefore() {
+        return createTimeBefore;
     }
 
-    public void setEndTimeBegin(Long endTimeBegin) {
-        this.endTimeBegin = endTimeBegin;
+    public void setCreateTimeBefore(Long createTimeBefore) {
+        this.createTimeBefore = createTimeBefore;
     }
 
-    public Long getEndTimeEnd() {
-        return endTimeEnd;
+    public Long getStartTimeAfterEqual() {
+        return startTimeAfterEqual;
     }
 
-    public void setEndTimeEnd(Long endTimeEnd) {
-        this.endTimeEnd = endTimeEnd;
+    public void setStartTimeAfterEqual(Long startTimeAfterEqual) {
+        this.startTimeAfterEqual = startTimeAfterEqual;
+    }
+
+    public Long getStartTimeBefore() {
+        return startTimeBefore;
+    }
+
+    public void setStartTimeBefore(Long startTimeBefore) {
+        this.startTimeBefore = startTimeBefore;
+    }
+
+    public Long getEndTimeAfterEqual() {
+        return endTimeAfterEqual;
+    }
+
+    public void setEndTimeAfterEqual(Long endTimeAfterEqual) {
+        this.endTimeAfterEqual = endTimeAfterEqual;
+    }
+
+    public Long getEndTimeBefore() {
+        return endTimeBefore;
+    }
+
+    public void setEndTimeBefore(Long endTimeBefore) {
+        this.endTimeBefore = endTimeBefore;
     }
 
     public String getAdminMis() {
@@ -110,12 +167,15 @@ public class SearchTaskRequest {
         return "SearchTaskRequest{" +
                 "taskId=" + taskId +
                 ", name='" + name + '\'' +
-                ", createTimeBegin=" + createTimeBegin +
-                ", createTimeEnd=" + createTimeEnd +
-                ", startTimeBegin=" + startTimeBegin +
-                ", startTimeEnd=" + startTimeEnd +
-                ", endTimeBegin=" + endTimeBegin +
-                ", endTimeEnd=" + endTimeEnd +
+                ", onlineStatus=" + onlineStatus +
+                ", tagId=" + tagId +
+                ", tagKey='" + tagKey + '\'' +
+                ", createTimeAfterEqual=" + createTimeAfterEqual +
+                ", createTimeBefore=" + createTimeBefore +
+                ", startTimeAfterEqual=" + startTimeAfterEqual +
+                ", startTimeBefore=" + startTimeBefore +
+                ", endTimeAfterEqual=" + endTimeAfterEqual +
+                ", endTimeBefore=" + endTimeBefore +
                 ", adminMis='" + adminMis + '\'' +
                 ", creatorMis='" + creatorMis + '\'' +
                 ", updaterMis='" + updaterMis + '\'' +

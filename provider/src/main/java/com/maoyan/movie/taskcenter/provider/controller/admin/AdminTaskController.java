@@ -104,22 +104,22 @@ public class AdminTaskController {
             request.setName(name);
         }
         if (createTimeBegin > 0) {
-            request.setCreateTimeBegin(createTimeBegin);
+            request.setCreateTimeAfterEqual(createTimeBegin);
         }
         if (createTimeEnd > 0) {
-            request.setCreateTimeEnd(createTimeEnd);
+            request.setCreateTimeBefore(createTimeEnd);
         }
         if (startTimeBegin > 0) {
-            request.setStartTimeBegin(startTimeBegin);
+            request.setStartTimeAfterEqual(startTimeBegin);
         }
         if (startTimeEnd > 0) {
-            request.setStartTimeEnd(startTimeEnd);
+            request.setStartTimeBefore(startTimeEnd);
         }
         if (endTimeBegin > 0) {
-            request.setEndTimeBegin(endTimeBegin);
+            request.setEndTimeAfterEqual(endTimeBegin);
         }
         if (endTimeEnd > 0) {
-            request.setEndTimeEnd(endTimeEnd);
+            request.setEndTimeBefore(endTimeEnd);
         }
         if (StringUtils.isNotBlank(adminMis)) {
             request.setAdminMis(adminMis);

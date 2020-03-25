@@ -33,17 +33,20 @@ public interface ITaskCenterApp {
 
     /**
      * 获取任务的详细内容
-     * @param taskId
-     * @return
      */
     Task getTask(int taskId);
 
     /**
-     * 用户手动开始任务
-     * @param userId
-     * @param channelId
-     * @param taskId
+     * 通过标签获取任务的详细内容
+     * @param tagId 标签ID
+     * @param tagKey 标签动态key
+     * @param isRunningOnly 是否仅查询运行中的任务
      * @return
+     */
+    List<Task> getTaskByTags(int tagId, String tagKey, boolean isRunningOnly);
+
+    /**
+     * 用户手动开始任务
      */
     TaskUserProgress startTaskProgress(long userId, int channelId, int taskId);
 
@@ -52,7 +55,7 @@ public interface ITaskCenterApp {
      * @param userId
      * @param channelId
      * @param task
-     * @param progressAtTime
+     * @param progressAtTime 查询该时间对应任务周期的用户进度
      * @return
      */
     List<TaskUserProgress> getProgressList(long userId, int channelId, Task task, long progressAtTime);

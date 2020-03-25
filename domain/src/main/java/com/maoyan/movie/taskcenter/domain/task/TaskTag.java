@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.domain.discover;
+package com.maoyan.movie.taskcenter.domain.task;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -6,7 +6,7 @@ import java.util.Date;
 /**
  * 标签任务关系
  */
-public class TagRelation implements Serializable {
+public class TaskTag implements Serializable {
 
     private static final long serialVersionUID = -3684815705721540864L;
 
@@ -14,8 +14,6 @@ public class TagRelation implements Serializable {
     private int tagId; // 标签ID
     private int taskId; // 任务ID
     private String tagKey; // 标签动态key
-    private String creatorMis; // 创建人mis
-    private String updaterMis; // 更新人mis
     private Date created; // 创建时间
     private Date updated; // 更新时间
 
@@ -51,22 +49,6 @@ public class TagRelation implements Serializable {
         this.tagKey = tagKey;
     }
 
-    public String getCreatorMis() {
-        return creatorMis;
-    }
-
-    public void setCreatorMis(String creatorMis) {
-        this.creatorMis = creatorMis;
-    }
-
-    public String getUpdaterMis() {
-        return updaterMis;
-    }
-
-    public void setUpdaterMis(String updaterMis) {
-        this.updaterMis = updaterMis;
-    }
-
     public Date getCreated() {
         return created;
     }
@@ -85,13 +67,11 @@ public class TagRelation implements Serializable {
 
     @Override
     public String toString() {
-        return "TagRelation{" +
+        return "TaskTag{" +
                 "id=" + id +
                 ", tagId=" + tagId +
                 ", taskId=" + taskId +
                 ", tagKey='" + tagKey + '\'' +
-                ", creatorMis='" + creatorMis + '\'' +
-                ", updaterMis='" + updaterMis + '\'' +
                 ", created=" + created +
                 ", updated=" + updated +
                 '}';

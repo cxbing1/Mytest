@@ -1,16 +1,13 @@
-package com.maoyan.movie.taskcenter.domain.discover.po;
+package com.maoyan.movie.taskcenter.domain.task.po;
 
 import java.util.Date;
 
-public class TagRelationPO {
+public class TaskTagPO {
 
     private int id; // 关联ID
     private int tagId; // 标签ID
     private int taskId; // 任务ID
     private String tagKey; // 标签动态key
-    private String creatorMis; // 创建人mis
-    private String updaterMis; // 更新人mis
-    private int deleted; // 是否已删除
     private Date created; // 创建时间
     private Date updated; // 更新时间
 
@@ -44,30 +41,6 @@ public class TagRelationPO {
 
     public void setTagKey(String tagKey) {
         this.tagKey = tagKey;
-    }
-
-    public String getCreatorMis() {
-        return creatorMis;
-    }
-
-    public void setCreatorMis(String creatorMis) {
-        this.creatorMis = creatorMis;
-    }
-
-    public String getUpdaterMis() {
-        return updaterMis;
-    }
-
-    public void setUpdaterMis(String updaterMis) {
-        this.updaterMis = updaterMis;
-    }
-
-    public int getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(int deleted) {
-        this.deleted = deleted;
     }
 
     public Date getCreated() {

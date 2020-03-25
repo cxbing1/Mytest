@@ -1,7 +1,7 @@
 package com.maoyan.movie.taskcenter.biz.discover;
 
 import com.maoyan.movie.taskcenter.domain.discover.Tag;
-import com.maoyan.movie.taskcenter.domain.discover.TagRelation;
+import com.maoyan.movie.taskcenter.domain.task.TaskTag;
 import com.maoyan.movie.taskcenter.domain.discover.support.SearchTagRequest;
 
 import java.util.List;
@@ -38,18 +38,4 @@ public interface ITagBiz {
      * @return
      */
     List<Tag> searchTags(SearchTagRequest searchTagRequest);
-
-    /**
-     * 更新任务的标签关系
-     * @param taskId
-     * @param tagRelationList
-     */
-    void updateRelation(int taskId, List<TagRelation> tagRelationList, String updaterMis);
-
-    /**
-     * 读取任务的关系列表
-     * @param taskId
-     * @return
-     */
-    List<TagRelation> getRelationByTask(int taskId);
 }

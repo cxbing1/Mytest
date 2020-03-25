@@ -10,18 +10,30 @@ import java.util.List;
  */
 public interface ITaskRepository {
 
-    // 新增任务
+    /**
+     * 新增任务
+     */
     void add(Task task);
 
-    // 更新任务
+    /**
+     * 更新任务
+     */
     void update(Task task);
 
-    // 删除
+    /**
+     * 删除
+     */
     void remove(Task task);
 
-    // 获取任务
+    /**
+     * 获取任务
+     */
     Task getById(int taskId);
 
-    // 搜索任务
+    /**
+     * 搜索任务
+     * 内部包含两部分的搜索，单独的标签搜索和任务基本信息的搜索；由于性能问题，不考虑无任何条件的全量搜索，如果以后对搜索有强需求，考虑使用
+     * 单独的或整体优化过的搜索服务
+     */
     List<Task> searchTaskList(SearchTaskRequest searchTaskRequest);
 }

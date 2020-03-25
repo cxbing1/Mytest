@@ -8,6 +8,8 @@ import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import org.springframework.stereotype.Service;
@@ -45,6 +47,22 @@ public class TaskCenterAppImpl implements ITaskCenterApp {
     @Override
     public Task getTask(int taskId) {
         return taskBiz.getTaskDetail(taskId);
+    }
+
+    @Override
+    public List<Task> getTaskByTags(int tagId, String tagKey, boolean isRunningOnly) {
+        SearchTaskRequest searchTaskRequest = new SearchTaskRequest();
+        searchTaskRequest.setTagId(tagId);
+        if (tagKey != null) {
+            searchTaskRequest.setTagKey(tagKey);
+        }
+        if (isRunningOnly) {
+            searchTaskRequest.setOnlineStatus(TaskStatusEnum.ONLINE.getCode());
+            Long now = System.currentTimeMillis();
+            searchTaskRequest.setStartTimeBefore(now);
+            searchTaskRequest.setEndTimeAfterEqual(now);
+        }
+        return taskBiz.searchTaskList(searchTaskRequest);
     }
 
     @Override

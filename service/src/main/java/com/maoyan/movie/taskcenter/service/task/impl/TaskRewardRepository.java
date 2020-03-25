@@ -70,8 +70,9 @@ class TaskRewardRepository {
         // 修改照片列表
         if (rewardList == null) {
             rewardList = Lists.newArrayList();
+        } else {
+            rewardList.forEach(taskReward -> taskReward.setTaskId(taskId));
         }
-        rewardList.forEach(taskReward -> taskReward.setTaskId(taskId));
 
         Map<TaskRewardPO, TaskReward> poEntityMap = new HashMap<>();
         final List<TaskRewardPO> newList = rewardList.stream().map(r -> {
