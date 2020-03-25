@@ -1,19 +1,20 @@
 package com.maoyan.movie.taskcenter.service.discover.impl;
 
 import com.google.common.base.Preconditions;
+import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.discover.ITagDAO;
 import com.maoyan.movie.taskcenter.domain.discover.Tag;
 import com.maoyan.movie.taskcenter.domain.discover.po.TagPO;
+import com.maoyan.movie.taskcenter.domain.discover.support.SearchTagRequest;
 import com.maoyan.movie.taskcenter.service.discover.ITagRepository;
+import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service("tagRepository")
 public class TagRepositoryImpl implements ITagRepository {
@@ -22,8 +23,38 @@ public class TagRepositoryImpl implements ITagRepository {
     private ITagDAO tagDAO;
     @Resource
     private ITagRepository tagRepository;
+    @Resource
+    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+
+    // 标签关系ID->标签关系
+    private ISquirrelTransactionBindingCacheService.Fn<Integer, Tag> tagFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, Tag>() {
+        @Override
+        public String category() {
+            return CacheConsts.CATEGORY_TASKCENTER;
+        }
+
+        @Override
+        public String key(Integer tagId) {
+            return "discovery:tag:"+tagId;
+        }
+
+        @Override
+        public Tag get(Integer tagId) {
+            TagPO tagPO = tagDAO.getById(tagId);
+            if (tagPO == null || tagPO.getDeleted() != 0) {
+                return null;
+            }
+            return transformFromPO(tagPO);
+        }
+
+        @Override
+        public int timeOut() {
+            return 30 * MinuteUnit;
+        }
+    };
 
     @Override
+    @Transactional
     public void add(Tag tag) {
         validate(tag);
         TagPO tagPO = transformToPO(tag);
@@ -32,41 +63,40 @@ public class TagRepositoryImpl implements ITagRepository {
     }
 
     @Override
-    @CacheEvict(value = "taskcenter", key = "'tag:'+#tag.id")
+    @Transactional
     public void update(Tag tag) {
         Preconditions.checkArgument(tag.getId() > 0, "tag id must be greater than 0");
         validate(tag);
         TagPO tagPO = transformToPO(tag);
         Preconditions.checkArgument(tagPO != null && tagPO.getDeleted() == 0, "tag does not exist");
         tagDAO.update(tagPO);
+        squirrelTransactionBindingCacheService.evict(tagPO.getId(), tagFn);
     }
 
     @Override
-    @CacheEvict(value = "taskcenter", key = "'tag:'+#tag.id")
+    @Transactional
     public void remove(Tag tag) {
         Preconditions.checkArgument(tag.getId() > 0, "tag id must be greater than 0");
         TagPO tagPO = transformToPO(tag);
         Preconditions.checkArgument(tagPO != null && tagPO.getDeleted() == 0, "tag does not exist");
         tagDAO.delete(tagPO.getId(), tagPO.getUpdaterMis());
+        squirrelTransactionBindingCacheService.evict(tagPO.getId(), tagFn);
     }
 
     @Override
-    @Cacheable(value = "taskcenter", key = "'tag:'+#tagId")
     public Tag getById(int tagId) {
-        TagPO tagPO = tagDAO.getById(tagId);
-        if (tagPO == null || tagPO.getDeleted() != 0) {
-            return null;
-        }
-        return transformFromPO(tagPO);
+        Preconditions.checkArgument(tagId > 0, "无效的标签ID:" + tagId);
+        return squirrelTransactionBindingCacheService.getCache(tagId, tagFn);
     }
 
     @Override
-    public List<Tag> searchTagsByName(String name) {
-        List<Integer> allOnlineTagIdList = tagDAO.searchTags(name);
+    public List<Tag> searchTagsByName(SearchTagRequest searchTagRequest) {
+        Preconditions.checkArgument(searchTagRequest != null, "搜索条件不能为null");
+        List<Integer> allOnlineTagIdList = tagDAO.searchTags(searchTagRequest);
         if (CollectionUtils.isEmpty(allOnlineTagIdList)) {
             return null;
         }
-        return allOnlineTagIdList.stream().map(tagRepository::getById).collect(Collectors.toList());
+        return squirrelTransactionBindingCacheService.getCacheList(allOnlineTagIdList, tagFn);
     }
 
     private void validate(Tag tag) {

@@ -79,7 +79,6 @@ public interface ITaskDAO {
             "repeatable_total_count = #{repeatableTotalCount}, ",
             "task_notice_list = #{taskNoticeList, typehandler=com.maoyan.movie.taskcenter.dao.taskcenter.fieldhandler.TaskNoticeWrapperHandler}, ",
             "admin_mis_list = #{adminMisList}, ",
-            "creator_mis = #{creatorMis}, ",
             "last_updater_mis = #{lastUpdaterMis} ",
             "WHERE id = #{id}"})
     void update(TaskPO taskPO);

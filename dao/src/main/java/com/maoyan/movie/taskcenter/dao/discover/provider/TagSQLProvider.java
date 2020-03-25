@@ -1,23 +1,44 @@
 package com.maoyan.movie.taskcenter.dao.discover.provider;
 
+import com.maoyan.movie.taskcenter.domain.discover.support.SearchTagRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.jdbc.SQL;
-
-import java.util.Map;
 
 public class TagSQLProvider {
 
     // 搜索标签，有其他参数也可以加进来
-    public String searchTags(Map<String, Object> params) {
+    public String searchTags(SearchTagRequest searchTagRequest) {
         SQL sql = new SQL();
         sql.SELECT("id");
         sql.FROM("discover_tag");
 
         sql.WHERE("deleted = 0");
 
-        String name = (String)params.get("name");
-        if (StringUtils.isNotBlank(name)) {
-            sql.WHERE("name LIKE '%" + name + "%'");
+        if (searchTagRequest.getTagId() != null && searchTagRequest.getTagId() > 0) {
+            sql.WHERE("id = #{id}");
+        }
+        if (StringUtils.isNotBlank(searchTagRequest.getName())) {
+            sql.WHERE("name LIKE '%" + searchTagRequest.getName() + "%'");
+        }
+
+        if (StringUtils.isNotBlank(searchTagRequest.getCreatorMis())) {
+            sql.WHERE("creator_mis LIKE '%" + searchTagRequest.getCreatorMis() + "%'");
+        }
+        if (StringUtils.isNotBlank(searchTagRequest.getUpdaterMis())) {
+            sql.WHERE("updater_mis LIKE '%" + searchTagRequest.getUpdaterMis() + "%'");
+        }
+
+        if (StringUtils.isNotBlank(searchTagRequest.getSort())) {
+            if (searchTagRequest.getSortReverse() != null && searchTagRequest.getSortReverse()) {
+                sql.ORDER_BY(searchTagRequest.getSort() + " DESC");
+            } else {
+                sql.ORDER_BY(searchTagRequest.getSort());
+            }
+        }
+        if (searchTagRequest.getOffset() != null && searchTagRequest.getOffset() > 0) {
+            if (searchTagRequest.getLimit() != null && searchTagRequest.getLimit() > 0) {
+                sql.WHERE("LIMIT " + searchTagRequest.getOffset() + ", " + searchTagRequest.getLimit());
+            }
         }
 
         return sql.toString();

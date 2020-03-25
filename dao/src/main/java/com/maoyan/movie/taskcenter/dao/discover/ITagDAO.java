@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.dao.discover;
 
 import com.maoyan.movie.taskcenter.dao.discover.provider.TagSQLProvider;
 import com.maoyan.movie.taskcenter.domain.discover.po.TagPO;
+import com.maoyan.movie.taskcenter.domain.discover.support.SearchTagRequest;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
@@ -29,7 +30,6 @@ public interface ITagDAO {
     @Update({"UPDATE discover_tag SET ",
             "name = #{name}, ",
             "detail = #{detail}, ",
-            "creator_mis = #{creatorMis}, ",
             "updater_mis = #{updater_mis}, ",
             "deleted = #{deleted} ",
             "WHERE id = #{id}"})
@@ -42,7 +42,7 @@ public interface ITagDAO {
     TagPO getById(@Param("id") int id);
 
     @SelectProvider(type = TagSQLProvider.class, method = "searchTags")
-    List<Integer> searchTags(@Param("name") String name);
+    List<Integer> searchTags(SearchTagRequest searchTagRequest);
 
     @Select("SELECT id FROM discover_tag WHERE deleted = 0")
     List<Integer> getAllTagIdList();

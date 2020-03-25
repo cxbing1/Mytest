@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.service.discover;
 
 import com.maoyan.movie.taskcenter.domain.discover.Tag;
+import com.maoyan.movie.taskcenter.domain.discover.support.SearchTagRequest;
 
 import java.util.List;
 
@@ -33,10 +34,11 @@ public interface ITagRepository {
      * @return
      */
     Tag getById(int taskTagId);
+
     /**
      * 按条件搜索标签
-     * @param name 包含搜索条件的各项条件，条件内按与逻辑搜索
+     * @param searchTagRequest 包含搜索条件的各项条件，条件内按与逻辑搜索
      * @return
      */
-    List<Tag> searchTagsByName(String name);
+    List<Tag> searchTagsByName(SearchTagRequest searchTagRequest);
 }

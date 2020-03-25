@@ -31,7 +31,6 @@ public interface ITagRelationDAO {
             "tag_id = #{tagId}, ",
             "task_id = #{taskId}, ",
             "tag_key = #{tagKey}, ",
-            "creator_mis = #{creatorMis}, ",
             "updater_mis = #{updater_mis}, ",
             "deleted = #{deleted} ",
             "WHERE id = #{id}"})

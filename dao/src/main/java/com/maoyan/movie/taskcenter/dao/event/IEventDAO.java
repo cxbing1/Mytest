@@ -59,7 +59,6 @@ public interface IEventDAO {
             "custom_param_list = #{customParamList}, ",
             "data_sample = #{dataSample}, ",
             "creator_mis = #{creatorMis}, ",
-            "updater_mis = #{updater_mis} ",
             "WHERE id = #{id}"})
     void update(EventPO eventPO);
 
