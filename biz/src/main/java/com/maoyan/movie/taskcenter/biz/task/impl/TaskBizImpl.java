@@ -234,8 +234,10 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     private UserTaskProcessResult processTaskProgress(Task task, TaskProgressContext currentProgressContext) {
+        // 处理事件对任务的影响
         UserTaskProcessResult currentProcessResult = taskProgressProcessor.process(currentProgressContext);
         if (currentProcessResult != null) {
+
             // 任务完成后的后续处理
             taskPostCompleteProcessor.postProcessCompletedTask(currentProgressContext, currentProcessResult);
 
