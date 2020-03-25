@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.provider.interceptor;
+package com.maoyan.movie.taskcenter.provider.mvc.interceptor;
 
 import org.slf4j.MDC;
 import org.springframework.web.servlet.HandlerInterceptor;

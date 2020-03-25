@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.provider.utils.web;
+package com.maoyan.movie.taskcenter.provider.utils.exceptions;
 
 /**
  * @Author wuwenliang

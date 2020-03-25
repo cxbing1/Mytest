@@ -88,9 +88,9 @@ public class AdminTagController {
             request.setLimit(limit);
         }
         request.setSort("id");
-        if (order > 0) {
-            request.setSortReverse(order == 0);
-        }
+        // order排序顺序，0:新创建的在前，1:最早创建的在前
+        request.setSortReverse(order == 0);
+
         List<TagVO> list = null;
         List<Tag> tagList = tagBiz.searchTags(request);
         if (CollectionUtils.isEmpty(tagList)) {

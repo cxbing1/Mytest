@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.provider.utils.web;
+package com.maoyan.movie.taskcenter.provider.utils.exceptions;
 
 public class BizException extends RuntimeException {
 

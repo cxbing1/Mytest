@@ -1,8 +1,5 @@
 package com.maoyan.movie.taskcenter.common.util;
 
-import com.dianping.lion.client.util.CollectionUtils;
-import com.google.common.collect.ImmutableMap;
-import com.maoyan.review.core.thrift.enums.UgcStatusEnum;
 import java.util.Map;
 import java.util.Set;
 

@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.common.mafka;
+package com.maoyan.movie.taskcenter.service.support.mafka;
 
 import com.meituan.kafka.javaclient.common.utils.BrokerVerifiableProperties;
 import com.meituan.mafka.client.producer.Partitioner.MafkaPartitionerImpl;
