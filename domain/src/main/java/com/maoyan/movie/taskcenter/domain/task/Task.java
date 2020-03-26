@@ -24,7 +24,7 @@ public class Task implements Serializable {
 
     private boolean autoStart; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
 
-    private boolean enableRollback; // 任务是否启用进度的回滚机制
+    private TaskRollbackTypeEnum rollbackType; // 用户进度的回滚类型
 
     private String title; // 标题
 
@@ -110,12 +110,12 @@ public class Task implements Serializable {
         this.autoStart = autoStart;
     }
 
-    public boolean isEnableRollback() {
-        return enableRollback;
+    public TaskRollbackTypeEnum getRollbackType() {
+        return rollbackType;
     }
 
-    public void setEnableRollback(boolean enableRollback) {
-        this.enableRollback = enableRollback;
+    public void setRollbackType(TaskRollbackTypeEnum rollbackType) {
+        this.rollbackType = rollbackType;
     }
 
     public String getTitle() {
@@ -271,7 +271,7 @@ public class Task implements Serializable {
                 ", startTime=" + startTime +
                 ", endTime=" + endTime +
                 ", autoStart=" + autoStart +
-                ", enableRollback=" + enableRollback +
+                ", rollbackType=" + rollbackType +
                 ", title='" + title + '\'' +
                 ", subTitle='" + subTitle + '\'' +
                 ", imageUrl='" + imageUrl + '\'' +

@@ -3,7 +3,7 @@ package com.maoyan.movie.taskcenter.export.task.models;
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
 
-import java.util.Set;
+import java.util.Map;
 
 /**
  * 用户的任务条件的进度
@@ -16,7 +16,7 @@ public class TUserTaskConditionProgress {
     private long currentValue; // 当前进度值
     private long targetValue; // 进度的目标值
     private boolean finished; // 是否已完成
-    private Set<String> relatedBizIdSet; // 进度相关的bizId
+    private Map<String, TUserTaskConditionProgressRecord> relatedBizRecordMap; // 进度中生效的事件记录
 
     @ThriftField(1)
     public int getId() {
@@ -69,13 +69,13 @@ public class TUserTaskConditionProgress {
     }
 
     @ThriftField(6)
-    public Set<String> getRelatedBizIdSet() {
-        return relatedBizIdSet;
+    public Map<String, TUserTaskConditionProgressRecord> getRelatedBizRecordMap() {
+        return relatedBizRecordMap;
     }
 
     @ThriftField
-    public void setRelatedBizIdSet(Set<String> relatedBizIdSet) {
-        this.relatedBizIdSet = relatedBizIdSet;
+    public void setRelatedBizRecordMap(Map<String, TUserTaskConditionProgressRecord> relatedBizRecordMap) {
+        this.relatedBizRecordMap = relatedBizRecordMap;
     }
 
     @Override
@@ -86,7 +86,7 @@ public class TUserTaskConditionProgress {
                 ", currentValue=" + currentValue +
                 ", targetValue=" + targetValue +
                 ", finished=" + finished +
-                ", relatedBizIdSet=" + relatedBizIdSet +
+                ", relatedBizRecordMap=" + relatedBizRecordMap +
                 '}';
     }
 }

@@ -8,10 +8,10 @@ public class TaskConditionUserProgressPO {
     private int taskId; // 任务ID
     private int taskProgressId; // 任务的用户进度ID
     private long userId; // 用户ID
+    private int channelId; // 用户渠道
     private int taskConditionId; // 任务条件ID
     private long current; // 当前进度
     private int finished; // 是否已完成
-    private String relatedBizIdSet;
     private int deleted;
     private Date created;
     private Date updated;
@@ -48,6 +48,14 @@ public class TaskConditionUserProgressPO {
         this.userId = userId;
     }
 
+    public int getChannelId() {
+        return channelId;
+    }
+
+    public void setChannelId(int channelId) {
+        this.channelId = channelId;
+    }
+
     public int getTaskConditionId() {
         return taskConditionId;
     }
@@ -70,14 +78,6 @@ public class TaskConditionUserProgressPO {
 
     public void setFinished(int finished) {
         this.finished = finished;
-    }
-
-    public String getRelatedBizIdSet() {
-        return relatedBizIdSet;
-    }
-
-    public void setRelatedBizIdSet(String relatedBizIdSet) {
-        this.relatedBizIdSet = relatedBizIdSet;
     }
 
     public int getDeleted() {

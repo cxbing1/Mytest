@@ -7,6 +7,7 @@ import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
@@ -149,7 +150,7 @@ public class AdminTaskController {
         task.setStartTime(new Date());
         task.setEndTime(new Date());
         task.setAutoStart(false);
-        task.setEnableRollback(false);
+        task.setRollbackType(TaskRollbackTypeEnum.DISABLE);
         task.setTitle("每日看视频领取优惠券");
         task.setSubTitle("每日看3部视频，累计5分钟");
         task.setImageUrl("https://p1.meituan.net/movie/xxx.jpg");

@@ -5,17 +5,14 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.task.ITaskDAO;
-import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
-import com.maoyan.movie.taskcenter.domain.task.TaskTag;
+import com.maoyan.movie.taskcenter.domain.task.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
-import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskNoticeWrapperPO;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
-import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskPO;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
@@ -52,7 +49,7 @@ public class TaskRepository implements ITaskRepository {
     @Resource
     private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
 
-    // 标签关系ID->标签关系
+    // 任务ID->任务
     private ISquirrelTransactionBindingCacheService.Fn<Integer, Task> taskCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, Task>() {
         @Override
         public String category() {
@@ -217,7 +214,7 @@ public class TaskRepository implements ITaskRepository {
         task.setStartTime(taskPO.getStartTime());
         task.setEndTime(taskPO.getEndTime());
         task.setAutoStart(taskPO.getAutoStart() == 1);
-        task.setEnableRollback(taskPO.getEnableRollback() == 1);
+        task.setRollbackType(TaskRollbackTypeEnum.getByCode(taskPO.getRollbackType()));
         task.setTitle(taskPO.getTitle());
         task.setSubTitle(taskPO.getSubTitle());
         task.setImageUrl(taskPO.getImageUrl());
@@ -245,7 +242,7 @@ public class TaskRepository implements ITaskRepository {
         taskPO.setStartTime(task.getStartTime());
         taskPO.setEndTime(task.getEndTime());
         taskPO.setAutoStart(task.isAutoStart() ? 1 : 0);
-        taskPO.setEnableRollback(task.isEnableRollback() ? 1 : 0);
+        taskPO.setRollbackType(task.getRollbackType().getCode());
         taskPO.setTitle(task.getTitle());
         taskPO.setSubTitle(task.getSubTitle());
         taskPO.setImageUrl(task.getImageUrl());

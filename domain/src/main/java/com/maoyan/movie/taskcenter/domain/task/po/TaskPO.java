@@ -22,7 +22,7 @@ public class TaskPO {
 
     private int taskType; // 0：通过条件达成任务；1：通过其他任务达成
 
-    private int enableRollback;
+    private int rollbackType; // 回滚类型，0：无回滚；1：任务达成前可回滚
 
     private String title;
 
@@ -112,12 +112,12 @@ public class TaskPO {
         this.taskType = taskType;
     }
 
-    public int getEnableRollback() {
-        return enableRollback;
+    public int getRollbackType() {
+        return rollbackType;
     }
 
-    public void setEnableRollback(int enableRollback) {
-        this.enableRollback = enableRollback;
+    public void setRollbackType(int rollbackType) {
+        this.rollbackType = rollbackType;
     }
 
     public String getTitle() {
@@ -258,7 +258,7 @@ public class TaskPO {
                 ", endTime=" + endTime +
                 ", autoStart=" + autoStart +
                 ", taskType=" + taskType +
-                ", enableRollback=" + enableRollback +
+                ", rollbackType=" + rollbackType +
                 ", title='" + title + '\'' +
                 ", subTitle='" + subTitle + '\'' +
                 ", imageUrl='" + imageUrl + '\'' +

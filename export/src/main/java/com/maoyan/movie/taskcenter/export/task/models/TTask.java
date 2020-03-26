@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.export.task.models;
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
 import com.maoyan.movie.taskcenter.export.task.enums.TTaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.export.task.enums.TTaskRollbackTypeEnum;
 import com.maoyan.movie.taskcenter.export.task.enums.TTaskStatusEnum;
 
 import java.util.Date;
@@ -25,6 +26,8 @@ public class TTask {
     private Date endTime; // 任务结束时间
 
     private boolean autoStart; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
+
+    private TTaskRollbackTypeEnum rollbackType; // 用户进度的回滚类型
 
     private String title; // 标题
 
@@ -117,6 +120,16 @@ public class TTask {
     }
 
     @ThriftField(7)
+    public TTaskRollbackTypeEnum getRollbackType() {
+        return rollbackType;
+    }
+
+    @ThriftField
+    public void setRollbackType(TTaskRollbackTypeEnum rollbackType) {
+        this.rollbackType = rollbackType;
+    }
+
+    @ThriftField(8)
     public String getTitle() {
         return title;
     }
@@ -126,7 +139,7 @@ public class TTask {
         this.title = title;
     }
 
-    @ThriftField(8)
+    @ThriftField(9)
     public String getSubTitle() {
         return subTitle;
     }
@@ -136,7 +149,7 @@ public class TTask {
         this.subTitle = subTitle;
     }
 
-    @ThriftField(9)
+    @ThriftField(10)
     public String getImageUrl() {
         return imageUrl;
     }
@@ -146,7 +159,7 @@ public class TTask {
         this.imageUrl = imageUrl;
     }
 
-    @ThriftField(10)
+    @ThriftField(11)
     public String getRedirectDesc() {
         return redirectDesc;
     }
@@ -156,7 +169,7 @@ public class TTask {
         this.redirectDesc = redirectDesc;
     }
 
-    @ThriftField(11)
+    @ThriftField(12)
     public String getRedirectUrl() {
         return redirectUrl;
     }
@@ -166,7 +179,7 @@ public class TTask {
         this.redirectUrl = redirectUrl;
     }
 
-    @ThriftField(12)
+    @ThriftField(13)
     public TTaskPeriodTypeEnum getRepeatablePeriodType() {
         return repeatablePeriodType;
     }
@@ -176,7 +189,7 @@ public class TTask {
         this.repeatablePeriodType = repeatablePeriodType;
     }
 
-    @ThriftField(13)
+    @ThriftField(14)
     public long getRepeatablePeriod() {
         return repeatablePeriod;
     }
@@ -186,7 +199,7 @@ public class TTask {
         this.repeatablePeriod = repeatablePeriod;
     }
 
-    @ThriftField(14)
+    @ThriftField(15)
     public int getRepeatableCountInPeriod() {
         return repeatableCountInPeriod;
     }
@@ -196,7 +209,7 @@ public class TTask {
         this.repeatableCountInPeriod = repeatableCountInPeriod;
     }
 
-    @ThriftField(15)
+    @ThriftField(16)
     public int getRepeatableTotalCount() {
         return repeatableTotalCount;
     }
@@ -206,7 +219,7 @@ public class TTask {
         this.repeatableTotalCount = repeatableTotalCount;
     }
 
-    @ThriftField(16)
+    @ThriftField(17)
     public TTaskConditionComposer getConditionComposer() {
         return conditionComposer;
     }
@@ -216,7 +229,7 @@ public class TTask {
         this.conditionComposer = conditionComposer;
     }
 
-    @ThriftField(17)
+    @ThriftField(18)
     public List<TTaskReward> getRewardList() {
         return rewardList;
     }
@@ -226,7 +239,7 @@ public class TTask {
         this.rewardList = rewardList;
     }
 
-    @ThriftField(18)
+    @ThriftField(19)
     public List<TTaskTag> getTaskTagList() {
         return taskTagList;
     }
@@ -236,7 +249,7 @@ public class TTask {
         this.taskTagList = taskTagList;
     }
 
-    @ThriftField(19)
+    @ThriftField(20)
     public List<String> getAdminMisList() {
         return adminMisList;
     }
@@ -246,7 +259,7 @@ public class TTask {
         this.adminMisList = adminMisList;
     }
 
-    @ThriftField(20)
+    @ThriftField(21)
     public Date getCreated() {
         return created;
     }
@@ -256,7 +269,7 @@ public class TTask {
         this.created = created;
     }
 
-    @ThriftField(21)
+    @ThriftField(22)
     public Date getUpdated() {
         return updated;
     }
@@ -275,6 +288,7 @@ public class TTask {
                 ", startTime=" + startTime +
                 ", endTime=" + endTime +
                 ", autoStart=" + autoStart +
+                ", rollbackType=" + rollbackType +
                 ", title='" + title + '\'' +
                 ", subTitle='" + subTitle + '\'' +
                 ", imageUrl='" + imageUrl + '\'' +

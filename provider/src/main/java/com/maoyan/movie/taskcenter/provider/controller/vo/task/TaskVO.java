@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.provider.controller.vo.task;
 
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import org.apache.commons.collections4.CollectionUtils;
 
@@ -24,7 +25,7 @@ public class TaskVO {
 
     private boolean autoStart; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
 
-    private boolean enableRollback; // 任务是否启用进度的回滚机制
+    private int rollbackType; // 任务是否启用进度的回滚机制，0：禁用回滚，1：任务达成前可回滚
 
     private String title; // 标题
 
@@ -108,12 +109,12 @@ public class TaskVO {
         this.autoStart = autoStart;
     }
 
-    public boolean isEnableRollback() {
-        return enableRollback;
+    public int getRollbackType() {
+        return rollbackType;
     }
 
-    public void setEnableRollback(boolean enableRollback) {
-        this.enableRollback = enableRollback;
+    public void setRollbackType(int rollbackType) {
+        this.rollbackType = rollbackType;
     }
 
     public String getTitle() {
@@ -262,7 +263,7 @@ public class TaskVO {
         this.startTime = task.getStartTime().getTime();
         this.endTime = task.getEndTime().getTime();
         this.autoStart = task.isAutoStart();
-        this.enableRollback = task.isEnableRollback();
+        this.rollbackType = task.getRollbackType().getCode();
         this.title = task.getTitle();
         this.subTitle = task.getSubTitle();
         this.imageUrl = task.getImageUrl();
@@ -308,7 +309,7 @@ public class TaskVO {
         task.setStartTime(new Date(this.startTime));
         task.setEndTime(new Date(this.endTime));
         task.setAutoStart(this.autoStart);
-        task.setEnableRollback(this.enableRollback);
+        task.setRollbackType(TaskRollbackTypeEnum.getByCode(this.rollbackType));
         task.setTitle(this.title);
         task.setSubTitle(this.subTitle);
         task.setImageUrl(this.imageUrl);

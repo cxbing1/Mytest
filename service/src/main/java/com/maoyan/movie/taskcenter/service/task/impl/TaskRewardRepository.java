@@ -15,10 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -75,12 +72,15 @@ class TaskRewardRepository {
         }
 
         Map<TaskRewardPO, TaskReward> poEntityMap = new HashMap<>();
-        final List<TaskRewardPO> newList = rewardList.stream().map(r -> {
+        List<TaskRewardPO> newList = rewardList.stream().map(r -> {
             TaskRewardPO p = transformRewardToPO(r);
             poEntityMap.put(p, r);
             return p;
         }).collect(Collectors.toList());
-        final List<TaskRewardPO> oldList = taskRewardDAO.getByTaskId(taskId);
+        List<TaskRewardPO> oldList = taskRewardDAO.getByTaskId(taskId);
+        if (oldList == null) {
+            oldList = Collections.emptyList();
+        }
 
         // 增
         List<TaskRewardPO> addList = (List<TaskRewardPO>) CollectionUtils.removeAll(newList, oldList);

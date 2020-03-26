@@ -73,7 +73,15 @@ class TaskNoticeManager {
         userTaskMQNotice.setChannelId(processContext.getChannelId());
         userTaskMQNotice.setTaskId(processContext.getCurrentTask().getId());
         userTaskMQNotice.setProgressId(processResult.getTaskProgressId());
-        userTaskMQNotice.setProgressStatus(UserTaskProgressStatusEnum.COMPLETED.getCode());
+        int status = 0;
+        if (processResult.isProgressCompletedNewStatus()) {
+            status = UserTaskProgressStatusEnum.COMPLETED.getCode();
+        } else if (processContext.isRollback()) {
+            status = UserTaskProgressStatusEnum.ROLLBACK.getCode();
+        } else {
+            status = UserTaskProgressStatusEnum.WORKING.getCode();
+        }
+        userTaskMQNotice.setProgressStatus(status);
         userTaskMQNotice.setTimestamp(processResult.getTaskProgressCompletedTime().getTime());
         userTaskMQNotice.setCustomParams(defaultMQNotice.getCustomParams());
         defaultMQService.send(userTaskMQNotice);
@@ -85,7 +93,15 @@ class TaskNoticeManager {
         userTaskThriftNotice.setChannelId(processContext.getChannelId());
         userTaskThriftNotice.setTaskId(processContext.getCurrentTask().getId());
         userTaskThriftNotice.setProgressId(processResult.getTaskProgressId());
-        userTaskThriftNotice.setProgressStatus(UserTaskProgressStatusEnum.COMPLETED);
+        int status = 0;
+        if (processResult.isProgressCompletedNewStatus()) {
+            status = UserTaskProgressStatusEnum.COMPLETED.getCode();
+        } else if (processContext.isRollback()) {
+            status = UserTaskProgressStatusEnum.ROLLBACK.getCode();
+        } else {
+            status = UserTaskProgressStatusEnum.WORKING.getCode();
+        }
+        userTaskThriftNotice.setProgressStatus(UserTaskProgressStatusEnum.getByCode(status));
         userTaskThriftNotice.setTimestamp(processResult.getTaskProgressCompletedTime().getTime());
         userTaskThriftNotice.setCustomParams(octoThriftNotice.getCustomParams());
         userTaskThriftNotice.setRemoteAppkey(octoThriftNotice.getRemoteAppkey());

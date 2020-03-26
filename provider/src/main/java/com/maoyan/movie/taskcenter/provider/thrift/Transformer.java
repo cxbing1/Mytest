@@ -29,6 +29,7 @@ class Transformer {
         tTask.setStartTime(task.getStartTime());
         tTask.setEndTime(task.getEndTime());
         tTask.setAutoStart(task.isAutoStart());
+        tTask.setRollbackType(TTaskRollbackTypeEnum.getByCode(task.getRollbackType().getCode()));
         tTask.setTitle(task.getTitle());
         tTask.setSubTitle(task.getSubTitle());
         tTask.setImageUrl(task.getImageUrl());
@@ -129,7 +130,16 @@ class Transformer {
                 tConditionProgress.setTaskConditionId(conditionProgress.getTaskConditionId());
                 tConditionProgress.setFinished(conditionProgress.isFinished());
                 tConditionProgress.setCurrentValue(conditionProgress.getCurrentValue());
-                tConditionProgress.setRelatedBizIdSet(new HashSet<>(conditionProgress.getRelatedBizIdSet()));
+                if (conditionProgress.getRelatedBizRecordMap() != null) {
+                    Map<String, TUserTaskConditionProgressRecord> relatedBizRecordMap = new HashMap<>();
+                    conditionProgress.getRelatedBizRecordMap().forEach((bizId, record) -> {
+                        TUserTaskConditionProgressRecord rRecord = new TUserTaskConditionProgressRecord();
+                        rRecord.setBizId(record.getBizId());
+                        rRecord.setCount(record.getCount());
+                        relatedBizRecordMap.put(bizId, rRecord);
+                    });
+                    tConditionProgress.setRelatedBizRecordMap(relatedBizRecordMap);
+                }
 
                 // 不会为空，如果有，这里不处理这种意外的问题
                 if (task.getConditionComposer().getTaskConditionList() != null) {

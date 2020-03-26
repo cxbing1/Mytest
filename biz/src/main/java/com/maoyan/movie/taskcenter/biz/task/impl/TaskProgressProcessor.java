@@ -7,6 +7,7 @@ import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
@@ -16,6 +17,7 @@ import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditio
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import joptsimple.internal.Strings;
 import org.apache.commons.collections4.CollectionUtils;
@@ -28,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -83,7 +86,6 @@ class TaskProgressProcessor {
     public UserTaskProcessResult process(TaskProgressContext context) {
         /*
           TODO 需要考虑的几个功能：
-          回滚事件：检查是否回滚事件+任务是否启用回滚+是否已影响了进度+能否回滚+怎样回滚+存储+回滚后处理；需要重新评审回滚功能的价值和实现方案
           任务的自定义匹配规则：考虑能否类似于条件的规则，下一版本再迭代
           以后可能会有发放奖励的同步、异步配置：继续观察实际需求并迭代
          */
@@ -108,133 +110,224 @@ class TaskProgressProcessor {
         if (!taskBiz.isTaskRunning(task)) {
             return null;
         }
-        if (!task.isEnableRollback() && context.isRollback()) {
-            return null;
-        }
 
         // 用户进度加锁
         lock(context.getUserId(), task.getId());
 
         try {
-            // 查找一个可继续使用的、未达成的进度
-            TaskUserProgress taskUserProgress = userProgressBiz.getRunningProgressAtTimeForRunningTask(
-                    context.getUserId(), context.getChannelId(), task, context.getTimestamp());
-            if (taskUserProgress == null || taskUserProgress.isFinished()) {
-                // 没有可用的进度，或者进度已经是完成了的，都不能继续执行
-                return null;
-            }
-            Preconditions.checkArgument(taskUserProgress.getConditionProgressMap() != null, "taskUserProgress conditionProgressMap cannot be null");
-
-            // 查找出userEvent对应的条件是哪个，并检查是否未完成；已处理过周期任务的周期性
-            TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, taskUserProgress);
-            if (targetConditionPair == null) {
-                return null;
-            }
-            Preconditions.checkArgument(targetConditionPair.getCondition() != null, "target condition cannot be null");
-            Preconditions.checkArgument(targetConditionPair.getProgress() != null, "target progress cannot be null");
-
-            TaskCondition targetCondition = targetConditionPair.getCondition();
-            TaskConditionUserProgress targetConditionProgress = targetConditionPair.getProgress();
-
-            UserTaskProcessResult processResult = new UserTaskProcessResult();
-            processResult.setTaskId(task.getId());
-            processResult.setTaskProgressId(taskUserProgress.getId());
-            processResult.setProgressCompletedOldStatus(taskUserProgress.isFinished());
-            processResult.setTaskConditionId(targetCondition.getId());
-            processResult.setTaskConditionProgressOldFinishedStatus(targetConditionProgress.isFinished());
-            processResult.setTaskConditionProgressOldValue(targetConditionProgress.getCurrentValue());
-            processResult.setTaskConditionProgressTargetValue(targetCondition.getTargetNum());
-
             // 回滚流程或一般流程
             if (context.isRollback()) {
-                if (!task.isEnableRollback()) {
-                    // 任务未启用回滚
-                    return null;
-                }
-                // 是否已回滚
-                if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
-                    if (!targetConditionProgress.getRelatedBizIdSet().contains(context.getCurrentUserDataUniqueId())) {
-                        // 已回滚过
-                        return null;
-                    }
-                }
-                // TODO 能否回滚，包括：
-                //  有序条件组合时，在已完成的多个连续条件中，如何处理中间条件的回滚
-                //  有些奖励无法撤回(优惠券)，回滚无意义
-                //  考虑回滚的根本意义、应用场景、价值
-
-                /*
-                 需要回滚功能的比较合理的的场景：
-                 1、不希望用户取消操作，或者短时间内取消
-                 2、在任务完成前，要保持一定的条件，知道任务完成
-                 3、用户的操作可能是作弊，不希望给这种情况发放奖励
-
-                 可能的解决方案：
-                 1、在一个业务中，用户可取消操作时，全部永远不取消是不可能的，所以业务上应该只限定于一定的时间段内
-                 2、等同于上一个，只是具体的限定时间是任务完成前
-                 3、作弊行为最好在条件达成前就判断好，可以选择延迟达成条件，但业务上不友好；正常用户应该能必须立刻达成，因此只能走回滚，
-                 这种回滚时，逻辑上应该把后续条件、任务达成、父任务条件等都回滚掉，相当于从未发生，该方案需要特殊处理有序条件；最难的部分
-                 是奖励很多都不能回滚，因此这种情况最好在业务上延迟发放奖励，除非任务链上的奖励都可以立刻回滚
-
-                 因此，回滚功能需要进一步细化和完善回滚功能的细节：
-                 1、任务完成前，一定时间内可回滚，难度简单
-                 2、任务完成前可回滚，难度简单
-                 3、彻底回滚，包括条件、任务、父任务等，但需要定义奖励可回滚的功能和限制，难度最高
-
-                 结论：
-                 1和2可先做
-                 3以后再迭代(业务上也很少会硬性需要)，也可以考虑替代的延迟发放或完成
-                 */
-                return null;
-
-                // TODO 回滚，按照上面的多种情况，如何回滚？
-
+                return tryDecreaseProgress(context, task);
             } else {
-                // 1、检测该条件是否已达成
-                if (targetConditionProgress.isFinished()) {
-                    return null;
-                }
-
-                // 2、检测该条件是否能达成：是否已包含该事件
-                if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
-                    if (targetConditionProgress.getRelatedBizIdSet().contains(context.getCurrentUserDataUniqueId())) {
-                        return null;
-                    }
-                }
-
-                // 3、递增进度
-                long addValue = context.getAddConditionProgressCount() <= 0 ? 1 : context.getAddConditionProgressCount();
-                long newValue = targetConditionProgress.getCurrentValue() + addValue;
-                targetConditionProgress.setCurrentValue(newValue);
-                if (newValue >= targetCondition.getTargetNum()) {
-                    targetConditionProgress.setFinished(true);
-                }
-                if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
-                    targetConditionProgress.getRelatedBizIdSet().add(context.getCurrentUserDataUniqueId());
-                }
-                taskUserProgress.getConditionProgressMap().put(targetCondition.getId(), targetConditionProgress);
-
-                processResult.setTaskConditionProgressNewValue(targetConditionProgress.getCurrentValue());
-                processResult.setTaskConditionProgressNewFinishedStatus(targetConditionProgress.isFinished());
+                return tryIncreaseProgress(context, task);
             }
-
-            // 如果对应的条件已完成，整个任务是否会完成
-            boolean isTaskCompleted = checkProgressCompletedStatus(task, taskUserProgress);
-            if (isTaskCompleted) {
-                taskUserProgress.setFinished(true);
-                taskUserProgress.setFinishedTime(new Date());
-            }
-            processResult.setProgressCompletedNewStatus(taskUserProgress.isFinished()); // 新状态
-            processResult.setTaskProgressCompletedTime(taskUserProgress.getFinishedTime());
-
-            // 存储变更的用户进度
-            userProgressBiz.save(taskUserProgress);
-            Preconditions.checkArgument(taskUserProgress.getId() > 0, "targetConditionProgress id should not be 0 after saving");
-
-            return processResult;
         } finally {
             unlock(context.getUserId(), task.getId());
         }
+    }
+
+    private UserTaskProcessResult tryIncreaseProgress(TaskProgressContext context, Task task) {
+        // 查找一个可继续使用的、未达成的进度
+        TaskUserProgress taskUserProgress = userProgressBiz.getRunningProgressAtTimeForIncreasing(
+                context.getUserId(), context.getChannelId(), task, context.getTimestamp());
+        if (taskUserProgress == null || taskUserProgress.isFinished()) {
+            // 没有可用的进度，或者进度已经是完成了的，都不能继续执行
+            return null;
+        }
+        Preconditions.checkArgument(taskUserProgress.getConditionProgressMap() != null, "taskUserProgress conditionProgressMap cannot be null");
+
+        // 查找出userEvent对应的条件是哪个，并检查是否未完成；已处理过周期任务的周期性
+        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, taskUserProgress);
+        if (targetConditionPair == null) {
+            // 没有可用的条件，包括：没有匹配的条件，有序条件组合中还没到达匹配的条件
+            return null;
+        }
+        Preconditions.checkArgument(targetConditionPair.getCondition() != null, "target condition cannot be null");
+
+        TaskCondition targetCondition = targetConditionPair.getCondition();
+        TaskConditionUserProgress targetConditionProgress = targetConditionPair.getProgress();
+
+        // 条件已达成，则退出
+        if (targetConditionProgress != null) {
+            if (targetConditionProgress.isFinished()) {
+                return null;
+            }
+        }
+        // 条件未开始，则新建
+        if (targetConditionProgress == null) {
+            targetConditionProgress = userProgressBiz.newTaskConditionProgress(targetCondition.getId());
+        }
+
+        UserTaskProcessResult processResult = initUserTaskProcessResult(task, taskUserProgress, targetCondition, targetConditionProgress);
+
+        // 1、检测该条件是否已达成
+        if (targetConditionProgress.isFinished()) {
+            return null;
+        }
+
+        // 2、检测该条件是否能达成：是否已包含该事件
+        if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
+            if (targetConditionProgress.getRelatedBizRecordMap().containsKey(context.getCurrentUserDataUniqueId())) {
+                return null;
+            }
+        }
+
+        // 3、递增进度
+        long addValue = context.getAddConditionProgressCount() <= 0 ? 1 : context.getAddConditionProgressCount();
+        if (targetConditionProgress.getCurrentValue() + addValue > targetCondition.getTargetNum()) {
+            // 防止过大溢出
+            addValue = targetCondition.getTargetNum() - targetConditionProgress.getCurrentValue();
+        }
+        long newValue = targetConditionProgress.getCurrentValue() + addValue;
+        targetConditionProgress.setCurrentValue(newValue);
+        targetConditionProgress.setFinished(newValue >= targetCondition.getTargetNum());
+        if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
+            TaskConditionUserProgressRecord record = new TaskConditionUserProgressRecord(context.getCurrentUserDataUniqueId(), addValue);
+            targetConditionProgress.getRelatedBizRecordMap().put(context.getCurrentUserDataUniqueId(), record);
+        }
+        taskUserProgress.getConditionProgressMap().put(targetCondition.getId(), targetConditionProgress);
+
+        processResult.setTaskConditionProgressNewValue(targetConditionProgress.getCurrentValue());
+        processResult.setTaskConditionProgressNewFinishedStatus(targetConditionProgress.isFinished());
+
+        // 如果对应的条件已完成，整个任务是否会完成
+        boolean isTaskCompleted = checkProgressCompletedStatus(task, taskUserProgress);
+        if (isTaskCompleted) {
+            taskUserProgress.setFinished(true);
+            taskUserProgress.setFinishedTime(new Date());
+        }
+        processResult.setProgressCompletedNewStatus(taskUserProgress.isFinished()); // 新状态
+        processResult.setTaskProgressCompletedTime(taskUserProgress.getFinishedTime());
+
+        // 存储变更的用户进度
+        userProgressBiz.save(taskUserProgress);
+        Preconditions.checkArgument(taskUserProgress.getId() > 0, "taskUserProgress id should not be 0 after saving");
+
+        return processResult;
+    }
+
+    /*
+     需要回滚功能的比较合理的的场景：
+     1、不希望用户取消操作，或者短时间内取消
+     2、在任务完成前，要保持一定的条件，知道任务完成
+     3、用户的操作可能是作弊，不希望给这种情况发放奖励
+
+     可能的解决方案：
+     1、在一个业务中，用户可取消操作时，全部永远不取消是不可能的，所以业务上应该只限定于一定的时间段内
+     2、等同于上一个，只是具体的限定时间是任务完成前
+     3、作弊行为最好在条件达成前就判断好，可以选择延迟达成条件，但业务上不友好；正常用户应该能必须立刻达成，因此只能走回滚，
+     这种回滚时，逻辑上应该把后续条件、任务达成、父任务条件等都回滚掉，相当于从未发生，该方案需要特殊处理有序条件；最难的部分
+     是奖励很多都不能回滚，因此这种情况最好在业务上延迟发放奖励，除非任务链上的奖励都可以立刻回滚
+
+     因此，回滚功能需要进一步细化和完善回滚功能的细节：
+     1、任务完成前，一定时间内可回滚，难度简单
+     2、任务完成前可回滚，难度简单
+     3、彻底回滚，包括条件、任务、父任务等，但需要定义奖励可回滚的功能和限制，难度最高
+
+     结论：
+     1和2可先做
+     3以后再迭代(业务上也很少会硬性需要)，也可以考虑替代的延迟发放或完成
+     */
+    private UserTaskProcessResult tryDecreaseProgress(TaskProgressContext context, Task task) {
+        if (task.getRollbackType() == TaskRollbackTypeEnum.DISABLE) {
+            // 任务未启用回滚
+            return null;
+        }
+
+        // 无bizId的，不支持回滚；由于eventId属于一个大的事件类型，而null和空白bizId存在歧义，不能确定业务方是指该次bizId为空，还是该
+        // 类事件的bizId为空，为了避免该问题，统一要求需要回滚功能的，bizId都为必传
+        if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
+            return null;
+        }
+
+        // 找到对应的任务进度
+        TaskUserProgress taskUserProgress = userProgressBiz.getRunningProgressAtTimeForDecreasing(context.getUserId(), context.getChannelId(), task, context.getTimestamp());
+        if (taskUserProgress == null) {
+            return null;
+        }
+
+        // 回滚前的检查
+        if (task.getRollbackType() == TaskRollbackTypeEnum.ROLLBACK_BEFORE_COMPLETED) {
+            // 要检查任务是否已完成，完成则退出
+            if (taskUserProgress.isFinished()) {
+                return null;
+            }
+
+            // 条件组合不能是有序的，有序的不应该使用可回滚的条件业务，否则前一个步骤回滚，会产生是否应回滚后续已完成的条件的业务逻辑问题
+            if (task.getConditionComposer().getComposeType() == TaskConditionComposeTypeEnum.ORDER) {
+                return null;
+            }
+        }
+
+        // 找到对应的条件和条件进度
+        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, taskUserProgress);
+        if (targetConditionPair == null) {
+            // 没有可用的条件
+            return null;
+        }
+        Preconditions.checkArgument(targetConditionPair.getCondition() != null, "target condition cannot be null");
+
+        TaskCondition targetCondition = targetConditionPair.getCondition();
+        TaskConditionUserProgress targetConditionProgress = targetConditionPair.getProgress();
+
+        // 条件进度还未开始，返回
+        if (targetConditionProgress == null || targetConditionProgress.getCurrentValue() == 0) {
+            return null;
+        }
+
+        Preconditions.checkArgument(targetCondition != null, "target condition cannot be null");
+
+        UserTaskProcessResult processResult = initUserTaskProcessResult(task, taskUserProgress, targetCondition, targetConditionProgress);
+
+        // 检查条件进度是否已包含该事件，不包含则返回，认为是不对应的条件，或者已经回滚过了
+        TaskConditionUserProgressRecord record = null;
+
+        // 无bizId的，无处理回滚问题
+        if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
+            record = targetConditionProgress.getRelatedBizRecordMap().get(context.getCurrentUserDataUniqueId());
+        }
+        if (record == null) {
+            // 已回滚过
+            return null;
+        }
+
+        // 确定可以回滚了
+
+        // 回滚条件：从条件进度中移除该事件产生的进度值，该值应从条件进度中读取
+        long minusValue = record.getCount(); // 使用之前记录的数据，防止本次传的数量对不上或不传，而且上次的数据是经过了防溢出的
+        long newValue = targetConditionProgress.getCurrentValue() - minusValue;
+        targetConditionProgress.setCurrentValue(newValue);
+        targetConditionProgress.setFinished(newValue >= targetCondition.getTargetNum());
+        targetConditionProgress.getRelatedBizRecordMap().remove(record.getBizId());
+        taskUserProgress.getConditionProgressMap().put(targetCondition.getId(), targetConditionProgress);
+
+        processResult.setTaskConditionProgressNewValue(targetConditionProgress.getCurrentValue());
+        processResult.setTaskConditionProgressNewFinishedStatus(targetConditionProgress.isFinished());
+
+        // 回滚任务：不会生效，因为前面的判断已经确保了任务是未完成的
+        boolean isTaskCompleted = checkProgressCompletedStatus(task, taskUserProgress);
+        taskUserProgress.setFinished(isTaskCompleted);
+        taskUserProgress.setFinishedTime(isTaskCompleted ? new Date() : null);
+        processResult.setProgressCompletedNewStatus(taskUserProgress.isFinished()); // 新状态
+        processResult.setTaskProgressCompletedTime(taskUserProgress.getFinishedTime());
+
+        // 存储变更的用户进度
+        userProgressBiz.save(taskUserProgress);
+        Preconditions.checkArgument(taskUserProgress.getId() > 0, "taskUserProgress id should not be 0 after saving");
+
+        return processResult;
+    }
+
+    private UserTaskProcessResult initUserTaskProcessResult(Task task, TaskUserProgress taskUserProgress, TaskCondition targetCondition, TaskConditionUserProgress targetConditionProgress) {
+        UserTaskProcessResult processResult = new UserTaskProcessResult();
+        processResult.setTaskId(task.getId());
+        processResult.setTaskProgressId(taskUserProgress.getId());
+        processResult.setProgressCompletedOldStatus(taskUserProgress.isFinished());
+        processResult.setTaskConditionId(targetCondition.getId());
+        processResult.setTaskConditionProgressOldFinishedStatus(targetConditionProgress.isFinished());
+        processResult.setTaskConditionProgressOldValue(targetConditionProgress.getCurrentValue());
+        processResult.setTaskConditionProgressTargetValue(targetCondition.getTargetNum());
+        return processResult;
     }
 
     private boolean checkProgressCompletedStatus(Task task, TaskUserProgress taskUserProgress) {
@@ -255,7 +348,7 @@ class TaskProgressProcessor {
     }
 
     /**
-     * 查找出用户事件在任务中，对应了哪个事件类条件
+     * 查找出用户事件在任务中，对应了哪个条件
      *
      * @param context          当前上下文
      * @param taskUserProgress 用户的任务进度
@@ -272,7 +365,7 @@ class TaskProgressProcessor {
                     continue;
                 }
                 TaskConditionUserProgress p = taskUserProgress.getConditionProgressMap().get(c.getId());
-                if (p == null || !p.isFinished()) {
+                if (p == null) {
                     target = new TargetConditionProgressPair(c, p);
                 }
                 break;
@@ -288,21 +381,16 @@ class TaskProgressProcessor {
                 }
 
                 if (conditionMatch) {
-                    if (!progressFinished) {
-                        target = new TargetConditionProgressPair(c, p);
-                    }
+                    // 条件匹配，返回
+                    target = new TargetConditionProgressPair(c, p);
                     break;
                 } else {
-                    // 完成了，继续查后续条件；未完成则在此停止检查并退出
+                    // 条件不匹配，检查该条件是否已达成：达成了，继续查后续条件；未达成则在此停止检查并退出
                     if (!progressFinished) {
                         break;
                     }
                 }
             }
-        }
-        if (target != null && target.getCondition() != null && target.getProgress() == null) {
-            // 条件已找到，但进度尚未开始，创建一个初始的空进度
-            target.setProgress(userProgressBiz.newTaskConditionProgress(target.getCondition().getId()));
         }
         return target;
     }
@@ -355,13 +443,13 @@ class TaskProgressProcessor {
 
     private void lock(long userId, int taskId) {
         for (int i = 0; i < 10; i++) {
-            boolean locked = redisClient.setnx(new StoreKey("taskcenter", String.format("usertasklock:%d:%d", userId, taskId)), Strings.EMPTY, 60);
+            boolean locked = redisClient.setnx(new StoreKey("taskcenter", String.format("usertask:lock:%d:%d", userId, taskId)), Strings.EMPTY, 60);
             if (locked) {
                 return;
             }
             Uninterruptibles.sleepUninterruptibly(100, TimeUnit.MILLISECONDS);
         }
-        throw new RuntimeException("lock user task failed, userId: " + userId + " taskId: " + taskId);
+        throw new RuntimeException("用户的任务进度繁忙，稍后再试，userId: " + userId + " taskId: " + taskId);
     }
 
     private void unlock(long userId, int taskId) {

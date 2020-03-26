@@ -35,17 +35,27 @@ public interface IUserProgressBiz {
     TaskConditionUserProgress newTaskConditionProgress(int conditionId);
 
     /**
-     * 在一个正在运行的任务中，获取用户在当前周期的一个未开始或运行中的可用进度
+     * 在一个正在运行的任务中，获取用户在对应周期的一个未开始或运行中的可用进度
      * @param userId 用户ID
      * @param channelId 用户渠道号
      * @param task 任务
      * @param progressAtTime 进度对应的事件
      * @return 未开始或运行中的进度，如果没有可继续使用的进度，返回null
      */
-    TaskUserProgress getRunningProgressAtTimeForRunningTask(long userId, int channelId, Task task, long progressAtTime);
+    TaskUserProgress getRunningProgressAtTimeForIncreasing(long userId, int channelId, Task task, long progressAtTime);
 
     /**
-     * 在一个正在运行的任务中，获取用户在当前周期的进度列表，仅包含已完成的和进行中的，不包含未开始的
+     * 在一个正在运行的任务中，获取用户在对应周期的一个运行中的可用进度
+     * @param userId 用户ID
+     * @param channelId 用户渠道号
+     * @param task 任务
+     * @param progressAtTime 进度对应的事件
+     * @return 运行中的进度，如果没有，返回null
+     */
+    TaskUserProgress getRunningProgressAtTimeForDecreasing(long userId, int channelId, Task task, long progressAtTime);
+
+    /**
+     * 在一个正在运行的任务中，获取用户在对应周期的进度列表，仅包含已完成的和进行中的，不包含未开始的
      * @param userId 用户ID
      * @param channelId 用户渠道号
      * @param task 任务

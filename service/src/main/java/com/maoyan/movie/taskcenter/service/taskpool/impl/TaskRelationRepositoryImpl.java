@@ -22,7 +22,7 @@ public class TaskRelationRepositoryImpl implements ITaskRelationRepository {
     @Resource
     private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
 
-    // 子任务列表
+    // 父任务ID->子任务列表
     private ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>> subTaskRelationsFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>>() {
         @Override
         public String category() {
@@ -45,7 +45,7 @@ public class TaskRelationRepositoryImpl implements ITaskRelationRepository {
         }
     };
 
-    // 父任务列表
+    // 子任务ID->父任务列表
     private ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>> parentTaskRelationsFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>>() {
         @Override
         public String category() {

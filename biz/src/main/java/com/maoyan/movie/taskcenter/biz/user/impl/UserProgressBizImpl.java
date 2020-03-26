@@ -14,10 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
+import java.util.*;
 
 /**
  * 用户进度服务
@@ -52,13 +49,13 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         p.setId(0);
         p.setTaskConditionId(conditionId);
         p.setCurrentValue(0);
-        p.setRelatedBizIdSet(new HashSet<>());
+        p.setRelatedBizRecordMap(new HashMap<>());
         p.setFinished(false);
         return p;
     }
 
     @Override
-    public TaskUserProgress getRunningProgressAtTimeForRunningTask(long userId, int channelId, Task task, long progressAtTime) {
+    public TaskUserProgress getRunningProgressAtTimeForIncreasing(long userId, int channelId, Task task, long progressAtTime) {
         /*
           什么是当前进度？
           1 简单说就是用户当前正在使用的任务进度
@@ -106,14 +103,26 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         // ITaskPoolBiz中，这里只留下直接开启新进度的逻辑，不判断是否自动领取
         if (task.isAutoStart()) {
             // 没有已开始且未完成的，而且没有超过最大数，生成一个新的
-            return newTaskProgress(userId, channelId, task.getId(), time);
+            return newTaskProgress(userId, channelId, task.getId(), new Date(progressAtTime));
         } else {
             return null;
         }
     }
 
     @Override
+    public TaskUserProgress getRunningProgressAtTimeForDecreasing(long userId, int channelId, Task task, long progressAtTime) {
+        List<TaskUserProgress> progressList = getProgressListAtTimeForRunningTask(userId, channelId, task, progressAtTime);
+        if (progressList == null) {
+            return null;
+        }
+        progressList.sort(Comparator.comparing(TaskUserProgress::getCreatedTime).reversed());
+        return progressList.stream().filter(p -> p.getCreatedTime().getTime() <= progressAtTime).findFirst().orElse(null);
+    }
+
+    @Override
     public List<TaskUserProgress> getProgressListAtTimeForRunningTask(long userId, int channelId, Task task, long progressAtTime) {
+        Preconditions.checkArgument(taskBiz.isTaskRunning(task, new Date(progressAtTime)), "参数错误，只能查找运行中的任务");
+
         Date periodBeginTimeForEvent = taskBiz.calculateTaskThisPeriodStartTime(task, progressAtTime);
         Date periodEndTimeForEvent = taskBiz.calculateTaskThisPeriodEndTime(task, progressAtTime);
 
