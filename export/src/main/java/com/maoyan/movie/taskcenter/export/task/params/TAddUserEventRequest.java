@@ -9,6 +9,9 @@ public class TAddUserEventRequest {
 
     private TUserEvent userEvent;
 
+    public TAddUserEventRequest() {
+    }
+
     public TAddUserEventRequest(TUserEvent userEvent) {
         this.userEvent = userEvent;
     }

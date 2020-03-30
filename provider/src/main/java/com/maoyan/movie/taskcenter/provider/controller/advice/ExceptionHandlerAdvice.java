@@ -47,6 +47,6 @@ public class ExceptionHandlerAdvice {
         String url = request.getRequestURL().toString();
         LOGGER.error(url, ex.getMessage(), ex);
         String message = isPrintStackTrace ? ex.getMessage() : "服务器内部错误";
-        return ApiResponse.buildFailure(HttpStatus.INTERNAL_SERVER_ERROR.value(), request.getRequestURI() + "failed, error: " + message);
+        return ApiResponse.buildFailure(HttpStatus.INTERNAL_SERVER_ERROR.value(), request.getRequestURI() + " failed, error: " + message);
     }
 }

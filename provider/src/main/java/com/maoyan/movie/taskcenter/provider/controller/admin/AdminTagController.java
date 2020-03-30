@@ -28,27 +28,27 @@ public class AdminTagController {
     private ITagBiz tagBiz;
 
     @RequestMapping(value = "/add.json", method = RequestMethod.POST)
-    public ApiResponse addTag(@RequestParam("mis") String mis,
+    public ApiResponse addTag(@RequestParam("loginMis") String loginMis,
                               @RequestBody TagVO tagVO) throws IOException {
         Tag tag = tagVO.toTag();
-        tagBiz.add(tag, mis);
+        tagBiz.add(tag, loginMis);
         return ApiResponse.buildSuccess(ImmutableMap.builder().put("id", tag.getId()).build());
     }
 
     @RequestMapping(value = "/update.json", method = RequestMethod.POST)
-    public ApiResponse updateTag(@RequestParam("mis") String mis,
+    public ApiResponse updateTag(@RequestParam("loginMis") String loginMis,
                                    @RequestBody TagVO tagVO) throws IOException {
         Tag tag = tagVO.toTag();
-        tagBiz.update(tag, mis);
+        tagBiz.update(tag, loginMis);
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "/delete.json", method = RequestMethod.POST)
-    public ApiResponse deleteTag(@RequestParam("mis") String mis,
+    public ApiResponse deleteTag(@RequestParam("loginMis") String loginMis,
                                    @RequestParam("tagId") int tagId) throws IOException {
         Tag tag = tagBiz.getById(tagId);
         Preconditions.checkArgument(tag != null, "标签不存在");
-        tagBiz.remove(tag, mis);
+        tagBiz.remove(tag, loginMis);
         return ApiResponse.buildSuccess();
     }
 
@@ -59,7 +59,7 @@ public class AdminTagController {
     }
 
     @RequestMapping(value = "/list.json", method = RequestMethod.GET)
-    public ApiResponse getTagList(@RequestParam("mis") String mis,
+    public ApiResponse getTagList(@RequestParam("loginMis") String loginMis,
                                   @RequestParam(value = "tagId", required = false, defaultValue = "-1") int tagId,
                                   @RequestParam(value = "name", required = false, defaultValue = "") String name,
                                   @RequestParam(value = "creatorMis", required = false, defaultValue = "") String creatorMis,

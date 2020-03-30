@@ -26,8 +26,8 @@ class Transformer {
         tTask.setId(task.getId());
         tTask.setName(task.getName());
         tTask.setOnlineStatus(TTaskStatusEnum.getByCode(task.getOnlineStatus().getCode()));
-        tTask.setStartTime(task.getStartTime());
-        tTask.setEndTime(task.getEndTime());
+        tTask.setStartTime(task.getStartTime().getTime());
+        tTask.setEndTime(task.getEndTime().getTime());
         tTask.setAutoStart(task.isAutoStart());
         tTask.setRollbackType(TTaskRollbackTypeEnum.getByCode(task.getRollbackType().getCode()));
         tTask.setTitle(task.getTitle());
@@ -106,8 +106,8 @@ class Transformer {
         }
 
         tTask.setAdminMisList(task.getAdminMisList());
-        tTask.setCreated(task.getCreated());
-        tTask.setUpdated(task.getUpdated());
+        tTask.setCreated(task.getCreated().getTime());
+        tTask.setUpdated(task.getUpdated().getTime());
 
         return tTask;
     }
@@ -119,8 +119,8 @@ class Transformer {
         TUserTaskProgress tProgress = new TUserTaskProgress();
         tProgress.setId(progress.getId());
         tProgress.setFinished(progress.isFinished());
-        tProgress.setFinishedTime(progress.getFinishedTime());
-        tProgress.setCreatedTime(progress.getCreatedTime());
+        tProgress.setFinishedTime(progress.getFinishedTime().getTime());
+        tProgress.setCreatedTime(progress.getCreatedTime().getTime());
 
         if (progress.getConditionProgressMap() != null && progress.getConditionProgressMap().isEmpty()) {
             Map<Integer, TUserTaskConditionProgress> tConditionProgressMap = new HashMap<>();
@@ -157,29 +157,4 @@ class Transformer {
         return tProgress;
     }
 
-    static TUserTaskProcessResult buildUserTaskProcessResult(UserTaskProcessResult result) {
-        Preconditions.checkArgument(result != null, "processResult不能为空");
-
-        TUserTaskProcessResult tResult = new TUserTaskProcessResult();
-        tResult.setTaskId(result.getTaskId());
-        tResult.setTaskProgressId(result.getTaskProgressId());
-        tResult.setTaskProgressCompletedNewStatus(result.isProgressCompletedNewStatus());
-        tResult.setTaskProgressCompletedOldStatus(result.isProgressCompletedOldStatus());
-        tResult.setTaskProgressCompletedTime(result.getTaskProgressCompletedTime());
-        tResult.setTaskConditionId(result.getTaskConditionId());
-        tResult.setTaskConditionProgressNewFinishedStatus(result.isTaskConditionProgressNewFinishedStatus());
-        tResult.setTaskConditionProgressOldFinishedStatus(result.isTaskConditionProgressOldFinishedStatus());
-        tResult.setTaskConditionProgressNewValue(result.getTaskConditionProgressNewValue());
-        tResult.setTaskConditionProgressOldValue(result.getTaskConditionProgressOldValue());
-        tResult.setTaskConditionProgressTargetValue(result.getTaskConditionProgressTargetValue());
-
-        if (result.getParentUserTaskProcessResultList() != null) {
-            tResult.setParentTaskResultList(result.getParentUserTaskProcessResultList().stream().
-                    filter(Objects::nonNull).
-                    map(Transformer::buildUserTaskProcessResult).
-                    collect(Collectors.toList()));
-        }
-
-        return tResult;
-    }
 }

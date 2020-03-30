@@ -65,13 +65,13 @@ public interface IEventDAO {
     @Update("UPDATE event SET status = #{deletedStatus}, updater_mis = #{updater_mis} WHERE id = #{id}")
     void delete(@Param("id") int id, @Param("deletedStatus") int deletedStatus, @Param("updateMis") String updateMis);
 
-    @Select("SELECT * FROM event WHERE id=#{id} AND deleted = 0")
+    @Select("SELECT * FROM event WHERE id=#{id} AND status != 3")
     EventPO getById(@Param("id") int id);
 
-    @Select("SELECT id FROM event WHERE behavior_event_id = #{behaviorEventId} AND behavior_sub_event_id = #{behaviorSubEventId} AND deleted = 0 LIMIT 1")
+    @Select("SELECT id FROM event WHERE behavior_event_id = #{behaviorEventId} AND behavior_sub_event_id = #{behaviorSubEventId} AND status != 3 LIMIT 1")
     Integer getByBehaviorEvent(@Param("behaviorEventId") int behaviorEventId, @Param("behaviorSubEventId") int behaviorSubEventId);
 
-    @Select("SELECT id FROM event WHERE deleted = 0")
+    @Select("SELECT id FROM event WHERE status != 3")
     List<Integer> getAllOnlineEventIdList();
 
     @SelectProvider(type = EventSQLProvider.class, method = "searchEventIdList")

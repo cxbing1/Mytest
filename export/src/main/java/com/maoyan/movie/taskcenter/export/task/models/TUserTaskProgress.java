@@ -3,7 +3,6 @@ package com.maoyan.movie.taskcenter.export.task.models;
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
 
-import java.util.Date;
 import java.util.Map;
 
 /**
@@ -13,10 +12,10 @@ import java.util.Map;
 public class TUserTaskProgress {
 
     private int id; // 用户一次任务进度的ID
-    private Date createdTime; // 进度的开始时间
+    private long createdTime; // 进度的开始时间
     private Map<Integer, TUserTaskConditionProgress> conditionProgressMap; // 条件的进度，key是任务条件ID，value是具体进度
     private boolean finished; // 是否已完成
-    private Date finishedTime;
+    private long finishedTime;
 
     @ThriftField(1)
     public int getId() {
@@ -29,12 +28,12 @@ public class TUserTaskProgress {
     }
 
     @ThriftField(2)
-    public Date getCreatedTime() {
+    public long getCreatedTime() {
         return createdTime;
     }
 
     @ThriftField
-    public void setCreatedTime(Date createdTime) {
+    public void setCreatedTime(long createdTime) {
         this.createdTime = createdTime;
     }
 
@@ -59,12 +58,12 @@ public class TUserTaskProgress {
     }
 
     @ThriftField(5)
-    public Date getFinishedTime() {
+    public long getFinishedTime() {
         return finishedTime;
     }
 
     @ThriftField
-    public void setFinishedTime(Date finishedTime) {
+    public void setFinishedTime(long finishedTime) {
         this.finishedTime = finishedTime;
     }
 

@@ -10,7 +10,6 @@ public class TaskConditionUserProgressRecordPO {
     private int taskId; // 任务ID
     private int taskProgressId; // 任务进度ID
     private int taskConditionProgressId; // 任务条件进度ID
-    private int eventId; // 事件ID
     private String bizId; // 用户事件业务ID
     private long progressCount; // 用户事件的进度数量
     private Date created;
@@ -62,14 +61,6 @@ public class TaskConditionUserProgressRecordPO {
 
     public void setTaskConditionProgressId(int taskConditionProgressId) {
         this.taskConditionProgressId = taskConditionProgressId;
-    }
-
-    public int getEventId() {
-        return eventId;
-    }
-
-    public void setEventId(int eventId) {
-        this.eventId = eventId;
     }
 
     public String getBizId() {

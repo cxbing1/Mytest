@@ -40,52 +40,52 @@ public class AdminTaskController {
     private ITaskBiz taskBiz;
 
     @RequestMapping(value = "add.json", method = RequestMethod.POST)
-    public ApiResponse addTask(@RequestParam("mis") String mis,
+    public ApiResponse addTask(@RequestParam("loginMis") String loginMis,
                                @RequestBody TaskVO taskVO) throws IOException {
         Task task = taskVO.toTask();
-        taskBiz.addTask(task, mis);
+        taskBiz.addTask(task, loginMis);
         return ApiResponse.buildSuccessData("id", task.getId());
     }
 
     @RequestMapping(value = "update.json", method = RequestMethod.POST)
-    public ApiResponse updateTask(@RequestParam("mis") String mis,
+    public ApiResponse updateTask(@RequestParam("loginMis") String loginMis,
                                   @RequestBody TaskVO taskVO) throws IOException {
         Task task = taskVO.toTask();
-        taskBiz.updateTask(task, mis);
+        taskBiz.updateTask(task, loginMis);
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "delete.json", method = RequestMethod.POST)
-    public ApiResponse deleteTask(@RequestParam("mis") String mis,
+    public ApiResponse deleteTask(@RequestParam("loginMis") String loginMis,
                                   @RequestParam("taskId") int taskId) throws IOException {
-        taskBiz.removeTask(taskId, mis);
+        taskBiz.removeTask(taskId, loginMis);
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "detail.json", method = RequestMethod.GET)
-    public ApiResponse getTaskDetail(@RequestParam("mis") String mis,
+    public ApiResponse getTaskDetail(@RequestParam("loginMis") String loginMis,
                                      @RequestParam("taskId") int taskId) throws IOException {
         Task task = taskBiz.getTaskDetail(taskId);
         return ApiResponse.buildSuccess(new TaskVO(task));
     }
 
     @RequestMapping(value = "status.json", method = RequestMethod.POST)
-    public ApiResponse updateTaskStatus(@RequestParam("mis") String mis,
+    public ApiResponse updateTaskStatus(@RequestParam("loginMis") String loginMis,
                                         @RequestParam("taskId") int taskId,
                                         @RequestParam("status") int status) throws IOException {
         TaskStatusEnum statusEnum = TaskStatusEnum.getByCode(status);
         Preconditions.checkArgument(statusEnum != null, "错误的任务状态");
         Preconditions.checkArgument(statusEnum != TaskStatusEnum.NEW, "不正确的状态值");
         if (statusEnum == TaskStatusEnum.ONLINE) {
-            taskBiz.onlineTask(taskId, mis);
+            taskBiz.onlineTask(taskId, loginMis);
         } else if (statusEnum == TaskStatusEnum.OFFLINE) {
-            taskBiz.offlineTask(taskId, mis);
+            taskBiz.offlineTask(taskId, loginMis);
         }
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "list.json", method = RequestMethod.GET)
-    public ApiResponse getTaskList(@RequestParam("mis") String mis,
+    public ApiResponse getTaskList(@ModelAttribute("loginMis") String loginMis,
                                    @RequestParam(value = "taskId", required = false, defaultValue = "-1") int taskId,
                                    @RequestParam(value = "name", required = false, defaultValue = "") String name,
                                    @RequestParam(value = "createTimeBegin", required = false, defaultValue = "-1") long createTimeBegin,

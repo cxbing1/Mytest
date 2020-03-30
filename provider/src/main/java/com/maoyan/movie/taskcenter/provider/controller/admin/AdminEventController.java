@@ -33,25 +33,25 @@ public class AdminEventController {
     private IEventBiz eventBiz;
 
     @RequestMapping(value = "/add.json", method = RequestMethod.POST)
-    public ApiResponse addEvent(@RequestParam("mis") String mis,
+    public ApiResponse addEvent(@RequestParam("loginMis") String loginMis,
                                 @RequestBody EventVO eventVO) throws IOException {
         Event event = eventVO.toEvent();
-        eventBiz.addEvent(event, mis);
+        eventBiz.addEvent(event, loginMis);
         return ApiResponse.buildSuccess(ImmutableMap.builder().put("id", event.getId()).build());
     }
 
     @RequestMapping(value = "/update.json", method = RequestMethod.POST)
-    public ApiResponse updateEvent(@RequestParam("mis") String mis,
+    public ApiResponse updateEvent(@RequestParam("loginMis") String loginMis,
                                    @RequestBody EventVO eventVO) throws IOException {
         Event event = eventVO.toEvent();
-        eventBiz.updateEvent(event, mis);
+        eventBiz.updateEvent(event, loginMis);
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "/delete.json", method = RequestMethod.POST)
-    public ApiResponse deleteEvent(@RequestParam("mis") String mis,
+    public ApiResponse deleteEvent(@RequestParam("loginMis") String loginMis,
                                    @RequestParam("eventId") int eventId) throws IOException {
-        eventBiz.removeEvent(eventId, mis);
+        eventBiz.removeEvent(eventId, loginMis);
         return ApiResponse.buildSuccess();
     }
 
@@ -62,7 +62,7 @@ public class AdminEventController {
     }
 
     @RequestMapping(value = "/status.json", method = RequestMethod.POST)
-    public ApiResponse updateEventStatus(@RequestParam("mis") String mis,
+    public ApiResponse updateEventStatus(@RequestParam("loginMis") String loginMis,
                                          @RequestParam("eventId") int eventId,
                                          @RequestParam("status") int status) throws IOException {
         EventStatusEnum statusEnum = EventStatusEnum.getByCode(status);
@@ -70,20 +70,20 @@ public class AdminEventController {
         Preconditions.checkArgument(statusEnum != EventStatusEnum.NOT_ONLINE && statusEnum != EventStatusEnum.DELETED,
                 "不正确的状态值");
         if (statusEnum == EventStatusEnum.ONLINE) {
-            eventBiz.onlineEvent(eventId, mis);
+            eventBiz.onlineEvent(eventId, loginMis);
         } else if (statusEnum == EventStatusEnum.OFFLINE) {
-            eventBiz.offlineEvent(eventId, mis);
+            eventBiz.offlineEvent(eventId, loginMis);
         }
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "/list.json", method = RequestMethod.GET)
-    public ApiResponse getEventList(@RequestParam("mis") String mis,
+    public ApiResponse getEventList(@RequestParam("loginMis") String loginMis,
                                     @RequestParam(value = "eventId", required = false, defaultValue = "-1") int eventId,
                                     @RequestParam(value = "name", required = false, defaultValue = "") String name,
                                     @RequestParam(value = "behaviorEventId", required = false, defaultValue = "-1") int behaviorEventId,
                                     @RequestParam(value = "behaviorSubEventId", required = false, defaultValue = "-1") int behaviorSubEventId,
-                                    @RequestParam(value = "isSystemEvent", required = false, defaultValue = "-1") int isSystemEvent,
+                                    @RequestParam(value = "isSystemEvent", required = false, defaultValue = "0") int systemEventType,
                                     @RequestParam(value = "adminMis", required = false, defaultValue = "") String adminMis,
                                     @RequestParam(value = "serviceAppkey", required = false, defaultValue = "") String serviceAppkey,
                                     @RequestParam(value = "creatorMis", required = false, defaultValue = "") String creatorMis,
@@ -102,8 +102,9 @@ public class AdminEventController {
         if (behaviorSubEventId > 0) {
             request.setBehaviorSubEventId(behaviorSubEventId);
         }
-        if (isSystemEvent == 0 || isSystemEvent == 1) {
-            request.setIsSystemEvent(isSystemEvent);
+        if (systemEventType == 1 || systemEventType == 2) {
+            // 0:全部，1:仅系统接入，2:用户接入
+            request.setSystemEvent(systemEventType == 2);
         }
         if (StringUtils.isNotBlank(adminMis)) {
             request.setAdminMis(adminMis);

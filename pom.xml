@@ -34,8 +34,6 @@
     <dependencyManagement>
 
         <dependencies>
-
-            <!-- 猫眼公共包依赖版本 -->
             <dependency>
                 <groupId>com.maoyan</groupId>
                 <artifactId>maoyan-inf-bom</artifactId>

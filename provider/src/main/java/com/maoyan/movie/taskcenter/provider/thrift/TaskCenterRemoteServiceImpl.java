@@ -6,7 +6,9 @@ import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
+import com.maoyan.movie.taskcenter.export.task.models.TAddUserEventResult;
 import com.maoyan.movie.taskcenter.export.task.models.TUserEvent;
+import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProcessResult;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
 import com.maoyan.movie.taskcenter.export.task.params.*;
 import com.maoyan.movie.taskcenter.export.task.params.Error;
@@ -15,9 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.annotation.Resource;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
@@ -141,10 +141,15 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             List<UserTaskProcessResult> userTaskProcessResults = taskCenterApp.processUserEvent(userEvent);
 
             if (userTaskProcessResults != null) {
-                response.setData(userTaskProcessResults.stream().
-                        filter(Objects::nonNull).
-                        map(Transformer::buildUserTaskProcessResult).
-                        collect(Collectors.toList()));
+                TAddUserEventResult data = new TAddUserEventResult();
+                final Map<Integer, TUserTaskProcessResult> allResultMap = new HashMap<>();
+                List<Integer> taskIdList = userTaskProcessResults.stream().filter(Objects::nonNull).map(UserTaskProcessResult::getTaskId).collect(Collectors.toList());
+
+                fillResultMap(userTaskProcessResults, allResultMap);
+                data.setTaskIdList(taskIdList);
+                data.setUserTaskProcessResultMap(allResultMap);
+
+                response.setData(data);
             }
             response.setSuccess(true);
 
@@ -155,5 +160,39 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             response.setError(new Error(ErrorCodeEnum.SERVER_ERROR, e.getMessage()));
         }
         return response;
+    }
+
+    private void fillResultMap(List<UserTaskProcessResult> userTaskProcessResults,
+                               final Map<Integer, TUserTaskProcessResult> allResultMap) {
+        if (userTaskProcessResults == null) {
+            return;
+        }
+        userTaskProcessResults.forEach(processResult -> {
+            Preconditions.checkArgument(processResult != null, "processResult不能为空");
+
+            TUserTaskProcessResult tResult = new TUserTaskProcessResult();
+            tResult.setTaskId(processResult.getTaskId());
+            tResult.setTaskProgressId(processResult.getTaskProgressId());
+            tResult.setTaskProgressCompletedNewStatus(processResult.isProgressCompletedNewStatus());
+            tResult.setTaskProgressCompletedOldStatus(processResult.isProgressCompletedOldStatus());
+            tResult.setTaskProgressCompletedTime(processResult.getTaskProgressCompletedTime().getTime());
+            tResult.setTaskConditionId(processResult.getTaskConditionId());
+            tResult.setTaskConditionProgressNewFinishedStatus(processResult.isTaskConditionProgressNewFinishedStatus());
+            tResult.setTaskConditionProgressOldFinishedStatus(processResult.isTaskConditionProgressOldFinishedStatus());
+            tResult.setTaskConditionProgressNewValue(processResult.getTaskConditionProgressNewValue());
+            tResult.setTaskConditionProgressOldValue(processResult.getTaskConditionProgressOldValue());
+            tResult.setTaskConditionProgressTargetValue(processResult.getTaskConditionProgressTargetValue());
+
+            allResultMap.put(processResult.getTaskId(), tResult);
+
+            if (processResult.getParentUserTaskProcessResultList() != null) {
+                tResult.setParentTaskIdList(processResult.getParentUserTaskProcessResultList().stream().
+                        filter(Objects::nonNull).
+                        map(UserTaskProcessResult::getTaskId).
+                        collect(Collectors.toList()));
+
+                fillResultMap(processResult.getParentUserTaskProcessResultList(), allResultMap);
+            }
+        });
     }
 }

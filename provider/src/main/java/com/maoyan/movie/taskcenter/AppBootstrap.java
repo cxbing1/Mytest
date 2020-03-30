@@ -1,8 +1,9 @@
 package com.maoyan.movie.taskcenter;
 
-import org.mybatis.spring.annotation.MapperScan;
+import com.maoyan.movie.taskcenter.provider.config.DataSourceConfig;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.ImportResource;
 import org.springframework.context.annotation.PropertySource;
 
@@ -14,8 +15,6 @@ import org.springframework.context.annotation.PropertySource;
  */
 @SpringBootApplication
 @PropertySource({
-        "classpath:config/mafka-producer-config.properties",
-        "classpath:config/mafka-consumer-config.properties",
         "classpath:config/oceanus-config.properties",
         "classpath:config/squirrel-config.properties",
         "classpath:config/common.properties"
@@ -23,7 +22,6 @@ import org.springframework.context.annotation.PropertySource;
 @ImportResource(locations = {
         "classpath:applicationContext.xml"
 })
-@MapperScan("com.maoyan.movie.taskcenter.dao")
 public class AppBootstrap {
 
     public static void main(String[] args) {

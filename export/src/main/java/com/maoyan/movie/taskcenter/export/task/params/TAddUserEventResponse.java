@@ -2,9 +2,7 @@ package com.maoyan.movie.taskcenter.export.task.params;
 
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
-import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProcessResult;
-
-import java.util.List;
+import com.maoyan.movie.taskcenter.export.task.models.TAddUserEventResult;
 
 @ThriftStruct
 public class TAddUserEventResponse {
@@ -13,7 +11,7 @@ public class TAddUserEventResponse {
 
     private Error error;
 
-    private List<TUserTaskProcessResult> data;
+    private TAddUserEventResult data;
 
     @ThriftField(1)
     public boolean isSuccess() {
@@ -36,12 +34,12 @@ public class TAddUserEventResponse {
     }
 
     @ThriftField(3)
-    public List<TUserTaskProcessResult> getData() {
+    public TAddUserEventResult getData() {
         return data;
     }
 
     @ThriftField
-    public void setData(List<TUserTaskProcessResult> data) {
+    public void setData(TAddUserEventResult data) {
         this.data = data;
     }
 

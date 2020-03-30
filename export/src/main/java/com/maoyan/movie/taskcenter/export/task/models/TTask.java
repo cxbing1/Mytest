@@ -6,7 +6,6 @@ import com.maoyan.movie.taskcenter.export.task.enums.TTaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.export.task.enums.TTaskRollbackTypeEnum;
 import com.maoyan.movie.taskcenter.export.task.enums.TTaskStatusEnum;
 
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -21,9 +20,9 @@ public class TTask {
 
     private TTaskStatusEnum onlineStatus; // 上线运营状态
 
-    private Date startTime; // 任务开始时间
+    private long startTime; // 任务开始时间
 
-    private Date endTime; // 任务结束时间
+    private long endTime; // 任务结束时间
 
     private boolean autoStart; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
 
@@ -55,9 +54,9 @@ public class TTask {
 
     private List<String> adminMisList; // 管理员mis列表
 
-    private Date created;
+    private long created;
 
-    private Date updated;
+    private long updated;
 
     @ThriftField(1)
     public int getId() {
@@ -90,22 +89,22 @@ public class TTask {
     }
 
     @ThriftField(4)
-    public Date getStartTime() {
+    public long getStartTime() {
         return startTime;
     }
 
     @ThriftField
-    public void setStartTime(Date startTime) {
+    public void setStartTime(long startTime) {
         this.startTime = startTime;
     }
 
     @ThriftField(5)
-    public Date getEndTime() {
+    public long getEndTime() {
         return endTime;
     }
 
     @ThriftField
-    public void setEndTime(Date endTime) {
+    public void setEndTime(long endTime) {
         this.endTime = endTime;
     }
 
@@ -260,22 +259,22 @@ public class TTask {
     }
 
     @ThriftField(21)
-    public Date getCreated() {
+    public long getCreated() {
         return created;
     }
 
     @ThriftField
-    public void setCreated(Date created) {
+    public void setCreated(long created) {
         this.created = created;
     }
 
     @ThriftField(22)
-    public Date getUpdated() {
+    public long getUpdated() {
         return updated;
     }
 
     @ThriftField
-    public void setUpdated(Date updated) {
+    public void setUpdated(long updated) {
         this.updated = updated;
     }
 

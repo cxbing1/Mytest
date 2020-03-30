@@ -3,7 +3,6 @@ package com.maoyan.movie.taskcenter.export.task.models;
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
 
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -17,7 +16,7 @@ public class TUserTaskProcessResult {
     private int taskProgressId; // 用户的任务进度的ID，任务可重复完成时，用户会有多个进度ID
     private boolean taskProgressCompletedNewStatus; // 用户事件后的任务完成状态
     private boolean taskProgressCompletedOldStatus; // 用户事件前的任务完成状态
-    private Date taskProgressCompletedTime; // 任务完成的事件，仅用在本次用户事件完成了任务进度时
+    private long taskProgressCompletedTime; // 任务完成的事件，仅用在本次用户事件完成了任务进度时
 
     private int taskConditionId; // 用户事件关联的任务条件ID
     private boolean taskConditionProgressNewFinishedStatus; // 用户事件关联的任务条件的新进度完成状态
@@ -26,7 +25,7 @@ public class TUserTaskProcessResult {
     private long taskConditionProgressOldValue; // 用户事件关联的任务条件的旧进度值
     private long taskConditionProgressTargetValue; // 用户事件关联的任务条件的目标值
 
-    private List<TUserTaskProcessResult> parentTaskResultList; // 用户事件导致本任务完成时，包含更新了用户进度的父任务信息
+    private List<Integer> parentTaskIdList; // 用户事件导致本任务完成时，包含更新了用户进度的父任务信息
 
     @ThriftField(1)
     public int getTaskId() {
@@ -69,12 +68,12 @@ public class TUserTaskProcessResult {
     }
 
     @ThriftField(5)
-    public Date getTaskProgressCompletedTime() {
+    public long getTaskProgressCompletedTime() {
         return taskProgressCompletedTime;
     }
 
     @ThriftField
-    public void setTaskProgressCompletedTime(Date taskProgressCompletedTime) {
+    public void setTaskProgressCompletedTime(long taskProgressCompletedTime) {
         this.taskProgressCompletedTime = taskProgressCompletedTime;
     }
 
@@ -122,27 +121,30 @@ public class TUserTaskProcessResult {
     public long getTaskConditionProgressOldValue() {
         return taskConditionProgressOldValue;
     }
+
     @ThriftField
     public void setTaskConditionProgressOldValue(long taskConditionProgressOldValue) {
         this.taskConditionProgressOldValue = taskConditionProgressOldValue;
     }
+
     @ThriftField(11)
     public long getTaskConditionProgressTargetValue() {
         return taskConditionProgressTargetValue;
     }
+
     @ThriftField
     public void setTaskConditionProgressTargetValue(long taskConditionProgressTargetValue) {
         this.taskConditionProgressTargetValue = taskConditionProgressTargetValue;
     }
 
     @ThriftField(12)
-    public List<TUserTaskProcessResult> getParentTaskResultList() {
-        return parentTaskResultList;
+    public List<Integer> getParentTaskIdList() {
+        return parentTaskIdList;
     }
 
     @ThriftField
-    public void setParentTaskResultList(List<TUserTaskProcessResult> parentTaskResultList) {
-        this.parentTaskResultList = parentTaskResultList;
+    public void setParentTaskIdList(List<Integer> parentTaskIdList) {
+        this.parentTaskIdList = parentTaskIdList;
     }
 
     @Override
@@ -159,7 +161,7 @@ public class TUserTaskProcessResult {
                 ", taskConditionProgressNewValue=" + taskConditionProgressNewValue +
                 ", taskConditionProgressOldValue=" + taskConditionProgressOldValue +
                 ", taskConditionProgressTargetValue=" + taskConditionProgressTargetValue +
-                ", parentTaskResultList=" + parentTaskResultList +
+                ", parentTaskIdList=" + parentTaskIdList +
                 '}';
     }
 }

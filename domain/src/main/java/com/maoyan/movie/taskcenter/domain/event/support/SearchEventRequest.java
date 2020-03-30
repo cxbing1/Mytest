@@ -6,7 +6,7 @@ public class SearchEventRequest {
     private String name;
     private Integer behaviorEventId;
     private Integer behaviorSubEventId;
-    private Integer isSystemEvent;
+    private Boolean isSystemEvent;
     private String adminMis;
     private String serviceAppkey;
     private String creatorMis;
@@ -44,12 +44,12 @@ public class SearchEventRequest {
         this.behaviorSubEventId = behaviorSubEventId;
     }
 
-    public Integer getIsSystemEvent() {
+    public Boolean getSystemEvent() {
         return isSystemEvent;
     }
 
-    public void setIsSystemEvent(Integer isSystemEvent) {
-        this.isSystemEvent = isSystemEvent;
+    public void setSystemEvent(Boolean systemEvent) {
+        isSystemEvent = systemEvent;
     }
 
     public String getAdminMis() {

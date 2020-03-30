@@ -8,7 +8,7 @@ jetty:
       idleTimeout: 30000
 
 zebra:
-  jdbcRef: movie_snsadmin_moviesns_admin_product
+  jdbcRef: movie_snsadmin_taskcenter_product
   poolType: druid
 
 mybatis:

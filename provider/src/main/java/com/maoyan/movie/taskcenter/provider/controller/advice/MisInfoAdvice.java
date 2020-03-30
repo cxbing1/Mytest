@@ -11,8 +11,8 @@ import javax.servlet.http.HttpServletRequest;
 @ControllerAdvice("com.maoyan.movie.taskcenter.provider.controller.admin")
 public class MisInfoAdvice {
 
-    @ModelAttribute("mis")
+    @ModelAttribute("loginMis")
     public String getMis(HttpServletRequest request) {
-        return (String) request.getSession().getAttribute("mis");
+        return (String) request.getSession().getAttribute("loginMis");
     }
 }

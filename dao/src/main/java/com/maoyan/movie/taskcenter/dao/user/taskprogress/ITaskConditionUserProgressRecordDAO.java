@@ -8,9 +8,9 @@ import java.util.List;
 public interface ITaskConditionUserProgressRecordDAO {
 
     @Insert({"INSERT INTO user_task_condition_progress_record",
-            "(user_id, channel_id, task_id, task_progress_id, task_condition_progress_id, event_id, biz_id, progress_count)",
+            "(user_id, channel_id, task_id, task_progress_id, task_condition_progress_id, biz_id, progress_count)",
             "VALUES(",
-            "#{userId}, #{channelId}, #{taskId}, #{taskProgressId}, #{taskConditionProgressId}, #{eventId}, #{bizId}, #{progressCount}",
+            "#{userId}, #{channelId}, #{taskId}, #{taskProgressId}, #{taskConditionProgressId}, #{bizId}, #{progressCount}",
             ")"
     })
     @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)

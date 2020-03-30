@@ -11,7 +11,7 @@ public class EventSQLProvider {
         sql.SELECT("id");
         sql.FROM("event");
 
-        sql.WHERE("deleted = 0");
+        sql.WHERE("status != 3");
 
         if (searchEventRequest.getEventId() != null && searchEventRequest.getEventId() > 0) {
             sql.WHERE("id = #{eventId}");
@@ -31,9 +31,10 @@ public class EventSQLProvider {
             // 0值不能用，虽然behavior有，但是我们知道这个是废弃的，忽略掉
             sql.WHERE("behavior_sub_event_id = #{behaviorSubEventId}");
         }
-        if (searchEventRequest.getIsSystemEvent() != null && searchEventRequest.getIsSystemEvent() >= 0 && searchEventRequest.getIsSystemEvent() <= 1) {
+        if (searchEventRequest.getSystemEvent() != null) {
             // boolean value
-            sql.WHERE("is_system_event = #{isSystemEvent}");
+            int isSystemEvent = searchEventRequest.getSystemEvent() ? 1 : 0;
+            sql.WHERE("is_system_event = " + isSystemEvent);
         }
 
         if (StringUtils.isNotBlank(searchEventRequest.getAdminMis())) {

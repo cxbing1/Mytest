@@ -14,7 +14,6 @@
                 <ThresholdFilter level="error" onMatch="DENY" onMismatch="NEUTRAL"/>
                 <ThresholdFilter level="warn" onMatch="DENY" onMismatch="NEUTRAL"/>
                 <ThresholdFilter level="info" onMatch="ACCEPT" onMismatch="DENY"/>
-                <ThresholdFilter level="debug" onMatch="ACCEPT" onMismatch="DENY"/>
             </Filters>
         </XMDFile>
         <XMDFile name="warnLog"  fileName="warn.log"  append="true">
@@ -63,14 +62,21 @@
         </logger>
 
         <!-- 剩余其他的日志级别 -->
-`        <Root level="warn" includeLocation="true">
+<!--`        <Root level="warn" includeLocation="true">-->
+            <!--<AppenderRef ref="warnLog"/>-->
+            <!--<AppenderRef ref="errorLog"/>-->
+            <!--&lt;!&ndash; crane专有配置 &ndash;&gt;-->
+            <!--<AppenderRef ref="Crane"/>-->
+            <!--<AppenderRef ref="CatAppender" />-->
+            <!--<AppenderRef ref="ScribeAsyncAppender"/>-->
+        <!--</Root>-->
+        <AsyncRoot level="info" includeLocation="true">
             <AppenderRef ref="warnLog"/>
             <AppenderRef ref="errorLog"/>
-            <!-- crane专有配置 -->
-            <AppenderRef ref="Crane"/>
+            <AppenderRef ref="infoLog" />
+            <AppenderRef ref="Console" />
             <AppenderRef ref="CatAppender" />
-            <AppenderRef ref="ScribeAsyncAppender"/>
-        </Root>
+        </AsyncRoot>
     </Loggers>
 
 </Configuration>

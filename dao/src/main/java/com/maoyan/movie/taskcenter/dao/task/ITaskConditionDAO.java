@@ -13,7 +13,7 @@ public interface ITaskConditionDAO {
             "condition_match_rules, deleted)",
             "VALUES(",
             "#{taskId}, #{composerId}, #{sort}, #{title}, #{subTitle}, #{imageUrl}, #{redirectDesc}, #{redirectUrl}, #{type}, #{detail}, #{targetNum},",
-            "#{conditionMatchRules, typehandler=com.maoyan.movie.taskcenter.dao.taskcenter.fieldhandler.TaskConditionEventRuleWrapperHandler}, 0",
+            "#{conditionMatchRules, typeHandler=com.maoyan.movie.taskcenter.dao.fieldhandler.TaskConditionEventRuleWrapperHandler}, 0",
             ")"
     })
     @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
@@ -31,7 +31,7 @@ public interface ITaskConditionDAO {
             "type = #{type}, ",
             "detail = #{detail}, ",
             "targetNum = #{targetNum}, ",
-            "condition_match_rules = #{conditionMatchRules, typehandler=com.maoyan.movie.taskcenter.dao.taskcenter.fieldhandler.TaskConditionEventRuleWrapperHandler} ",
+            "condition_match_rules = #{conditionMatchRules, typeHandler=com.maoyan.movie.taskcenter.dao.fieldhandler.TaskConditionEventRuleWrapperHandler} ",
             "WHERE id = #{id}"})
     int update(TaskConditionPO taskRewardPO);
 

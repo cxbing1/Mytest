@@ -12,7 +12,7 @@ import javax.annotation.PostConstruct;
 @Service("defaultMQService")
 public class DefaultMQNoticeServiceImpl extends Producer implements IDefaultMQService {
 
-    @Value("${task_center_user_task_status_default_mq}")
+    @Value("${taskcenter_user_progress_notice_default_mq}")
     private String topic;
 
     @Value("${mafka_producer_appkey}")
