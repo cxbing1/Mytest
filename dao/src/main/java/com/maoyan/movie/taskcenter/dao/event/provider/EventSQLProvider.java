@@ -11,6 +11,30 @@ public class EventSQLProvider {
         sql.SELECT("id");
         sql.FROM("event");
 
+        onWhereSearch(searchEventRequest, sql);
+
+        int offset = searchEventRequest.getOffset() != null ? searchEventRequest.getOffset() : -1;
+        int limit = searchEventRequest.getLimit() != null ? searchEventRequest.getLimit() : -1;
+        if (offset >= 0 && limit >= 0) {
+            sql.ORDER_BY("id DESC LIMIT #{offset}, #{limit}");
+        } else if (offset < 0 && limit > 0) {
+            sql.ORDER_BY("id DESC LIMIT #{limit}");
+        }
+
+        return sql.toString();
+    }
+
+    public String searchEventCount(SearchEventRequest searchEventRequest) {
+        SQL sql = new SQL();
+        sql.SELECT("COUNT(*)");
+        sql.FROM("event");
+
+        onWhereSearch(searchEventRequest, sql);
+
+        return sql.toString();
+    }
+
+    private void onWhereSearch(SearchEventRequest searchEventRequest, SQL sql) {
         sql.WHERE("status != 3");
 
         if (searchEventRequest.getEventId() != null && searchEventRequest.getEventId() > 0) {
@@ -49,6 +73,5 @@ public class EventSQLProvider {
         if (StringUtils.isNotBlank(searchEventRequest.getUpdaterMis())) {
             sql.WHERE("updater_mis LIKE '%" + searchEventRequest.getUpdaterMis() + "%'");
         }
-        return sql.toString();
     }
 }

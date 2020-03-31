@@ -194,6 +194,11 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
+    public int searchTaskCount(SearchTaskRequest searchTaskRequest) {
+        return taskRepository.searchTaskCount(searchTaskRequest);
+    }
+
+    @Override
     public boolean isTaskRunning(Task task) {
         return isTaskRunning(task, new Date());
     }

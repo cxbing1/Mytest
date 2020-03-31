@@ -15,8 +15,7 @@ public class DefaultMQNoticeServiceImpl extends Producer implements IDefaultMQSe
     @Value("${taskcenter_user_progress_notice_default_mq}")
     private String topic;
 
-    @Value("${mafka_producer_appkey}")
-    private String appkey;
+    private static final String appkey = "com.sankuai.movie.taskcenter";
 
     @PostConstruct
     public void init() throws Exception {

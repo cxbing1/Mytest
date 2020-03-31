@@ -23,6 +23,8 @@ public class SearchTaskRequest {
     private String adminMis;            // 管理员mis
     private String creatorMis;          // 创建人mis
     private String updaterMis;          // 最后更新人mis
+    private Integer offset;
+    private Integer limit;
 
     // 检查搜索条件是否合法
     public boolean isValid() {
@@ -162,6 +164,22 @@ public class SearchTaskRequest {
         this.updaterMis = updaterMis;
     }
 
+    public Integer getOffset() {
+        return offset;
+    }
+
+    public void setOffset(Integer offset) {
+        this.offset = offset;
+    }
+
+    public Integer getLimit() {
+        return limit;
+    }
+
+    public void setLimit(Integer limit) {
+        this.limit = limit;
+    }
+
     @Override
     public String toString() {
         return "SearchTaskRequest{" +
@@ -179,6 +197,8 @@ public class SearchTaskRequest {
                 ", adminMis='" + adminMis + '\'' +
                 ", creatorMis='" + creatorMis + '\'' +
                 ", updaterMis='" + updaterMis + '\'' +
+                ", offset=" + offset +
+                ", limit=" + limit +
                 '}';
     }
 }

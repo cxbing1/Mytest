@@ -21,6 +21,7 @@ import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
+import com.maoyan.movie.taskcenter.provider.utils.web.Paging;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
@@ -96,7 +97,9 @@ public class AdminTaskController {
                                    @RequestParam(value = "endTimeEnd", required = false, defaultValue = "-1") long endTimeEnd,
                                    @RequestParam(value = "adminMis", required = false, defaultValue = "") String adminMis,
                                    @RequestParam(value = "creatorMis", required = false, defaultValue = "") String creatorMis,
-                                   @RequestParam(value = "updaterMis", required = false, defaultValue = "") String updaterMis) throws IOException {
+                                   @RequestParam(value = "updaterMis", required = false, defaultValue = "") String updaterMis,
+                                   @RequestParam(value = "offset", required = false, defaultValue = "0") int offset,
+                                   @RequestParam(value = "limit", required = false, defaultValue = "10") int limit) throws IOException {
         SearchTaskRequest request = new SearchTaskRequest();
         if (taskId > 0) {
             request.setTaskId(taskId);
@@ -131,15 +134,23 @@ public class AdminTaskController {
         if (StringUtils.isNotBlank(updaterMis)) {
             request.setUpdaterMis(updaterMis);
         }
+        offset = Math.max(0, offset);
+        request.setOffset(offset);
+        limit = Math.max(0, Math.min(100, limit));
+        request.setLimit(limit);
+
         List<TaskVO> list = null;
         List<Task> taskList = taskBiz.searchTaskList(request);
+        int total = taskBiz.searchTaskCount(request);
         if (CollectionUtils.isEmpty(taskList)) {
             list = Collections.emptyList();
         } else {
             list = taskList.stream().map(TaskVO::new).collect(Collectors.toList());
         }
 
-        return ApiResponse.buildSuccessData("list", list);
+        ApiResponse response = ApiResponse.buildSuccessData("list", list);
+        response.setPaging(new Paging(offset, limit, total, offset + limit < total));
+        return response;
     }
 
     public static void main(String[] a) {

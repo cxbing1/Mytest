@@ -23,7 +23,7 @@ public interface IEventDAO {
             "custom_param_list, ",
             "data_sample, ",
             "creator_mis, ",
-            "updater_mis, ",
+            "updater_mis ",
             ")",
             "VALUES(",
             "#{name}, ",
@@ -39,7 +39,7 @@ public interface IEventDAO {
             "#{customParamList}, ",
             "#{dataSample}, ",
             "#{creatorMis}, ",
-            "#{updaterMis}, ",
+            "#{updaterMis} ",
             ")"
     })
     @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
@@ -58,7 +58,7 @@ public interface IEventDAO {
             "status = #{status}, ",
             "custom_param_list = #{customParamList}, ",
             "data_sample = #{dataSample}, ",
-            "creator_mis = #{creatorMis}, ",
+            "creator_mis = #{creatorMis} ",
             "WHERE id = #{id}"})
     void update(EventPO eventPO);
 
@@ -76,4 +76,7 @@ public interface IEventDAO {
 
     @SelectProvider(type = EventSQLProvider.class, method = "searchEventIdList")
     List<Integer> searchEventIdList(SearchEventRequest searchEventRequest);
+
+    @SelectProvider(type = EventSQLProvider.class, method = "searchEventCount")
+    int searchEventCount(SearchEventRequest searchEventRequest);
 }

@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.service.event.impl;
 import com.alibaba.fastjson.JSON;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
+import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.event.IEventDAO;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamConfig;
@@ -12,10 +13,9 @@ import com.maoyan.movie.taskcenter.domain.event.params.EventParamValuePair;
 import com.maoyan.movie.taskcenter.domain.event.po.EventPO;
 import com.maoyan.movie.taskcenter.domain.event.support.SearchEventRequest;
 import com.maoyan.movie.taskcenter.service.event.IEventRepository;
+import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -28,9 +28,33 @@ public class EventRepositoryImpl implements IEventRepository {
     private static final List<String> EMPTY_LIST = Lists.newArrayList();
 
     @Resource
-    private IEventRepository eventRepository;
-    @Resource
     private IEventDAO eventDAO;
+
+    @Resource
+    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+
+    // 任务ID->任务
+    private ISquirrelTransactionBindingCacheService.Fn<Integer, Event> eventCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, Event>() {
+        @Override
+        public String category() {
+            return CacheConsts.CATEGORY_TASKCENTER;
+        }
+
+        @Override
+        public String key(Integer eventId) {
+            return "event:"+eventId;
+        }
+
+        @Override
+        public Event get(Integer eventId) {
+            return getFromDB(eventId);
+        }
+
+        @Override
+        public int timeOut() {
+            return 3 * HourUnit;
+        }
+    };
 
     @Override
     public void add(Event event) {
@@ -41,27 +65,30 @@ public class EventRepositoryImpl implements IEventRepository {
     }
 
     @Override
-    @CacheEvict(value = "taskcenter", key = "'event:'+#event.id")
     public void update(Event event) {
         Preconditions.checkArgument(event.getId() > 0, "event id must be greater than 0");
         validate(event);
         EventPO eventPO = transformToPO(event);
         Preconditions.checkArgument(eventPO != null && eventPO.getStatus() != EventStatusEnum.DELETED.getCode(), "event does not exist");
         eventDAO.update(eventPO);
+        squirrelTransactionBindingCacheService.evict(event.getId(), eventCacheFn);
     }
 
     @Override
-    @CacheEvict(value = "taskcenter", key = "'event:'+#event.id")
     public void remove(Event event) {
         Preconditions.checkArgument(event.getId() > 0, "event id must be greater than 0");
         EventPO eventPO = transformToPO(event);
         Preconditions.checkArgument(eventPO != null && eventPO.getStatus() != EventStatusEnum.DELETED.getCode(), "event does not exist");
         eventDAO.delete(eventPO.getId(), EventStatusEnum.DELETED.getCode(), eventPO.getUpdaterMis());
+        squirrelTransactionBindingCacheService.evict(event.getId(), eventCacheFn);
     }
 
     @Override
-    @Cacheable(value = "taskcenter", key = "'event:'+#eventId")
     public Event getById(int eventId) {
+        return squirrelTransactionBindingCacheService.getCache(eventId, eventCacheFn);
+    }
+
+    private Event getFromDB(int eventId) {
         EventPO eventPO = eventDAO.getById(eventId);
         if (eventPO == null || eventPO.getStatus() == EventStatusEnum.DELETED.getCode()) {
             return null;
@@ -76,7 +103,7 @@ public class EventRepositoryImpl implements IEventRepository {
         if (eventId == null || eventId <= 0) {
             return null;
         }
-        return eventRepository.getById(eventId);
+        return getById(eventId);
     }
 
     @Override
@@ -85,7 +112,7 @@ public class EventRepositoryImpl implements IEventRepository {
         if (CollectionUtils.isEmpty(allOnlineEventIdList)) {
             return null;
         }
-        return allOnlineEventIdList.stream().map(eventRepository::getById).collect(Collectors.toList());
+        return allOnlineEventIdList.stream().map(this::getById).collect(Collectors.toList());
     }
 
     @Override
@@ -94,7 +121,12 @@ public class EventRepositoryImpl implements IEventRepository {
         if (CollectionUtils.isEmpty(allOnlineEventIdList)) {
             return null;
         }
-        return allOnlineEventIdList.stream().map(eventRepository::getById).collect(Collectors.toList());
+        return allOnlineEventIdList.stream().map(this::getById).collect(Collectors.toList());
+    }
+
+    @Override
+    public int searchEventsCount(SearchEventRequest searchEventRequest) {
+        return eventDAO.searchEventCount(searchEventRequest);
     }
 
     private void validate(Event event) {

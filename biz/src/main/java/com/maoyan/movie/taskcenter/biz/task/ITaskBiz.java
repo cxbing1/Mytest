@@ -28,6 +28,8 @@ public interface ITaskBiz {
 
     List<Task> searchTaskList(SearchTaskRequest searchTaskRequest);
 
+    int searchTaskCount(SearchTaskRequest searchTaskRequest);
+
     /**
      * 判断任务是否在进行中
      * @return

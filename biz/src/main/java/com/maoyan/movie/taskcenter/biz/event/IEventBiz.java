@@ -27,4 +27,6 @@ public interface IEventBiz {
     List<Event> getAllOnlineEvents();
 
     List<Event> searchEvents(SearchEventRequest searchEventRequest);
+
+    int searchEventsCount(SearchEventRequest searchEventRequest);
 }

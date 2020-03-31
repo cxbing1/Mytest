@@ -104,6 +104,11 @@ public class EventBizImpl implements IEventBiz {
         return eventRepository.searchEvents(searchEventRequest);
     }
 
+    @Override
+    public int searchEventsCount(SearchEventRequest searchEventRequest) {
+        return eventRepository.searchEventsCount(searchEventRequest);
+    }
+
     private void validAdminMis(Event event, String mis) {
         Preconditions.checkArgument(StringUtils.isNotBlank(mis), "编辑管理员mis不能为空");
         Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getAdminMisList()), "管理员为空，不可编辑");

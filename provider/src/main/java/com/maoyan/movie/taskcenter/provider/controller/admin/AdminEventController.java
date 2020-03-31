@@ -15,6 +15,7 @@ import com.maoyan.movie.taskcenter.domain.event.support.SearchEventRequest;
 import com.maoyan.movie.taskcenter.provider.controller.vo.event.BriefEventVO;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.provider.controller.vo.event.EventVO;
+import com.maoyan.movie.taskcenter.provider.utils.web.Paging;
 import com.maoyan.review.core.thrift.enums.UgcTypeEnum;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -87,7 +88,9 @@ public class AdminEventController {
                                     @RequestParam(value = "adminMis", required = false, defaultValue = "") String adminMis,
                                     @RequestParam(value = "serviceAppkey", required = false, defaultValue = "") String serviceAppkey,
                                     @RequestParam(value = "creatorMis", required = false, defaultValue = "") String creatorMis,
-                                    @RequestParam(value = "updaterMis", required = false, defaultValue = "") String updaterMis) throws IOException {
+                                    @RequestParam(value = "updaterMis", required = false, defaultValue = "") String updaterMis,
+                                    @RequestParam(value = "offset", required = false, defaultValue = "0") int offset,
+                                    @RequestParam(value = "limit", required = false, defaultValue = "10") int limit) throws IOException {
 
         SearchEventRequest request = new SearchEventRequest();
         if (eventId > 0) {
@@ -118,15 +121,23 @@ public class AdminEventController {
         if (StringUtils.isNotBlank(updaterMis)) {
             request.setUpdaterMis(updaterMis);
         }
+        offset = Math.max(0, offset);
+        request.setOffset(offset);
+        limit = Math.max(0, Math.min(100, limit));
+        request.setLimit(limit);
+
         List<EventVO> list = null;
         List<Event> eventList = eventBiz.searchEvents(request);
+        int total = eventBiz.searchEventsCount(request);
         if (CollectionUtils.isEmpty(eventList)) {
             list = Collections.emptyList();
         } else {
             list = eventList.stream().map(EventVO::new).collect(Collectors.toList());
         }
 
-        return ApiResponse.buildSuccessData("list", list);
+        ApiResponse response = ApiResponse.buildSuccessData("list", list);
+        response.setPaging(new Paging(offset, limit, total, offset + limit < total));
+        return response;
     }
 
     @RequestMapping(value = "/list/brief.json", method = RequestMethod.GET)

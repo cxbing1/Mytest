@@ -53,9 +53,16 @@ public interface IEventRepository {
     List<Event> getAllOnlineEvents();
 
     /**
-     * 按条件搜索事件
+     * 按条件搜索事件列表
      * @param searchEventRequest 包含搜索条件的各项条件，条件内按与逻辑搜索
      * @return
      */
     List<Event> searchEvents(SearchEventRequest searchEventRequest);
+
+    /**
+     * 按条件搜索事件总数
+     * @param searchEventRequest 包含搜索条件的各项条件，条件内按与逻辑搜索
+     * @return
+     */
+    int searchEventsCount(SearchEventRequest searchEventRequest);
 }

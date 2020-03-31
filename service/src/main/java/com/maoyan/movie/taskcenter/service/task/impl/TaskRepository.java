@@ -130,26 +130,34 @@ public class TaskRepository implements ITaskRepository {
 
     // 合并任务ID小工具，直接使用第一个非空列表，然后并集合并
     private static class MergeTaskList {
-        private Set<Integer> currentSet = null;
+        private List<Integer> currentList = null;
 
         void merge(List<Integer> taskIdList) {
             if (CollectionUtils.isEmpty(taskIdList)) {
                 return;
             }
-            if (currentSet == null) {
-                currentSet = Sets.newHashSet(taskIdList);
+            if (currentList == null) {
+                currentList = taskIdList;
             } else {
-                currentSet = (Set<Integer>) CollectionUtils.retainAll(currentSet, Sets.newHashSet(taskIdList));
+                currentList = (List<Integer>) CollectionUtils.retainAll(currentList, taskIdList);
             }
         }
 
         List<Integer> get() {
-            return currentSet == null ? null : Lists.newArrayList(currentSet);
+            return currentList;
         }
     }
 
     @Override
     public List<Task> searchTaskList(SearchTaskRequest searchTaskRequest) {
+        List<Integer> idList = searchTaskIds(searchTaskRequest);
+        if (idList == null) {
+            return null;
+        }
+        return squirrelTransactionBindingCacheService.getCacheList(idList, taskCacheFn);
+    }
+
+    private List<Integer> searchTaskIds(SearchTaskRequest searchTaskRequest) {
         MergeTaskList mergeTaskIds = new MergeTaskList();
         if (searchTaskRequest.isValidTag()) {
             List<Integer> idByTag = taskTagRepository.getTaskIdByTag(searchTaskRequest.getTagId(), searchTaskRequest.getTagKey());
@@ -159,11 +167,28 @@ public class TaskRepository implements ITaskRepository {
             List<Integer> idByBasic = taskDAO.searchTaskList(searchTaskRequest);
             mergeTaskIds.merge(idByBasic);
         }
-        List<Integer> idList = mergeTaskIds.get();
-        if (idList == null) {
-            return null;
+
+        List<Integer> result = mergeTaskIds.get();
+        if (result != null) {
+            int offset = searchTaskRequest.getOffset() != null ? searchTaskRequest.getOffset() : 0;
+            int limit = searchTaskRequest.getLimit() != null ? searchTaskRequest.getLimit() : 0;
+            if (offset > result.size()) {
+                return null;
+            }
+            if (offset > 0) {
+                result = result.subList(offset, result.size());
+            }
+            if (limit > 0 && limit != result.size()) {
+                result = result.subList(0, Math.min(limit, result.size()));
+            }
         }
-        return squirrelTransactionBindingCacheService.getCacheList(idList, taskCacheFn);
+        return result;
+    }
+
+    @Override
+    public int searchTaskCount(SearchTaskRequest searchTaskRequest) {
+        List<Integer> idList = searchTaskIds(searchTaskRequest);
+        return idList == null ? 0 : idList.size();
     }
 
     private void validate(Task task) {

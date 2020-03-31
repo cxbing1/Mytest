@@ -8,7 +8,7 @@ import java.util.List;
 public interface IRewardRecordDAO {
 
     @Insert({"INSERT INTO user_reward",
-            "(task_id, task_progress_id, user_id, channel_id, reward_type, type_reward_id, deliver_status, deliver_time",
+            "(task_id, task_progress_id, user_id, channel_id, reward_type, type_reward_id, deliver_status, deliver_time)",
             "VALUES(",
             "#{taskId}, #{taskProgressId}, #{userId}, #{channelId}, #{rewardType}, #{typeRewardId}, #{deliverStatus}, #{deliverTime}",
             ")"

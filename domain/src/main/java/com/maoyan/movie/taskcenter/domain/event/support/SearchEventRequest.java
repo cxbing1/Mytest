@@ -11,6 +11,8 @@ public class SearchEventRequest {
     private String serviceAppkey;
     private String creatorMis;
     private String updaterMis;
+    private Integer offset;
+    private Integer limit;
 
     public Integer getEventId() {
         return eventId;
@@ -84,6 +86,22 @@ public class SearchEventRequest {
         this.updaterMis = updaterMis;
     }
 
+    public Integer getOffset() {
+        return offset;
+    }
+
+    public void setOffset(Integer offset) {
+        this.offset = offset;
+    }
+
+    public Integer getLimit() {
+        return limit;
+    }
+
+    public void setLimit(Integer limit) {
+        this.limit = limit;
+    }
+
     @Override
     public String toString() {
         return "SearchEventRequest{" +
@@ -96,6 +114,8 @@ public class SearchEventRequest {
                 ", serviceAppkey='" + serviceAppkey + '\'' +
                 ", creatorMis='" + creatorMis + '\'' +
                 ", updaterMis='" + updaterMis + '\'' +
+                ", offset=" + offset +
+                ", limit=" + limit +
                 '}';
     }
 }

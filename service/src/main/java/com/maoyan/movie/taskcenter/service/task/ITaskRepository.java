@@ -31,9 +31,16 @@ public interface ITaskRepository {
     Task getById(int taskId);
 
     /**
-     * 搜索任务
+     * 搜索任务列表
      * 内部包含两部分的搜索，单独的标签搜索和任务基本信息的搜索；由于性能问题，不考虑无任何条件的全量搜索，如果以后对搜索有强需求，考虑使用
      * 单独的或整体优化过的搜索服务
      */
     List<Task> searchTaskList(SearchTaskRequest searchTaskRequest);
+
+    /**
+     * 搜索任务数量
+     * 内部包含两部分的搜索，单独的标签搜索和任务基本信息的搜索；由于性能问题，不考虑无任何条件的全量搜索，如果以后对搜索有强需求，考虑使用
+     * 单独的或整体优化过的搜索服务
+     */
+    int searchTaskCount(SearchTaskRequest searchTaskRequest);
 }
