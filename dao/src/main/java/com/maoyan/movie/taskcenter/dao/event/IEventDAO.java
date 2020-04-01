@@ -62,8 +62,8 @@ public interface IEventDAO {
             "WHERE id = #{id}"})
     void update(EventPO eventPO);
 
-    @Update("UPDATE event SET status = #{deletedStatus}, updater_mis = #{updater_mis} WHERE id = #{id}")
-    void delete(@Param("id") int id, @Param("deletedStatus") int deletedStatus, @Param("updateMis") String updateMis);
+    @Update("UPDATE event SET status = #{deletedStatus}, updater_mis = #{updaterMis} WHERE id = #{id}")
+    void delete(@Param("id") int id, @Param("deletedStatus") int deletedStatus, @Param("updaterMis") String updaterMis);
 
     @Select("SELECT * FROM event WHERE id=#{id} AND status != 3")
     EventPO getById(@Param("id") int id);

@@ -13,6 +13,7 @@ import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
 import com.maoyan.movie.taskcenter.export.task.params.*;
 import com.maoyan.movie.taskcenter.export.task.params.Error;
 import com.maoyan.movie.taskcenter.export.task.services.ITaskCenterRemoteService;
+import com.meituan.service.mobile.mtthrift.util.ClientInfoUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -137,6 +138,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
                     tUserEvent.getValueCount(),
                     tUserEvent.getTimestamp() > 0 ? tUserEvent.getTimestamp(): System.currentTimeMillis(),
                     tUserEvent.isRollbackMsg(),
+                    ClientInfoUtil.getClientAppKey(),
                     tUserEvent.getExtInfo());
             List<UserTaskProcessResult> userTaskProcessResults = taskCenterApp.processUserEvent(userEvent);
 

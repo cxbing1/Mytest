@@ -14,13 +14,14 @@ public class UserEvent {
     private long valueCount; // 事件包含的数量，不填则默认1
     private long timestamp; // 事件发生的时间戳
     private boolean isRollbackMsg; // 是否为回滚事件
+    private String sourceAppkey; // 事件源的appkey
     private Map<String, String> extInfo; // 事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套
 
     public UserEvent() {
     }
 
     public UserEvent(int eventId, long userId, int channelId, String bizId,
-                     long valueCount, long timestamp, boolean isRollbackMsg, Map<String, String> extInfo) {
+                     long valueCount, long timestamp, boolean isRollbackMsg, String sourceAppkey, Map<String, String> extInfo) {
         this.eventId = eventId;
         this.userId = userId;
         this.channelId = channelId;
@@ -28,6 +29,7 @@ public class UserEvent {
         this.valueCount = valueCount;
         this.timestamp = timestamp;
         this.isRollbackMsg = isRollbackMsg;
+        this.sourceAppkey = sourceAppkey;
         this.extInfo = extInfo;
     }
 
@@ -87,6 +89,14 @@ public class UserEvent {
         isRollbackMsg = rollbackMsg;
     }
 
+    public String getSourceAppkey() {
+        return sourceAppkey;
+    }
+
+    public void setSourceAppkey(String sourceAppkey) {
+        this.sourceAppkey = sourceAppkey;
+    }
+
     public Map<String, String> getExtInfo() {
         return extInfo;
     }
@@ -105,6 +115,7 @@ public class UserEvent {
                 ", valueCount=" + valueCount +
                 ", timestamp=" + timestamp +
                 ", isRollbackMsg=" + isRollbackMsg +
+                ", sourceAppkey='" + sourceAppkey + '\'' +
                 ", extInfo=" + extInfo +
                 '}';
     }

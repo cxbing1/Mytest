@@ -43,6 +43,11 @@ class EventTaskMapperManager {
         if (matchedEvent == null) {
             return null;
         }
+        if (CollectionUtils.isNotEmpty(matchedEvent.getServiceAppkeyList())) {
+            if (!matchedEvent.getServiceAppkeyList().contains(userEvent.getSourceAppkey())) {
+                return null;
+            }
+        }
         List<Integer> taskIdList = eventTaskMapRepository.getTasksByEvent(matchedEvent.getId());
         if (taskIdList == null) {
             return null;

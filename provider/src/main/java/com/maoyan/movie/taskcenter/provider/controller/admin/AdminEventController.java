@@ -106,7 +106,7 @@ public class AdminEventController {
             request.setBehaviorSubEventId(behaviorSubEventId);
         }
         if (systemEventType == 1 || systemEventType == 2) {
-            // 0:全部，1:仅系统接入，2:用户接入
+            // 0:全部，1:用户接入，2:仅系统接入
             request.setSystemEvent(systemEventType == 2);
         }
         if (StringUtils.isNotBlank(adminMis)) {

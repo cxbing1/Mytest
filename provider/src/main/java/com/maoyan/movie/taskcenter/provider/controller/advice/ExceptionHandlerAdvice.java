@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.provider.controller.advice;
 
+import com.maoyan.movie.taskcenter.provider.utils.exceptions.NeedLoginMisException;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
 import org.slf4j.Logger;
@@ -39,6 +40,14 @@ public class ExceptionHandlerAdvice {
         String url = request.getRequestURL().toString();
         LOGGER.warn("spring exception, url: {}", url, ex);
         return ApiResponse.buildFailure(HttpStatus.FORBIDDEN.value(), "无法访问" + url);
+    }
+
+    @ExceptionHandler(value = {IllegalArgumentException.class})
+    @ResponseBody
+    public ApiResponse illegalArgumentExceptionHandler(IllegalArgumentException ex, HttpServletRequest request) {
+        String url = request.getRequestURL().toString();
+        LOGGER.warn("illegalArgumentExceptionHandler, url: {}", url, ex);
+        return ApiResponse.buildFailure(HttpStatus.FORBIDDEN.value(), ex.getMessage());
     }
 
     @ExceptionHandler

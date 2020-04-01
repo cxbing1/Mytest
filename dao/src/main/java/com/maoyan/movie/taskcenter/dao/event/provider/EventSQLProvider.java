@@ -41,18 +41,12 @@ public class EventSQLProvider {
             sql.WHERE("id = #{eventId}");
         }
         if (StringUtils.isNotBlank(searchEventRequest.getName())) {
-            SQL nameLike = new SQL();
-            nameLike.WHERE("name LIKE '%" + searchEventRequest.getName() + "%'");
-            nameLike.OR();
-            nameLike.WHERE("short_name LIKE '%" + searchEventRequest.getName() + "%'");
-            sql.WHERE(nameLike.toString());
+            sql.WHERE(String.format("(name LIKE '%%%s%%' OR short_name LIKE '%%%s%%')", searchEventRequest.getName(), searchEventRequest.getName()));
         }
-        if (searchEventRequest.getBehaviorEventId() != null && searchEventRequest.getBehaviorEventId() > 0) {
-            // 0值不能用，虽然behavior有，但是我们知道这个是废弃的，忽略掉
+        if (searchEventRequest.getBehaviorEventId() != null && searchEventRequest.getBehaviorEventId() >= 0) {
             sql.WHERE("behavior_event_id = #{behaviorEventId}");
         }
-        if (searchEventRequest.getBehaviorSubEventId() != null && searchEventRequest.getBehaviorSubEventId() > 0) {
-            // 0值不能用，虽然behavior有，但是我们知道这个是废弃的，忽略掉
+        if (searchEventRequest.getBehaviorSubEventId() != null && searchEventRequest.getBehaviorSubEventId() >= 0) {
             sql.WHERE("behavior_sub_event_id = #{behaviorSubEventId}");
         }
         if (searchEventRequest.getSystemEvent() != null) {

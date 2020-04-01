@@ -134,7 +134,7 @@ public class EventRepositoryImpl implements IEventRepository {
         Preconditions.checkArgument(StringUtils.isNotBlank(event.getName()), "name cannot be blank");
         Preconditions.checkArgument(StringUtils.isNotBlank(event.getDetail()), "detail cannot be null");
 
-        Preconditions.checkArgument(event.getBehaviorEventId() > 0, "behaviorEventId must be positive");
+        Preconditions.checkArgument(event.getBehaviorEventId() >= 0, "behaviorEventId must be positive");
         Preconditions.checkArgument(event.getBehaviorSubEventId() >= 0, "behaviorSubEventId cannot be negative");
 
         if (!event.isSystemEvent()) {
@@ -184,7 +184,6 @@ public class EventRepositoryImpl implements IEventRepository {
                 }
             }
         }
-        Preconditions.checkArgument(StringUtils.isNotBlank(event.getDataSample()), "event sample cannot be blank");
         Preconditions.checkArgument(StringUtils.isNotBlank(event.getCreatorMis()), "event creatorMis cannot be blank");
         Preconditions.checkArgument(StringUtils.isNotBlank(event.getUpdaterMis()), "event updaterMis cannot be blank");
     }
