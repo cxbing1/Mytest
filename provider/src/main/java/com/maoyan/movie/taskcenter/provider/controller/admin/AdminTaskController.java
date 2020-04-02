@@ -4,7 +4,9 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
+import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
+import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
@@ -39,6 +41,8 @@ public class AdminTaskController {
 
     @Resource
     private ITaskBiz taskBiz;
+    @Resource
+    private ITagBiz tagBiz;
 
     @RequestMapping(value = "add.json", method = RequestMethod.POST)
     public ApiResponse addTask(@RequestParam("loginMis") String loginMis,
@@ -67,7 +71,16 @@ public class AdminTaskController {
     public ApiResponse getTaskDetail(@RequestParam("loginMis") String loginMis,
                                      @RequestParam("taskId") int taskId) throws IOException {
         Task task = taskBiz.getTaskDetail(taskId);
-        return ApiResponse.buildSuccess(new TaskVO(task));
+        TaskVO taskVO = new TaskVO(task);
+        if (CollectionUtils.isNotEmpty(taskVO.getTaskTagList())) {
+            taskVO.getTaskTagList().forEach(taskTagVO -> {
+                Tag tag = tagBiz.getById(taskTagVO.getTagId());
+                if (tag != null) {
+                    taskTagVO.setTagName(tag.getName());
+                }
+            });
+        }
+        return ApiResponse.buildSuccess(taskVO);
     }
 
     @RequestMapping(value = "status.json", method = RequestMethod.POST)

@@ -1,23 +1,15 @@
-package com.maoyan.movie.taskcenter.domain.discover;
+package com.maoyan.movie.taskcenter.domain.discovery.po;
 
-import java.io.Serializable;
 import java.util.Date;
 
-/**
- * 标签
- */
-public class Tag implements Serializable {
-
-    private static final long serialVersionUID = -771434629314329677L;
+public class TagPO {
 
     private int id; // id
     private String name; // 名称
-
     private String detail; // 详细说明
-
     private String creatorMis; // 创建人mis
     private String updaterMis; // 更新人mis
-
+    private int deleted; // 是否已删除
     private Date created; // 创建时间
     private Date updated; // 更新时间
 
@@ -61,6 +53,14 @@ public class Tag implements Serializable {
         this.updaterMis = updaterMis;
     }
 
+    public int getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(int deleted) {
+        this.deleted = deleted;
+    }
+
     public Date getCreated() {
         return created;
     }
@@ -75,18 +75,5 @@ public class Tag implements Serializable {
 
     public void setUpdated(Date updated) {
         this.updated = updated;
-    }
-
-    @Override
-    public String toString() {
-        return "Tag{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", detail='" + detail + '\'' +
-                ", creatorMis='" + creatorMis + '\'' +
-                ", updaterMis='" + updaterMis + '\'' +
-                ", created=" + created +
-                ", updated=" + updated +
-                '}';
     }
 }

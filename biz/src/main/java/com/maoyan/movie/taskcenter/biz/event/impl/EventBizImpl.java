@@ -1,6 +1,5 @@
 package com.maoyan.movie.taskcenter.biz.event.impl;
 
-import com.dianping.zebra.util.StringUtils;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.event.IEventBiz;
 import com.maoyan.movie.taskcenter.domain.event.Event;
@@ -8,6 +7,7 @@ import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.event.support.SearchEventRequest;
 import com.maoyan.movie.taskcenter.service.event.IEventRepository;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;

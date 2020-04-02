@@ -1,6 +1,5 @@
 package com.maoyan.movie.taskcenter.service.user.impl;
 
-import com.dianping.zebra.util.StringUtils;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
@@ -17,6 +16,7 @@ import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCa
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -382,7 +382,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         recordPO.setTaskId(t.getTaskId());
         recordPO.setTaskProgressId(t.getId());
         recordPO.setTaskConditionProgressId(t.getId());
-        recordPO.setBizId(record.getBizId());
+        recordPO.setBizId(StringUtils.defaultIfEmpty(record.getBizId(), ""));
         recordPO.setProgressCount(record.getCount());
         return recordPO;
     }

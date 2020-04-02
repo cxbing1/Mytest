@@ -16,10 +16,12 @@ import com.maoyan.movie.taskcenter.service.event.IEventRepository;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.assertj.core.util.Sets;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service("eventRepository")
@@ -139,15 +141,20 @@ public class EventRepositoryImpl implements IEventRepository {
 
         if (!event.isSystemEvent()) {
             // 校验
-            Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getAdminMisList()), "event admin mis list cannot be empty when it's system event");
-            Preconditions.checkArgument(event.getAdminMisList().size() >= 2, "event admin mis list must contain 2 admin at least");
-            event.getAdminMisList().forEach(mis -> {
+            Set<String> adminMisSet = Sets.newHashSet(event.getAdminMisList());
+            Preconditions.checkArgument(CollectionUtils.isNotEmpty(adminMisSet), "event admin mis list cannot be empty when it's system event");
+            Preconditions.checkArgument(adminMisSet.size() >= 2, "event admin mis list must contain 2 admin at least");
+            adminMisSet.forEach(mis -> {
                 Preconditions.checkArgument(StringUtils.isNotBlank(mis), "admin mis cannot be blank");
             });
-            Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getServiceAppkeyList()), "event service appkey list cannot be empty when it's system event");
-            event.getServiceAppkeyList().forEach(appkey -> {
+            event.setAdminMisList(Lists.newArrayList(adminMisSet));
+
+            Set<String> appkeySet = Sets.newHashSet(event.getServiceAppkeyList());
+            Preconditions.checkArgument(CollectionUtils.isNotEmpty(appkeySet), "event service appkey list cannot be empty when it's system event");
+            appkeySet.forEach(appkey -> {
                 Preconditions.checkArgument(StringUtils.isNotBlank(appkey), "service appkey cannot be blank");
             });
+            event.setServiceAppkeyList(Lists.newArrayList(appkeySet));
         }
         Preconditions.checkArgument(event.getStatus() != null, "event status cannot be null");
 
@@ -220,7 +227,7 @@ public class EventRepositoryImpl implements IEventRepository {
         EventPO eventPO = new EventPO();
         eventPO.setId(event.getId());
         eventPO.setName(event.getName());
-        eventPO.setShortName(event.getShortName());
+        eventPO.setShortName(StringUtils.defaultIfEmpty(event.getShortName(), ""));
         eventPO.setDetail(event.getDetail());
         eventPO.setBehaviorEventId(event.getBehaviorEventId());
         eventPO.setBehaviorSubEventId(event.getBehaviorSubEventId());

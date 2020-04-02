@@ -1,8 +1,7 @@
-package com.maoyan.movie.taskcenter.biz.discover;
+package com.maoyan.movie.taskcenter.biz.discovery;
 
-import com.maoyan.movie.taskcenter.domain.discover.Tag;
-import com.maoyan.movie.taskcenter.domain.task.TaskTag;
-import com.maoyan.movie.taskcenter.domain.discover.support.SearchTagRequest;
+import com.maoyan.movie.taskcenter.domain.discovery.Tag;
+import com.maoyan.movie.taskcenter.domain.discovery.support.SearchTagRequest;
 
 import java.util.List;
 

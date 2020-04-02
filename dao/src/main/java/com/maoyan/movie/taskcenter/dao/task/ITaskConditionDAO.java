@@ -19,7 +19,7 @@ public interface ITaskConditionDAO {
     @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
     int add(TaskConditionPO taskRewardPO);
 
-    @Update({"UPDATE task_reward SET ",
+    @Update({"UPDATE task_condition SET ",
             "task_id = #{taskId}, ",
             "composer_id = #{composerId}, ",
             "sort = #{sort}, ",
@@ -30,15 +30,15 @@ public interface ITaskConditionDAO {
             "redirect_url= #{redirectUrl}, ",
             "type = #{type}, ",
             "detail = #{detail}, ",
-            "targetNum = #{targetNum}, ",
+            "target_num = #{targetNum}, ",
             "condition_match_rules = #{conditionMatchRules, typeHandler=com.maoyan.movie.taskcenter.dao.fieldhandler.TaskConditionEventRuleWrapperHandler} ",
             "WHERE id = #{id}"})
     int update(TaskConditionPO taskRewardPO);
 
-    @Update("UPDATE task_reward SET deleted = 1 WHERE id = #{id}")
+    @Update("UPDATE task_condition SET deleted = 1 WHERE id = #{id}")
     void delete(TaskConditionPO taskRewardPO);
 
-    @Select("SELECT * FROM task_reward WHERE composer_id = #{composerId} AND deleted = 0")
+    @Select("SELECT * FROM task_condition WHERE composer_id = #{composerId} AND deleted = 0")
     @Results(value = {
             @Result(column = "condition_match_rules", property = "conditionMatchRules", typeHandler = TaskConditionEventRuleWrapperHandler.class)
     })

@@ -4,7 +4,7 @@ import com.maoyan.movie.taskcenter.domain.task.po.TaskNoticeWrapperPO;
 
 public class TaskNoticeWrapperHandler extends JsonFieldHandler<TaskNoticeWrapperPO> {
     @Override
-    public Class getCls() {
+    public Class<TaskNoticeWrapperPO> getCls() {
         return TaskNoticeWrapperPO.class;
     }
 }

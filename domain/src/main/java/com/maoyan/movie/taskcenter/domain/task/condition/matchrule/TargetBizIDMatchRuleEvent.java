@@ -28,6 +28,9 @@ public class TargetBizIDMatchRuleEvent implements EventConditionMatchRule, Seria
         this.targetBizId = targetBizId;
     }
 
+    public TargetBizIDMatchRuleEvent() {
+    }
+
     public TargetBizIDMatchRuleEvent(String targetBizId) {
         Preconditions.checkArgument(StringUtils.isNotBlank(targetBizId), "targetBizId cannot be null");
         this.targetBizId = targetBizId;

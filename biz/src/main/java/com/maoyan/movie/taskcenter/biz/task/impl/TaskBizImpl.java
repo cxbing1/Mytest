@@ -1,11 +1,10 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
-import com.dianping.zebra.util.StringUtils;
 import com.google.common.base.Preconditions;
-import com.maoyan.movie.taskcenter.biz.discover.ITagBiz;
+import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
-import com.maoyan.movie.taskcenter.domain.discover.Tag;
+import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
@@ -20,6 +19,7 @@ import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -211,7 +211,7 @@ public class TaskBizImpl implements ITaskBiz {
         if (atDate.before(task.getStartTime())) {
             return false;
         }
-        if (task.getEndTime() != null && task.getEndTime().before(atDate)) {
+        if (task.getEndTime() != null && task.getEndTime().getTime() > 0 && task.getEndTime().before(atDate)) {
             return false;
         }
         return true;
@@ -320,7 +320,7 @@ public class TaskBizImpl implements ITaskBiz {
         long endTime = 0;
         if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
             // 任务可能没有截止时间
-            if (task.getEndTime() != null) {
+            if (task.getEndTime() != null && task.getEndTime().getTime() > 0 ) {
                 endTime = task.getEndTime().getTime();
             }
         } else if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.CUSTOM) {
@@ -346,7 +346,7 @@ public class TaskBizImpl implements ITaskBiz {
             }
             endTime = instance.getTimeInMillis();
         }
-        if (task.getEndTime() != null) {
+        if (task.getEndTime() != null && task.getEndTime().getTime() > 0) {
             if (endTime > task.getEndTime().getTime()) {
                 endTime = task.getEndTime().getTime();
             }

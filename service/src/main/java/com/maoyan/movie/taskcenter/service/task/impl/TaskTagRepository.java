@@ -9,6 +9,7 @@ import com.maoyan.movie.taskcenter.domain.task.po.TaskTagPO;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -92,9 +93,11 @@ class TaskTagRepository {
      * @param taskTagList
      */
     void validate(List<TaskTag> taskTagList) {
-        taskTagList.forEach(taskTag -> {
-            Preconditions.checkArgument(taskTag.getTagId() > 0, "无效的标签ID:" + taskTag.getTagId());
-        });
+        if (CollectionUtils.isNotEmpty(taskTagList)) {
+            taskTagList.forEach(taskTag -> {
+                Preconditions.checkArgument(taskTag.getTagId() > 0, "无效的标签ID:" + taskTag.getTagId());
+            });
+        }
     }
 
     /**
@@ -211,7 +214,7 @@ class TaskTagRepository {
         taskTagPO.setId(taskTag.getId());
         taskTagPO.setTagId(taskTag.getTagId());
         taskTagPO.setTaskId(taskTag.getTaskId());
-        taskTagPO.setTagKey(taskTag.getTagKey());
+        taskTagPO.setTagKey(StringUtils.defaultIfEmpty(taskTag.getTagKey(), ""));
         taskTagPO.setCreated(taskTag.getCreated());
         taskTagPO.setUpdated(taskTag.getUpdated());
         return taskTagPO;

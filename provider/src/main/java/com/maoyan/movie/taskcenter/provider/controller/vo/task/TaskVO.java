@@ -53,6 +53,8 @@ public class TaskVO {
 
     private List<TaskTagVO> taskTagList;
 
+    private List<String> adminMisList; // 管理员mis列表
+
     private String creatorMis; // 创建人mis号
 
     private String lastUpdaterMis; // 最后更新人mis号
@@ -221,6 +223,14 @@ public class TaskVO {
         this.taskTagList = taskTagList;
     }
 
+    public List<String> getAdminMisList() {
+        return adminMisList;
+    }
+
+    public void setAdminMisList(List<String> adminMisList) {
+        this.adminMisList = adminMisList;
+    }
+
     public String getCreatorMis() {
         return creatorMis;
     }
@@ -294,6 +304,7 @@ public class TaskVO {
             this.taskTagList = task.getTaskTagList().stream().map(TaskTagVO::new).collect(Collectors.toList());
         }
 
+        this.adminMisList = task.getAdminMisList();
         this.creatorMis = task.getCreatorMis();
         this.lastUpdaterMis = task.getLastUpdaterMis();
         this.created = task.getCreated();
@@ -334,6 +345,7 @@ public class TaskVO {
             task.setTaskTagList(this.taskTagList.stream().map(TaskTagVO::toTaskTag).collect(Collectors.toList()));
         }
 
+        task.setAdminMisList(this.adminMisList);
         task.setCreatorMis(this.creatorMis);
         task.setLastUpdaterMis(this.lastUpdaterMis);
         task.setCreated(this.created);

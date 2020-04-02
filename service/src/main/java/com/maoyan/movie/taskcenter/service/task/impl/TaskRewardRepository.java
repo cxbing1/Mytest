@@ -150,6 +150,8 @@ class TaskRewardRepository {
         taskRewardPO.setType(taskReward.getType().getCode());
         if (taskReward.getDetail() != null) {
             taskRewardPO.setDetail(JSON.toJSONString(taskReward.getDetail()));
+        } else {
+            taskRewardPO.setDetail("");
         }
         return taskRewardPO;
     }

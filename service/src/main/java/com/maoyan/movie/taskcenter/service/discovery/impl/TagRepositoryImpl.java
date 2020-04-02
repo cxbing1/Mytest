@@ -1,12 +1,12 @@
-package com.maoyan.movie.taskcenter.service.discover.impl;
+package com.maoyan.movie.taskcenter.service.discovery.impl;
 
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
-import com.maoyan.movie.taskcenter.dao.discover.ITagDAO;
-import com.maoyan.movie.taskcenter.domain.discover.Tag;
-import com.maoyan.movie.taskcenter.domain.discover.po.TagPO;
-import com.maoyan.movie.taskcenter.domain.discover.support.SearchTagRequest;
-import com.maoyan.movie.taskcenter.service.discover.ITagRepository;
+import com.maoyan.movie.taskcenter.dao.discovery.ITagDAO;
+import com.maoyan.movie.taskcenter.domain.discovery.Tag;
+import com.maoyan.movie.taskcenter.domain.discovery.po.TagPO;
+import com.maoyan.movie.taskcenter.domain.discovery.support.SearchTagRequest;
+import com.maoyan.movie.taskcenter.service.discovery.ITagRepository;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -127,8 +127,8 @@ public class TagRepositoryImpl implements ITagRepository {
         }
         TagPO tagPO = new TagPO();
         tagPO.setId(tag.getId());
-        tagPO.setName(tag.getName());
-        tagPO.setDetail(tag.getDetail());
+        tagPO.setName(StringUtils.defaultIfEmpty(tag.getName(), ""));
+        tagPO.setDetail(StringUtils.defaultIfEmpty(tag.getDetail(), ""));
         tagPO.setCreatorMis(tag.getCreatorMis());
         tagPO.setUpdaterMis(tag.getUpdaterMis());
         tagPO.setCreated(tag.getCreated());

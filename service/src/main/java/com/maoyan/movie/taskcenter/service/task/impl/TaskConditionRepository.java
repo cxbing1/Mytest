@@ -16,6 +16,7 @@ import com.maoyan.movie.taskcenter.domain.task.po.TaskConditionPO;
 import com.maoyan.movie.taskcenter.service.event.IEventRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -118,15 +119,20 @@ class TaskConditionRepository {
             saveConditions(taskId, newComposerPO.getId(), newComposer.getTaskConditionList(), null);
         }
 
-        List<TaskConditionPO> oldConditionPOList = taskConditionDAO.getByComposerId(oldComposer.getId());
+        List<TaskConditionPO> oldConditionPOList = null;
+        if (oldComposer != null) {
+            oldConditionPOList = taskConditionDAO.getByComposerId(oldComposer.getId());
+        } else {
+            oldConditionPOList = Collections.emptyList();
+        }
         // 删除
-        if (newComposer == null) {
+        if (newComposer == null && oldComposer != null) {
             taskConditionComposerDAO.delete(oldComposer);
             saveConditions(taskId, oldComposer.getId(), null, oldConditionPOList);
         }
 
         // 修改
-        if (newComposer != null) {
+        if (newComposer != null && oldComposer != null) {
             newComposer.setId(oldComposer.getId());
             taskConditionComposerDAO.update(transformComposerToPO(newComposer));
             saveConditions(taskId, oldComposer.getId(), newComposer.getTaskConditionList(), oldConditionPOList);
@@ -157,7 +163,7 @@ class TaskConditionRepository {
         }).collect(Collectors.toList());
 
         // 增
-        List<TaskConditionPO> addList = (List<TaskConditionPO>) CollectionUtils.removeAll(newList, oldList);
+        List<TaskConditionPO> addList = (List<TaskConditionPO>) CollectionUtils.removeAll(newList, oldList, EQUATOR_REWARD_ID);
         addList.forEach(t -> {
             taskConditionDAO.add(t);
             poEntityMap.get(t).setId(t.getId());
@@ -179,7 +185,7 @@ class TaskConditionRepository {
      */
     TaskConditionComposer load(int taskId) {
         TaskConditionComposerPO composerPO = taskConditionComposerDAO.getByTaskId(taskId);
-        Preconditions.checkArgument(composerPO == null, "composerPO must not be null，taskId: {}", taskId);
+        Preconditions.checkArgument(composerPO != null, "composerPO must not be null，taskId: {}", taskId);
 
         List<TaskConditionPO> taskConditionPOList = taskConditionDAO.getByComposerId(composerPO.getId());
         List<TaskCondition> taskConditionList = Lists.newArrayList();
@@ -247,13 +253,16 @@ class TaskConditionRepository {
         condition.setEventConditionMatchRules(eventConditionMatchRules);
 
         TaskConditionDetail detail = null;
+        TaskConditionTypeEnum typeEnum = TaskConditionTypeEnum.getByCode(taskConditionPO.getType());
         if (TaskConditionTypeEnum.EVENT.getCode() == taskConditionPO.getType()) {
             detail = JSON.parseObject(taskConditionPO.getDetail(), TaskConditionEventDetail.class);
         } else if (TaskConditionTypeEnum.SUB_TASK.getCode() == taskConditionPO.getType()) {
             detail = JSON.parseObject(taskConditionPO.getDetail(), TaskConditionSubTaskDetail.class);
         }
-        Preconditions.checkArgument(detail == null, "invalid condition detail, taskId: {}, conditionPO: {}", taskConditionPO.getTaskId(), taskConditionPO);
+        Preconditions.checkArgument(detail != null, "invalid condition detail, taskId: {}, conditionPO: {}", taskConditionPO.getTaskId(), taskConditionPO);
+        condition.setType(typeEnum);
         condition.setDetail(detail);
+        condition.setTargetNum(taskConditionPO.getTargetNum());
 
         return condition;
     }
@@ -265,27 +274,31 @@ class TaskConditionRepository {
         conditionPO.setTaskId(taskCondition.getTaskId());
         conditionPO.setComposerId(taskCondition.getComposerId());
         conditionPO.setSort(taskCondition.getSort());
-        conditionPO.setTitle(taskCondition.getTitle());
-        conditionPO.setSubTitle(taskCondition.getSubTitle());
-        conditionPO.setImageUrl(taskCondition.getImageUrl());
-        conditionPO.setRedirectDesc(taskCondition.getRedirectDesc());
-        conditionPO.setRedirectUrl(taskCondition.getRedirectUrl());
-
-        List<TaskConditionEventRuleWrapperPO> wrapperList = Lists.newArrayList();
-        for (EventConditionMatchRule rule : taskCondition.getEventConditionMatchRules()) {
-            if (rule == null) {
-                continue;
-            }
-            TaskConditionEventRuleWrapperPO wrapperPO = new TaskConditionEventRuleWrapperPO();
-            wrapperPO.setRuleType(rule.getType().getCode());
-            wrapperPO.setJson(JSON.toJSONString(rule));
-            wrapperList.add(wrapperPO);
-        }
-        conditionPO.setConditionMatchRules(wrapperList);
+        conditionPO.setTitle(StringUtils.defaultIfEmpty(taskCondition.getTitle(), ""));
+        conditionPO.setSubTitle(StringUtils.defaultIfEmpty(taskCondition.getSubTitle(), ""));
+        conditionPO.setImageUrl(StringUtils.defaultIfEmpty(taskCondition.getImageUrl(), ""));
+        conditionPO.setRedirectDesc(StringUtils.defaultIfEmpty(taskCondition.getRedirectDesc(), ""));
+        conditionPO.setRedirectUrl(StringUtils.defaultIfEmpty(taskCondition.getRedirectUrl(), ""));
 
         Preconditions.checkArgument(taskCondition.getDetail() != null,
                 "condition detail cannot be null, taskId: " + taskCondition.getTaskId() + ", eventId: " + taskCondition.getId());
+        conditionPO.setType(taskCondition.getType().getCode());
         conditionPO.setDetail(JSON.toJSONString(taskCondition.getDetail()));
+        conditionPO.setTargetNum(taskCondition.getTargetNum());
+
+        List<TaskConditionEventRuleWrapperPO> wrapperList = Lists.newArrayList();
+        if (taskCondition.getEventConditionMatchRules() != null) {
+            for (EventConditionMatchRule rule : taskCondition.getEventConditionMatchRules()) {
+                if (rule == null) {
+                    continue;
+                }
+                TaskConditionEventRuleWrapperPO wrapperPO = new TaskConditionEventRuleWrapperPO();
+                wrapperPO.setRuleType(rule.getType().getCode());
+                wrapperPO.setJson(JSON.toJSONString(rule));
+                wrapperList.add(wrapperPO);
+            }
+        }
+        conditionPO.setConditionMatchRules(wrapperList);
 
         return conditionPO;
     }
@@ -298,14 +311,14 @@ class TaskConditionRepository {
     private EventConditionMatchRule buildConditionMatchEventRule(TaskConditionEventRuleWrapperPO ruleWrapperPO) {
         Class<? extends EventConditionMatchRule> ruleTypeClass = null;
 
-        if (EventConditionMatchRuleTypeEnum.BIZ_ID.getCode() == ruleWrapperPO.getRuleType()) {
-            ruleTypeClass = TargetBizIDMatchRuleEvent.class;
+        EventConditionMatchRuleTypeEnum typeEnum = EventConditionMatchRuleTypeEnum.getByCode(ruleWrapperPO.getRuleType());
+        if (typeEnum != null) {
+            ruleTypeClass = typeEnum.getRuleClass();
+            if (ruleTypeClass != null) {
+                return JSON.parseObject(ruleWrapperPO.getJson(), ruleTypeClass);
+            }
         }
-
-        if (ruleTypeClass != null) {
-            return JSON.parseObject(ruleWrapperPO.getJson(), ruleTypeClass);
-        }
-        logger.error("invalid condition match event rule, ruleWrapperPO: {}", ruleWrapperPO);
+        logger.error("invalid condition match event rule type, ruleWrapperPO: {}", ruleWrapperPO);
         return null;
     }
 }

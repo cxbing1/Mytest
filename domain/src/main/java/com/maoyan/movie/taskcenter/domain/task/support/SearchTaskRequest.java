@@ -28,9 +28,27 @@ public class SearchTaskRequest {
 
     // 检查搜索条件是否合法
     public boolean isValid() {
-        return isValidBasic() || isValidTag();
+        return isValidBasic() || isValidTag() || isAll();
     }
 
+    // 检查搜索条件是否合法：任务基本信息
+    public boolean isAll() {
+        return taskId == null &&
+                name == null &&
+                onlineStatus == null &&
+                tagId == null &&
+                tagKey == null &&
+                createTimeAfterEqual == null &&
+                createTimeBefore == null &&
+                startTimeAfterEqual == null &&
+                startTimeBefore == null &&
+                endTimeAfterEqual == null &&
+                endTimeBefore == null &&
+                adminMis == null &&
+                creatorMis == null &&
+                updaterMis == null;
+    }
+    
     // 检查搜索条件是否合法：任务基本信息
     public boolean isValidBasic() {
         return taskId != null ||

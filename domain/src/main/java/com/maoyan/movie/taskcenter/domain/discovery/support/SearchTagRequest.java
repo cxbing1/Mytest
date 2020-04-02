@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.domain.discover.support;
+package com.maoyan.movie.taskcenter.domain.discovery.support;
 
 /**
  * 搜索标签请求，每个字段设置为null表示不使用该条件，否则传入对应的合法参数

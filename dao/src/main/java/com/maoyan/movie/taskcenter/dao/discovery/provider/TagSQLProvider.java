@@ -1,6 +1,6 @@
-package com.maoyan.movie.taskcenter.dao.discover.provider;
+package com.maoyan.movie.taskcenter.dao.discovery.provider;
 
-import com.maoyan.movie.taskcenter.domain.discover.support.SearchTagRequest;
+import com.maoyan.movie.taskcenter.domain.discovery.support.SearchTagRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.jdbc.SQL;
 
@@ -10,7 +10,7 @@ public class TagSQLProvider {
     public String searchTags(SearchTagRequest searchTagRequest) {
         SQL sql = new SQL();
         sql.SELECT("id");
-        sql.FROM("discover_tag");
+        sql.FROM("discovery_tag");
 
         sql.WHERE("deleted = 0");
 

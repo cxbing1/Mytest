@@ -1,10 +1,10 @@
-package com.maoyan.movie.taskcenter.biz.discover.impl;
+package com.maoyan.movie.taskcenter.biz.discovery.impl;
 
 import com.google.common.base.Preconditions;
-import com.maoyan.movie.taskcenter.biz.discover.ITagBiz;
-import com.maoyan.movie.taskcenter.domain.discover.Tag;
-import com.maoyan.movie.taskcenter.domain.discover.support.SearchTagRequest;
-import com.maoyan.movie.taskcenter.service.discover.ITagRepository;
+import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
+import com.maoyan.movie.taskcenter.domain.discovery.Tag;
+import com.maoyan.movie.taskcenter.domain.discovery.support.SearchTagRequest;
+import com.maoyan.movie.taskcenter.service.discovery.ITagRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

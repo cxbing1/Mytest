@@ -47,6 +47,9 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
         this.desc = desc;
     }
 
+    public EventCustomParamMatchRuleEvent() {
+    }
+
     public EventCustomParamMatchRuleEvent(String key, String value, String desc) {
         this.key = key;
         this.value = value;
@@ -78,12 +81,16 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
                 }
                 break;
             case LONG:
-                Long longValue = Long.getLong(this.value);
-                Preconditions.checkArgument(longValue == null, "value is not long");
+                long longValue = 0;
+                try {
+                    longValue = Long.parseLong(this.value);
+                } catch (NumberFormatException e) {
+                    Preconditions.checkArgument(false, "value is not long: %s", this.value);
+                }
                 if (CollectionUtils.isNotEmpty(eventParamConfig.getValidValueList())) {
                     boolean anyValid = false;
                     for (EventParamValuePair paramValuePair : eventParamConfig.getValidValueList()) {
-                        Long configLongValue = Long.getLong(paramValuePair.getValue());
+                        Long configLongValue = Long.parseLong(paramValuePair.getValue());
                         if (Objects.equals(longValue, configLongValue)) {
                             anyValid = true;
                             break;
@@ -157,12 +164,19 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
                     }
                     break;
                 case LONG:
-                    Long userLongValue = Long.getLong(userEventValue);
-                    Long configLongValue = Long.getLong(this.value);
-                    if (!Objects.equals(userLongValue, configLongValue)) {
-                        return false;
+                    try {
+                        long userLongValue = Long.parseLong(userEventValue);
+                        long configLongValue = Long.parseLong(this.value);
+                        if (!Objects.equals(userLongValue, configLongValue)) {
+                            return false;
+                        }
+                        break;
+                    } catch (NumberFormatException e) {
+                        // 降级兼容，按String比较
+                        if (!Objects.equals(userEventValue, this.value)) {
+                            return false;
+                        }
                     }
-                    break;
                 case DOUBLE:
                     try {
                         double userDoubleValue = Double.parseDouble(userEventValue);
@@ -171,7 +185,10 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
                             return false;
                         }
                     } catch (NumberFormatException e) {
-                        return false;
+                        // 降级兼容，按String比较
+                        if (!Objects.equals(userEventValue, this.value)) {
+                            return false;
+                        }
                     }
                     break;
                 default:

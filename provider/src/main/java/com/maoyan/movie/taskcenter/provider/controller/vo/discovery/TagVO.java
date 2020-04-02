@@ -1,6 +1,6 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.discovery;
 
-import com.maoyan.movie.taskcenter.domain.discover.Tag;
+import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 
 import java.util.Date;
 

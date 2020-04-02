@@ -2,9 +2,9 @@ package com.maoyan.movie.taskcenter.provider.controller.admin;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableMap;
-import com.maoyan.movie.taskcenter.biz.discover.ITagBiz;
-import com.maoyan.movie.taskcenter.domain.discover.Tag;
-import com.maoyan.movie.taskcenter.domain.discover.support.SearchTagRequest;
+import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
+import com.maoyan.movie.taskcenter.domain.discovery.Tag;
+import com.maoyan.movie.taskcenter.domain.discovery.support.SearchTagRequest;
 import com.maoyan.movie.taskcenter.provider.controller.vo.discovery.BriefTagVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.discovery.TagVO;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;

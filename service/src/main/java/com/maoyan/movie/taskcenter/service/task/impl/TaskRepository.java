@@ -90,7 +90,7 @@ public class TaskRepository implements ITaskRepository {
         Preconditions.checkArgument(task.getId() > 0, "task id must be greater than 0");
         validate(task);
         TaskPO taskPO = transformToPO(task);
-        Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() != 0, "task does not exist");
+        Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() == 0, "task does not exist");
         taskDAO.update(taskPO);
         taskConditionRepository.save(task.getId(), task.getConditionComposer());
         taskRewardRepository.save(task.getId(), task.getRewardList());
@@ -163,7 +163,7 @@ public class TaskRepository implements ITaskRepository {
             List<Integer> idByTag = taskTagRepository.getTaskIdByTag(searchTaskRequest.getTagId(), searchTaskRequest.getTagKey());
             mergeTaskIds.merge(idByTag);
         }
-        if (searchTaskRequest.isValidBasic()) {
+        if (searchTaskRequest.isValidBasic() || searchTaskRequest.isAll()) {
             List<Integer> idByBasic = taskDAO.searchTaskList(searchTaskRequest);
             mergeTaskIds.merge(idByBasic);
         }
@@ -198,13 +198,18 @@ public class TaskRepository implements ITaskRepository {
 
         Preconditions.checkArgument(task.getOnlineStatus() != null, "onlineStatus invalid value: {}", task.getOnlineStatus());
         Preconditions.checkArgument(task.getStartTime() != null, "startTime cannot be null");
-        Preconditions.checkArgument(task.getEndTime() == null || task.getEndTime().after(task.getStartTime()), "endTime must be null or after startTime");
+        Preconditions.checkArgument(task.getEndTime() == null || task.getEndTime().getTime() == 0 || task.getEndTime().after(task.getStartTime()),
+                "endTime must be null or after startTime");
         Preconditions.checkArgument(task.getRepeatablePeriodType() != null, "repeatablePeriodType cannot be null");
-        Preconditions.checkArgument(CollectionUtils.isNotEmpty(task.getAdminMisList()), "adminMisList cannot be empty");
-        Preconditions.checkArgument(task.getAdminMisList().size() >= 2, "adminMisList must contain 2 admin at least");
-        task.getAdminMisList().forEach(mis ->
-                Preconditions.checkArgument(StringUtils.isNotBlank(mis), "adminMis cannot be blank")
-        );
+
+        Set<String> adminMisSet = Sets.newHashSet(task.getAdminMisList());
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(adminMisSet), "adminMisList cannot be empty");
+        Preconditions.checkArgument(adminMisSet.size() >= 2, "adminMisList must contain 2 admin at least");
+        adminMisSet.forEach(mis -> {
+            Preconditions.checkArgument(StringUtils.isNotBlank(mis), "admin mis cannot be blank");
+        });
+        task.setAdminMisList(Lists.newArrayList(adminMisSet));
+
         Preconditions.checkArgument(StringUtils.isNotBlank(task.getCreatorMis()), "createMis cannot be null");
         Preconditions.checkArgument(StringUtils.isNotBlank(task.getLastUpdaterMis()), "lastUpdaterMis cannot be null");
         Preconditions.checkArgument(task.getConditionComposer() != null, "conditionComposer cannot be null");
@@ -262,17 +267,17 @@ public class TaskRepository implements ITaskRepository {
         TaskPO taskPO = new TaskPO();
 
         taskPO.setId(task.getId());
-        taskPO.setName(task.getName());
+        taskPO.setName(StringUtils.defaultIfEmpty(task.getName(), ""));
         taskPO.setOnlineStatus(task.getOnlineStatus().getCode());
         taskPO.setStartTime(task.getStartTime());
         taskPO.setEndTime(task.getEndTime());
         taskPO.setAutoStart(task.isAutoStart() ? 1 : 0);
         taskPO.setRollbackType(task.getRollbackType().getCode());
-        taskPO.setTitle(task.getTitle());
-        taskPO.setSubTitle(task.getSubTitle());
-        taskPO.setImageUrl(task.getImageUrl());
-        taskPO.setRedirectDesc(task.getRedirectDesc());
-        taskPO.setRedirectUrl(task.getRedirectUrl());
+        taskPO.setTitle(StringUtils.defaultIfEmpty(task.getTitle(), ""));
+        taskPO.setSubTitle(StringUtils.defaultIfEmpty(task.getSubTitle(), ""));
+        taskPO.setImageUrl(StringUtils.defaultIfEmpty(task.getImageUrl(), ""));
+        taskPO.setRedirectDesc(StringUtils.defaultIfEmpty(task.getRedirectDesc(), ""));
+        taskPO.setRedirectUrl(StringUtils.defaultIfEmpty(task.getRedirectUrl(), ""));
         taskPO.setRepeatablePeriodType(task.getRepeatablePeriodType().getCode());
         taskPO.setRepeatablePeriod(task.getRepeatablePeriod());
         taskPO.setRepeatableCountInPeriod(task.getRepeatableCountInPeriod());
