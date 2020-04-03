@@ -103,7 +103,7 @@ public class TaskRepository implements ITaskRepository {
     public void remove(Task task) {
         Preconditions.checkArgument(task.getId() > 0, "task id must be greater than 0");
         TaskPO taskPO = transformToPO(task);
-        Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() != 0, "task does not exist");
+        Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() == 0, "task does not exist");
         taskDAO.delete(taskPO);
         taskConditionRepository.save(task.getId(), null);
         taskRewardRepository.save(task.getId(), null);
@@ -118,7 +118,7 @@ public class TaskRepository implements ITaskRepository {
 
     private Task getFromDB(int taskId) {
         TaskPO taskPO = taskDAO.get(taskId);
-        if (taskPO == null || taskPO.getDeleted() == 1) {
+        if (taskPO == null || taskPO.getDeleted() != 0) {
             return null;
         }
         TaskConditionComposer taskConditionComposer = taskConditionRepository.load(taskId);

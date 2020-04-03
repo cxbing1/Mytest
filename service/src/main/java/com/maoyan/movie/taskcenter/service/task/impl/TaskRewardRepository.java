@@ -11,6 +11,8 @@ import com.maoyan.movie.taskcenter.domain.task.po.TaskRewardPO;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardDetail;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +26,8 @@ import java.util.stream.Collectors;
  */
 @Service("taskRewardRepository")
 class TaskRewardRepository {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(TaskRewardRepository.class);
 
     @Resource
     private ITaskRewardDAO taskRewardDAO;
@@ -83,10 +87,15 @@ class TaskRewardRepository {
         }
 
         // 增
-        List<TaskRewardPO> addList = (List<TaskRewardPO>) CollectionUtils.removeAll(newList, oldList);
+        List<TaskRewardPO> addList = (List<TaskRewardPO>) CollectionUtils.removeAll(newList, oldList, EQUATOR_REWARD_ID);
         addList.forEach(t -> {
             taskRewardDAO.add(t);
-            poEntityMap.get(t).setId(t.getId());
+            TaskReward r = poEntityMap.get(t);
+            if (r != null) {
+                r.setId(t.getId());
+            } else {
+                LOGGER.error("found no reward by TaskRewardPO in map because hashCode problem, should be fixed later po: {}, hashCode", t, t.hashCode());
+            }
         });
 
         // 删
@@ -128,6 +137,9 @@ class TaskRewardRepository {
         taskReward.setTaskId(taskRewardPO.getTaskId());
         taskReward.setTitle(taskRewardPO.getTitle());
         taskReward.setSubTitle(taskRewardPO.getSubTitle());
+        taskReward.setImageUrl(taskRewardPO.getImageUrl());
+        taskReward.setRedirectDesc(taskRewardPO.getRedirectDesc());
+        taskReward.setRedirectUrl(taskRewardPO.getRedirectUrl());
 
         // 使用简单的编码判断类型，以后如果有更简易易用的实现时，可以替换掉
         TaskRewardTypeEnum type = TaskRewardTypeEnum.getByCode(taskRewardPO.getType());
@@ -147,6 +159,9 @@ class TaskRewardRepository {
         taskRewardPO.setTaskId(taskReward.getTaskId());
         taskRewardPO.setTitle(taskReward.getTitle());
         taskRewardPO.setSubTitle(taskReward.getSubTitle());
+        taskRewardPO.setImageUrl(taskReward.getImageUrl());
+        taskRewardPO.setRedirectDesc(taskReward.getRedirectDesc());
+        taskRewardPO.setRedirectUrl(taskReward.getRedirectUrl());
         taskRewardPO.setType(taskReward.getType().getCode());
         if (taskReward.getDetail() != null) {
             taskRewardPO.setDetail(JSON.toJSONString(taskReward.getDetail()));

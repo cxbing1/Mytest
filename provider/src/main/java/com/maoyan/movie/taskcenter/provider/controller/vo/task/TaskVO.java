@@ -333,15 +333,15 @@ public class TaskVO {
 
         task.setConditionComposer(this.conditionComposer.toTaskConditionComposer());
 
-        if (CollectionUtils.isNotEmpty(task.getRewardList())) {
+        if (CollectionUtils.isNotEmpty(this.rewardList)) {
             task.setRewardList(this.rewardList.stream().map(TaskRewardVO::toTaskReward).collect(Collectors.toList()));
         }
 
-        if (CollectionUtils.isNotEmpty(task.getTaskNoticeList())) {
+        if (CollectionUtils.isNotEmpty(this.taskNoticeList)) {
             task.setTaskNoticeList(this.taskNoticeList.stream().map(TaskNoticeVO::toTaskNotice).collect(Collectors.toList()));
         }
 
-        if (CollectionUtils.isNotEmpty(task.getTaskTagList())) {
+        if (CollectionUtils.isNotEmpty(this.taskTagList)) {
             task.setTaskTagList(this.taskTagList.stream().map(TaskTagVO::toTaskTag).collect(Collectors.toList()));
         }
 

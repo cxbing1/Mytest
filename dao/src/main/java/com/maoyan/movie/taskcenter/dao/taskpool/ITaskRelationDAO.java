@@ -15,7 +15,7 @@ public interface ITaskRelationDAO {
     })
     void add(@Param("parentTaskId") int parentTaskId, @Param("subTaskId") int subTaskId);
 
-    @Delete("DELETE FROM taskpool_task_relation WHERE id = #{id}")
+    @Delete("DELETE FROM taskpool_task_relation WHERE parent_task_id=#{parentTaskId} AND sub_task_id=#{subTaskId}")
     void delete(@Param("parentTaskId") int parentTaskId, @Param("subTaskId") int subTaskId);
 
     @Select("SELECT sub_task_id FROM taskpool_task_relation WHERE parent_task_id=#{parentTaskId}")

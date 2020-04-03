@@ -155,19 +155,15 @@ class TaskConditionRepository {
             oldList = Lists.newArrayList();
         }
 
-        Map<TaskConditionPO, TaskCondition> poEntityMap = new HashMap<>();
+        // 增
         final List<TaskConditionPO> newList = newConditionList.stream().map(c -> {
             TaskConditionPO p = transformConditionToPO(c);
-            poEntityMap.put(p, c);
+            if (p.getId() == 0) {
+                taskConditionDAO.add(p);
+                c.setId(p.getId());
+            }
             return p;
         }).collect(Collectors.toList());
-
-        // 增
-        List<TaskConditionPO> addList = (List<TaskConditionPO>) CollectionUtils.removeAll(newList, oldList, EQUATOR_REWARD_ID);
-        addList.forEach(t -> {
-            taskConditionDAO.add(t);
-            poEntityMap.get(t).setId(t.getId());
-        });
 
         // 删
         List<TaskConditionPO> deleteList = (List<TaskConditionPO>) CollectionUtils.removeAll(oldList, newList, EQUATOR_REWARD_ID);

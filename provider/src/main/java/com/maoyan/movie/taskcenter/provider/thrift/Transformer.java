@@ -80,6 +80,9 @@ class Transformer {
                 TTaskReward tReward = new TTaskReward();
                 tReward.setTitle(reward.getTitle());
                 tReward.setSubTitle(reward.getSubTitle());
+                tReward.setImageUrl(reward.getImageUrl());
+                tReward.setRedirectDesc(reward.getRedirectDesc());
+                tReward.setRedirectUrl(reward.getRedirectUrl());
                 tReward.setType(TTaskRewardTypeEnum.getByCode(reward.getType().getCode()));
                 if (reward.getType() == TaskRewardTypeEnum.COUPON) {
                     TaskRewardCouponDetail couponDetail = (TaskRewardCouponDetail)reward.getDetail();

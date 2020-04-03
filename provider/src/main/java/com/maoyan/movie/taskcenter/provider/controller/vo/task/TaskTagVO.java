@@ -41,6 +41,9 @@ public class TaskTagVO {
         this.tagKey = tagKey;
     }
 
+    public TaskTagVO() {
+    }
+
     public TaskTagVO(TaskTag taskTag) {
         this.id = taskTag.getId();
         this.tagId = taskTag.getTagId();

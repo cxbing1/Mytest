@@ -13,6 +13,9 @@ public class TaskReward implements Serializable {
     private int taskId; // 任务ID
     private String title; // 奖励标题
     private String subTitle; // 奖励副标题
+    private String imageUrl; // 图片链接
+    private String redirectDesc; // 跳转文案
+    private String redirectUrl; // 跳转链接
     private TaskRewardTypeEnum type; // 类型
     private TaskRewardDetail detail; // 类型相关的具体内容
 
@@ -48,6 +51,30 @@ public class TaskReward implements Serializable {
         this.subTitle = subTitle;
     }
 
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public String getRedirectDesc() {
+        return redirectDesc;
+    }
+
+    public void setRedirectDesc(String redirectDesc) {
+        this.redirectDesc = redirectDesc;
+    }
+
+    public String getRedirectUrl() {
+        return redirectUrl;
+    }
+
+    public void setRedirectUrl(String redirectUrl) {
+        this.redirectUrl = redirectUrl;
+    }
+
     public TaskRewardTypeEnum getType() {
         return type;
     }
@@ -71,6 +98,9 @@ public class TaskReward implements Serializable {
                 ", taskId=" + taskId +
                 ", title='" + title + '\'' +
                 ", subTitle='" + subTitle + '\'' +
+                ", imageUrl='" + imageUrl + '\'' +
+                ", redirectDesc='" + redirectDesc + '\'' +
+                ", redirectUrl='" + redirectUrl + '\'' +
                 ", type=" + type +
                 ", detail=" + detail +
                 '}';

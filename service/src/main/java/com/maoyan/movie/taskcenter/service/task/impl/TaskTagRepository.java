@@ -119,27 +119,23 @@ class TaskTagRepository {
         }
 
         // 新的
+        // 增
         List<TaskTagPO> newRelations = Lists.newArrayList();
-        Map<TaskTagPO, TaskTag> newRelationsMap = new HashMap<>();
+        boolean added = false;
         if (taskTagList != null) {
-            taskTagList.forEach(it -> {
+            for (TaskTag it : taskTagList) {
                 it.setTaskId(taskId);
                 TaskTagPO r = transformToPO(it);
                 if (r != null) {
+                    if (r.getId() == 0) {
+                        tagRelationDAO.add(r);
+                        it.setId(r.getId());
+                        added = true;
+                    }
                     newRelations.add(r);
-                    newRelationsMap.put(r, it);
                 }
-            });
+            }
         }
-
-        // 增
-        List<TaskTagPO> addList = (List<TaskTagPO>) CollectionUtils.removeAll(newRelations, oldRelations, EQUATOR_RELATION_ID);
-        addList.forEach(taskTagPO -> {
-            tagRelationDAO.add(taskTagPO);
-            TaskTag taskTag = newRelationsMap.get(taskTagPO);
-            Preconditions.checkNotNull(taskTag);
-            taskTag.setId(taskTagPO.getId());
-        });
 
         // 删
         List<TaskTagPO> deleteList = (List<TaskTagPO>) CollectionUtils.removeAll(oldRelations, newRelations, EQUATOR_RELATION_ID);
@@ -158,7 +154,7 @@ class TaskTagRepository {
         });
 
         // 更新列表缓存
-        if (CollectionUtils.isNotEmpty(addList) || CollectionUtils.isNotEmpty(deleteList) || CollectionUtils.isNotEmpty(updateList)) {
+        if (added || CollectionUtils.isNotEmpty(deleteList) || CollectionUtils.isNotEmpty(updateList)) {
             squirrelTransactionBindingCacheService.evict(taskId, taskToTagIdsFn);
         }
     }

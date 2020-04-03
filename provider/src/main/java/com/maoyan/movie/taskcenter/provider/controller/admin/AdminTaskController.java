@@ -217,6 +217,9 @@ public class AdminTaskController {
         TaskReward r1 = new TaskReward();
         r1.setTitle("视频红包");
         r1.setSubTitle("0.5~5元优惠券");
+        r1.setImageUrl("http://...");
+        r1.setRedirectDesc("去看看");
+        r1.setRedirectUrl("meituanmovie://...");
         r1.setType(TaskRewardTypeEnum.COUPON);
         TaskRewardCouponDetail r1Detail = new TaskRewardCouponDetail();
         r1Detail.setCouponProjectId(123);

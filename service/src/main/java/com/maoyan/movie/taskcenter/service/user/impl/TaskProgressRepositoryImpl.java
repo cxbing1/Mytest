@@ -266,14 +266,19 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     }
 
     private void saveConditionProgress(TaskUserProgress taskUserProgress) {
-        
+
+        // 增
+        Map<Integer, TaskConditionUserProgress> progressIdMap = new HashMap<>();
         List<TaskConditionUserProgressPO> newList = Lists.newArrayList();
-        Map<TaskConditionUserProgressPO, TaskConditionUserProgress> poToEntityMap = new HashMap<>();
         if (taskUserProgress.getConditionProgressMap() != null) {
             taskUserProgress.getConditionProgressMap().forEach((conditionId, progress) -> {
                 TaskConditionUserProgressPO progressPO = transformConditionProgressToPO(taskUserProgress, progress);
+                if (progress.getId() == 0) {
+                    taskConditionUserProgressDAO.add(progressPO);
+                    progress.setId(progressPO.getId());
+                }
                 newList.add(progressPO);
-                poToEntityMap.put(progressPO, progress);
+                progressIdMap.put(progress.getId(), progress);
             });
         }
 
@@ -281,15 +286,6 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         if (oldList == null) {
             oldList = Collections.emptyList();
         }
-
-        // 增
-        List<TaskConditionUserProgressPO> addList = (List<TaskConditionUserProgressPO>) CollectionUtils.removeAll(newList, oldList);
-        addList.forEach(t -> {
-            taskConditionUserProgressDAO.add(t);
-            TaskConditionUserProgress conditionProgress = poToEntityMap.get(t);
-            conditionProgress.setId(t.getId());
-            saveConditionProgressRecordList(t, Lists.newArrayList(conditionProgress.getRelatedBizRecordMap().values()));
-        });
 
         // 删
         List<TaskConditionUserProgressPO> deleteList = (List<TaskConditionUserProgressPO>) CollectionUtils.removeAll(oldList, newList, EQUATOR_CONDITION_PROGRESS_ID);
@@ -302,7 +298,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         List<TaskConditionUserProgressPO> updateList = (List<TaskConditionUserProgressPO>) CollectionUtils.retainAll(newList, oldList, EQUATOR_CONDITION_PROGRESS_ID);
         updateList.forEach(t -> {
             taskConditionUserProgressDAO.update(t);
-            TaskConditionUserProgress conditionProgress = poToEntityMap.get(t);
+            TaskConditionUserProgress conditionProgress = progressIdMap.get(t.getId());
             saveConditionProgressRecordList(t, Lists.newArrayList(conditionProgress.getRelatedBizRecordMap().values()));
         });
     }
