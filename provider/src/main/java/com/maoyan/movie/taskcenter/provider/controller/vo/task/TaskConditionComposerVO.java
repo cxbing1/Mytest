@@ -42,13 +42,13 @@ public class TaskConditionComposerVO {
     public TaskConditionComposerVO() {
     }
 
-    public TaskConditionComposerVO(TaskConditionComposer taskConditionComposer) {
+    public TaskConditionComposerVO(TaskConditionComposer taskConditionComposer, boolean isClone) {
         this.composeType = taskConditionComposer.getComposeType().getCode();
         if (CollectionUtils.isEmpty(taskConditionComposer.getTaskConditionList())) {
             this.taskConditionList = Collections.emptyList();
         } else {
             this.taskConditionList = taskConditionComposer.getTaskConditionList().stream().
-                    map(TaskConditionVO::new).collect(Collectors.toList());
+                    map(c -> new TaskConditionVO(c, isClone)).collect(Collectors.toList());
         }
     }
 

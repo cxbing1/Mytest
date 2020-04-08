@@ -44,8 +44,10 @@ public class TaskTagVO {
     public TaskTagVO() {
     }
 
-    public TaskTagVO(TaskTag taskTag) {
-        this.id = taskTag.getId();
+    public TaskTagVO(TaskTag taskTag, boolean isClone) {
+        if (!isClone) {
+            this.id = taskTag.getId();
+        }
         this.tagId = taskTag.getTagId();
         this.tagKey = taskTag.getTagKey();
     }

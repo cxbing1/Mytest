@@ -69,9 +69,10 @@ public class AdminTaskController {
 
     @RequestMapping(value = "detail.json", method = RequestMethod.GET)
     public ApiResponse getTaskDetail(@RequestParam("loginMis") String loginMis,
-                                     @RequestParam("taskId") int taskId) throws IOException {
+                                     @RequestParam("taskId") int taskId,
+                                     @RequestParam(value = "isClone", defaultValue = "0", required = false) int isClone) throws IOException {
         Task task = taskBiz.getTaskDetail(taskId);
-        TaskVO taskVO = new TaskVO(task);
+        TaskVO taskVO = new TaskVO(task, isClone == 1);
         if (CollectionUtils.isNotEmpty(taskVO.getTaskTagList())) {
             taskVO.getTaskTagList().forEach(taskTagVO -> {
                 Tag tag = tagBiz.getById(taskTagVO.getTagId());

@@ -267,7 +267,13 @@ public class TaskVO {
     }
 
     public TaskVO(Task task) {
-        this.id = task.getId();
+        this(task, false);
+    }
+
+    public TaskVO(Task task, boolean isClone) {
+        if (!isClone) {
+            this.id = task.getId();
+        }
         this.name = task.getName();
         this.onlineStatus = task.getOnlineStatus().getCode();
         this.startTime = task.getStartTime().getTime();
@@ -284,24 +290,24 @@ public class TaskVO {
         this.repeatableCountInPeriod = task.getRepeatableCountInPeriod();
         this.repeatableTotalCount = task.getRepeatableTotalCount();
 
-        this.conditionComposer = new TaskConditionComposerVO(task.getConditionComposer());
+        this.conditionComposer = new TaskConditionComposerVO(task.getConditionComposer(), isClone);
 
         if (CollectionUtils.isEmpty(task.getRewardList())) {
             this.rewardList = Collections.emptyList();
         } else {
-            this.rewardList = task.getRewardList().stream().map(TaskRewardVO::new).collect(Collectors.toList());
+            this.rewardList = task.getRewardList().stream().map(r -> new TaskRewardVO(r, isClone)).collect(Collectors.toList());
         }
 
         if (CollectionUtils.isEmpty(task.getTaskNoticeList())) {
             this.taskNoticeList = Collections.emptyList();
         } else {
-            this.taskNoticeList = task.getTaskNoticeList().stream().map(TaskNoticeVO::new).collect(Collectors.toList());
+            this.taskNoticeList = task.getTaskNoticeList().stream().map(n -> new TaskNoticeVO(n, isClone)).collect(Collectors.toList());
         }
 
         if (CollectionUtils.isEmpty(task.getTaskTagList())) {
             this.taskTagList = Collections.emptyList();
         } else {
-            this.taskTagList = task.getTaskTagList().stream().map(TaskTagVO::new).collect(Collectors.toList());
+            this.taskTagList = task.getTaskTagList().stream().map(t -> new TaskTagVO(t, isClone)).collect(Collectors.toList());
         }
 
         this.adminMisList = task.getAdminMisList();

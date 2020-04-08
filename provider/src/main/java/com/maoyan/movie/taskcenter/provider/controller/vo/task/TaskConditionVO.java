@@ -125,8 +125,10 @@ public class TaskConditionVO {
     public TaskConditionVO() {
     }
 
-    public TaskConditionVO(TaskCondition taskCondition) {
-        this.id = taskCondition.getId();
+    public TaskConditionVO(TaskCondition taskCondition, boolean isClone) {
+        if (!isClone) {
+            this.id = taskCondition.getId();
+        }
         this.sort = taskCondition.getSort();
         this.title = taskCondition.getTitle();
         this.subTitle = taskCondition.getSubTitle();

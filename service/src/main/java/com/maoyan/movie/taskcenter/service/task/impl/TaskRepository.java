@@ -17,6 +17,7 @@ import com.maoyan.movie.taskcenter.domain.task.po.TaskPO;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
+import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.assertj.core.util.Sets;
@@ -26,8 +27,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.lang.reflect.InvocationTargetException;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service("taskRepository")
 public class TaskRepository implements ITaskRepository {
@@ -159,17 +164,18 @@ public class TaskRepository implements ITaskRepository {
 
     private List<Integer> searchTaskIds(SearchTaskRequest searchTaskRequest) {
         MergeTaskList mergeTaskIds = new MergeTaskList();
-        if (searchTaskRequest.isValidTag()) {
-            List<Integer> idByTag = taskTagRepository.getTaskIdByTag(searchTaskRequest.getTagId(), searchTaskRequest.getTagKey());
-            mergeTaskIds.merge(idByTag);
-        }
         if (searchTaskRequest.isValidBasic() || searchTaskRequest.isAll()) {
             List<Integer> idByBasic = taskDAO.searchTaskList(searchTaskRequest);
             mergeTaskIds.merge(idByBasic);
         }
-
+        if (searchTaskRequest.isValidTag()) {
+            List<Integer> idByTag = taskTagRepository.getTaskIdByTag(searchTaskRequest.getTagId(), searchTaskRequest.getTagKey());
+            mergeTaskIds.merge(idByTag);
+        }
         List<Integer> result = mergeTaskIds.get();
         if (result != null) {
+            result = result.stream().filter(Objects::nonNull).collect(Collectors.toList());
+            result.sort((o1, o2) -> o1.compareTo(o2) * -1);
             int offset = searchTaskRequest.getOffset() != null ? searchTaskRequest.getOffset() : 0;
             int limit = searchTaskRequest.getLimit() != null ? searchTaskRequest.getLimit() : 0;
             if (offset > result.size()) {
@@ -187,7 +193,15 @@ public class TaskRepository implements ITaskRepository {
 
     @Override
     public int searchTaskCount(SearchTaskRequest searchTaskRequest) {
-        List<Integer> idList = searchTaskIds(searchTaskRequest);
+        SearchTaskRequest req = null;
+        try {
+            req = (SearchTaskRequest) BeanUtils.cloneBean(searchTaskRequest);
+        } catch (IllegalAccessException | InstantiationException | InvocationTargetException | NoSuchMethodException e) {
+            throw new RuntimeException("bad SearchTaskRequest", e);
+        }
+        req.setOffset(null);
+        req.setLimit(null);
+        List<Integer> idList = searchTaskIds(req);
         return idList == null ? 0 : idList.size();
     }
 

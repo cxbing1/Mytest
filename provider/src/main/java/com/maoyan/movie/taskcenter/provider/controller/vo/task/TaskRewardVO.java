@@ -85,8 +85,10 @@ public class TaskRewardVO {
     public TaskRewardVO() {
     }
 
-    public TaskRewardVO(TaskReward taskReward) {
-        this.id = taskReward.getId();
+    public TaskRewardVO(TaskReward taskReward, boolean isClone) {
+        if (!isClone) {
+            this.id = taskReward.getId();
+        }
         this.title = taskReward.getTitle();
         this.subTitle = taskReward.getSubTitle();
         this.imageUrl = taskReward.getImageUrl();

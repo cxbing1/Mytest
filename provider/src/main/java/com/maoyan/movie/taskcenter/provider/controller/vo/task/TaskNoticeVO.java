@@ -31,7 +31,7 @@ public class TaskNoticeVO {
     public TaskNoticeVO() {
     }
 
-    public TaskNoticeVO(TaskNotice taskNotice) {
+    public TaskNoticeVO(TaskNotice taskNotice, boolean isClone) {
         this.type = taskNotice.getType().getCode();
         this.notice = JSON.parseObject(JSON.toJSONString(taskNotice));
     }
