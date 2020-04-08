@@ -24,7 +24,7 @@ public interface ITaskTagDAO {
     @Update({"UPDATE task_tag SET ",
             "task_id = #{taskId}, ",
             "tag_id = #{tagId}, ",
-            "tag_key = #{tagKey}, ",
+            "tag_key = #{tagKey} ",
             "WHERE id = #{id}"})
     void update(TaskTagPO taskTagPO);
 

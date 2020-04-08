@@ -12,6 +12,22 @@ public class TagSQLProvider {
         sql.SELECT("id");
         sql.FROM("discovery_tag");
 
+        onWhereSearch(sql, searchTagRequest);
+
+        return sql.toString();
+    }
+
+    public String searchTagsCount(SearchTagRequest searchTagRequest) {
+        SQL sql = new SQL();
+        sql.SELECT("COUNT(*)");
+        sql.FROM("discovery_tag");
+
+        onWhereSearch(sql, searchTagRequest);
+
+        return sql.toString();
+    }
+
+    private void onWhereSearch(SQL sql, SearchTagRequest searchTagRequest) {
         sql.WHERE("deleted = 0");
 
         if (searchTagRequest.getTagId() != null && searchTagRequest.getTagId() > 0) {
@@ -40,7 +56,5 @@ public class TagSQLProvider {
                 sql.WHERE("LIMIT " + searchTagRequest.getOffset() + ", " + searchTagRequest.getLimit());
             }
         }
-
-        return sql.toString();
     }
 }

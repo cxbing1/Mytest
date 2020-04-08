@@ -8,6 +8,7 @@ import com.maoyan.movie.taskcenter.domain.discovery.support.SearchTagRequest;
 import com.maoyan.movie.taskcenter.provider.controller.vo.discovery.BriefTagVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.discovery.TagVO;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
+import com.maoyan.movie.taskcenter.provider.utils.web.Paging;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
@@ -64,8 +65,8 @@ public class AdminTagController {
                                   @RequestParam(value = "name", required = false, defaultValue = "") String name,
                                   @RequestParam(value = "creatorMis", required = false, defaultValue = "") String creatorMis,
                                   @RequestParam(value = "updaterMis", required = false, defaultValue = "") String updaterMis,
-                                  @RequestParam(value = "offset", required = false, defaultValue = "-1") int offset,
-                                  @RequestParam(value = "limit", required = false, defaultValue = "-1") int limit,
+                                  @RequestParam(value = "offset", required = false, defaultValue = "0") int offset,
+                                  @RequestParam(value = "limit", required = false, defaultValue = "10") int limit,
                                   @RequestParam(value = "order", required = false, defaultValue = "0") int order) throws IOException {
 
         SearchTagRequest request = new SearchTagRequest();
@@ -93,13 +94,16 @@ public class AdminTagController {
 
         List<TagVO> list = null;
         List<Tag> tagList = tagBiz.searchTags(request);
+        int total = tagBiz.searchTagsCount(request);
         if (CollectionUtils.isEmpty(tagList)) {
             list = Collections.emptyList();
         } else {
             list = tagList.stream().map(TagVO::new).collect(Collectors.toList());
         }
 
-        return ApiResponse.buildSuccessData("list", list);
+        ApiResponse response = ApiResponse.buildSuccessData("list", list);
+        response.setPaging(new Paging(offset, limit, total, offset + limit < total));
+        return response;
     }
 
     @RequestMapping(value = "/list/brief.json", method = RequestMethod.GET)

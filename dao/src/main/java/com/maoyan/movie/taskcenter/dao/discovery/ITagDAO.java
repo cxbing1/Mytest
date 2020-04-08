@@ -44,6 +44,9 @@ public interface ITagDAO {
     @SelectProvider(type = TagSQLProvider.class, method = "searchTags")
     List<Integer> searchTags(SearchTagRequest searchTagRequest);
 
+    @SelectProvider(type = TagSQLProvider.class, method = "searchTagsCount")
+    int searchTagsCount(SearchTagRequest searchTagRequest);
+
     @Select("SELECT id FROM discovery_tag WHERE deleted = 0")
     List<Integer> getAllTagIdList();
 }

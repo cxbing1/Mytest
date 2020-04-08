@@ -52,4 +52,9 @@ public class TagBizImpl implements ITagBiz {
         return tagRepository.searchTagsByName(searchTagRequest);
     }
 
+    @Override
+    public int searchTagsCount(SearchTagRequest searchTagRequest) {
+        return tagRepository.searchTagsCountByName(searchTagRequest);
+    }
+
 }

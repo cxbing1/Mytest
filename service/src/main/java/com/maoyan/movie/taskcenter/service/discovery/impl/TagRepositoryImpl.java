@@ -97,6 +97,12 @@ public class TagRepositoryImpl implements ITagRepository {
         return squirrelTransactionBindingCacheService.getCacheList(allOnlineTagIdList, tagFn);
     }
 
+    @Override
+    public int searchTagsCountByName(SearchTagRequest searchTagRequest) {
+        Preconditions.checkArgument(searchTagRequest != null, "搜索条件不能为null");
+        return tagDAO.searchTagsCount(searchTagRequest);
+    }
+
     private void validate(Tag tag) {
         Preconditions.checkArgument(tag != null, "tag cannot be null");
         Preconditions.checkArgument(StringUtils.isNotBlank(tag.getName()), "name cannot be blank");

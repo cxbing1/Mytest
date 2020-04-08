@@ -37,4 +37,11 @@ public interface ITagBiz {
      * @return
      */
     List<Tag> searchTags(SearchTagRequest searchTagRequest);
+
+    /**
+     * 按条件搜索标签数量
+     * @param searchTagRequest 包含搜索条件的各项条件，条件内按与逻辑搜索
+     * @return
+     */
+    int searchTagsCount(SearchTagRequest searchTagRequest);
 }
