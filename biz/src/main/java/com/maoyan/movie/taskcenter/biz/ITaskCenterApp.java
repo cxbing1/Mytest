@@ -39,7 +39,7 @@ public interface ITaskCenterApp {
     /**
      * 通过标签获取任务的详细内容
      * @param tagId 标签ID
-     * @param tagKey 标签动态key
+     * @param tagKey 标签副键
      * @param isRunningOnly 是否仅查询运行中的任务
      * @return
      */

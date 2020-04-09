@@ -1,5 +1,7 @@
 package com.maoyan.movie.taskcenter.domain.task.support;
 
+import java.util.Date;
+
 /**
  * 搜索任务的请求参数
  *
@@ -14,12 +16,12 @@ public class SearchTaskRequest {
     private Integer onlineStatus;       // 上线状态
     private Integer tagId;              // 标签ID
     private String tagKey;              // 标签key
-    private Long createTimeAfterEqual;  // 任务创建时间，大于等于该时间
-    private Long createTimeBefore;      // 任务创建时间，小于该时间
-    private Long startTimeAfterEqual;   // 任务开始时间，大于等于该时间
-    private Long startTimeBefore;       // 任务开始时间，小于该时间
-    private Long endTimeAfterEqual;     // 任务结束时间，大于等于该时间
-    private Long endTimeBefore;         // 任务结束时间，小于该时间
+    private Date createTimeAfterEqual;  // 任务创建时间，大于等于该时间
+    private Date createTimeBefore;      // 任务创建时间，小于该时间
+    private Date startTimeAfterEqual;   // 任务开始时间，大于等于该时间
+    private Date startTimeBefore;       // 任务开始时间，小于该时间
+    private Date endTimeAfterEqual;     // 任务结束时间，大于等于该时间
+    private Date endTimeBefore;         // 任务结束时间，小于该时间
     private String adminMis;            // 管理员mis
     private String creatorMis;          // 创建人mis
     private String updaterMis;          // 最后更新人mis
@@ -110,51 +112,51 @@ public class SearchTaskRequest {
         this.tagKey = tagKey;
     }
 
-    public Long getCreateTimeAfterEqual() {
+    public Date getCreateTimeAfterEqual() {
         return createTimeAfterEqual;
     }
 
-    public void setCreateTimeAfterEqual(Long createTimeAfterEqual) {
+    public void setCreateTimeAfterEqual(Date createTimeAfterEqual) {
         this.createTimeAfterEqual = createTimeAfterEqual;
     }
 
-    public Long getCreateTimeBefore() {
+    public Date getCreateTimeBefore() {
         return createTimeBefore;
     }
 
-    public void setCreateTimeBefore(Long createTimeBefore) {
+    public void setCreateTimeBefore(Date createTimeBefore) {
         this.createTimeBefore = createTimeBefore;
     }
 
-    public Long getStartTimeAfterEqual() {
+    public Date getStartTimeAfterEqual() {
         return startTimeAfterEqual;
     }
 
-    public void setStartTimeAfterEqual(Long startTimeAfterEqual) {
+    public void setStartTimeAfterEqual(Date startTimeAfterEqual) {
         this.startTimeAfterEqual = startTimeAfterEqual;
     }
 
-    public Long getStartTimeBefore() {
+    public Date getStartTimeBefore() {
         return startTimeBefore;
     }
 
-    public void setStartTimeBefore(Long startTimeBefore) {
+    public void setStartTimeBefore(Date startTimeBefore) {
         this.startTimeBefore = startTimeBefore;
     }
 
-    public Long getEndTimeAfterEqual() {
+    public Date getEndTimeAfterEqual() {
         return endTimeAfterEqual;
     }
 
-    public void setEndTimeAfterEqual(Long endTimeAfterEqual) {
+    public void setEndTimeAfterEqual(Date endTimeAfterEqual) {
         this.endTimeAfterEqual = endTimeAfterEqual;
     }
 
-    public Long getEndTimeBefore() {
+    public Date getEndTimeBefore() {
         return endTimeBefore;
     }
 
-    public void setEndTimeBefore(Long endTimeBefore) {
+    public void setEndTimeBefore(Date endTimeBefore) {
         this.endTimeBefore = endTimeBefore;
     }
 

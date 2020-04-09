@@ -15,6 +15,7 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -58,7 +59,7 @@ public class TaskCenterAppImpl implements ITaskCenterApp {
         }
         if (isRunningOnly) {
             searchTaskRequest.setOnlineStatus(TaskStatusEnum.ONLINE.getCode());
-            Long now = System.currentTimeMillis();
+            Date now = new Date();
             searchTaskRequest.setStartTimeBefore(now);
             searchTaskRequest.setEndTimeAfterEqual(now);
         }

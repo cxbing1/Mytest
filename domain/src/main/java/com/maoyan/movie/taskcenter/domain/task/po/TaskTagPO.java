@@ -7,7 +7,7 @@ public class TaskTagPO {
     private int id; // 关联ID
     private int tagId; // 标签ID
     private int taskId; // 任务ID
-    private String tagKey; // 标签动态key
+    private String tagKey; // 标签副键
     private Date created; // 创建时间
     private Date updated; // 更新时间
 

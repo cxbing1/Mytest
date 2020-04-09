@@ -10,7 +10,7 @@ import com.facebook.swift.codec.ThriftStruct;
 public class TTaskTag {
 
     private int tagId; // 标签ID
-    private String tagKey; // 标签动态key
+    private String tagKey; // 标签副键
 
     @ThriftField(1)
     public int getTagId() {

@@ -22,23 +22,23 @@ public class TaskSQLProvider {
         if (searchTaskRequest.getOnlineStatus() != null && searchTaskRequest.getOnlineStatus() >= 0) {
             sql.WHERE("online_status = #{onlineStatus}");
         }
-        if (searchTaskRequest.getCreateTimeAfterEqual() != null && searchTaskRequest.getCreateTimeAfterEqual() > 0) {
-            sql.WHERE("created >= #{createTimeBegin}");
+        if (searchTaskRequest.getCreateTimeAfterEqual() != null) {
+            sql.WHERE("created >= #{createTimeAfterEqual}");
         }
-        if (searchTaskRequest.getCreateTimeBefore() != null && searchTaskRequest.getCreateTimeBefore() > 0) {
-            sql.WHERE("created < #{createTimeEnd}");
+        if (searchTaskRequest.getCreateTimeBefore() != null) {
+            sql.WHERE("created < #{createTimeBefore}");
         }
-        if (searchTaskRequest.getStartTimeAfterEqual() != null && searchTaskRequest.getStartTimeAfterEqual() > 0) {
-            sql.WHERE("start_time >= #{startTimeBegin}");
+        if (searchTaskRequest.getStartTimeAfterEqual() != null) {
+            sql.WHERE("start_time >= #{startTimeAfterEqual}");
         }
-        if (searchTaskRequest.getStartTimeBefore() != null && searchTaskRequest.getStartTimeBefore() > 0) {
-            sql.WHERE("start_time < #{startTimeEnd}");
+        if (searchTaskRequest.getStartTimeBefore() != null) {
+            sql.WHERE("start_time < #{startTimeBefore}");
         }
-        if (searchTaskRequest.getEndTimeAfterEqual() != null && searchTaskRequest.getEndTimeAfterEqual() > 0) {
-            sql.WHERE("end_time >= #{endTimeBegin}");
+        if (searchTaskRequest.getEndTimeAfterEqual() != null) {
+            sql.WHERE("(end_time IS null OR end_time >= #{endTimeAfterEqual})");
         }
-        if (searchTaskRequest.getEndTimeBefore() != null && searchTaskRequest.getEndTimeBefore() > 0) {
-            sql.WHERE("end_time < #{endTimeEnd}");
+        if (searchTaskRequest.getEndTimeBefore() != null) {
+            sql.WHERE("(end_time IS NOT null AND end_time < #{endTimeBefore})");
         }
 
         if (StringUtils.isNotBlank(searchTaskRequest.getAdminMis())) {

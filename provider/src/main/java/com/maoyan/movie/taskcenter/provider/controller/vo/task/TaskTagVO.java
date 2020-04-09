@@ -7,7 +7,7 @@ public class TaskTagVO {
     private int id; // 关联ID
     private int tagId; // 标签ID
     private String tagName; // 标签名
-    private String tagKey; // 标签动态key
+    private String tagKey; // 标签副键
 
     public int getId() {
         return id;

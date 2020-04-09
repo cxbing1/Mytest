@@ -103,15 +103,18 @@ public class AdminTaskController {
     public ApiResponse getTaskList(@ModelAttribute("loginMis") String loginMis,
                                    @RequestParam(value = "taskId", required = false, defaultValue = "-1") int taskId,
                                    @RequestParam(value = "name", required = false, defaultValue = "") String name,
-                                   @RequestParam(value = "createTimeBegin", required = false, defaultValue = "-1") long createTimeBegin,
-                                   @RequestParam(value = "createTimeEnd", required = false, defaultValue = "-1") long createTimeEnd,
-                                   @RequestParam(value = "startTimeBegin", required = false, defaultValue = "-1") long startTimeBegin,
-                                   @RequestParam(value = "startTimeEnd", required = false, defaultValue = "-1") long startTimeEnd,
-                                   @RequestParam(value = "endTimeBegin", required = false, defaultValue = "-1") long endTimeBegin,
-                                   @RequestParam(value = "endTimeEnd", required = false, defaultValue = "-1") long endTimeEnd,
+                                   @RequestParam(value = "onlineStatus", required = false, defaultValue = "-1") int onlineStatus,
+                                   @RequestParam(value = "createTimeAfterEqual", required = false, defaultValue = "-1") long createTimeAfterEqual,
+                                   @RequestParam(value = "createTimeBefore", required = false, defaultValue = "-1") long createTimeBefore,
+                                   @RequestParam(value = "startTimeAfterEqual", required = false, defaultValue = "-1") long startTimeAfterEqual,
+                                   @RequestParam(value = "startTimeBefore", required = false, defaultValue = "-1") long startTimeBefore,
+                                   @RequestParam(value = "endTimeAfterEqual", required = false, defaultValue = "-1") long endTimeAfterEqual,
+                                   @RequestParam(value = "endTimeBefore", required = false, defaultValue = "-1") long endTimeBefore,
                                    @RequestParam(value = "adminMis", required = false, defaultValue = "") String adminMis,
                                    @RequestParam(value = "creatorMis", required = false, defaultValue = "") String creatorMis,
                                    @RequestParam(value = "updaterMis", required = false, defaultValue = "") String updaterMis,
+                                   @RequestParam(value = "tagId", required = false, defaultValue = "0") int tagId,
+                                   @RequestParam(value = "tagKey", required = false, defaultValue = "") String tagKey,
                                    @RequestParam(value = "offset", required = false, defaultValue = "0") int offset,
                                    @RequestParam(value = "limit", required = false, defaultValue = "10") int limit) throws IOException {
         SearchTaskRequest request = new SearchTaskRequest();
@@ -121,23 +124,32 @@ public class AdminTaskController {
         if (StringUtils.isNotBlank(name)) {
             request.setName(name);
         }
-        if (createTimeBegin > 0) {
-            request.setCreateTimeAfterEqual(createTimeBegin);
+        if (onlineStatus >= 0) {
+            request.setOnlineStatus(onlineStatus);
         }
-        if (createTimeEnd > 0) {
-            request.setCreateTimeBefore(createTimeEnd);
+        if (tagId > 0) {
+            request.setTagId(tagId);
         }
-        if (startTimeBegin > 0) {
-            request.setStartTimeAfterEqual(startTimeBegin);
+        if (StringUtils.isNotBlank(tagKey)) {
+            request.setTagKey(tagKey);
         }
-        if (startTimeEnd > 0) {
-            request.setStartTimeBefore(startTimeEnd);
+        if (createTimeAfterEqual > 0) {
+            request.setCreateTimeAfterEqual(new Date(createTimeAfterEqual));
         }
-        if (endTimeBegin > 0) {
-            request.setEndTimeAfterEqual(endTimeBegin);
+        if (createTimeBefore > 0) {
+            request.setCreateTimeBefore(new Date(createTimeBefore));
         }
-        if (endTimeEnd > 0) {
-            request.setEndTimeBefore(endTimeEnd);
+        if (startTimeAfterEqual > 0) {
+            request.setStartTimeAfterEqual(new Date(startTimeAfterEqual));
+        }
+        if (startTimeBefore > 0) {
+            request.setStartTimeBefore(new Date(startTimeBefore));
+        }
+        if (endTimeAfterEqual > 0) {
+            request.setEndTimeAfterEqual(new Date(endTimeAfterEqual));
+        }
+        if (endTimeBefore > 0) {
+            request.setEndTimeBefore(new Date(endTimeBefore));
         }
         if (StringUtils.isNotBlank(adminMis)) {
             request.setAdminMis(adminMis);

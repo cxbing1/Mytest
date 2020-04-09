@@ -277,7 +277,9 @@ public class TaskVO {
         this.name = task.getName();
         this.onlineStatus = task.getOnlineStatus().getCode();
         this.startTime = task.getStartTime().getTime();
-        this.endTime = task.getEndTime().getTime();
+        if (task.getEndTime() != null && task.getEndTime().getTime() > 0) {
+            this.endTime = task.getEndTime().getTime();
+        }
         this.autoStart = task.isAutoStart();
         this.rollbackType = task.getRollbackType().getCode();
         this.title = task.getTitle();
@@ -324,7 +326,9 @@ public class TaskVO {
         task.setName(this.name);
         task.setOnlineStatus(TaskStatusEnum.getByCode(this.onlineStatus));
         task.setStartTime(new Date(this.startTime));
-        task.setEndTime(new Date(this.endTime));
+        if (this.endTime > 0) {
+            task.setEndTime(new Date(this.endTime));
+        }
         task.setAutoStart(this.autoStart);
         task.setRollbackType(TaskRollbackTypeEnum.getByCode(this.rollbackType));
         task.setTitle(this.title);
