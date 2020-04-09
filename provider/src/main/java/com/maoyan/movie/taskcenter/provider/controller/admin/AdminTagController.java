@@ -82,7 +82,7 @@ public class AdminTagController {
         if (StringUtils.isNotBlank(updaterMis)) {
             request.setUpdaterMis(updaterMis);
         }
-        if (offset > 0) {
+        if (offset >= 0) {
             request.setOffset(offset);
         }
         if (limit > 0) {

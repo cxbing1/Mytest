@@ -30,12 +30,12 @@ public interface ITagDAO {
     @Update({"UPDATE discovery_tag SET ",
             "name = #{name}, ",
             "detail = #{detail}, ",
-            "updater_mis = #{updater_mis}, ",
+            "updater_mis = #{updaterMis}, ",
             "deleted = #{deleted} ",
             "WHERE id = #{id}"})
     void update(TagPO tagPO);
 
-    @Update("UPDATE discovery_tag SET deleted = 1, updater_mis = #{updater_mis} WHERE id = #{id}")
+    @Update("UPDATE discovery_tag SET deleted = 1, updater_mis = #{updateMis} WHERE id = #{id}")
     void delete(@Param("id") int id, @Param("updateMis") String updateMis);
 
     @Select("SELECT * FROM discovery_tag WHERE id=#{id} AND deleted = 0")

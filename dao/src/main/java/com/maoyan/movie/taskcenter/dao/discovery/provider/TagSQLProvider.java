@@ -12,7 +12,7 @@ public class TagSQLProvider {
         sql.SELECT("id");
         sql.FROM("discovery_tag");
 
-        onWhereSearch(sql, searchTagRequest);
+        onWhereSearch(sql, searchTagRequest, false);
 
         return sql.toString();
     }
@@ -22,16 +22,16 @@ public class TagSQLProvider {
         sql.SELECT("COUNT(*)");
         sql.FROM("discovery_tag");
 
-        onWhereSearch(sql, searchTagRequest);
+        onWhereSearch(sql, searchTagRequest, true);
 
         return sql.toString();
     }
 
-    private void onWhereSearch(SQL sql, SearchTagRequest searchTagRequest) {
+    private void onWhereSearch(SQL sql, SearchTagRequest searchTagRequest, boolean isSelectCount) {
         sql.WHERE("deleted = 0");
 
         if (searchTagRequest.getTagId() != null && searchTagRequest.getTagId() > 0) {
-            sql.WHERE("id = #{id}");
+            sql.WHERE("id = #{tagId}");
         }
         if (StringUtils.isNotBlank(searchTagRequest.getName())) {
             sql.WHERE("name LIKE '%" + searchTagRequest.getName() + "%'");
@@ -44,16 +44,20 @@ public class TagSQLProvider {
             sql.WHERE("updater_mis LIKE '%" + searchTagRequest.getUpdaterMis() + "%'");
         }
 
-        if (StringUtils.isNotBlank(searchTagRequest.getSort())) {
-            if (searchTagRequest.getSortReverse() != null && searchTagRequest.getSortReverse()) {
-                sql.ORDER_BY(searchTagRequest.getSort() + " DESC");
-            } else {
-                sql.ORDER_BY(searchTagRequest.getSort());
+        if (!isSelectCount) {
+            String order = "";
+            if (StringUtils.isNotBlank(searchTagRequest.getSort())) {
+                order = searchTagRequest.getSort();
+                if (searchTagRequest.getSortReverse() != null && searchTagRequest.getSortReverse()) {
+                    order = order + " DESC";
+                }
             }
-        }
-        if (searchTagRequest.getOffset() != null && searchTagRequest.getOffset() > 0) {
-            if (searchTagRequest.getLimit() != null && searchTagRequest.getLimit() > 0) {
-                sql.WHERE("LIMIT " + searchTagRequest.getOffset() + ", " + searchTagRequest.getLimit());
+            if (searchTagRequest.getOffset() != null && searchTagRequest.getOffset() >= 0 &&
+                    searchTagRequest.getLimit() != null && searchTagRequest.getLimit() > 0) {
+                order = order + " LIMIT " + searchTagRequest.getOffset() + ", " + searchTagRequest.getLimit();
+            }
+            if (StringUtils.isNotBlank(order)) {
+                sql.ORDER_BY(order);
             }
         }
     }
