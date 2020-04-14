@@ -9,6 +9,7 @@ import com.maoyan.movie.taskcenter.provider.controller.vo.discovery.BriefTagVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.discovery.TagVO;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.provider.utils.web.Paging;
+import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
@@ -27,12 +28,15 @@ public class AdminTagController {
 
     @Resource
     private ITagBiz tagBiz;
+    @Resource
+    private IAdminLogService adminLogService;
 
     @RequestMapping(value = "/add.json", method = RequestMethod.POST)
     public ApiResponse addTag(@RequestParam("loginMis") String loginMis,
                               @RequestBody TagVO tagVO) throws IOException {
         Tag tag = tagVO.toTag();
         tagBiz.add(tag, loginMis);
+        adminLogService.addLog(loginMis, String.valueOf(tag.getId()), tag.getName(), tag.toString(), IAdminLogService.EVENT_NEW, IAdminLogService.PLATFORM_TAG);
         return ApiResponse.buildSuccess(ImmutableMap.builder().put("id", tag.getId()).build());
     }
 
@@ -41,6 +45,7 @@ public class AdminTagController {
                                    @RequestBody TagVO tagVO) throws IOException {
         Tag tag = tagVO.toTag();
         tagBiz.update(tag, loginMis);
+        adminLogService.addLog(loginMis, String.valueOf(tag.getId()), tag.getName(), tag.toString(), IAdminLogService.EVENT_EDIT, IAdminLogService.PLATFORM_TAG);
         return ApiResponse.buildSuccess();
     }
 
@@ -50,6 +55,7 @@ public class AdminTagController {
         Tag tag = tagBiz.getById(tagId);
         Preconditions.checkArgument(tag != null, "标签不存在");
         tagBiz.remove(tag, loginMis);
+        adminLogService.addLog(loginMis, String.valueOf(tag.getId()), tag.getName(), tag.toString(), IAdminLogService.EVENT_DELETE, IAdminLogService.PLATFORM_TAG);
         return ApiResponse.buildSuccess();
     }
 

@@ -24,6 +24,7 @@ import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.provider.utils.web.Paging;
+import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
@@ -43,12 +44,15 @@ public class AdminTaskController {
     private ITaskBiz taskBiz;
     @Resource
     private ITagBiz tagBiz;
+    @Resource
+    private IAdminLogService adminLogService;
 
     @RequestMapping(value = "add.json", method = RequestMethod.POST)
     public ApiResponse addTask(@RequestParam("loginMis") String loginMis,
                                @RequestBody TaskVO taskVO) throws IOException {
         Task task = taskVO.toTask();
         taskBiz.addTask(task, loginMis);
+        adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_NEW, IAdminLogService.PLATFORM_TASK);
         return ApiResponse.buildSuccessData("id", task.getId());
     }
 
@@ -57,13 +61,17 @@ public class AdminTaskController {
                                   @RequestBody TaskVO taskVO) throws IOException {
         Task task = taskVO.toTask();
         taskBiz.updateTask(task, loginMis);
+        adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_EDIT, IAdminLogService.PLATFORM_TASK);
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "delete.json", method = RequestMethod.POST)
     public ApiResponse deleteTask(@RequestParam("loginMis") String loginMis,
                                   @RequestParam("taskId") int taskId) throws IOException {
+        Task task = taskBiz.getTaskDetail(taskId);
+        Preconditions.checkArgument(task != null, "任务不存在");
         taskBiz.removeTask(taskId, loginMis);
+        adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_DELETE, IAdminLogService.PLATFORM_TASK);
         return ApiResponse.buildSuccess();
     }
 
@@ -91,10 +99,14 @@ public class AdminTaskController {
         TaskStatusEnum statusEnum = TaskStatusEnum.getByCode(status);
         Preconditions.checkArgument(statusEnum != null, "错误的任务状态");
         Preconditions.checkArgument(statusEnum != TaskStatusEnum.NEW, "不正确的状态值");
+        Task task = taskBiz.getTaskDetail(taskId);
+        Preconditions.checkArgument(task != null, "任务不存在");
         if (statusEnum == TaskStatusEnum.ONLINE) {
             taskBiz.onlineTask(taskId, loginMis);
+            adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_ONLINE, IAdminLogService.PLATFORM_TASK);
         } else if (statusEnum == TaskStatusEnum.OFFLINE) {
             taskBiz.offlineTask(taskId, loginMis);
+            adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_OFFLINE, IAdminLogService.PLATFORM_TASK);
         }
         return ApiResponse.buildSuccess();
     }

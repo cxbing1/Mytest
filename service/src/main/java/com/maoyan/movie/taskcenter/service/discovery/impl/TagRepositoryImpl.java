@@ -63,10 +63,10 @@ public class TagRepositoryImpl implements ITagRepository {
     @Override
     @Transactional
     public void update(Tag tag) {
-        Preconditions.checkArgument(tag.getId() > 0, "tag id must be greater than 0");
+        Preconditions.checkArgument(tag.getId() > 0, "无效的标签ID:" + tag.getId());
         validate(tag);
         TagPO tagPO = transformToPO(tag);
-        Preconditions.checkArgument(tagPO != null && tagPO.getDeleted() == 0, "tag does not exist");
+        Preconditions.checkArgument(tagPO != null && tagPO.getDeleted() == 0, "标签不存在");
         tagDAO.update(tagPO);
         squirrelTransactionBindingCacheService.evict(tagPO.getId(), tagFn);
     }
@@ -74,9 +74,9 @@ public class TagRepositoryImpl implements ITagRepository {
     @Override
     @Transactional
     public void remove(Tag tag) {
-        Preconditions.checkArgument(tag.getId() > 0, "tag id must be greater than 0");
+        Preconditions.checkArgument(tag.getId() > 0, "无效的标签ID:" + tag.getId());
         TagPO tagPO = transformToPO(tag);
-        Preconditions.checkArgument(tagPO != null && tagPO.getDeleted() == 0, "tag does not exist");
+        Preconditions.checkArgument(tagPO != null && tagPO.getDeleted() == 0, "标签不存在");
         tagDAO.delete(tagPO.getId(), tagPO.getUpdaterMis());
         squirrelTransactionBindingCacheService.evict(tagPO.getId(), tagFn);
     }
@@ -104,12 +104,12 @@ public class TagRepositoryImpl implements ITagRepository {
     }
 
     private void validate(Tag tag) {
-        Preconditions.checkArgument(tag != null, "tag cannot be null");
-        Preconditions.checkArgument(StringUtils.isNotBlank(tag.getName()), "name cannot be blank");
-        Preconditions.checkArgument(StringUtils.isNotBlank(tag.getDetail()), "detail cannot be null");
+        Preconditions.checkArgument(tag != null, "标签不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(tag.getName()), "标签名不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(tag.getDetail()), "标签详细说明不能为空");
 
-        Preconditions.checkArgument(StringUtils.isNotBlank(tag.getCreatorMis()), "tag creatorMis cannot be blank");
-        Preconditions.checkArgument(StringUtils.isNotBlank(tag.getUpdaterMis()), "tag updaterMis cannot be blank");
+        Preconditions.checkArgument(StringUtils.isNotBlank(tag.getCreatorMis()), "标签创建人不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(tag.getUpdaterMis()), "标签更新人不能为空");
     }
 
     private Tag transformFromPO(TagPO tagPO) {

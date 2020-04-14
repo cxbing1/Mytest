@@ -16,6 +16,7 @@ import com.maoyan.movie.taskcenter.provider.controller.vo.event.BriefEventVO;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.provider.controller.vo.event.EventVO;
 import com.maoyan.movie.taskcenter.provider.utils.web.Paging;
+import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import com.maoyan.review.core.thrift.enums.UgcTypeEnum;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -32,12 +33,15 @@ public class AdminEventController {
 
     @Resource
     private IEventBiz eventBiz;
+    @Resource
+    private IAdminLogService adminLogService;
 
     @RequestMapping(value = "/add.json", method = RequestMethod.POST)
     public ApiResponse addEvent(@RequestParam("loginMis") String loginMis,
                                 @RequestBody EventVO eventVO) throws IOException {
         Event event = eventVO.toEvent();
         eventBiz.addEvent(event, loginMis);
+        adminLogService.addLog(loginMis, String.valueOf(event.getId()), event.getName(), event.toString(), IAdminLogService.EVENT_NEW, IAdminLogService.PLATFORM_EVENT);
         return ApiResponse.buildSuccess(ImmutableMap.builder().put("id", event.getId()).build());
     }
 
@@ -46,13 +50,17 @@ public class AdminEventController {
                                    @RequestBody EventVO eventVO) throws IOException {
         Event event = eventVO.toEvent();
         eventBiz.updateEvent(event, loginMis);
+        adminLogService.addLog(loginMis, String.valueOf(event.getId()), event.getName(), event.toString(), IAdminLogService.EVENT_EDIT, IAdminLogService.PLATFORM_EVENT);
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "/delete.json", method = RequestMethod.POST)
     public ApiResponse deleteEvent(@RequestParam("loginMis") String loginMis,
                                    @RequestParam("eventId") int eventId) throws IOException {
+        Event event = eventBiz.getById(eventId);
+        Preconditions.checkArgument(event != null, "事件不存在");
         eventBiz.removeEvent(eventId, loginMis);
+        adminLogService.addLog(loginMis, String.valueOf(eventId), event.getName(), event.toString(), IAdminLogService.EVENT_DELETE, IAdminLogService.PLATFORM_EVENT);
         return ApiResponse.buildSuccess();
     }
 
@@ -70,10 +78,14 @@ public class AdminEventController {
         Preconditions.checkArgument(statusEnum != null, "错误的事件状态");
         Preconditions.checkArgument(statusEnum != EventStatusEnum.NOT_ONLINE && statusEnum != EventStatusEnum.DELETED,
                 "不正确的状态值");
+        Event event = eventBiz.getById(eventId);
+        Preconditions.checkArgument(event != null, "事件不存在");
         if (statusEnum == EventStatusEnum.ONLINE) {
             eventBiz.onlineEvent(eventId, loginMis);
+            adminLogService.addLog(loginMis, String.valueOf(eventId), event.getName(), event.toString(), IAdminLogService.EVENT_ONLINE, IAdminLogService.PLATFORM_EVENT);
         } else if (statusEnum == EventStatusEnum.OFFLINE) {
             eventBiz.offlineEvent(eventId, loginMis);
+            adminLogService.addLog(loginMis, String.valueOf(eventId), event.getName(), event.toString(), IAdminLogService.EVENT_OFFLINE, IAdminLogService.PLATFORM_EVENT);
         }
         return ApiResponse.buildSuccess();
     }

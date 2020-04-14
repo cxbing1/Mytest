@@ -68,19 +68,19 @@ public class EventRepositoryImpl implements IEventRepository {
 
     @Override
     public void update(Event event) {
-        Preconditions.checkArgument(event.getId() > 0, "event id must be greater than 0");
+        Preconditions.checkArgument(event.getId() > 0, "事件ID必须大于0");
         validate(event);
         EventPO eventPO = transformToPO(event);
-        Preconditions.checkArgument(eventPO != null && eventPO.getStatus() != EventStatusEnum.DELETED.getCode(), "event does not exist");
+        Preconditions.checkArgument(eventPO != null && eventPO.getStatus() != EventStatusEnum.DELETED.getCode(), "事件不存在");
         eventDAO.update(eventPO);
         squirrelTransactionBindingCacheService.evict(event.getId(), eventCacheFn);
     }
 
     @Override
     public void remove(Event event) {
-        Preconditions.checkArgument(event.getId() > 0, "event id must be greater than 0");
+        Preconditions.checkArgument(event.getId() > 0, "事件ID必须大于0");
         EventPO eventPO = transformToPO(event);
-        Preconditions.checkArgument(eventPO != null && eventPO.getStatus() != EventStatusEnum.DELETED.getCode(), "event does not exist");
+        Preconditions.checkArgument(eventPO != null && eventPO.getStatus() != EventStatusEnum.DELETED.getCode(), "事件不存在");
         eventDAO.delete(eventPO.getId(), EventStatusEnum.DELETED.getCode(), eventPO.getUpdaterMis());
         squirrelTransactionBindingCacheService.evict(event.getId(), eventCacheFn);
     }
@@ -132,45 +132,45 @@ public class EventRepositoryImpl implements IEventRepository {
     }
 
     private void validate(Event event) {
-        Preconditions.checkArgument(event != null, "event cannot be null");
-        Preconditions.checkArgument(StringUtils.isNotBlank(event.getName()), "name cannot be blank");
-        Preconditions.checkArgument(StringUtils.isNotBlank(event.getDetail()), "detail cannot be null");
+        Preconditions.checkArgument(event != null, "事件不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(event.getName()), "事件名不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(event.getDetail()), "事件详细说明不能为空");
 
-        Preconditions.checkArgument(event.getBehaviorEventId() >= 0, "behaviorEventId must be positive");
-        Preconditions.checkArgument(event.getBehaviorSubEventId() >= 0, "behaviorSubEventId cannot be negative");
+        Preconditions.checkArgument(event.getBehaviorEventId() >= 0, "事件的绑定类型ID不能小于0");
+        Preconditions.checkArgument(event.getBehaviorSubEventId() >= 0, "事件的绑定子类型ID不能小于0");
 
         if (!event.isSystemEvent()) {
             // 校验
             Set<String> adminMisSet = Sets.newHashSet(event.getAdminMisList());
-            Preconditions.checkArgument(CollectionUtils.isNotEmpty(adminMisSet), "event admin mis list cannot be empty when it's system event");
-            Preconditions.checkArgument(adminMisSet.size() >= 2, "event admin mis list must contain 2 admin at least");
+            Preconditions.checkArgument(CollectionUtils.isNotEmpty(adminMisSet), "管理员不能为空");
+            Preconditions.checkArgument(adminMisSet.size() >= 2, "至少2名管理员");
             adminMisSet.forEach(mis -> {
-                Preconditions.checkArgument(StringUtils.isNotBlank(mis), "admin mis cannot be blank");
+                Preconditions.checkArgument(StringUtils.isNotBlank(mis), "管理员mis不能为空白");
             });
             event.setAdminMisList(Lists.newArrayList(adminMisSet));
 
             Set<String> appkeySet = Sets.newHashSet(event.getServiceAppkeyList());
-            Preconditions.checkArgument(CollectionUtils.isNotEmpty(appkeySet), "event service appkey list cannot be empty when it's system event");
+            Preconditions.checkArgument(CollectionUtils.isNotEmpty(appkeySet), "事件源的服务appkey列表不能为空");
             appkeySet.forEach(appkey -> {
-                Preconditions.checkArgument(StringUtils.isNotBlank(appkey), "service appkey cannot be blank");
+                Preconditions.checkArgument(StringUtils.isNotBlank(appkey), "事件源的服务appkey列表不能包含空白appkey");
             });
             event.setServiceAppkeyList(Lists.newArrayList(appkeySet));
         }
-        Preconditions.checkArgument(event.getStatus() != null, "event status cannot be null");
+        Preconditions.checkArgument(event.getStatus() != null, "事件状态不能为空");
 
         if (CollectionUtils.isNotEmpty(event.getCustomParamList())) {
             List<String> distinctKeyList = event.getCustomParamList().stream().map(EventParamConfig::getKey).distinct().collect(Collectors.toList());
-            Preconditions.checkArgument(distinctKeyList.size() == event.getCustomParamList().size(), "custom param list cannot contain repeated parameter key");
+            Preconditions.checkArgument(distinctKeyList.size() == event.getCustomParamList().size(), "预定义参数列表不能包含重复的参数名");
             for (EventParamConfig paramConfig : event.getCustomParamList()) {
-                Preconditions.checkArgument(paramConfig != null, "custom param list cannot contain null");
-                Preconditions.checkArgument(StringUtils.isNotBlank(paramConfig.getKey()), "custom param key cannot be blank");
+                Preconditions.checkArgument(paramConfig != null, "预定义参数列表不能包含空参数");
+                Preconditions.checkArgument(StringUtils.isNotBlank(paramConfig.getKey()), "预定义参数列表不能包含空白参数名");
                 Preconditions.checkArgument(paramConfig.getType() != null && paramConfig.getType() != EventParamTypeEnum.NOT_SUPPORTE,
-                        "custom param type cannot be null or not supported");
-                Preconditions.checkArgument(StringUtils.isNotBlank(paramConfig.getDesc()), "custom param desc cannot be blank");
+                        "不支持的预定义参数类型");
+                Preconditions.checkArgument(StringUtils.isNotBlank(paramConfig.getDesc()), "预定义参数的备注不能为空");
                 if (CollectionUtils.isNotEmpty(paramConfig.getValidValueList())) {
                     for (EventParamValuePair paramValuePair : paramConfig.getValidValueList()) {
-                        Preconditions.checkArgument(paramValuePair != null, "event param valid value list cannot contain null");
-                        Preconditions.checkArgument(StringUtils.isNotBlank(paramValuePair.getValue()), "event param valid value cannot contain blank value");
+                        Preconditions.checkArgument(paramValuePair != null, "有效值列表不能包含空");
+                        Preconditions.checkArgument(StringUtils.isNotBlank(paramValuePair.getValue()), "有效值列表不能包含空白");
 
                         paramValuePair.setValue(paramValuePair.getValue().trim());
                         if (paramConfig.getType() == EventParamTypeEnum.LONG) {
@@ -178,21 +178,21 @@ public class EventRepositoryImpl implements IEventRepository {
                             try {
                                 long l = Long.parseLong(paramValuePair.getValue());
                             } catch (NumberFormatException e) {
-                                throw new IllegalArgumentException("event param valid value is not valid long type");
+                                throw new IllegalArgumentException("有效值不是合法的整型值");
                             }
                         } else if (paramConfig.getType() == EventParamTypeEnum.DOUBLE) {
                             try {
                                 double d = Double.parseDouble(paramValuePair.getValue());
                             } catch (NumberFormatException e) {
-                                throw new IllegalArgumentException("event param valid value is not valid double type");
+                                throw new IllegalArgumentException("有效值不是合法的浮点值");
                             }
                         }
                     }
                 }
             }
         }
-        Preconditions.checkArgument(StringUtils.isNotBlank(event.getCreatorMis()), "event creatorMis cannot be blank");
-        Preconditions.checkArgument(StringUtils.isNotBlank(event.getUpdaterMis()), "event updaterMis cannot be blank");
+        Preconditions.checkArgument(StringUtils.isNotBlank(event.getCreatorMis()), "事件的创建人不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(event.getUpdaterMis()), "事件的更新人不能为空");
     }
 
     private Event transformFromPO(EventPO eventPO) {

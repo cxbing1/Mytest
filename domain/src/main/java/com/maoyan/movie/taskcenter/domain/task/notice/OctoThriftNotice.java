@@ -18,12 +18,12 @@ public class OctoThriftNotice extends TaskNotice implements Serializable {
 
     @Override
     public void validate() {
-        Preconditions.checkArgument(StringUtils.isNotBlank(remoteAppkey), "remoteAppkey cannot be empty");
+        Preconditions.checkArgument(StringUtils.isNotBlank(remoteAppkey), "服务的appkey不能为空");
         remoteAppkey = remoteAppkey.trim();
         if (remoteServerPort < 0) {
             remoteServerPort = 0;
         }
-        Preconditions.checkArgument(timeout <= 10, "timeout cannot be greater than 10 seconds");
+        Preconditions.checkArgument(timeout <= 10, "超时事件不能大于10秒");
     }
 
     @Override

@@ -92,10 +92,10 @@ public class TaskRepository implements ITaskRepository {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void update(Task task) {
-        Preconditions.checkArgument(task.getId() > 0, "task id must be greater than 0");
+        Preconditions.checkArgument(task.getId() > 0, "任务ID必须大于0");
         validate(task);
         TaskPO taskPO = transformToPO(task);
-        Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() == 0, "task does not exist");
+        Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() == 0, "任务不存在");
         taskDAO.update(taskPO);
         taskConditionRepository.save(task.getId(), task.getConditionComposer());
         taskRewardRepository.save(task.getId(), task.getRewardList());
@@ -106,9 +106,9 @@ public class TaskRepository implements ITaskRepository {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void remove(Task task) {
-        Preconditions.checkArgument(task.getId() > 0, "task id must be greater than 0");
+        Preconditions.checkArgument(task.getId() > 0, "任务ID必须大于0");
         TaskPO taskPO = transformToPO(task);
-        Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() == 0, "task does not exist");
+        Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() == 0, "任务不存在");
         taskDAO.delete(taskPO);
         taskConditionRepository.save(task.getId(), null);
         taskRewardRepository.save(task.getId(), null);
@@ -207,26 +207,26 @@ public class TaskRepository implements ITaskRepository {
 
     private void validate(Task task) {
 
-        Preconditions.checkArgument(task != null, "task cannot be null");
-        Preconditions.checkArgument(StringUtils.isNotBlank(task.getName()), "name cannot be null");
+        Preconditions.checkArgument(task != null, "任务不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(task.getName()), "任务名不能为空");
 
-        Preconditions.checkArgument(task.getOnlineStatus() != null, "onlineStatus invalid value: {}", task.getOnlineStatus());
-        Preconditions.checkArgument(task.getStartTime() != null, "startTime cannot be null");
+        Preconditions.checkArgument(task.getOnlineStatus() != null, "无效的任务上线状态: {}", task.getOnlineStatus());
+        Preconditions.checkArgument(task.getStartTime() != null, "任务上线时间不能为空");
         Preconditions.checkArgument(task.getEndTime() == null || task.getEndTime().getTime() == 0 || task.getEndTime().after(task.getStartTime()),
-                "endTime must be null or after startTime");
-        Preconditions.checkArgument(task.getRepeatablePeriodType() != null, "repeatablePeriodType cannot be null");
+                "任务结束时间必须为空或晚于开始时间");
+        Preconditions.checkArgument(task.getRepeatablePeriodType() != null, "任务的周期类型不能为空");
 
         Set<String> adminMisSet = Sets.newHashSet(task.getAdminMisList());
-        Preconditions.checkArgument(CollectionUtils.isNotEmpty(adminMisSet), "adminMisList cannot be empty");
-        Preconditions.checkArgument(adminMisSet.size() >= 2, "adminMisList must contain 2 admin at least");
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(adminMisSet), "任务管理员不能为空");
+        Preconditions.checkArgument(adminMisSet.size() >= 2, "任务管理员至少包含2人");
         adminMisSet.forEach(mis -> {
-            Preconditions.checkArgument(StringUtils.isNotBlank(mis), "admin mis cannot be blank");
+            Preconditions.checkArgument(StringUtils.isNotBlank(mis), "任务管理员不能包含空白mis");
         });
         task.setAdminMisList(Lists.newArrayList(adminMisSet));
 
-        Preconditions.checkArgument(StringUtils.isNotBlank(task.getCreatorMis()), "createMis cannot be null");
-        Preconditions.checkArgument(StringUtils.isNotBlank(task.getLastUpdaterMis()), "lastUpdaterMis cannot be null");
-        Preconditions.checkArgument(task.getConditionComposer() != null, "conditionComposer cannot be null");
+        Preconditions.checkArgument(StringUtils.isNotBlank(task.getCreatorMis()), "任务创建人不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(task.getLastUpdaterMis()), "任务更信任不能为空");
+        Preconditions.checkArgument(task.getConditionComposer() != null, "任务条件组合不能为空");
 
         taskConditionRepository.validate(task.getConditionComposer());
         taskRewardRepository.validate(task.getRewardList());
@@ -234,7 +234,7 @@ public class TaskRepository implements ITaskRepository {
 
         if (CollectionUtils.isNotEmpty(task.getTaskNoticeList())) {
             for (TaskNotice taskNotice : task.getTaskNoticeList()) {
-                Preconditions.checkArgument(taskNotice != null, "taskNotice cannot be null");
+                Preconditions.checkArgument(taskNotice != null, "任务的通知列表不能包含空");
                 taskNotice.validate();
             }
         }

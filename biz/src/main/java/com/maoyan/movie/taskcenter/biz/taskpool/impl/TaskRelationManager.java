@@ -29,7 +29,7 @@ class TaskRelationManager {
      * @return
      */
     List<Task> getRunningParentTaskList(Task task) {
-        Preconditions.checkArgument(task != null, "task cannot be null");
+        Preconditions.checkArgument(task != null, "任务不能为空");
         if (!taskBiz.isTaskRunning(task)) {
             return null;
         }

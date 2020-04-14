@@ -124,7 +124,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     public TAddUserEventResponse addUserEvent(TAddUserEventRequest request) {
         TAddUserEventResponse response = new TAddUserEventResponse();
         try {
-            Preconditions.checkArgument(request != null && request.getUserEvent() != null, "请求参数无效: " + request);
+            Preconditions.checkArgument(request != null && request.getUserEvent() != null, "invalid request: " + request);
             TUserEvent tUserEvent = request.getUserEvent();
             Preconditions.checkArgument(tUserEvent.getEventId() > 0, "invalid eventId: " + tUserEvent.getEventId());
             Preconditions.checkArgument(tUserEvent.getUserId() > 0, "invalid userId: " + tUserEvent.getUserId());

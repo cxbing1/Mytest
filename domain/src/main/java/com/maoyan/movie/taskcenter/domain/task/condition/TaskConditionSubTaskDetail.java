@@ -23,7 +23,7 @@ public class TaskConditionSubTaskDetail implements TaskConditionDetail, Serializ
 
     @Override
     public void validate() {
-        Preconditions.checkArgument(subTaskId > 0, "condition sub task id must be greater than 0");
+        Preconditions.checkArgument(subTaskId > 0, "条件的子任务ID必须大于0");
     }
 
     @Override

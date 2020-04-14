@@ -23,7 +23,7 @@ public class TaskConditionEventDetail implements TaskConditionDetail, Serializab
 
     @Override
     public void validate() {
-        Preconditions.checkArgument(eventId > 0, "condition event id must be greater than 0");
+        Preconditions.checkArgument(eventId > 0, "条件的事件ID必须大于0");
     }
 
     @Override

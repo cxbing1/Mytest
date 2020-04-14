@@ -24,7 +24,7 @@ public class TargetBizIDMatchRuleEvent implements EventConditionMatchRule, Seria
     }
 
     public void setTargetBizId(String targetBizId) {
-        Preconditions.checkArgument(StringUtils.isNotBlank(targetBizId), "targetBizId cannot be null");
+        Preconditions.checkArgument(StringUtils.isNotBlank(targetBizId), "匹配规则中的目标业务ID不能为空");
         this.targetBizId = targetBizId;
     }
 
@@ -32,13 +32,13 @@ public class TargetBizIDMatchRuleEvent implements EventConditionMatchRule, Seria
     }
 
     public TargetBizIDMatchRuleEvent(String targetBizId) {
-        Preconditions.checkArgument(StringUtils.isNotBlank(targetBizId), "targetBizId cannot be null");
+        Preconditions.checkArgument(StringUtils.isNotBlank(targetBizId), "匹配规则中的目标业务ID不能为空");
         this.targetBizId = targetBizId;
     }
 
     @Override
     public void validate(Event event) {
-        Preconditions.checkArgument(StringUtils.isNotBlank(targetBizId), "targetBizId cannot be null");
+        Preconditions.checkArgument(StringUtils.isNotBlank(targetBizId), "匹配规则中的目标业务ID不能为空");
     }
 
     @Override

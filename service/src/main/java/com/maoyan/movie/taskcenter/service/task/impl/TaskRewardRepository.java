@@ -55,10 +55,10 @@ class TaskRewardRepository {
         if (rewardList != null) {
             for (TaskReward taskReward : rewardList) {
                 // 检查必填字段
-                Preconditions.checkArgument(taskReward != null, "reward cannot be null");
-                Preconditions.checkArgument(taskReward.getId() >= 0, "reward id cannot be negative");
-                Preconditions.checkArgument(taskReward.getType() != null, "reward type cannot be null");
-                Preconditions.checkArgument(taskReward.getDetail() != null, "reward detail cannot be null");
+                Preconditions.checkArgument(taskReward != null, "任务奖励不能包含空");
+                Preconditions.checkArgument(taskReward.getId() >= 0, "任务奖励的ID必须大于0");
+                Preconditions.checkArgument(taskReward.getType() != null, "任务奖励的类型不能为空");
+                Preconditions.checkArgument(taskReward.getDetail() != null, "任务奖励的详细参数不能为空");
                 taskReward.getDetail().validate();
             }
         }
@@ -66,7 +66,7 @@ class TaskRewardRepository {
 
     @Transactional
     void save(int taskId, List<TaskReward> rewardList) {
-        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "任务ID必须大于0");
 
         // 修改照片列表
         if (rewardList == null) {

@@ -58,13 +58,13 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
 
     @Override
     public void validate(Event event) {
-        Preconditions.checkArgument(StringUtils.isNotBlank(key), "key cannot be null");
-        Preconditions.checkArgument(value != null, "value cannot be null");
-        Preconditions.checkArgument(event != null, "event cannot be null");
-        Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getCustomParamList()), "eventCustomParamList cannot be empty");
-        EventParamConfig eventParamConfig = event.getCustomParamAsMap().get(key);
+        Preconditions.checkArgument(StringUtils.isNotBlank(this.key), "参数名不能为空");
+        Preconditions.checkArgument(this.value != null, "参数值不能为空");
+        Preconditions.checkArgument(event != null, "事件不能为空");
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getCustomParamList()), "事件的预定义参数列表不能为空");
+        EventParamConfig eventParamConfig = event.getCustomParamAsMap().get(this.key);
         // TODO 要对变量被后期删除的情况做容错的处理
-        Preconditions.checkArgument(eventParamConfig != null, "key of EventCustomParamMatchRuleEvent does not exist in eventParamConfig");
+        Preconditions.checkArgument(eventParamConfig != null, "事件的预定义参数不包括该参数:" + this.key);
 
         // 检测value的类型是否匹配、是否在Event的合法值范围内
         switch (eventParamConfig.getType()) {
@@ -72,12 +72,12 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
                 if (CollectionUtils.isNotEmpty(eventParamConfig.getValidValueList())) {
                     boolean anyValid = false;
                     for (EventParamValuePair paramValuePair : eventParamConfig.getValidValueList()) {
-                        if (Objects.equals(value, paramValuePair.getValue())) {
+                        if (Objects.equals(this.value, paramValuePair.getValue())) {
                             anyValid = true;
                             break;
                         }
                     }
-                    Preconditions.checkArgument(anyValid, "long value is not in validValueList");
+                    Preconditions.checkArgument(anyValid, "有效值中不包含该值：" + this.value);
                 }
                 break;
             case LONG:
@@ -85,7 +85,7 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
                 try {
                     longValue = Long.parseLong(this.value);
                 } catch (NumberFormatException e) {
-                    Preconditions.checkArgument(false, "value is not long: %s", this.value);
+                    Preconditions.checkArgument(false, "值不是long型: %s", this.value);
                 }
                 if (CollectionUtils.isNotEmpty(eventParamConfig.getValidValueList())) {
                     boolean anyValid = false;
@@ -96,7 +96,7 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
                             break;
                         }
                     }
-                    Preconditions.checkArgument(anyValid, "long value is not in validValueList");
+                    Preconditions.checkArgument(anyValid, "有效值中不包含该long值：" + this.value);
                 }
                 break;
             case DOUBLE:
@@ -104,7 +104,7 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
                 try {
                     doubleValue = Double.parseDouble(this.value);
                 } catch (NumberFormatException e) {
-                    Preconditions.checkArgument(false, "value is not double");
+                    Preconditions.checkArgument(false, "值不是浮点型: %s", this.value);
                 }
 
                 if (CollectionUtils.isNotEmpty(eventParamConfig.getValidValueList())) {
@@ -117,11 +117,11 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
                             break;
                         }
                     }
-                    Preconditions.checkArgument(anyValid, "double value is not in validValueList");
+                    Preconditions.checkArgument(anyValid, "有效值中不包含该浮点值：" + this.value);
                 }
                 break;
             default:
-                Preconditions.checkArgument(false, "eventParamConfig type is not supported");
+                Preconditions.checkArgument(false, "不支持的参数类型：" + eventParamConfig.getType().getName());
                 break;
         }
     }

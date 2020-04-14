@@ -32,8 +32,8 @@ public class TaskRewardCouponDetail implements TaskRewardDetail, Serializable {
 
     @Override
     public void validate() {
-        Preconditions.checkArgument(couponProjectId >= 0, "couponProjectId cannot be negative");
-        Preconditions.checkArgument(riskCouponProjectId >= 0, "riskCouponProjectId cannot be negative");
+        Preconditions.checkArgument(couponProjectId > 0, "优惠券方案ID必须大于0");
+        Preconditions.checkArgument(riskCouponProjectId >= 0, "风控优惠券方案ID不能小于0");
     }
 
     @Override
