@@ -16,6 +16,7 @@ import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDet
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
+import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
 import org.apache.commons.collections4.CollectionUtils;
@@ -199,22 +200,33 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
+    public TaskRunningStatusEnum getTaskRunningStatus(Task task) {
+        return getTaskRunningStatus(task, new Date());
+    }
+
+    @Override
+    public TaskRunningStatusEnum getTaskRunningStatus(Task task, Date atDate) {
+        Preconditions.checkArgument(task != null, "任务不存在");
+        if (task.getOnlineStatus() != TaskStatusEnum.ONLINE) {
+            return TaskRunningStatusEnum.NOT_ONLINE;
+        }
+        if (atDate.before(task.getStartTime())) {
+            return TaskRunningStatusEnum.NOT_STARTED;
+        }
+        if (task.getEndTime() != null && task.getEndTime().getTime() > 0 && task.getEndTime().before(atDate)) {
+            return TaskRunningStatusEnum.OVER;
+        }
+        return TaskRunningStatusEnum.RUNNING;
+    }
+
+    @Override
     public boolean isTaskRunning(Task task) {
         return isTaskRunning(task, new Date());
     }
 
     @Override
     public boolean isTaskRunning(Task task, Date atDate) {
-        if (task == null || task.getOnlineStatus() != TaskStatusEnum.ONLINE) {
-            return false;
-        }
-        if (atDate.before(task.getStartTime())) {
-            return false;
-        }
-        if (task.getEndTime() != null && task.getEndTime().getTime() > 0 && task.getEndTime().before(atDate)) {
-            return false;
-        }
-        return true;
+        return getTaskRunningStatus(task, atDate) == TaskRunningStatusEnum.RUNNING;
     }
 
     @Override

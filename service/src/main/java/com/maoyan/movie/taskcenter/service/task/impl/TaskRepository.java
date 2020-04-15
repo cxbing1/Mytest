@@ -28,10 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.lang.reflect.InvocationTargetException;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service("taskRepository")
@@ -136,15 +133,20 @@ public class TaskRepository implements ITaskRepository {
     // 合并任务ID小工具，直接使用第一个非空列表，然后并集合并
     private static class MergeTaskList {
         private List<Integer> currentList = null;
+        private boolean firstMerge = true;
 
-        void merge(List<Integer> taskIdList) {
-            if (CollectionUtils.isEmpty(taskIdList)) {
-                return;
-            }
-            if (currentList == null) {
-                currentList = taskIdList;
+        void merge(List<Integer> targetList) {
+            if (firstMerge) {
+                this.currentList = targetList;
+                firstMerge = false;
             } else {
-                currentList = (List<Integer>) CollectionUtils.retainAll(currentList, taskIdList);
+                if (this.currentList == null) {
+                    this.currentList = Collections.emptyList();
+                }
+                if (targetList == null) {
+                    targetList = Collections.emptyList();
+                }
+                this.currentList = (List<Integer>) CollectionUtils.retainAll(this.currentList, targetList);
             }
         }
 
@@ -156,7 +158,7 @@ public class TaskRepository implements ITaskRepository {
     @Override
     public List<Task> searchTaskList(SearchTaskRequest searchTaskRequest) {
         List<Integer> idList = searchTaskIds(searchTaskRequest);
-        if (idList == null) {
+        if (CollectionUtils.isEmpty(idList)) {
             return null;
         }
         return squirrelTransactionBindingCacheService.getCacheList(idList, taskCacheFn);
@@ -173,7 +175,7 @@ public class TaskRepository implements ITaskRepository {
             mergeTaskIds.merge(idByTag);
         }
         List<Integer> result = mergeTaskIds.get();
-        if (result != null) {
+        if (CollectionUtils.isNotEmpty(result)) {
             result = result.stream().filter(Objects::nonNull).collect(Collectors.toList());
             result.sort((o1, o2) -> o1.compareTo(o2) * -1);
             int offset = searchTaskRequest.getOffset() != null ? searchTaskRequest.getOffset() : 0;

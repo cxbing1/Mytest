@@ -122,7 +122,9 @@ class Transformer {
         TUserTaskProgress tProgress = new TUserTaskProgress();
         tProgress.setId(progress.getId());
         tProgress.setFinished(progress.isFinished());
-        tProgress.setFinishedTime(progress.getFinishedTime().getTime());
+        if (progress.getFinishedTime() != null) {
+            tProgress.setFinishedTime(progress.getFinishedTime().getTime());
+        }
         tProgress.setCreatedTime(progress.getCreatedTime().getTime());
 
         if (progress.getConditionProgressMap() != null && progress.getConditionProgressMap().isEmpty()) {

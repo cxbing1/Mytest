@@ -19,7 +19,7 @@ public class ProgressSQLProvider {
         sql.WHERE("user_id = #{userId}");
         sql.WHERE("channel_id = #{channelId}");
         sql.WHERE("task_id = #{taskId}");
-        sql.WHERE("{beginTime} <= created_time");
+        sql.WHERE("#{beginTime} <= created_time");
 
         Date endTime = (Date)params.get("endTime");
         if (endTime != null) {
@@ -37,7 +37,7 @@ public class ProgressSQLProvider {
         sql.WHERE("user_id = #{userId}");
         sql.WHERE("channel_id = #{channelId}");
         sql.WHERE("task_id = #{taskId}");
-        sql.WHERE("{beginTime} <= created_time");
+        sql.WHERE("#{beginTime} <= created_time");
 
         Date endTime = (Date)params.get("endTime");
         if (endTime != null) {
@@ -55,7 +55,7 @@ public class ProgressSQLProvider {
         sql.WHERE("user_id = #{userId}");
         sql.WHERE("channel_id = #{channelId}");
         sql.WHERE("task_id = #{taskId}");
-        sql.WHERE("{beginTime} <= created_time");
+        sql.WHERE("#{beginTime} <= created_time");
 
         Date endTime = (Date)params.get("endTime");
         if (endTime != null) {

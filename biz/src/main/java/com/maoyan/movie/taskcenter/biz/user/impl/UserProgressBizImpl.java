@@ -5,6 +5,7 @@ import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
@@ -156,10 +157,12 @@ public class UserProgressBizImpl implements IUserProgressBiz {
 
     @Override
     @Transactional
-    public TaskUserProgress startTaskProgress(long userId, int channelId, int taskId) {
-        Task task = taskBiz.getTaskDetail(taskId);
+    public TaskUserProgress startTaskProgress(long userId, int channelId, Task task) {
         Preconditions.checkArgument(task != null, "任务不存在");
-        Preconditions.checkArgument(taskBiz.isTaskRunning(task), "任务已结束");
+        TaskRunningStatusEnum runningStatus = taskBiz.getTaskRunningStatus(task);
+        Preconditions.checkArgument(runningStatus == TaskRunningStatusEnum.RUNNING, "任务" + runningStatus.getName());
+
+        // TODO 这里有个BUG，必须检查能否开启任务，比如一次性任务、当前已开启了、已经没有可开启的进度数等
 
         TaskUserProgress progress = newTaskProgress(userId, channelId, task.getId(), new Date());
         save(progress);

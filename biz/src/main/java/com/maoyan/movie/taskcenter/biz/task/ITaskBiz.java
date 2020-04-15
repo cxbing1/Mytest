@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.biz.task;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
+import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 
 import java.util.Date;
@@ -29,6 +30,18 @@ public interface ITaskBiz {
     List<Task> searchTaskList(SearchTaskRequest searchTaskRequest);
 
     int searchTaskCount(SearchTaskRequest searchTaskRequest);
+
+    /**
+     * 获取任务当前详细的运行状态
+     * @return
+     */
+    TaskRunningStatusEnum getTaskRunningStatus(Task task);
+
+    /**
+     * 获取任务在指定时间的详细的运行状态
+     * @return
+     */
+    TaskRunningStatusEnum getTaskRunningStatus(Task task, Date atDate);
 
     /**
      * 判断任务是否在进行中

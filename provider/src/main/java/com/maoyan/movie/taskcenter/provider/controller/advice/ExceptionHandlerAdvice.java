@@ -20,7 +20,10 @@ import javax.servlet.http.HttpServletResponse;
 /**
  * Created by zhenghao on 2018/7/23.
  */
-@ControllerAdvice(annotations = {RestController.class})
+@ControllerAdvice(
+        annotations = {RestController.class},
+        basePackages = {"com.maoyan.movie.taskcenter.provider.controller.admin"}
+)
 public class ExceptionHandlerAdvice {
     private static final Logger LOGGER = LoggerFactory.getLogger(ExceptionHandlerAdvice.class);
 
@@ -31,6 +34,7 @@ public class ExceptionHandlerAdvice {
     @ResponseBody
     public ApiResponse bizExceptionHandler(Exception ex, HttpServletRequest request, HttpServletResponse response) {
         BizException exception = (BizException) ex;
+        LOGGER.warn("biz exception, url: {}", ex);
         return ApiResponse.buildFailure(exception.getCode(), exception.getMessage());
     }
 

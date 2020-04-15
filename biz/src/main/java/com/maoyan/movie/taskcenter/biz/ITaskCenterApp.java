@@ -48,7 +48,7 @@ public interface ITaskCenterApp {
     /**
      * 用户手动开始任务
      */
-    TaskUserProgress startTaskProgress(long userId, int channelId, int taskId);
+    TaskUserProgress startTaskProgress(long userId, int channelId, Task task);
 
     /**
      * 读取用户对一个任务在某一时间的进度列表；在任务可在一个周期内重复完成时，会返回所有已完成和刚已开始的进度

@@ -32,5 +32,5 @@ public interface ITaskConditionUserProgressDAO {
     void delete(TaskConditionUserProgressPO taskUserProgressPO);
 
     @Select("SELECT * FROM user_task_condition_progress WHERE user_id = #{userId} AND task_progress_id = #{taskProgressId} AND deleted = 0")
-    List<TaskConditionUserProgressPO> getByProgressId(@Param("user_id") long userId, @Param("taskProgressId") int taskProgressId);
+    List<TaskConditionUserProgressPO> getByProgressId(@Param("userId") long userId, @Param("taskProgressId") int taskProgressId);
 }

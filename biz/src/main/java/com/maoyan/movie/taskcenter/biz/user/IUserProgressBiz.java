@@ -77,7 +77,7 @@ public interface IUserProgressBiz {
      * @param taskId
      * @return
      */
-    TaskUserProgress startTaskProgress(long userId, int channelId, int taskId);
+    TaskUserProgress startTaskProgress(long userId, int channelId, Task task);
 
 //    /**
 //     * 获取已完成的用户任务进度的总数

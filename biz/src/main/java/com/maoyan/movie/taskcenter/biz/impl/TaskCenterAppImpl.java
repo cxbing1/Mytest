@@ -67,8 +67,8 @@ public class TaskCenterAppImpl implements ITaskCenterApp {
     }
 
     @Override
-    public TaskUserProgress startTaskProgress(long userId, int channelId, int taskId) {
-        return userProgressBiz.startTaskProgress(userId, channelId, taskId);
+    public TaskUserProgress startTaskProgress(long userId, int channelId, Task task) {
+        return userProgressBiz.startTaskProgress(userId, channelId, task);
     }
 
     @Override
