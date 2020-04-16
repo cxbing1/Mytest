@@ -127,13 +127,16 @@ class Transformer {
         }
         tProgress.setCreatedTime(progress.getCreatedTime().getTime());
 
-        if (progress.getConditionProgressMap() != null && progress.getConditionProgressMap().isEmpty()) {
+        if (progress.getConditionProgressMap() != null && !progress.getConditionProgressMap().isEmpty()) {
             Map<Integer, TUserTaskConditionProgress> tConditionProgressMap = new HashMap<>();
             progress.getConditionProgressMap().forEach((conditionId, conditionProgress) -> {
                 TUserTaskConditionProgress tConditionProgress = new TUserTaskConditionProgress();
                 tConditionProgress.setId(conditionProgress.getId());
                 tConditionProgress.setTaskConditionId(conditionProgress.getTaskConditionId());
                 tConditionProgress.setFinished(conditionProgress.isFinished());
+                if (conditionProgress.getFinishedTime() != null) {
+                    tConditionProgress.setFinishedTime(conditionProgress.getFinishedTime().getTime());
+                }
                 tConditionProgress.setCurrentValue(conditionProgress.getCurrentValue());
                 if (conditionProgress.getRelatedBizRecordMap() != null) {
                     Map<String, TUserTaskConditionProgressRecord> relatedBizRecordMap = new HashMap<>();

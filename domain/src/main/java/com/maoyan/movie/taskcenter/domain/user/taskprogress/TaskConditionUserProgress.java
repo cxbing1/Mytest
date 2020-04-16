@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.domain.user.taskprogress;
 
 import java.io.Serializable;
+import java.util.Date;
 import java.util.Map;
 import java.util.Set;
 
@@ -15,6 +16,7 @@ public class TaskConditionUserProgress implements Serializable {
     private int taskConditionId; // 任务条件ID
     private long currentValue; // 当前进度值
     private boolean finished; // 是否已完成
+    private Date finishedTime; // 完成时间
     private Map<String, TaskConditionUserProgressRecord> relatedBizRecordMap; // 进度相关的业务事件bizId
 
     public int getId() {
@@ -47,6 +49,14 @@ public class TaskConditionUserProgress implements Serializable {
 
     public void setFinished(boolean finished) {
         this.finished = finished;
+    }
+
+    public Date getFinishedTime() {
+        return finishedTime;
+    }
+
+    public void setFinishedTime(Date finishedTime) {
+        this.finishedTime = finishedTime;
     }
 
     public Map<String, TaskConditionUserProgressRecord> getRelatedBizRecordMap() {

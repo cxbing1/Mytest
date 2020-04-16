@@ -57,7 +57,7 @@ class EventTaskMapperManager {
                 .distinct()
                 .filter(id -> id != null && id > 0)
                 .map(taskId -> taskBiz.getRunningTask(taskId))
-                .filter(task -> taskBiz.checkTaskCustomRules(task, userEvent))
+                .filter(task -> task != null && taskBiz.checkTaskCustomRules(task, userEvent))
                 .collect(Collectors.toList());
     }
 

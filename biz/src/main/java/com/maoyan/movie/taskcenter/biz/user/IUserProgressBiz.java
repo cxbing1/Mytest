@@ -39,7 +39,7 @@ public interface IUserProgressBiz {
      * @param userId 用户ID
      * @param channelId 用户渠道号
      * @param task 任务
-     * @param progressAtTime 进度对应的事件
+     * @param progressAtTime 进度对应的时间
      * @return 未开始或运行中的进度，如果没有可继续使用的进度，返回null
      */
     TaskUserProgress getRunningProgressAtTimeForIncreasing(long userId, int channelId, Task task, long progressAtTime);
@@ -49,7 +49,7 @@ public interface IUserProgressBiz {
      * @param userId 用户ID
      * @param channelId 用户渠道号
      * @param task 任务
-     * @param progressAtTime 进度对应的事件
+     * @param progressAtTime 进度对应的时间
      * @return 运行中的进度，如果没有，返回null
      */
     TaskUserProgress getRunningProgressAtTimeForDecreasing(long userId, int channelId, Task task, long progressAtTime);
@@ -59,7 +59,7 @@ public interface IUserProgressBiz {
      * @param userId 用户ID
      * @param channelId 用户渠道号
      * @param task 任务
-     * @param progressAtTime 进度对应的事件
+     * @param progressAtTime 进度对应的时间
      * @return 已完成的和进行中的进度，不包含未开始的
      */
     List<TaskUserProgress> getProgressListAtTimeForRunningTask(long userId, int channelId, Task task, long progressAtTime);
@@ -71,11 +71,20 @@ public interface IUserProgressBiz {
     void save(TaskUserProgress taskUserProgress);
 
     /**
+     * 是否可以开启新的进度
+     * @param userId 用户ID
+     * @param channelId 用户渠道号
+     * @param task 任务
+     * @return 是否可开启
+     */
+    boolean canStartNewProgress(long userId, int channelId, Task task);
+
+    /**
      * 用户领取任务并开始，创建一个初始进度并保存
-     * @param userId
-     * @param channelId
-     * @param taskId
-     * @return
+     * @param userId 用户ID
+     * @param channelId 用户渠道号
+     * @param task 任务
+     * @return 新开启的进度
      */
     TaskUserProgress startTaskProgress(long userId, int channelId, Task task);
 

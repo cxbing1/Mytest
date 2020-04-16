@@ -97,6 +97,7 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
 
     @Override
     public List<Integer> getTasksByEvent(int eventId) {
+        // TODO 这里需要优化，否则一个eventId可能与非常多的任务相关，而很多任务都是业务上已经下线或结束的
         return squirrelTransactionBindingCacheService.getCache(eventId, eventToTaskFn);
     }
 

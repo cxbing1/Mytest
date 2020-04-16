@@ -12,6 +12,7 @@ public class TaskConditionUserProgressPO {
     private int taskConditionId; // 任务条件ID
     private long current; // 当前进度
     private int finished; // 是否已完成
+    private Date finishedTime; // 完成时间
     private int deleted;
     private Date created;
     private Date updated;
@@ -78,6 +79,14 @@ public class TaskConditionUserProgressPO {
 
     public void setFinished(int finished) {
         this.finished = finished;
+    }
+
+    public Date getFinishedTime() {
+        return finishedTime;
+    }
+
+    public void setFinishedTime(Date finishedTime) {
+        this.finishedTime = finishedTime;
     }
 
     public int getDeleted() {

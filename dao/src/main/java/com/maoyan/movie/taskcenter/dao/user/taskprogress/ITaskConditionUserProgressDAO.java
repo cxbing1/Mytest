@@ -8,9 +8,9 @@ import java.util.List;
 public interface ITaskConditionUserProgressDAO {
 
     @Insert({"INSERT INTO user_task_condition_progress",
-            "(task_id, task_progress_id, user_id, task_condition_id, current, finished, finished_time, related_biz_id_set, deleted)",
+            "(task_id, task_progress_id, user_id, channel_id, task_condition_id, current, finished, finished_time, deleted)",
             "VALUES(",
-            "#{taskId}, #{taskProgressId}, #{userId}, #{taskConditionId}, #{current}, #{finished}, #{finishedTime}, relatedBizIdSet, 0",
+            "#{taskId}, #{taskProgressId}, #{userId}, #{channelId}, #{taskConditionId}, #{current}, #{finished}, #{finishedTime}, 0",
             ")"
     })
     @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
@@ -20,11 +20,11 @@ public interface ITaskConditionUserProgressDAO {
             "task_id = #{taskId}, ",
             "task_progress_id = #{taskProgressId}, ",
             "user_id = #{userId}, ",
+            "channel_id = #{channelId}, ",
             "task_condition_id = #{taskConditionId}, ",
             "current = #{current}, ",
             "finished = #{finished}, ",
-            "finished_time = #{finishedTime}, ",
-            "related_biz_id_set = #{relatedBizIdSet}",
+            "finished_time = #{finishedTime} ",
             "WHERE id = #{id}"})
     int update(TaskConditionUserProgressPO taskUserProgressPO);
 

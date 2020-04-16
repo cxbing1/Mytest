@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.service.user.impl;
 import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
+import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.user.reward.ICouponRewardRecordDAO;
 import com.maoyan.movie.taskcenter.dao.user.reward.IRewardRecordDAO;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
@@ -94,7 +95,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
     }
 
     private StoreKey getRewardCacheKey(int id) {
-        return new StoreKey("taskcenter", "user:reward:" + id);
+        return new StoreKey(CacheConsts.CATEGORY_TASKCENTER, "user:reward:" + id);
     }
 
     private IUserRewardDetail loadRewardDetail(UserRewardPO userRewardPO) {
@@ -148,7 +149,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         IUserRewardDetail rewardDetail = userReward.getRewardDetail();
 
         Preconditions.checkArgument(rewardDetail != null, "userReward detail cannot be null");
-        Preconditions.checkArgument(rewardDetail.getId() <= 0, "userReward detail id must be greater than 0");
+        Preconditions.checkArgument(rewardDetail.getId() > 0, "userReward detail id must be greater than 0");
         Preconditions.checkArgument(rewardDetail.getType() != null, "userReward detail type cannot be null");
 
         UserRewardPO userRewardPO = new UserRewardPO();

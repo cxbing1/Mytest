@@ -16,6 +16,7 @@ public class TUserTaskConditionProgress {
     private long currentValue; // 当前进度值
     private long targetValue; // 进度的目标值
     private boolean finished; // 是否已完成
+    private long finishedTime; // 完成时间
     private Map<String, TUserTaskConditionProgressRecord> relatedBizRecordMap; // 进度中生效的事件记录
 
     @ThriftField(1)
@@ -69,6 +70,16 @@ public class TUserTaskConditionProgress {
     }
 
     @ThriftField(6)
+    public long getFinishedTime() {
+        return finishedTime;
+    }
+
+    @ThriftField
+    public void setFinishedTime(long finishedTime) {
+        this.finishedTime = finishedTime;
+    }
+
+    @ThriftField(7)
     public Map<String, TUserTaskConditionProgressRecord> getRelatedBizRecordMap() {
         return relatedBizRecordMap;
     }

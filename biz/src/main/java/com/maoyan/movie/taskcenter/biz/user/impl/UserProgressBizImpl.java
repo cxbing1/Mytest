@@ -5,6 +5,7 @@ import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.CanStartNewStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
@@ -52,6 +53,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         p.setCurrentValue(0);
         p.setRelatedBizRecordMap(new HashMap<>());
         p.setFinished(false);
+        p.setFinishedTime(null);
         return p;
     }
 
@@ -71,10 +73,16 @@ public class UserProgressBizImpl implements IUserProgressBiz {
           1 任务运行中和结束后，看来不应该在这一个接口内处理，应该区分不同的接口，灵活的应对调用方需求
          */
         Date time = new Date(progressAtTime);
-        Preconditions.checkArgument(taskBiz.isTaskRunning(task, time), "参数错误，只能查找运行中的任务");
+        Preconditions.checkArgument(taskBiz.isTaskRunning(task, time), "任务不在运行中");
 
-        // 检查总次数
-        if (task.getRepeatablePeriodType() != TaskPeriodTypeEnum.ONCE && task.getRepeatableTotalCount() > 0) {
+        // 检查所有周期的总次数
+        int totalCount = 0;
+        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
+            totalCount = 1;
+        } else if (task.getRepeatableTotalCount() > 0) {
+            totalCount = task.getRepeatableTotalCount();
+        }
+        if (totalCount > 0) {
             int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, channelId, task.getId());
             if (currentFinishedCount >= task.getRepeatableTotalCount()) {
                 // 已达到总次数上限，不能再继续完成了
@@ -156,36 +164,69 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     }
 
     @Override
+    public boolean canStartNewProgress(long userId, int channelId, Task task) {
+        return calcStartNewProgress(userId, channelId, task, new Date()) == CanStartNewStatusEnum.CAN;
+    }
+
+    @Override
     @Transactional
     public TaskUserProgress startTaskProgress(long userId, int channelId, Task task) {
         Preconditions.checkArgument(task != null, "任务不存在");
         TaskRunningStatusEnum runningStatus = taskBiz.getTaskRunningStatus(task);
         Preconditions.checkArgument(runningStatus == TaskRunningStatusEnum.RUNNING, "任务" + runningStatus.getName());
 
-        // TODO 这里有个BUG，必须检查能否开启任务，比如一次性任务、当前已开启了、已经没有可开启的进度数等
+        CanStartNewStatusEnum canStartNewStatusEnum = calcStartNewProgress(userId, channelId, task, new Date());
+        Preconditions.checkArgument(canStartNewStatusEnum == CanStartNewStatusEnum.CAN, "不能开启任务，" + canStartNewStatusEnum.getName());
 
         TaskUserProgress progress = newTaskProgress(userId, channelId, task.getId(), new Date());
         save(progress);
         return progress;
     }
 
-//    @Override
-//    public int getFinishedProgressCount(long userId, int channelId, int taskId) {
-//        return taskProgressRepository.getFinishedProgressCount(userId, channelId, taskId);
-//    }
-//
-//    @Override
-//    public TaskUserProgress getProgressInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
-//        return taskProgressRepository.getProgressInTimeRange(userId, channelId, taskId, beginTime, endTime);
-//    }
-//
-//    @Override
-//    public int getProgressCountInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
-//        return taskProgressRepository.getProgressCountInTimeRange(userId, channelId, taskId, beginTime, endTime);
-//    }
-//
-//    @Override
-//    public TaskUserProgress getUnfinishedProgressInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
-//        return taskProgressRepository.getUnfinishedProgressInTimeRange(userId, channelId, taskId, beginTime, endTime);
-//    }
+    private CanStartNewStatusEnum calcStartNewProgress(long userId, int channelId, Task task, Date startProgressTime) {
+        Preconditions.checkArgument(taskBiz.isTaskRunning(task, startProgressTime), "任务不在运行中");
+
+        // 检查总次数
+        int totalCount = 0;
+        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
+            totalCount = 1;
+        } else if (task.getRepeatableTotalCount() > 0) {
+            totalCount = task.getRepeatableTotalCount();
+        }
+        if (totalCount > 0) {
+            int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, channelId, task.getId());
+            if (currentFinishedCount >= task.getRepeatableTotalCount()) {
+                // 已达到总次数上限，不能再继续完成了
+                return CanStartNewStatusEnum.OVER_COUNT_IN_TOTAL;
+            }
+        }
+
+        // 检查当前周期的次数
+        List<TaskUserProgress> progressList = getProgressListAtTimeForRunningTask(userId, channelId, task, startProgressTime.getTime());
+        if (progressList != null) {
+            int finished = 0;
+            int notFinished = 0;
+            for (TaskUserProgress progress : progressList) {
+                if (progress == null) {
+                    // 应该不会出现
+                    LOGGER.error("null progress must not exist, userId: {}, channelId: {}, taskId: {}", userId, channelId, task.getId());
+                    continue;
+                }
+                if (progress.isFinished()) {
+                    finished++;
+                } else {
+                    notFinished++;
+                }
+            }
+            if (notFinished > 0) {
+                return CanStartNewStatusEnum.ALREADY_STARTED;
+            }
+            if (task.getRepeatableCountInPeriod() > 0 && finished >= task.getRepeatableCountInPeriod()) {
+                return CanStartNewStatusEnum.OVER_COUNT_IN_PERIOD;
+            }
+        }
+
+        // 没有已开始且未完成的，检查已完成的是否超过本周期最大数
+        return CanStartNewStatusEnum.CAN;
+    }
 }

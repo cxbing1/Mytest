@@ -26,7 +26,7 @@ class TaskNoticeManager {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TaskNoticeManager.class);
 
-//    @Resource
+    @Resource
     private IDefaultMQService defaultMQService;
     @Resource
     private IOctoThriftService octoThriftService;

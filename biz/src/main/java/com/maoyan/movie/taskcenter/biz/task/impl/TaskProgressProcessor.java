@@ -5,6 +5,7 @@ import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
+import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
@@ -100,7 +101,6 @@ class TaskProgressProcessor {
         Preconditions.checkArgument(context.getCurrentUserData() != null, "current user data cannot be null");
         Preconditions.checkArgument(StringUtils.isNotBlank(context.getCurrentUserDataUniqueId()), "current user data unique id cannot be blank");
         Preconditions.checkArgument(context.getAddConditionProgressCount() > 0, "current user data must be positive");
-        Preconditions.checkArgument(!context.isRollback(), "rollback is not supported now");
         if (context.getCurrentUserDataType() == TaskConditionTypeEnum.SUB_TASK) {
             Preconditions.checkArgument(context.getPreviousContext() != null, "previous context cannot be null if current data type is SUB_TASK");
         }
@@ -181,6 +181,11 @@ class TaskProgressProcessor {
         long newValue = targetConditionProgress.getCurrentValue() + addValue;
         targetConditionProgress.setCurrentValue(newValue);
         targetConditionProgress.setFinished(newValue >= targetCondition.getTargetNum());
+        if (targetConditionProgress.isFinished()) {
+            targetConditionProgress.setFinishedTime(new Date());
+        } else {
+            targetConditionProgress.setFinishedTime(null);
+        }
         if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
             TaskConditionUserProgressRecord record = new TaskConditionUserProgressRecord(context.getCurrentUserDataUniqueId(), addValue);
             targetConditionProgress.getRelatedBizRecordMap().put(context.getCurrentUserDataUniqueId(), record);
@@ -298,6 +303,11 @@ class TaskProgressProcessor {
         long newValue = targetConditionProgress.getCurrentValue() - minusValue;
         targetConditionProgress.setCurrentValue(newValue);
         targetConditionProgress.setFinished(newValue >= targetCondition.getTargetNum());
+        if (targetConditionProgress.isFinished()) {
+            targetConditionProgress.setFinishedTime(new Date());
+        } else {
+            targetConditionProgress.setFinishedTime(null);
+        }
         targetConditionProgress.getRelatedBizRecordMap().remove(record.getBizId());
         taskUserProgress.getConditionProgressMap().put(targetCondition.getId(), targetConditionProgress);
 
@@ -443,7 +453,7 @@ class TaskProgressProcessor {
 
     private void lock(long userId, int taskId) {
         for (int i = 0; i < 10; i++) {
-            boolean locked = redisClient.setnx(new StoreKey("taskcenter", String.format("usertask:lock:%d:%d", userId, taskId)), Strings.EMPTY, 60);
+            boolean locked = redisClient.setnx(new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("usertask:lock:%d:%d", userId, taskId)), Strings.EMPTY, 60);
             if (locked) {
                 return;
             }
@@ -453,7 +463,7 @@ class TaskProgressProcessor {
     }
 
     private void unlock(long userId, int taskId) {
-        redisClient.delete(new StoreKey("taskcenter", String.format("usertasklock:%d:%d", userId, taskId)));
+        redisClient.delete(new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("usertask:lock:%d:%d", userId, taskId)));
     }
 
     private Date calcTaskPeriodStartTime(Task task, long eventTime) {

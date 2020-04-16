@@ -232,7 +232,7 @@ public class TaskBizImpl implements ITaskBiz {
     @Override
     public Task getRunningTask(int taskId) {
         Task task = taskRepository.getById(taskId);
-        if (isTaskRunning(task)) {
+        if (task != null && isTaskRunning(task)) {
             return task;
         }
         return null;

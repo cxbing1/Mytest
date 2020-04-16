@@ -210,6 +210,10 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                 Preconditions.checkArgument(conditionUserProgress.getCurrentValue() >= 0, "condition progress cannot be negative");
                 Preconditions.checkArgument(!conditionUserProgress.isFinished() || conditionUserProgress.getCurrentValue() > 0,
                         "condition progress finished cannot be true while currentValue equal to 0");
+                if (conditionUserProgress.isFinished()) {
+                    Preconditions.checkArgument(conditionUserProgress.getFinishedTime() != null && conditionUserProgress.getFinishedTime().getTime() > 0,
+                            "condition progress finished time cannot be null or 0");
+                }
 
                 if (conditionUserProgress.getRelatedBizRecordMap() != null) {
                     conditionUserProgress.getRelatedBizRecordMap().forEach((bizId, record) -> {
@@ -277,6 +281,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                     taskConditionUserProgressDAO.add(progressPO);
                     progress.setId(progressPO.getId());
                 }
+                saveConditionProgressRecordList(progressPO, Lists.newArrayList(progress.getRelatedBizRecordMap().values()));
                 newList.add(progressPO);
                 progressIdMap.put(progress.getId(), progress);
             });
@@ -343,6 +348,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         progressPO.setTaskConditionId(progress.getTaskConditionId());
         progressPO.setCurrent(progress.getCurrentValue());
         progressPO.setFinished(progress.isFinished() ? 1 : 0);
+        progressPO.setFinishedTime(progress.getFinishedTime());
         return progressPO;
     }
 
@@ -353,6 +359,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         progress.setTaskConditionId(progressPO.getTaskConditionId());
         progress.setCurrentValue(progressPO.getCurrent());
         progress.setFinished(progressPO.getFinished() == 1);
+        progress.setFinishedTime(progressPO.getFinishedTime());
 
         if (recordList != null) {
             Map<String, TaskConditionUserProgressRecord> recordMap = recordList.stream().

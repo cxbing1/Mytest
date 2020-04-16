@@ -39,6 +39,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             response.setSuccess(true);
 
         } catch (IllegalArgumentException e) {
+            LOGGER.warn("getTask failed, request: {}", request, e);
             response.setError(new Error(ErrorCodeEnum.INVALID_PARAM, e.getMessage()));
         } catch (Exception e) {
             LOGGER.error("getTask failed, request: {}", request, e);
@@ -60,6 +61,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             response.setSuccess(true);
 
         } catch (IllegalArgumentException e) {
+            LOGGER.warn("getTaskByTags failed, request: {}", request, e);
             response.setError(new Error(ErrorCodeEnum.INVALID_PARAM, e.getMessage()));
         } catch (Exception e) {
             LOGGER.error("getTaskByTags failed, request: {}", request, e);
@@ -83,6 +85,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             response.setSuccess(true);
 
         } catch (IllegalArgumentException e) {
+            LOGGER.warn("startUserTaskProgress failed, request: {}", request, e);
             response.setError(new Error(ErrorCodeEnum.INVALID_PARAM, e.getMessage()));
         } catch (Exception e) {
             LOGGER.error("startUserTaskProgress failed, request: {}", request, e);
@@ -112,6 +115,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             response.setSuccess(true);
 
         } catch (IllegalArgumentException e) {
+            LOGGER.warn("getUserTaskProgress failed, request: {}", request, e);
             response.setError(new Error(ErrorCodeEnum.INVALID_PARAM, e.getMessage()));
         } catch (Exception e) {
             LOGGER.error("getUserTaskProgress failed, request: {}", request, e);
@@ -156,6 +160,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             response.setSuccess(true);
 
         } catch (IllegalArgumentException e) {
+            LOGGER.warn("addUserEvent failed, request: {}", request, e);
             response.setError(new Error(ErrorCodeEnum.INVALID_PARAM, e.getMessage()));
         } catch (Exception e) {
             LOGGER.error("addUserEvent failed, request: {}", request, e);
@@ -177,7 +182,9 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             tResult.setTaskProgressId(processResult.getTaskProgressId());
             tResult.setTaskProgressCompletedNewStatus(processResult.isProgressCompletedNewStatus());
             tResult.setTaskProgressCompletedOldStatus(processResult.isProgressCompletedOldStatus());
-            tResult.setTaskProgressCompletedTime(processResult.getTaskProgressCompletedTime().getTime());
+            if (processResult.getTaskProgressCompletedTime() != null) {
+                tResult.setTaskProgressCompletedTime(processResult.getTaskProgressCompletedTime().getTime());
+            }
             tResult.setTaskConditionId(processResult.getTaskConditionId());
             tResult.setTaskConditionProgressNewFinishedStatus(processResult.isTaskConditionProgressNewFinishedStatus());
             tResult.setTaskConditionProgressOldFinishedStatus(processResult.isTaskConditionProgressOldFinishedStatus());
