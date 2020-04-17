@@ -6,7 +6,7 @@ import com.maoyan.movie.taskcenter.export.notice.models.TNotifyUserTaskCompleted
 import org.apache.thrift.TException;
 
 @ThriftService
-public interface TaskNoticeRemoteService {
+public interface ITaskNoticeRemoteService {
 
     /**
      * 通知用户完成了任务

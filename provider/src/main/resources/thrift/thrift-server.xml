@@ -17,4 +17,18 @@
         <property name="maxWorkerThreads" value="400"/>
         <property name="daemon" value="true"/>
     </bean>
+
+    <bean id="taskNoticeRemoteServiceProcessor" class="com.maoyan.movie.taskcenter.provider.thrift.TaskNoticeRemoteServiceImpl" />
+    <bean id="taskNoticeRemoteServicePublisher" class="com.meituan.service.mobile.mtthrift.proxy.ThriftServerPublisher"
+          init-method="publish" destroy-method="destroy">
+        <property name="serviceInterface" value="com.maoyan.movie.taskcenter.export.notice.services.ITaskNoticeRemoteService"/>
+        <property name="serviceImpl" ref="taskNoticeRemoteServiceProcessor"/>
+        <property name="appKey" value="com.sankuai.movie.taskcenter"/>
+        <property name="port" value="9001"/>
+        <property name="shutdownWaitTime" value="0" />
+        <property name="selectorThreads" value="8"/>
+        <property name="minWorkerThreads" value="10" />
+        <property name="maxWorkerThreads" value="400"/>
+        <property name="daemon" value="true"/>
+    </bean>
 </beans>

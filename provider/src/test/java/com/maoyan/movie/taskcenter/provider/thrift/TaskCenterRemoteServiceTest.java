@@ -118,12 +118,7 @@ public class TaskCenterRemoteServiceTest {
     }
 
     @Test
-    public void test_getUserTaskProgress() {
-
-    }
-
-    @Test
-    public void test_addUserEvent_OnceTask() {
+    public void test_startUserTaskProgress_OnceTask() {
         final long userId = System.currentTimeMillis();
         final int channelId = 1;
         TStartUserTaskProgressRequest startReq = new TStartUserTaskProgressRequest(TASK_ID, userId, channelId);

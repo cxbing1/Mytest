@@ -23,7 +23,7 @@ public class OctoThriftNotice extends TaskNotice implements Serializable {
         if (remoteServerPort < 0) {
             remoteServerPort = 0;
         }
-        Preconditions.checkArgument(timeout <= 10, "超时事件不能大于10秒");
+        Preconditions.checkArgument(timeout <= 10000, "超时事件不能大于10秒");
     }
 
     @Override

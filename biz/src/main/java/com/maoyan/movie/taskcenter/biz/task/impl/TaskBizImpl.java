@@ -96,8 +96,8 @@ public class TaskBizImpl implements ITaskBiz {
                     Preconditions.checkArgument(condition.getId() > 0, "任务已上线，不能新增条件");
                     TaskCondition oldCondition = oldConditionMap.get(condition.getId());
                     Preconditions.checkArgument(oldCondition != null, "找不到的条件");
-                    Preconditions.checkArgument(condition.getType() != oldCondition.getType(), "任务已上线，不能修改条件类型");
-                    Preconditions.checkArgument(condition.getTargetNum() != oldCondition.getTargetNum(), "任务已上线，不能新增条件的目标数量");
+                    Preconditions.checkArgument(condition.getType() == oldCondition.getType(), "任务已上线，不能修改条件类型");
+                    Preconditions.checkArgument(condition.getTargetNum() == oldCondition.getTargetNum(), "任务已上线，不能新增条件的目标数量");
                     if (condition.getType() == TaskConditionTypeEnum.EVENT) {
                         TaskConditionEventDetail detail = (TaskConditionEventDetail)condition.getDetail();
                         Preconditions.checkArgument(detail != null, "任务已上线，条件内容不能为空");
