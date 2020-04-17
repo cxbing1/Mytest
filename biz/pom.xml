@@ -15,12 +15,6 @@
         <dependency>
             <groupId>com.maoyan</groupId>
             <artifactId>movie-taskcenter-service</artifactId>
-            <exclusions>
-                <exclusion>
-                    <artifactId>joss</artifactId>
-                    <groupId>org.javaswift</groupId>
-                </exclusion>
-            </exclusions>
         </dependency>
     </dependencies>
 
