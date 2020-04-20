@@ -74,7 +74,7 @@ public class TaskCenterAppImpl implements ITaskCenterApp {
     @Override
     public List<TaskUserProgress> getProgressList(long userId, int channelId, Task task, long progressAtTime) {
         List<TaskUserProgress> progressList = userProgressBiz.getProgressListAtTimeForRunningTask(
-                userId, channelId, task, System.currentTimeMillis());
+                userId, channelId, task, progressAtTime);
         if (progressList == null) {
             return null;
         }

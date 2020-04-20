@@ -21,13 +21,25 @@ public class TGetUserTaskProgressRequest {
      */
     private int channelId;
 
+    /**
+     * 进度对应的时间(毫秒)
+     * 0：查询服务器的当前时间
+     * 大于0：仅查询对应时间的进度
+     */
+    private long progressAtTime;
+
     public TGetUserTaskProgressRequest() {
     }
 
     public TGetUserTaskProgressRequest(int taskId, long userId, int channelId) {
+        this(taskId, userId, channelId, 0);
+    }
+
+    public TGetUserTaskProgressRequest(int taskId, long userId, int channelId, long progressAtTime) {
         this.taskId = taskId;
         this.userId = userId;
         this.channelId = channelId;
+        this.progressAtTime = progressAtTime;
     }
 
     @ThriftField(1)
@@ -60,12 +72,23 @@ public class TGetUserTaskProgressRequest {
         this.channelId = channelId;
     }
 
+    @ThriftField(4)
+    public long getProgressAtTime() {
+        return progressAtTime;
+    }
+
+    @ThriftField
+    public void setProgressAtTime(long progressAtTime) {
+        this.progressAtTime = progressAtTime;
+    }
+
     @Override
     public String toString() {
         return "TGetUserTaskProgressRequest{" +
                 "taskId=" + taskId +
                 ", userId=" + userId +
                 ", channelId=" + channelId +
+                ", progressAtTime=" + progressAtTime +
                 '}';
     }
 }

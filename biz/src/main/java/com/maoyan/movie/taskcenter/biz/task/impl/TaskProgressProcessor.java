@@ -207,6 +207,7 @@ class TaskProgressProcessor {
         // 存储变更的用户进度
         userProgressBiz.save(taskUserProgress);
         Preconditions.checkArgument(taskUserProgress.getId() > 0, "taskUserProgress id should not be 0 after saving");
+        processResult.setTaskProgressId(taskUserProgress.getId());
 
         return processResult;
     }
@@ -324,6 +325,7 @@ class TaskProgressProcessor {
         // 存储变更的用户进度
         userProgressBiz.save(taskUserProgress);
         Preconditions.checkArgument(taskUserProgress.getId() > 0, "taskUserProgress id should not be 0 after saving");
+        processResult.setTaskProgressId(taskUserProgress.getId()); // 这里不会有新增的进度，初始化时就设置好了，只是防止以后有变化
 
         return processResult;
     }

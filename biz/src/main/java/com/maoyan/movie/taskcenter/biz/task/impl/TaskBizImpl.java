@@ -308,7 +308,7 @@ public class TaskBizImpl implements ITaskBiz {
                 case DAY:
                     break;
                 case WEEK:
-                    instance.set(Calendar.DAY_OF_WEEK, 2);
+                    instance.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
                     break;
                 case MONTH:
                     instance.set(Calendar.DAY_OF_MONTH, 1);
@@ -373,7 +373,7 @@ public class TaskBizImpl implements ITaskBiz {
     // 自定义周期类型时，eventTime所在周期的开始时间
     private long getStartTimeForCustomPeriodType(long eventTime, long taskStartTime, long taskPeriodSeconds) {
         // TODO 存在一个闰秒的BUG，晚点修复
-        long periodInMill = taskPeriodSeconds * 1000;
+        long periodInMill = taskPeriodSeconds;
         long durFromStartMS = eventTime - taskStartTime; // 距离任务开始的时间
         long pastFullPeriodCount = durFromStartMS / periodInMill; // 任务开始后已产生的完整的周期数
         return taskStartTime + pastFullPeriodCount * periodInMill; // 本周期结束时间

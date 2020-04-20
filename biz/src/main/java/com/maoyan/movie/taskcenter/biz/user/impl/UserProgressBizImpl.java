@@ -92,18 +92,18 @@ public class UserProgressBizImpl implements IUserProgressBiz {
 
         // 从已完成或已开始的进度中，找到一个已开始的且未完成的
         List<TaskUserProgress> progressList = getProgressListAtTimeForRunningTask(userId, channelId, task, progressAtTime);
-        if (progressList == null) {
-            return null;
-        }
-        for (TaskUserProgress progress : progressList) {
-            if (progress == null || progress.isFinished()) {
-                continue;
+        if (progressList != null) {
+            for (TaskUserProgress progress : progressList) {
+                if (progress == null || progress.isFinished()) {
+                    continue;
+                }
+                return progress;
             }
-            return progress;
         }
 
         // 没有已开始且未完成的，检查已完成的是否超过本周期最大数
-        if (progressList.size() >= task.getRepeatableCountInPeriod()) {
+        if (progressList != null && progressList.size() >= task.getRepeatableCountInPeriod()) {
+            // 防止配置错成0，这种也检查
             return null;
         }
 

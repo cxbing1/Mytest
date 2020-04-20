@@ -98,12 +98,14 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     public TGetUserTaskProgressResponse getUserTaskProgress(TGetUserTaskProgressRequest request) {
         TGetUserTaskProgressResponse response = new TGetUserTaskProgressResponse();
         try {
-            Preconditions.checkArgument(request != null && request.getTaskId() > 0 && request.getUserId() > 0 && request.getChannelId() > 0,
+            Preconditions.checkArgument(request != null && request.getTaskId() > 0 &&
+                            request.getUserId() > 0 && request.getChannelId() > 0 && request.getProgressAtTime() >= 0,
                     "请求参数无效: " + request);
 
             final Task task = taskCenterApp.getTask(request.getTaskId());
             List<TaskUserProgress> progressList = taskCenterApp.getProgressList(
-                    request.getUserId(), request.getChannelId(), task, System.currentTimeMillis());
+                    request.getUserId(), request.getChannelId(), task,
+                    request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis());
             if (progressList == null) {
                 progressList = Collections.emptyList();
             }
