@@ -23,7 +23,7 @@ public interface ITaskCenterRemoteService {
      * 用户领取任务，开启进度
      * 暂未开放
      */
-    //@ThriftMethod
+    @ThriftMethod
     TStartUserTaskProgressResponse startUserTaskProgress(TStartUserTaskProgressRequest request);
 
     /**

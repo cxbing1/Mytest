@@ -17,7 +17,7 @@ public class TGetTaskByTagsRequest {
     private String tagKey;
 
     /**
-     * 是否仅查询运行中的任务
+     * 是否仅查询运行中的任务：上线状态+现在处于任务时间内
      */
     private boolean isRunningOnly;
 

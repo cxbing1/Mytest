@@ -15,6 +15,9 @@ public class TStartUserTaskProgressRequest {
 
     private int channelId; // 用户的渠道ID
 
+    public TStartUserTaskProgressRequest() {
+    }
+
     public TStartUserTaskProgressRequest(int taskId, long userId, int channelId) {
         this.taskId = taskId;
         this.userId = userId;

@@ -140,7 +140,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         Preconditions.checkArgument(channelId > 0, "channelId must be greater than 0");
         Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
         Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
-        Preconditions.checkArgument(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
+        Preconditions.checkArgument(endTime == null || endTime.after(beginTime), "endTime must be null or after beginTime");
 
         List<Integer> progressIdList = taskUserProgressDAO.getProgressIdListInTimeRange(userId, channelId, taskId, beginTime, endTime);
         if (CollectionUtils.isEmpty(progressIdList)) {

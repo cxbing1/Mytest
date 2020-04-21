@@ -29,7 +29,7 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
     private static final int DEFAULT_THRIFT_TIMEOUT = 3000;
 
     // 最大超时秒数，目前是预估的可接受数
-    private static final int MAX_THRIFT_TIMEOUT = 10;
+    private static final int MAX_THRIFT_TIMEOUT = 10*1000;
 
     // TODO 关闭标志，在停止进程时可能刚好丢失一些尚未发送出去的消息，需要考虑这个的必达性，否则thrift方式不健壮
     private AtomicBoolean closed = new AtomicBoolean(false);
