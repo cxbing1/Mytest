@@ -377,9 +377,7 @@ class TaskProgressProcessor {
                     continue;
                 }
                 TaskConditionUserProgress p = taskUserProgress.getConditionProgressMap().get(c.getId());
-                if (p == null) {
-                    target = new TargetConditionProgressPair(c, p);
-                }
+                target = new TargetConditionProgressPair(c, p);
                 break;
             }
         } else if (composer.getComposeType() == TaskConditionComposeTypeEnum.ORDER) {
