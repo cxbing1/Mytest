@@ -242,7 +242,7 @@ class TaskProgressProcessor {
 
         // 无bizId的，不支持回滚；由于eventId属于一个大的事件类型，而null和空白bizId存在歧义，不能确定业务方是指该次bizId为空，还是该
         // 类事件的bizId为空，为了避免该问题，统一要求需要回滚功能的，bizId都为必传
-        if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
+        if (StringUtils.isBlank(context.getCurrentUserDataUniqueId())) {
             return null;
         }
 

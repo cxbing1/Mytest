@@ -333,6 +333,203 @@ public class TaskCenterRemoteServiceTest {
     }
 
     @Test
+    public void test_startAndFinished_rollback() {
+        final int taskId = 31;
+        final long userId = System.currentTimeMillis();
+        final int channelId = 1;
+        final int event1 = 1;
+        final int conditionId1 = 31;
+        final String bizId1 = "biz1";
+        final int event2 = 3;
+        final int conditionId2 = 32;
+        final String bizId2 = "biz2";
+        final String bizId3 = "biz3";
+        final String bizId4 = "biz4";
+
+        // 开启
+        TStartUserTaskProgressRequest startReq = new TStartUserTaskProgressRequest(taskId, userId, channelId);
+        TStartUserTaskProgressResponse startResp = taskCenterRemoteService.startUserTaskProgress(startReq);
+        Assert.assertTrue("startUserTaskProgress failed, should not be empty, req: " + startReq + " resp: " + startResp,
+                startResp != null && startResp.isSuccess() && startResp.getData() != null);
+
+        TUserTaskProgress initProgress = startResp.getData();
+        System.out.println("[---test---] initProgress: " + initProgress);
+
+        // 第一步写入
+        TAddUserEventResponse addResp1 = addUserEvent(userId, channelId, event1, bizId1, false, ImmutableMap.<String, String>builder().put("type", "21").build(), true);
+        testAddUserEventTaskResult(addResp1, taskId, conditionId1, false, false, false, true, 0, 1, 1);
+        long progressTime = System.currentTimeMillis();
+
+        // 第一步读取
+        TGetUserTaskProgressRequest getReq1 = new TGetUserTaskProgressRequest(taskId, userId, channelId, progressTime);
+        TGetUserTaskProgressResponse getResp1 = taskCenterRemoteService.getUserTaskProgress(getReq1);
+        Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq1 + " resp: " + getResp1,
+                getResp1 != null && getResp1.isSuccess() &&
+                        getResp1.getData() != null && getResp1.getData().size() > 0);
+
+        TUserTaskProgress getProgress1 = getResp1.getData().get(getResp1.getData().size() - 1);
+
+        validateProgress(getProgress1, initProgress.getId(), 1, false);
+        validateConditionProgress(getProgress1, conditionId1, 1, 1,
+                true, bizId1);
+
+        // 第一步回滚
+        TAddUserEventResponse addResp1r = addUserEvent(userId, channelId, event1, bizId1, true, ImmutableMap.<String, String>builder().put("type", "21").build(), true);
+        testAddUserEventTaskResult(addResp1r, taskId, conditionId1, false, false, true, false, 1, 0, 1);
+        progressTime = System.currentTimeMillis();
+
+        // 第一步回滚读取
+        TGetUserTaskProgressRequest getReq1r = new TGetUserTaskProgressRequest(taskId, userId, channelId, progressTime);
+        TGetUserTaskProgressResponse getResp1r = taskCenterRemoteService.getUserTaskProgress(getReq1r);
+        Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq1r + " resp: " + getResp1r,
+                getResp1r != null && getResp1r.isSuccess() &&
+                        getResp1r.getData() != null && getResp1r.getData().size() > 0);
+        TUserTaskProgress getProgress1r = getResp1r.getData().get(getResp1r.getData().size() - 1);
+        validateProgress(getProgress1r, initProgress.getId(), 1, false);
+        validateConditionProgress(getProgress1r, conditionId1, 0, 1,
+                false, null);
+
+        // 第二步写入
+        TAddUserEventResponse addResp = addUserEvent(userId, channelId, event2, bizId2, false, null, true);
+        testAddUserEventTaskResult(addResp, taskId, conditionId2, false, false, false, false, 0, 1, 2);
+        progressTime = System.currentTimeMillis();
+
+        // 第二步读取
+        TGetUserTaskProgressRequest getReq2 = new TGetUserTaskProgressRequest(taskId, userId, channelId, progressTime);
+        TGetUserTaskProgressResponse getResp2 = taskCenterRemoteService.getUserTaskProgress(getReq2);
+        Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq2 + " resp: " + getResp2,
+                getResp2 != null && getResp2.isSuccess() && getResp2.getData() != null);
+
+        TUserTaskProgress getProgress2 = getResp2.getData().get(getResp2.getData().size() - 1);
+
+        validateProgress(getProgress2, initProgress.getId(), 2, false);
+        validateConditionProgress(getProgress2, conditionId1, 0, 1,
+                true, bizId1);
+        validateConditionProgress(getProgress2, conditionId2, 1, 2,
+                false, bizId2);
+
+        // 第二步写入回滚
+        TAddUserEventResponse addRespr = addUserEvent(userId, channelId, event2, bizId2, true, null, true);
+        testAddUserEventTaskResult(addRespr, taskId, conditionId2, false, false, false, false, 1, 0, 2);
+        progressTime = System.currentTimeMillis();
+
+        // 第二步回滚读取
+        TGetUserTaskProgressRequest getReq2r = new TGetUserTaskProgressRequest(taskId, userId, channelId, progressTime);
+        TGetUserTaskProgressResponse getResp2r = taskCenterRemoteService.getUserTaskProgress(getReq2r);
+        Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq2r + " resp: " + getResp2r,
+                getResp2r != null && getResp2r.isSuccess() && getResp2r.getData() != null);
+        TUserTaskProgress getProgress2r = getResp2r.getData().get(getResp2r.getData().size() - 1);
+        validateProgress(getProgress2r, initProgress.getId(), 2, false);
+        validateConditionProgress(getProgress2r, conditionId1, 0, 1,
+                false, null);
+        validateConditionProgress(getProgress2r, conditionId2, 0, 2,
+                false, null);
+
+        // 第三步写入
+        TAddUserEventResponse addResp3 = addUserEvent(userId, channelId, event2, bizId3, false, null, true);
+        testAddUserEventTaskResult(addResp3, taskId, conditionId2, false, false, false, false, 0, 1, 2);
+        progressTime = System.currentTimeMillis();
+
+        // 第三步读取
+        TGetUserTaskProgressRequest getReq3 = new TGetUserTaskProgressRequest(taskId, userId, channelId, progressTime);
+        TGetUserTaskProgressResponse getResp3 = taskCenterRemoteService.getUserTaskProgress(getReq3);
+        Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq3 + " resp: " + getResp3,
+                getResp3 != null && getResp3.isSuccess() && getResp3.getData() != null);
+        TUserTaskProgress getProgress3 = getResp3.getData().get(getResp3.getData().size() - 1);
+        validateProgress(getProgress3, initProgress.getId(), 2, false);
+        validateConditionProgress(getProgress3, conditionId1, 0, 1,
+                false, bizId1);
+        validateConditionProgress(getProgress3, conditionId2, 1, 2,
+                false, bizId3);
+
+        // 第四步写入
+        TAddUserEventResponse addResp4 = addUserEvent(userId, channelId, event2, bizId4, false, null, true);
+        testAddUserEventTaskResult(addResp4, taskId, conditionId2, false, false, false, true, 1, 2, 2);
+        progressTime = System.currentTimeMillis();
+
+        // 第四步读取
+        TGetUserTaskProgressRequest getReq4 = new TGetUserTaskProgressRequest(taskId, userId, channelId, progressTime);
+        TGetUserTaskProgressResponse getResp4 = taskCenterRemoteService.getUserTaskProgress(getReq4);
+        Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq4 + " resp: " + getResp4,
+                getResp4 != null && getResp4.isSuccess() && getResp4.getData() != null);
+        TUserTaskProgress getProgress4 = getResp4.getData().get(getResp4.getData().size() - 1);
+        validateProgress(getProgress4, initProgress.getId(), 2, false);
+        validateConditionProgress(getProgress4, conditionId1, 0, 1,
+                true, bizId1);
+        validateConditionProgress(getProgress4, conditionId2, 2, 2,
+                true, bizId4);
+
+        // 第四步写入回滚
+        TAddUserEventResponse addResp4r = addUserEvent(userId, channelId, event2, bizId4, true, null, true);
+        testAddUserEventTaskResult(addResp4r, taskId, conditionId2, false, false, true, false, 2, 1, 2);
+        progressTime = System.currentTimeMillis();
+
+        // 第四步读取回滚
+        TGetUserTaskProgressRequest getReq4r = new TGetUserTaskProgressRequest(taskId, userId, channelId, progressTime);
+        TGetUserTaskProgressResponse getResp4r = taskCenterRemoteService.getUserTaskProgress(getReq4r);
+        Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq4r + " resp: " + getResp4r,
+                getResp4r != null && getResp4r.isSuccess() && getResp4r.getData() != null);
+        TUserTaskProgress getProgress4r = getResp4r.getData().get(getResp4r.getData().size() - 1);
+        validateProgress(getProgress4r, initProgress.getId(), 2, false);
+        validateConditionProgress(getProgress4r, conditionId1, 0, 1,
+                false, bizId1);
+        validateConditionProgress(getProgress4r, conditionId2, 1, 2,
+                false, null);
+
+
+        // 第五步写入
+        TAddUserEventResponse addResp5 = addUserEvent(userId, channelId, event1, bizId1, false, ImmutableMap.<String, String>builder().put("type", "21").build(), true);
+        testAddUserEventTaskResult(addResp5, taskId, conditionId1, false, false, false, true, 0, 1, 1);
+        progressTime = System.currentTimeMillis();
+
+        // 第五步读取
+        TGetUserTaskProgressRequest getReq5 = new TGetUserTaskProgressRequest(taskId, userId, channelId, progressTime);
+        TGetUserTaskProgressResponse getResp5 = taskCenterRemoteService.getUserTaskProgress(getReq5);
+        Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq5 + " resp: " + getResp5,
+                getResp5 != null && getResp5.isSuccess() &&
+                        getResp5.getData() != null && getResp5.getData().size() > 0);
+        TUserTaskProgress getProgress5 = getResp5.getData().get(getResp5.getData().size() - 1);
+        validateProgress(getProgress5, initProgress.getId(), 2, false);
+        validateConditionProgress(getProgress5, conditionId1, 1, 1,
+                true, bizId1);
+
+        // 第六步写入
+        TAddUserEventResponse addResp6 = addUserEvent(userId, channelId, event2, bizId4, false, null, true);
+        testAddUserEventTaskResult(addResp6, taskId, conditionId2, false, true, false, true, 1, 2, 2);
+        progressTime = System.currentTimeMillis();
+
+        // 第六步读取
+        TGetUserTaskProgressRequest getReq6 = new TGetUserTaskProgressRequest(taskId, userId, channelId, progressTime);
+        TGetUserTaskProgressResponse getResp6 = taskCenterRemoteService.getUserTaskProgress(getReq6);
+        Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq6 + " resp: " + getResp6,
+                getResp6 != null && getResp6.isSuccess() && getResp6.getData() != null);
+        TUserTaskProgress getProgress6 = getResp6.getData().get(getResp6.getData().size() - 1);
+        validateProgress(getProgress6, initProgress.getId(), 2, true);
+        validateConditionProgress(getProgress6, conditionId1, 1, 1,
+                true, bizId1);
+        validateConditionProgress(getProgress6, conditionId2, 2, 2,
+                true, bizId4);
+
+
+        // 完成读取
+        TGetUserTaskProgressRequest getReqFinal = new TGetUserTaskProgressRequest(taskId, userId, channelId, progressTime);
+        TGetUserTaskProgressResponse getRespFinal = taskCenterRemoteService.getUserTaskProgress(getReqFinal);
+        System.out.println("[---test---] finishedProgressResp: " + getRespFinal);
+        Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReqFinal + " resp: " + getRespFinal,
+                getRespFinal != null && getRespFinal.isSuccess() && getRespFinal.getData() != null);
+
+        TUserTaskProgress getProgressFinal = getRespFinal.getData().get(getRespFinal.getData().size() - 1);
+
+        validateProgress(getProgressFinal, initProgress.getId(), 2, true);
+        validateConditionProgress(getProgressFinal, conditionId1, 1, 1,
+                true, bizId1);
+        validateConditionProgress(getProgressFinal, conditionId2, 2, 2,
+                true, bizId3);
+        validateConditionProgress(getProgressFinal, conditionId2, 2, 2,
+                true, bizId4);
+    }
+
+    @Test
     public void test_startAndFinished_OrderConditions_ok() {
         final int taskId = 25;
         final long userId = System.currentTimeMillis();
@@ -636,6 +833,9 @@ public class TaskCenterRemoteServiceTest {
         if (!expectOk) {
             Assert.assertTrue("addUserEvent resp wrong, expect null, resp: " + addResp,
                     addResp != null && addResp.isSuccess() && addResp.getData() == null);
+        } else {
+            Assert.assertTrue("addUserEvent resp wrong, expect not null, resp: " + addResp,
+                    addResp != null && addResp.isSuccess() && addResp.getData() != null);
         }
         return addResp;
     }
