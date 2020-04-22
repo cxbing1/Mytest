@@ -58,10 +58,13 @@ public class AdminTaskController {
 
     @RequestMapping(value = "update.json", method = RequestMethod.POST)
     public ApiResponse updateTask(@RequestParam("loginMis") String loginMis,
+                                  @RequestParam(value = "forceUpdate", required = false, defaultValue = "0") int forceUpdate,
                                   @RequestBody TaskVO taskVO) throws IOException {
         Task task = taskVO.toTask();
-        taskBiz.updateTask(task, loginMis);
-        adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_EDIT, IAdminLogService.PLATFORM_TASK);
+        boolean isForce = forceUpdate == 1;
+        taskBiz.updateTask(task, loginMis, isForce);
+        adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(),
+                isForce ? IAdminLogService.EVENT_EDIT_FORCE : IAdminLogService.EVENT_EDIT, IAdminLogService.PLATFORM_TASK);
         return ApiResponse.buildSuccess();
     }
 

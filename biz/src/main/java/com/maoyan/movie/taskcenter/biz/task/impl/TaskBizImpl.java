@@ -56,11 +56,13 @@ public class TaskBizImpl implements ITaskBiz {
 
     @Override
     @Transactional
-    public void updateTask(Task task, String mis) {
+    public void updateTask(Task task, String mis, boolean forceUpdate) {
         Task oldTask = taskRepository.getById(task.getId());
         Preconditions.checkArgument(oldTask != null, "任务不存在");
         checkAdminMis(oldTask, mis);
-        checkDangerousChangeds(task, oldTask);
+        if (!forceUpdate) {
+            checkDangerousChangeds(task, oldTask);
+        }
         checkTags(task);
         task.setCreatorMis(oldTask.getCreatorMis());
         task.setLastUpdaterMis(mis);

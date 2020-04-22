@@ -17,7 +17,7 @@ public interface ITaskBiz {
 
     void addTask(Task task, String mis);
 
-    void updateTask(Task task, String mis);
+    void updateTask(Task task, String mis, boolean forceUpdate);
 
     void removeTask(int taskId, String mis);
 
