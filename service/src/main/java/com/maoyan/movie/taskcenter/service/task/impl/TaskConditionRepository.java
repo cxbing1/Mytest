@@ -80,6 +80,7 @@ class TaskConditionRepository {
                     if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
                         for (EventConditionMatchRule rule : condition.getEventConditionMatchRules()) {
                             Preconditions.checkArgument(rule != null, "条件的规则列表不能包含空");
+                            Preconditions.checkArgument(rule.getType() != null, "不正确的条件规则类型");
                             Preconditions.checkArgument(rule.shouldProcessEventType(event), "条件规则%s不能处理事件ID=%d", rule.getType().getName(), event.getId());
                             rule.validate(event);
                         }

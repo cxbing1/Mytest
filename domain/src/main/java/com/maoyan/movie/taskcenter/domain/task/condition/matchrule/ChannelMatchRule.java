@@ -47,7 +47,7 @@ public class ChannelMatchRule implements EventConditionMatchRule, Serializable {
 
     @Override
     public EventConditionMatchRuleTypeEnum getType() {
-        return null;
+        return EventConditionMatchRuleTypeEnum.CHANNEL_ID;
     }
 
     @Override
