@@ -61,6 +61,25 @@ class EventTaskMapperManager {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 获取与事件静态关联的运行中的任务
+     * @param event
+     * @return
+     */
+    List<Task> getRunnintTaskByRelatedEvent(Event event) {
+        List<Integer> taskIdList = eventTaskMapRepository.getTasksByEvent(event.getId());
+        if (taskIdList == null) {
+            return null;
+        }
+        // 读取当前进行中的任务，检查进行中状态，防止上游任务下线流程的不及时同步问题
+        return taskIdList.stream()
+                .distinct()
+                .filter(id -> id != null && id > 0)
+                .map(taskId -> taskBiz.getRunningTask(taskId))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
     @Transactional
     void updateRelatedEvents(Task task) {
         List<Integer> newEventList = null;

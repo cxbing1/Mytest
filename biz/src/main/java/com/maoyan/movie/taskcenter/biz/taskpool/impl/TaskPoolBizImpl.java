@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
+import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
@@ -14,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.List;
 
-@Service
+@Service("taskPoolBiz")
 public class TaskPoolBizImpl implements ITaskPoolBiz {
 
     @Resource
@@ -54,6 +55,11 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
         Preconditions.checkArgument(task != null, "任务不能为空");
         eventTaskMapperManager.updateRelatedEvents(task);
         taskRelationManager.updateRelatedTasks(task);
+    }
+
+    @Override
+    public List<Task> getRunnintTaskByRelatedEvent(Event event) {
+        return eventTaskMapperManager.getRunnintTaskByRelatedEvent(event);
     }
 
     private List<Task> getRelatedRunningTasksByUserEvent(UserEvent userEvent) {

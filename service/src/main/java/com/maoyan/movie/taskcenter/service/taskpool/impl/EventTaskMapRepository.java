@@ -98,6 +98,9 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
     @Override
     public List<Integer> getTasksByEvent(int eventId) {
         // TODO 这里需要优化，否则一个eventId可能与非常多的任务相关，而很多任务都是业务上已经下线或结束的
+        // 优化方法：
+        // 1、每天删除N天前的已过了结束时间的任务关系(比如3天)
+        // 2、管理后台修改任务接口中，如果修改了任务时间，导致任务处于上线状态，也要添加任务关系(上线接口已处理过，剩下修改接口)
         return squirrelTransactionBindingCacheService.getCache(eventId, eventToTaskFn);
     }
 
