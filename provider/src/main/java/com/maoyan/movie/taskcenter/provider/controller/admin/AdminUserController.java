@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 
 @RestController
-@RequestMapping("/api/admin/taskcenter/user")
+@RequestMapping("/api/admin/taskcenter/admin")
 public class AdminUserController {
 
     @RequestMapping(value = "/info.json", method = RequestMethod.POST)
