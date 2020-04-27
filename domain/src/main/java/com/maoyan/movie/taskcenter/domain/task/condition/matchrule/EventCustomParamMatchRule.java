@@ -15,7 +15,7 @@ import java.util.Objects;
 /**
  * 事件自定义参数静态匹配，用于对条件的自定义参数进行相等匹配
  */
-public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, Serializable {
+public class EventCustomParamMatchRule implements EventConditionMatchRule, Serializable {
 
     private static final long serialVersionUID = 3893905264469597314L;
 
@@ -47,10 +47,10 @@ public class EventCustomParamMatchRuleEvent implements EventConditionMatchRule, 
         this.desc = desc;
     }
 
-    public EventCustomParamMatchRuleEvent() {
+    public EventCustomParamMatchRule() {
     }
 
-    public EventCustomParamMatchRuleEvent(String key, String value, String desc) {
+    public EventCustomParamMatchRule(String key, String value, String desc) {
         this.key = key;
         this.value = value;
         this.desc = desc;

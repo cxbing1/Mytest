@@ -1,9 +1,11 @@
 package com.maoyan.movie.taskcenter;
 
+import com.maoyan.movie.mario.config.MarioConfig;
 import com.maoyan.movie.taskcenter.provider.config.DataSourceConfig;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.ImportResource;
 import org.springframework.context.annotation.PropertySource;
 
@@ -22,6 +24,7 @@ import org.springframework.context.annotation.PropertySource;
 @ImportResource(locations = {
         "classpath:applicationContext.xml"
 })
+@ComponentScan(basePackageClasses = {AppBootstrap.class, MarioConfig.class})
 public class AppBootstrap {
 
     public static void main(String[] args) {

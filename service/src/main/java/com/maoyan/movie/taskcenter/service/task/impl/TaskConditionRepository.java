@@ -9,7 +9,6 @@ import com.maoyan.movie.taskcenter.dao.task.ITaskConditionDAO;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.TargetBizIDMatchRuleEvent;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskConditionComposerPO;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskConditionEventRuleWrapperPO;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskConditionPO;

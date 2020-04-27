@@ -1,0 +1,62 @@
+package com.maoyan.movie.taskcenter.domain.task.condition.matchrule;
+
+import com.google.common.base.Preconditions;
+import com.maoyan.movie.taskcenter.domain.event.Event;
+import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import org.apache.commons.collections4.CollectionUtils;
+import org.assertj.core.util.Sets;
+
+import java.io.Serializable;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * 渠道ID匹配关系
+ */
+public class ChannelMatchRule implements EventConditionMatchRule, Serializable {
+
+    private static final long serialVersionUID = 1819290364837943645L;
+
+    private List<Integer> channelIdList;
+
+    public List<Integer> getChannelIdList() {
+        return channelIdList;
+    }
+
+    public void setChannelIdList(List<Integer> channelIdList) {
+        this.channelIdList = channelIdList;
+    }
+
+    public ChannelMatchRule() {
+    }
+
+    public ChannelMatchRule(List<Integer> channelIdList) {
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(channelIdList), "匹配规则中的渠道ID不能为空");
+        Set<Integer> channelSet = Sets.newHashSet(channelIdList);
+        Preconditions.checkArgument(channelIdList.size() == channelSet.size(), "匹配规则不能包含重复的渠道ID");
+        channelIdList.forEach(channelId -> {
+            Preconditions.checkArgument(channelId > 0, "匹配规则不能包含无效的渠道ID: " + channelId);
+        });
+
+        this.channelIdList = channelIdList;
+    }
+
+    @Override
+    public void validate(Event event) {
+    }
+
+    @Override
+    public EventConditionMatchRuleTypeEnum getType() {
+        return null;
+    }
+
+    @Override
+    public boolean shouldProcessEventType(Event event) {
+        return false;
+    }
+
+    @Override
+    public boolean isMatch(Event event, UserEvent userEvent) {
+        return channelIdList.contains(userEvent.getChannelId());
+    }
+}

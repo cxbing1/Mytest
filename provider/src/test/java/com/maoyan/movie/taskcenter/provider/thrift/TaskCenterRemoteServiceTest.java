@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.provider.thrift;
 
 
 import com.google.common.collect.ImmutableMap;
+import com.maoyan.movie.mario.client.ChannelClient;
 import com.maoyan.movie.taskcenter.AppBootstrap;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
@@ -962,5 +963,13 @@ public class TaskCenterRemoteServiceTest {
         Assert.assertEquals("结束时间 YEAR", ee.getTime(), end);
         System.out.println("YEAR start: " + start);
         System.out.println("YEAR end: " + end);
+    }
+
+    @Resource
+    private ChannelClient channelClient;
+
+    @Test
+    public void test_queryAllChannel() {
+        System.out.println(channelClient.queryAllChannels());
     }
 }

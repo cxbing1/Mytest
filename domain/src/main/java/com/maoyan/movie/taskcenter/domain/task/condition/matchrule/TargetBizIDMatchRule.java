@@ -13,7 +13,7 @@ import java.io.Serializable;
  * targetBizId不能为null或空字符串；
  * 如果需要使用该规则，可以自定义targetBizId需要匹配的非空值，如果需要匹配任何值，则无需使用该规则
  */
-public class TargetBizIDMatchRuleEvent implements EventConditionMatchRule, Serializable {
+public class TargetBizIDMatchRule implements EventConditionMatchRule, Serializable {
 
     private static final long serialVersionUID = -8689939362494144703L;
 
@@ -28,10 +28,10 @@ public class TargetBizIDMatchRuleEvent implements EventConditionMatchRule, Seria
         this.targetBizId = targetBizId;
     }
 
-    public TargetBizIDMatchRuleEvent() {
+    public TargetBizIDMatchRule() {
     }
 
-    public TargetBizIDMatchRuleEvent(String targetBizId) {
+    public TargetBizIDMatchRule(String targetBizId) {
         Preconditions.checkArgument(StringUtils.isNotBlank(targetBizId), "匹配规则中的目标业务ID不能为空");
         this.targetBizId = targetBizId;
     }

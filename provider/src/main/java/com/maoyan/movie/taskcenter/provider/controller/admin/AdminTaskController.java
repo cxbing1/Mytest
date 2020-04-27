@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
+import com.maoyan.movie.mario.client.ChannelClient;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
@@ -13,7 +14,7 @@ import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
-import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventCustomParamMatchRuleEvent;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventCustomParamMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
@@ -24,6 +25,7 @@ import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.provider.utils.web.Paging;
+import com.maoyan.movie.taskcenter.service.support.ChannelService;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -37,7 +39,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/admin/taskcenter/task")
+@RequestMapping("/api/admin/taskcenter/task/")
 public class AdminTaskController {
 
     @Resource
@@ -46,6 +48,13 @@ public class AdminTaskController {
     private ITagBiz tagBiz;
     @Resource
     private IAdminLogService adminLogService;
+    @Resource
+    private ChannelService channelService;
+
+    @RequestMapping(value = "channel/list.json", method = RequestMethod.GET)
+    public ApiResponse getAllChannels(@RequestParam("loginMis") String loginMis) throws IOException {
+        return ApiResponse.buildSuccessData("list", channelService.getAllChannels());
+    }
 
     @RequestMapping(value = "add.json", method = RequestMethod.POST)
     public ApiResponse addTask(@RequestParam("loginMis") String loginMis,
@@ -221,7 +230,7 @@ public class AdminTaskController {
         tc1.setRedirectDesc("去观看");
         tc1.setRedirectUrl("meituanmovie://");
         tc1.setType(TaskConditionTypeEnum.EVENT);
-        EventConditionMatchRule mr1 = new EventCustomParamMatchRuleEvent("channelId", "1", "仅限猫眼APP渠道");
+        EventConditionMatchRule mr1 = new EventCustomParamMatchRule("channelId", "1", "仅限猫眼APP渠道");
         tc1.setEventConditionMatchRules(Lists.newArrayList(mr1));
         TaskConditionEventDetail tc1d = new TaskConditionEventDetail();
         tc1d.setEventId(111);

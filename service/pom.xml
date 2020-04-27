@@ -30,6 +30,11 @@
             <groupId>com.maoyan</groupId>
             <artifactId>movie-user-behavior-export</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.maoyan.movie</groupId>
+            <artifactId>movie-mario-client</artifactId>
+            <version>1.1.1</version>
+        </dependency>
     </dependencies>
 
     <build>
