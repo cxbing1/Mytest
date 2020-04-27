@@ -11,7 +11,7 @@ import java.io.IOException;
 @RequestMapping("/api/admin/taskcenter/admin")
 public class AdminUserController {
 
-    @RequestMapping(value = "/info.json", method = RequestMethod.POST)
+    @RequestMapping(value = "/info.json", method = RequestMethod.GET)
     public ApiResponse isSystemAdmin(@RequestParam("loginMis") String loginMis) throws IOException {
         // 现在简单的用mcc实现，后面找到进一步的需求，再细化实现
         boolean isSystemAdmin = MccConfig.isSystemAdmin(loginMis);
