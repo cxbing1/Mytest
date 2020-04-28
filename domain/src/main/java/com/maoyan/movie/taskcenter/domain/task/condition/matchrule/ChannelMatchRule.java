@@ -27,22 +27,9 @@ public class ChannelMatchRule implements EventConditionMatchRule, Serializable {
         this.channelIdList = channelIdList;
     }
 
-    public ChannelMatchRule() {
-    }
-
-    public ChannelMatchRule(List<Integer> channelIdList) {
-        Preconditions.checkArgument(CollectionUtils.isNotEmpty(channelIdList), "匹配规则中的渠道ID不能为空");
-        Set<Integer> channelSet = Sets.newHashSet(channelIdList);
-        Preconditions.checkArgument(channelIdList.size() == channelSet.size(), "匹配规则不能包含重复的渠道ID");
-        channelIdList.forEach(channelId -> {
-            Preconditions.checkArgument(channelId > 0, "匹配规则不能包含无效的渠道ID: " + channelId);
-        });
-
-        this.channelIdList = channelIdList;
-    }
-
     @Override
     public void validate(Event event) {
+        validateChannels(this.channelIdList);
     }
 
     @Override
@@ -52,11 +39,20 @@ public class ChannelMatchRule implements EventConditionMatchRule, Serializable {
 
     @Override
     public boolean shouldProcessEventType(Event event) {
-        return false;
+        return true;
     }
 
     @Override
     public boolean isMatch(Event event, UserEvent userEvent) {
         return channelIdList.contains(userEvent.getChannelId());
+    }
+
+    private void validateChannels(List<Integer> channelIdList) {
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(channelIdList), "匹配规则中的渠道ID不能为空");
+        Set<Integer> channelSet = Sets.newHashSet(channelIdList);
+        Preconditions.checkArgument(channelIdList.size() == channelSet.size(), "匹配规则不能包含重复的渠道ID");
+        channelIdList.forEach(channelId -> {
+            Preconditions.checkArgument(channelId > 0, "匹配规则不能包含无效的渠道ID: " + channelId);
+        });
     }
 }

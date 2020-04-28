@@ -230,7 +230,10 @@ public class AdminTaskController {
         tc1.setRedirectDesc("去观看");
         tc1.setRedirectUrl("meituanmovie://");
         tc1.setType(TaskConditionTypeEnum.EVENT);
-        EventConditionMatchRule mr1 = new EventCustomParamMatchRule("channelId", "1", "仅限猫眼APP渠道");
+        EventCustomParamMatchRule mr1 = new EventCustomParamMatchRule();
+        mr1.setKey("channelId");
+        mr1.setValue("1");
+        mr1.setDesc("仅限猫眼APP渠道");
         tc1.setEventConditionMatchRules(Lists.newArrayList(mr1));
         TaskConditionEventDetail tc1d = new TaskConditionEventDetail();
         tc1d.setEventId(111);

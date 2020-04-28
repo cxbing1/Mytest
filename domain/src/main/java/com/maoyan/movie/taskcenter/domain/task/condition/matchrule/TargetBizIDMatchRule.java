@@ -24,15 +24,6 @@ public class TargetBizIDMatchRule implements EventConditionMatchRule, Serializab
     }
 
     public void setTargetBizId(String targetBizId) {
-        Preconditions.checkArgument(StringUtils.isNotBlank(targetBizId), "匹配规则中的目标业务ID不能为空");
-        this.targetBizId = targetBizId;
-    }
-
-    public TargetBizIDMatchRule() {
-    }
-
-    public TargetBizIDMatchRule(String targetBizId) {
-        Preconditions.checkArgument(StringUtils.isNotBlank(targetBizId), "匹配规则中的目标业务ID不能为空");
         this.targetBizId = targetBizId;
     }
 

@@ -47,15 +47,6 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
         this.desc = desc;
     }
 
-    public EventCustomParamMatchRule() {
-    }
-
-    public EventCustomParamMatchRule(String key, String value, String desc) {
-        this.key = key;
-        this.value = value;
-        this.desc = desc;
-    }
-
     @Override
     public void validate(Event event) {
         Preconditions.checkArgument(StringUtils.isNotBlank(this.key), "参数名不能为空");
