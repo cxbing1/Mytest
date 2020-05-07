@@ -1,28 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Configuration status="WARN">
-    <Properties>
-        <Property name="LOG_HOME">/opt/logs/com.sankuai.movie.taskcenter</Property>
-    </Properties>
     <Appenders>
         <Console name="Console" target="SYSTEM_OUT">
             <PatternLayout pattern="%d{yyyy/MM/dd HH:mm:ss.SSS} %t [%p] %c{1} (%F:%L) %msg%n" />
         </Console>
 
         <!--xmdFilePath="${LOG_HOME}" addAppkeyToFilePath="false" 自定义路径 compressionLevel="5" 压缩-->
-        <XMDFile name="infoLog"  fileName="${LOG_HOME}/info.log"  append="true">
+        <XMDFile name="infoLog"  fileName="info.log"  append="true">
             <Filters>
                 <ThresholdFilter level="error" onMatch="DENY" onMismatch="NEUTRAL"/>
                 <ThresholdFilter level="warn" onMatch="DENY" onMismatch="NEUTRAL"/>
                 <ThresholdFilter level="info" onMatch="ACCEPT" onMismatch="DENY"/>
             </Filters>
         </XMDFile>
-        <XMDFile name="warnLog"  fileName="${LOG_HOME}/warn.log"  append="true">
+        <XMDFile name="warnLog"  fileName="warn.log"  append="true">
             <Filters>
                 <ThresholdFilter level="error" onMatch="DENY" onMismatch="NEUTRAL"/>
                 <ThresholdFilter level="warn" onMatch="ACCEPT" onMismatch="DENY"/>
             </Filters>
         </XMDFile>
-        <XMDFile name="errorLog"  fileName="${LOG_HOME}/error.log"  append="true">
+        <XMDFile name="errorLog"  fileName="error.log"  append="true">
             <Filters>
                 <ThresholdFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY"/>
             </Filters>
