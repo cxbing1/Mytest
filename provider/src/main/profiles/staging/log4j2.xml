@@ -1,47 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Configuration status="WARN">
-    <Properties>
-        <Property name="LOG_HOME">/opt/logs/com.sankuai.movie.taskcenter</Property>
-    </Properties>
     <Appenders>
         <Console name="Console" target="SYSTEM_OUT">
             <PatternLayout pattern="%d{yyyy/MM/dd HH:mm:ss.SSS} %t [%p] %c{1} (%F:%L) %msg%n" />
         </Console>
-        <RollingRandomAccessFile name="info" fileName="${LOG_HOME}/info.log"
-                                 filePattern="${LOG_HOME}/info.%d{yyyy-MM-dd}.log.gz" append="true">
-            <PatternLayout pattern="[%X][%date{yyyy-MM-dd HH:mm:ss.SSS}][%thread][%level][%class][%line]:%message%n"/>
-            <Filters>
-                <ThresholdFilter level="error" onMatch="DENY" onMismatch="NEUTRAL"/>
-                <ThresholdFilter level="warn" onMatch="DENY" onMismatch="NEUTRAL"/>
-                <ThresholdFilter level="info" onMatch="ACCEPT" onMismatch="DENY"/>
-            </Filters>
-            <Policies>
-                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
-            </Policies>
-        </RollingRandomAccessFile>
 
-        <RollingRandomAccessFile name="warn" fileName="${LOG_HOME}/warn.log"
-                                 filePattern="${LOG_HOME}/warn.%d{yyyy-MM-dd}.log.gz" append="true">
-            <Filters>
-                <ThresholdFilter level="error" onMatch="DENY" onMismatch="NEUTRAL"/>
-                <ThresholdFilter level="warn" onMatch="ACCEPT" onMismatch="DENY"/>
-            </Filters>
-            <PatternLayout pattern="[%X][%date{yyyy-MM-dd HH:mm:ss.SSS}][%thread][%level][%class][%line]:%message%n"/>
-            <Policies>
-                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
-            </Policies>
-        </RollingRandomAccessFile>
-
-        <RollingRandomAccessFile name="error" fileName="${LOG_HOME}/error.log"
-                                 filePattern="${LOG_HOME}/error.%d{yyyy-MM-dd}.log.gz" append="true">
-            <Filters>
-                <ThresholdFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY"/>
-            </Filters>
-            <PatternLayout pattern="[%X][%date{yyyy-MM-dd HH:mm:ss.SSS}][%thread][%level][%class][%line]:%message%n"/>
-            <Policies>
-                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
-            </Policies>
-        </RollingRandomAccessFile>
         <!--xmdFilePath="${LOG_HOME}" addAppkeyToFilePath="false" 自定义路径 compressionLevel="5" 压缩-->
         <XMDFile name="infoLog"  fileName="info.log"  append="true">
             <Filters>
@@ -75,9 +38,6 @@
     <Loggers>
         <!--  第三方的软件日志级别 -->
         <logger name="org.springframework" level="info" additivity="false">
-            <AppenderRef ref="info"/>
-            <AppenderRef ref="warn"/>
-            <AppenderRef ref="error"/>
             <AppenderRef ref="infoLog"/>
             <AppenderRef ref="warnLog"/>
             <AppenderRef ref="errorLog"/>
@@ -89,9 +49,6 @@
 
         <!-- 应用的日志级别  -->
         <logger name="com.maoyan" level="info" additivity="false">
-            <AppenderRef ref="info"/>
-            <AppenderRef ref="warn"/>
-            <AppenderRef ref="error"/>
             <AppenderRef ref="infoLog"/>
             <AppenderRef ref="warnLog"/>
             <AppenderRef ref="errorLog"/>
@@ -103,9 +60,7 @@
 
         <!-- 剩余其他的日志级别 -->
         <Root level="warn" includeLocation="true">
-            <AppenderRef ref="info"/>
-            <AppenderRef ref="warn"/>
-            <AppenderRef ref="error"/>
+            <AppenderRef ref="infoLog" />
             <AppenderRef ref="warnLog"/>
             <AppenderRef ref="errorLog"/>
             <AppenderRef ref="CatAppender" />
