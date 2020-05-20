@@ -7,6 +7,7 @@ public class TagPO {
     private int id; // id
     private String name; // 名称
     private String detail; // 详细说明
+    private String adminMisList; // 管理员mis列表
     private String creatorMis; // 创建人mis
     private String updaterMis; // 更新人mis
     private int deleted; // 是否已删除
@@ -35,6 +36,14 @@ public class TagPO {
 
     public void setDetail(String detail) {
         this.detail = detail;
+    }
+
+    public String getAdminMisList() {
+        return adminMisList;
+    }
+
+    public void setAdminMisList(String adminMisList) {
+        this.adminMisList = adminMisList;
     }
 
     public String getCreatorMis() {

@@ -5,6 +5,8 @@ import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.discovery.support.SearchTagRequest;
 import com.maoyan.movie.taskcenter.service.discovery.ITagRepository;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +32,10 @@ public class TagBizImpl implements ITagBiz {
     @Transactional
     public void update(Tag tag, String updaterMis) {
         Preconditions.checkArgument(tag != null, "标签不能为空");
+        Tag oldTag = tagRepository.getById(tag.getId());
+        Preconditions.checkArgument(oldTag != null, "标签不存在");
+        checkAdminMis(oldTag, updaterMis);
+
         tag.setUpdaterMis(updaterMis);
         tagRepository.update(tag);
     }
@@ -38,6 +44,7 @@ public class TagBizImpl implements ITagBiz {
     @Transactional
     public void remove(Tag tag, String updaterMis) {
         Preconditions.checkArgument(tag != null, "标签不能为空");
+        checkAdminMis(tag, updaterMis);
         tag.setUpdaterMis(updaterMis);
         tagRepository.remove(tag);
     }
@@ -55,6 +62,12 @@ public class TagBizImpl implements ITagBiz {
     @Override
     public int searchTagsCount(SearchTagRequest searchTagRequest) {
         return tagRepository.searchTagsCountByName(searchTagRequest);
+    }
+
+    private void checkAdminMis(Tag oldTag, String updaterMis) {
+        Preconditions.checkArgument(StringUtils.isNotBlank(updaterMis), "操作人mis不能为空");
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(oldTag.getAdminMisList()), "标签的管理员为空，不可编辑");
+        Preconditions.checkArgument(oldTag.getAdminMisList().contains(updaterMis), "无权限修改标签");
     }
 
 }

@@ -12,6 +12,7 @@ public interface ITagDAO {
     @Insert({"INSERT INTO discovery_tag",
             "(name, ",
             "detail, ",
+            "admin_mis_list, ",
             "creator_mis, ",
             "updater_mis, ",
             "deleted ",
@@ -19,6 +20,7 @@ public interface ITagDAO {
             "VALUES(",
             "#{name}, ",
             "#{detail}, ",
+            "#{adminMisList}, ",
             "#{creatorMis}, ",
             "#{updaterMis}, ",
             "0 ",
@@ -30,6 +32,7 @@ public interface ITagDAO {
     @Update({"UPDATE discovery_tag SET ",
             "name = #{name}, ",
             "detail = #{detail}, ",
+            "admin_mis_list = #{adminMIsList}, ",
             "updater_mis = #{updaterMis}, ",
             "deleted = #{deleted} ",
             "WHERE id = #{id}"})
