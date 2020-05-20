@@ -32,7 +32,7 @@ public interface ITagDAO {
     @Update({"UPDATE discovery_tag SET ",
             "name = #{name}, ",
             "detail = #{detail}, ",
-            "admin_mis_list = #{adminMIsList}, ",
+            "admin_mis_list = #{adminMisList}, ",
             "updater_mis = #{updaterMis}, ",
             "deleted = #{deleted} ",
             "WHERE id = #{id}"})
