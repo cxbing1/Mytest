@@ -1,7 +1,7 @@
 package com.maoyan.movie.taskcenter.domain.task.condition.matchrule;
 
+import com.google.common.collect.Lists;
 import java.util.List;
-import org.assertj.core.util.Lists;
 
 /**
  * 事件类条件匹配规则类型
@@ -68,9 +68,14 @@ public enum EventConditionMatchRuleTypeEnum {
     }
 
     /**
-     * 管理后台限制只能创建单个规则的规则类型，后续如果有新增的规则类型需要限制，要在这个方法加上
+     * 管理后台修改条件时限制只能创建单个规则的规则类型，后续如果有新增的规则类型需要限制，要在这里加上
      */
-    public static List<EventConditionMatchRuleTypeEnum> getAdminSingletonRuleType() {
-        return Lists.newArrayList(EventConditionMatchRuleTypeEnum.BIZ_ID, EventConditionMatchRuleTypeEnum.CHANNEL_ID);
+    private static List<EventConditionMatchRuleTypeEnum> singletonRuleType =
+            Lists.newArrayList(
+                    EventConditionMatchRuleTypeEnum.BIZ_ID,
+                    EventConditionMatchRuleTypeEnum.CHANNEL_ID);
+
+    public static List<EventConditionMatchRuleTypeEnum> getSingletonRuleType() {
+        return singletonRuleType;
     }
 }

@@ -227,7 +227,7 @@ public class TaskRepository implements ITaskRepository {
         task.setAdminMisList(Lists.newArrayList(adminMisSet));
 
         Preconditions.checkArgument(StringUtils.isNotBlank(task.getCreatorMis()), "任务创建人不能为空");
-        Preconditions.checkArgument(StringUtils.isNotBlank(task.getLastUpdaterMis()), "任务更信任不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(task.getLastUpdaterMis()), "任务更新人不能为空");
         Preconditions.checkArgument(task.getConditionComposer() != null, "任务条件组合不能为空");
 
         taskConditionRepository.validate(task.getConditionComposer());

@@ -82,8 +82,8 @@ class TaskConditionRepository {
                     Event event = eventRepository.getById(eventDetail.getEventId());
                     Preconditions.checkArgument(event != null, "条件中配置的事件不存在");
                     if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
-                        List<EventConditionMatchRuleTypeEnum> adminSingletonRuleTypeList = EventConditionMatchRuleTypeEnum.getAdminSingletonRuleType();
-                        Map<EventConditionMatchRuleTypeEnum, Integer> ruleTypeCount = adminSingletonRuleTypeList.stream().collect(Collectors.toMap(type -> type, type -> 0));
+                        List<EventConditionMatchRuleTypeEnum> singletonRuleTypeList = EventConditionMatchRuleTypeEnum.getSingletonRuleType();
+                        Map<EventConditionMatchRuleTypeEnum, Integer> ruleTypeCount = singletonRuleTypeList.stream().collect(Collectors.toMap(type -> type, type -> 0));
                         for (EventConditionMatchRule rule : condition.getEventConditionMatchRules()) {
                             Preconditions.checkArgument(rule != null, "条件的规则列表不能包含空");
                             Preconditions.checkArgument(rule.getType() != null, "不正确的条件规则类型");
