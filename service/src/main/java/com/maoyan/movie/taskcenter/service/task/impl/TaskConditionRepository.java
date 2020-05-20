@@ -41,11 +41,15 @@ class TaskConditionRepository {
     @Resource
     private IEventRepository eventRepository;
 
-    // 比较器：条件ID
+    /**
+     * 比较器：条件ID
+     */
     private static final Equator<TaskConditionPO> EQUATOR_REWARD_ID = new Equator<TaskConditionPO>() {
         @Override
         public boolean equate(TaskConditionPO o1, TaskConditionPO o2) {
-            if (o1 == o2) return true;
+            if (o1 == o2) {
+                return true;
+            }
             return o1.getId() == o2.getId();
         }
 
@@ -78,10 +82,17 @@ class TaskConditionRepository {
                     Event event = eventRepository.getById(eventDetail.getEventId());
                     Preconditions.checkArgument(event != null, "条件中配置的事件不存在");
                     if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
+                        List<EventConditionMatchRuleTypeEnum> adminSingletonRuleTypeList = EventConditionMatchRuleTypeEnum.getAdminSingletonRuleType();
+                        Map<EventConditionMatchRuleTypeEnum, Integer> ruleTypeCount = adminSingletonRuleTypeList.stream().collect(Collectors.toMap(type -> type, type -> 0));
                         for (EventConditionMatchRule rule : condition.getEventConditionMatchRules()) {
                             Preconditions.checkArgument(rule != null, "条件的规则列表不能包含空");
                             Preconditions.checkArgument(rule.getType() != null, "不正确的条件规则类型");
                             Preconditions.checkArgument(rule.shouldProcessEventType(event), "条件规则%s不能处理事件ID=%d", rule.getType().getName(), event.getId());
+                            Preconditions.checkArgument(ruleTypeCount.get(rule.getType()) == null || ruleTypeCount.get(rule.getType()) == 0,
+                                    "条件%s的规则类型【%s】不能同时填多个", condition.getTitle(), rule.getType().getName());
+                            if (ruleTypeCount.get(rule.getType()) != null) {
+                                ruleTypeCount.put(rule.getType(), ruleTypeCount.get(rule.getType()) + 1);
+                            }
                             rule.validate(event);
                         }
                     }
@@ -90,7 +101,7 @@ class TaskConditionRepository {
         }
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     void save(int taskId, TaskConditionComposer newComposer) {
         Preconditions.checkArgument(taskId > 0, "任务ID必须大于0");
 
