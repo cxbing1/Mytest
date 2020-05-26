@@ -1,8 +1,8 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.discovery;
 
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
-
 import java.util.Date;
+import java.util.List;
 
 public class TagVO {
 
@@ -10,6 +10,8 @@ public class TagVO {
     private String name; // 名称
 
     private String detail; // 详细说明
+
+    private List<String> adminMisList; // 管理员mis列表
 
     private String creatorMis; // 创建人mis
     private String updaterMis; // 更新人mis
@@ -39,6 +41,14 @@ public class TagVO {
 
     public void setDetail(String detail) {
         this.detail = detail;
+    }
+
+    public List<String> getAdminMisList() {
+        return adminMisList;
+    }
+
+    public void setAdminMisList(List<String> adminMisList) {
+        this.adminMisList = adminMisList;
     }
 
     public String getCreatorMis() {
@@ -80,6 +90,7 @@ public class TagVO {
         this.id = tag.getId();
         this.name = tag.getName();
         this.detail = tag.getDetail();
+        this.adminMisList = tag.getAdminMisList();
         this.creatorMis = tag.getCreatorMis();
         this.updaterMis = tag.getUpdaterMis();
         this.created = tag.getCreated();
@@ -91,6 +102,7 @@ public class TagVO {
         tag.setId(this.id);
         tag.setName(this.name);
         tag.setDetail(this.detail);
+        tag.setAdminMisList(this.adminMisList);
         tag.setCreatorMis(this.creatorMis);
         tag.setUpdaterMis(this.updaterMis);
         tag.setCreated(this.created);
@@ -104,6 +116,7 @@ public class TagVO {
                 "id=" + id +
                 ", name='" + name + '\'' +
                 ", detail='" + detail + '\'' +
+                ", adminMisList=" + adminMisList +
                 ", creatorMis='" + creatorMis + '\'' +
                 ", updaterMis='" + updaterMis + '\'' +
                 ", created=" + created +

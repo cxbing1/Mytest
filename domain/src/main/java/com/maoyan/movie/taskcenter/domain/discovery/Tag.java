@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.domain.discovery;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 标签
@@ -14,6 +15,8 @@ public class Tag implements Serializable {
     private String name; // 名称
 
     private String detail; // 详细说明
+
+    private List<String> adminMisList; // 管理员mis列表
 
     private String creatorMis; // 创建人mis
     private String updaterMis; // 更新人mis
@@ -43,6 +46,14 @@ public class Tag implements Serializable {
 
     public void setDetail(String detail) {
         this.detail = detail;
+    }
+
+    public List<String> getAdminMisList() {
+        return adminMisList;
+    }
+
+    public void setAdminMisList(List<String> adminMisList) {
+        this.adminMisList = adminMisList;
     }
 
     public String getCreatorMis() {
@@ -83,6 +94,7 @@ public class Tag implements Serializable {
                 "id=" + id +
                 ", name='" + name + '\'' +
                 ", detail='" + detail + '\'' +
+                ", adminMisList=" + adminMisList +
                 ", creatorMis='" + creatorMis + '\'' +
                 ", updaterMis='" + updaterMis + '\'' +
                 ", created=" + created +

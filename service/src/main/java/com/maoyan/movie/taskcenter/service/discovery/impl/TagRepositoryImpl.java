@@ -1,6 +1,8 @@
 package com.maoyan.movie.taskcenter.service.discovery.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.discovery.ITagDAO;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
@@ -8,8 +10,10 @@ import com.maoyan.movie.taskcenter.domain.discovery.po.TagPO;
 import com.maoyan.movie.taskcenter.domain.discovery.support.SearchTagRequest;
 import com.maoyan.movie.taskcenter.service.discovery.ITagRepository;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import java.util.Set;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import com.google.common.collect.Sets;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -108,6 +112,14 @@ public class TagRepositoryImpl implements ITagRepository {
         Preconditions.checkArgument(StringUtils.isNotBlank(tag.getName()), "标签名不能为空");
         Preconditions.checkArgument(StringUtils.isNotBlank(tag.getDetail()), "标签详细说明不能为空");
 
+        Set<String> adminMisSet = Sets.newHashSet(tag.getAdminMisList());
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(adminMisSet), "标签管理员不能为空");
+        Preconditions.checkArgument(adminMisSet.size() >= 2, "标签管理员至少包含2人");
+        adminMisSet.forEach(mis -> {
+            Preconditions.checkArgument(StringUtils.isNotBlank(mis), "标签管理员不能包含空白mis");
+        });
+        tag.setAdminMisList(Lists.newArrayList(adminMisSet));
+
         Preconditions.checkArgument(StringUtils.isNotBlank(tag.getCreatorMis()), "标签创建人不能为空");
         Preconditions.checkArgument(StringUtils.isNotBlank(tag.getUpdaterMis()), "标签更新人不能为空");
     }
@@ -120,6 +132,7 @@ public class TagRepositoryImpl implements ITagRepository {
         tag.setId(tagPO.getId());
         tag.setName(tagPO.getName());
         tag.setDetail(tagPO.getDetail());
+        tag.setAdminMisList(JSON.parseArray(tagPO.getAdminMisList(), String.class));
         tag.setCreatorMis(tagPO.getCreatorMis());
         tag.setUpdaterMis(tagPO.getUpdaterMis());
         tag.setCreated(tagPO.getCreated());
@@ -135,6 +148,7 @@ public class TagRepositoryImpl implements ITagRepository {
         tagPO.setId(tag.getId());
         tagPO.setName(StringUtils.defaultIfEmpty(tag.getName(), ""));
         tagPO.setDetail(StringUtils.defaultIfEmpty(tag.getDetail(), ""));
+        tagPO.setAdminMisList(JSON.toJSONString(tag.getAdminMisList()));
         tagPO.setCreatorMis(tag.getCreatorMis());
         tagPO.setUpdaterMis(tag.getUpdaterMis());
         tagPO.setCreated(tag.getCreated());
