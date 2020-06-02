@@ -49,12 +49,12 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         validate(userReward);
 
         saveRewardDetail(userReward.getRewardDetail());
-        UserRewardPO oldRewardPO = rewardRecordDAO.getById(userReward.getId());
+        UserRewardPO oldRewardPO = rewardRecordDAO.getById(userReward.getId(), userReward.getUserId());
         Preconditions.checkArgument(oldRewardPO != null, "userReward does not exist");
         UserRewardPO userRewardPO = transformUserRewardToPO(userReward);
         rewardRecordDAO.update(userRewardPO);
 
-        StoreKey key = getRewardCacheKey(userRewardPO.getId());
+        StoreKey key = getRewardCacheKey(userRewardPO.getId(), userRewardPO.getUserId());
         redisClient.delete(key);
     }
 
@@ -74,19 +74,19 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         if (CollectionUtils.isEmpty(rewardRecordIdList)) {
             return null;
         }
-        return rewardRecordIdList.stream().map(this::getById).collect(Collectors.toList());
+        return rewardRecordIdList.stream().map(rewardRecordId -> getById(rewardRecordId, userId)).collect(Collectors.toList());
     }
 
-    private UserReward getById(int id) {
-        StoreKey key = getRewardCacheKey(id);
-        UserReward userRward = (UserReward) redisClient.get(key);
-        if (userRward != null) {
-            return userRward;
+    private UserReward getById(int id, long userId) {
+        StoreKey key = getRewardCacheKey(id, userId);
+        UserReward userReward = (UserReward) redisClient.get(key);
+        if (userReward != null) {
+            return userReward;
         }
-        UserRewardPO rewardPO = rewardRecordDAO.getById(id);
+        UserRewardPO rewardPO = rewardRecordDAO.getById(id, userId);
         IUserRewardDetail detail = loadRewardDetail(rewardPO);
 
-        UserReward userReward = transformUserRewardFromPO(rewardPO);
+        userReward = transformUserRewardFromPO(rewardPO);
         userReward.setRewardDetail(detail);
 
         redisClient.add(key, userReward);
@@ -94,14 +94,14 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         return userReward;
     }
 
-    private StoreKey getRewardCacheKey(int id) {
-        return new StoreKey(CacheConsts.CATEGORY_TASKCENTER, "user:reward:" + id);
+    private StoreKey getRewardCacheKey(int id, long userId) {
+        return new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("user:reward:%s:userid:%s", id, userId));
     }
 
     private IUserRewardDetail loadRewardDetail(UserRewardPO userRewardPO) {
         IUserRewardDetail detail = null;
         if (userRewardPO.getRewardType() == TaskRewardTypeEnum.COUPON.getCode()) {
-            UserCouponRewardPO couponRewardPO = couponRewardRecordDAO.getById(userRewardPO.getTypeRewardId());
+            UserCouponRewardPO couponRewardPO = couponRewardRecordDAO.getById(userRewardPO.getTypeRewardId(), userRewardPO.getUserId());
             detail = transformCouponRewardFromPO(couponRewardPO);
         }
         return detail;
@@ -112,7 +112,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
             UserCouponReward couponReward = (UserCouponReward)userRewardDetail;
             UserCouponRewardPO couponRewardPO = transformCouponRewardToPO(couponReward);
             if (couponRewardPO.getId() > 0) {
-                UserCouponRewardPO oldCouponRewardPO = couponRewardRecordDAO.getById(couponRewardPO.getId());
+                UserCouponRewardPO oldCouponRewardPO = couponRewardRecordDAO.getById(couponRewardPO.getId(), couponRewardPO.getUserId());
                 Preconditions.checkArgument(oldCouponRewardPO != null, "userRewardDetail does not exist");
                 couponRewardRecordDAO.update(couponRewardPO);
             } else {

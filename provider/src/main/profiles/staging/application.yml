@@ -10,6 +10,7 @@ jetty:
 zebra:
   jdbcRef: movie_snsadmin_taskcenter_product
   poolType: druid
+  shardRuleName: movie_snsadmin_product
 
 mybatis:
     configLocation: classpath:/mybatis-config.xml

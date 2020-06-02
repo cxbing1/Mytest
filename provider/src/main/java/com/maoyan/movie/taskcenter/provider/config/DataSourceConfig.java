@@ -1,6 +1,6 @@
 package com.maoyan.movie.taskcenter.provider.config;
 
-import com.dianping.zebra.group.jdbc.GroupDataSource;
+import com.dianping.zebra.shard.jdbc.ShardDataSource;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.annotation.MapperScan;
@@ -24,11 +24,13 @@ public class DataSourceConfig {
 
     private String jdbcRef;
     private String poolType;
+    private String shardRuleName;
 
     @Bean(destroyMethod = "close", initMethod = "init")
-    public GroupDataSource dataSource() {
-        GroupDataSource dataSource = new GroupDataSource();
-        dataSource.setJdbcRef(jdbcRef);
+    public ShardDataSource dataSource() {
+        ShardDataSource dataSource = new ShardDataSource();
+        dataSource.setRuleName(shardRuleName);
+        dataSource.setDefaultDatasource(jdbcRef);
         dataSource.setPoolType(poolType);
         dataSource.setMinPoolSize(10);
         dataSource.setMaxPoolSize(100);
@@ -64,5 +66,13 @@ public class DataSourceConfig {
 
     public void setPoolType(String poolType) {
         this.poolType = poolType;
+    }
+
+    public String getShardRuleName() {
+        return shardRuleName;
+    }
+
+    public void setShardRuleName(String shardRuleName) {
+        this.shardRuleName = shardRuleName;
     }
 }

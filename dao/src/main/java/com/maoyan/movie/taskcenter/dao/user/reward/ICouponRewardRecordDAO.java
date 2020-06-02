@@ -11,7 +11,7 @@ public interface ICouponRewardRecordDAO {
             "#{userId}, #{channelId}, #{couponProjectId}, #{couponProjectStatus}, #{riskCouponProjectId}, #{riskCouponProjectStatus}",
             ")"
     })
-    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(UserCouponRewardPO userCouponRewardPO);
 
     @Update({"UPDATE user_reward_coupon SET ",
@@ -21,12 +21,12 @@ public interface ICouponRewardRecordDAO {
             "coupon_project_status = #{couponProjectStatus}, ",
             "risk_coupon_project_id = #{riskCouponProjectId}, ",
             "risk_coupon_project_status = #{riskCouponProjectStatus} ",
-            "WHERE id = #{id}"})
+            "WHERE id = #{id} AND user_id = #{userId}"})
     int update(UserCouponRewardPO userCouponRewardPO);
 
-    @Update("UPDATE user_reward_coupon SET deleted = 1 WHERE id = #{id}")
+    @Update("UPDATE user_reward_coupon SET deleted = 1 WHERE id = #{id} AND user_id = #{userId}")
     void delete(UserCouponRewardPO userCouponRewardPO);
 
-    @Select("SELECT * FROM user_reward_coupon WHERE deleted = 0 AND id = #{id}")
-    UserCouponRewardPO getById(@Param("id") int id);
+    @Select("SELECT * FROM user_reward_coupon WHERE deleted = 0 AND id = #{id} AND user_id = #{userId}")
+    UserCouponRewardPO getById(@Param("id") int id, @Param("userId") long userId);
 }

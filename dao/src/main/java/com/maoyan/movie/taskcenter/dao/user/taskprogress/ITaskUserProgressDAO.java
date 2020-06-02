@@ -15,24 +15,17 @@ public interface ITaskUserProgressDAO {
             "#{taskId}, #{userId}, #{channelId}, #{createdTime}, #{finished}, #{finishedTime}, 0",
             ")"
     })
-    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskUserProgressPO taskUserProgressPO);
 
-    @Update({"UPDATE user_task_progress SET ",
-            "task_id = #{taskId}, ",
-            "user_id = #{userId}, ",
-            "channel_id = #{channelId}, ",
-            "created_time = #{createdTime}, ",
-            "finished = #{finished}, ",
-            "finished_time = #{finishedTime} ",
-            "WHERE id = #{id}"})
+    @UpdateProvider(type = ProgressSQLProvider.class, method = "updateUserTaskProgress")
     int update(TaskUserProgressPO taskUserProgressPO);
 
-    @Update("UPDATE user_task_progress SET deleted = 1 WHERE id = #{id}")
+    @Update("UPDATE user_task_progress SET deleted = 1 WHERE id = #{id} AND user_id = #{userId}")
     void delete(TaskUserProgressPO taskUserProgressPO);
 
-    @Select("SELECT * FROM user_task_progress WHERE deleted = 0 AND id = #{id}")
-    TaskUserProgressPO getById(@Param("id") int id);
+    @Select("SELECT * FROM user_task_progress WHERE deleted = 0 AND id = #{id} AND user_id = #{userId}")
+    TaskUserProgressPO getById(@Param("id") int id, @Param("userId") long userId);
 
     @Select("SELECT id FROM user_task_progress WHERE user_id = #{userId} AND channel_id = #{channelId} AND task_id = #{taskId} AND deleted = 0 LIMIT 1")
     Integer getIdByUserTask(@Param("userId") long userId, @Param("channelId") int channelId, @Param("taskId") int taskId);
@@ -55,10 +48,4 @@ public interface ITaskUserProgressDAO {
     @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressCountInTimeRange")
     int getProgressCountInTimeRange(@Param("userId") long userId, @Param("channelId") int channelId, @Param("taskId") int taskId,
                                      @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
-
-    @Select({"",
-            " "
-    })
-    Integer getUnfinishedProgressInTimeRange(@Param("userId") long userId, @Param("channelId") int channelId, @Param("taskId") int taskId,
-                                    @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
 }

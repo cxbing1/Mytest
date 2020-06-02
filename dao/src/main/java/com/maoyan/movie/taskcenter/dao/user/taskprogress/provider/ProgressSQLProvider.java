@@ -1,9 +1,9 @@
 package com.maoyan.movie.taskcenter.dao.user.taskprogress.provider;
 
-import org.apache.ibatis.jdbc.SQL;
-
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressPO;
 import java.util.Date;
 import java.util.Map;
+import org.apache.ibatis.jdbc.SQL;
 
 @SuppressWarnings("Duplicates")
 public class ProgressSQLProvider {
@@ -63,6 +63,22 @@ public class ProgressSQLProvider {
         }
         sql.WHERE("finished = 0");
         sql.WHERE("LIMIT 1");
+        return sql.toString();
+    }
+
+    public String updateUserTaskProgress(TaskUserProgressPO taskUserProgressPO) {
+        Date finishedTime = taskUserProgressPO.getFinishedTime();
+        SQL sql = new SQL();
+        sql.UPDATE(TABLE_NAME);
+        sql.SET("task_id = #{taskId}");
+        sql.SET("user_id = #{userId}");
+        sql.SET("channel_id = #{channelId}");
+        sql.SET("finished = #{finished}");
+        if (finishedTime != null) {
+            sql.SET("finished_time = #{finishedTime}");
+        }
+        sql.WHERE("id = #{id}");
+        sql.WHERE("user_id = #{userId}");
         return sql.toString();
     }
 }
