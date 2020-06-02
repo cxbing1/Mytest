@@ -18,7 +18,14 @@ public interface ITaskUserProgressDAO {
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskUserProgressPO taskUserProgressPO);
 
-    @UpdateProvider(type = ProgressSQLProvider.class, method = "updateUserTaskProgress")
+    @Update({"UPDATE user_task_progress SET ",
+            "task_id = #{taskId}, ",
+            "user_id = #{userId}, ",
+            "channel_id = #{channelId}, ",
+            "created_time = #{createdTime}, ",
+            "finished = #{finished}, ",
+            "finished_time = #{finishedTime} ",
+            "WHERE id = #{id} AND user_id = #{userId}"})
     int update(TaskUserProgressPO taskUserProgressPO);
 
     @Update("UPDATE user_task_progress SET deleted = 1 WHERE id = #{id} AND user_id = #{userId}")

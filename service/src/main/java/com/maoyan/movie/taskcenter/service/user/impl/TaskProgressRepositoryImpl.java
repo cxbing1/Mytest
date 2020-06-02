@@ -12,7 +12,6 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressPO;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressRecordPO;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressPO;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.support.ShardCacheKeyPair;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import java.util.Collections;
@@ -28,6 +27,7 @@ import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,8 +43,10 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     @Resource
     private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
 
-    // 进度ID->进度
-    private ISquirrelTransactionBindingCacheService.Fn<ShardCacheKeyPair<Integer, Long>, TaskUserProgress> progressCacheFn = new ISquirrelTransactionBindingCacheService.Fn<ShardCacheKeyPair<Integer, Long>, TaskUserProgress>() {
+    /**
+     * 进度ID+用户ID->进度
+     */
+    private ISquirrelTransactionBindingCacheService.Fn<Pair<Integer, Long>, TaskUserProgress> progressCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Pair<Integer, Long>, TaskUserProgress>() {
 
         @Override
         public String category() {
@@ -52,12 +54,12 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         }
 
         @Override
-        public String key(ShardCacheKeyPair<Integer, Long> shardCacheKey) {
+        public String key(Pair<Integer, Long> shardCacheKey) {
             return String.format("taskprogress:id:%s:userid:%s", shardCacheKey.getLeft(), shardCacheKey.getRight());
         }
 
         @Override
-        public TaskUserProgress get(ShardCacheKeyPair<Integer, Long> shardCacheKey) {
+        public TaskUserProgress get(Pair<Integer, Long> shardCacheKey) {
             return getById(shardCacheKey.getLeft(), shardCacheKey.getRight());
         }
 
@@ -97,7 +99,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             TaskUserProgressPO oldProgressPO = taskUserProgressDAO.getById(taskUserProgress.getId(), taskUserProgress.getUserId());
             Preconditions.checkArgument(oldProgressPO != null, "taskUserProgress does not exist");
             taskUserProgressDAO.update(progressPO);
-            squirrelTransactionBindingCacheService.evict(new ShardCacheKeyPair<>(taskUserProgress.getId(), taskUserProgress.getUserId()), progressCacheFn);
+            squirrelTransactionBindingCacheService.evict(Pair.of(taskUserProgress.getId(), taskUserProgress.getUserId()), progressCacheFn);
         }
 
         saveConditionProgress(taskUserProgress);
@@ -113,7 +115,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         if (progressId == null) {
             return null;
         }
-        return squirrelTransactionBindingCacheService.getCache(new ShardCacheKeyPair<>(progressId, userId), progressCacheFn);
+        return squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn);
     }
 
     @Override
@@ -137,7 +139,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         if (progressId == null) {
             return null;
         }
-        return squirrelTransactionBindingCacheService.getCache(new ShardCacheKeyPair<>(progressId, userId), progressCacheFn);
+        return squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn);
     }
 
     @Override
@@ -153,7 +155,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             return null;
         }
         return progressIdList.stream().
-                map(progressId -> squirrelTransactionBindingCacheService.getCache(new ShardCacheKeyPair<>(progressId, userId), progressCacheFn)).
+                map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
                 filter(Objects::nonNull).
                 sorted(SAME_PERIOD_PROGRESS_COMPARATOR).
                 collect(Collectors.toList());
