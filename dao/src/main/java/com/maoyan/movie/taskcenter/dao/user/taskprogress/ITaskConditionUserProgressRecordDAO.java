@@ -13,12 +13,12 @@ public interface ITaskConditionUserProgressRecordDAO {
             "#{userId}, #{channelId}, #{taskId}, #{taskProgressId}, #{taskConditionProgressId}, #{bizId}, #{progressCount}",
             ")"
     })
-    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskConditionUserProgressRecordPO taskUserProgressRecordPO);
 
-    @Update("DELETE FROM user_task_condition_progress_record WHERE id = #{id}")
+    @Update("DELETE FROM user_task_condition_progress_record WHERE id = #{id} AND user_id = #{userId}")
     void delete(TaskConditionUserProgressRecordPO taskUserProgressRecordPO);
 
-    @Select("SELECT * FROM user_task_condition_progress_record WHERE task_condition_progress_id = #{taskConditionProgressId}")
-    List<TaskConditionUserProgressRecordPO> getByConditionProgressId(@Param("taskConditionProgressId") int taskConditionProgressId);
+    @Select("SELECT * FROM user_task_condition_progress_record WHERE task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId}")
+    List<TaskConditionUserProgressRecordPO> getByConditionProgressId(@Param("taskConditionProgressId") int taskConditionProgressId, @Param("userId") long userId);
 }

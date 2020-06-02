@@ -57,7 +57,7 @@ public interface ITaskDAO {
             "0",
             ")"
     })
-    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskPO taskPO);
 
     @Update({"UPDATE task SET ",

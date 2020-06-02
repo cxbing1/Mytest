@@ -26,7 +26,7 @@ public interface ITagDAO {
             "0 ",
             ")"
     })
-    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TagPO tagPO);
 
     @Update({"UPDATE discovery_tag SET ",

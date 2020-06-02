@@ -1,9 +1,8 @@
 package com.maoyan.movie.taskcenter.dao.user.taskprogress.provider;
 
-import org.apache.ibatis.jdbc.SQL;
-
 import java.util.Date;
 import java.util.Map;
+import org.apache.ibatis.jdbc.SQL;
 
 @SuppressWarnings("Duplicates")
 public class ProgressSQLProvider {

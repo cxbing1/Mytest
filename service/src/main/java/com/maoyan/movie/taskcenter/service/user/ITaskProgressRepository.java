@@ -66,15 +66,4 @@ public interface ITaskProgressRepository {
      * @return
      */
     int getProgressCountInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime);
-
-    /**
-     * 获取一个指定时间段内的用户任务进度
-     * @param userId 用户ID
-     * @param channelId 用户渠道号
-     * @param taskId 任务ID
-     * @param beginTime 时间段的开始时间，包含与beginTime相等的时
-     * @param endTime 时间段的结束时间，不包含与endTime相等的时间
-     * @return
-     */
-    TaskUserProgress getUnfinishedProgressInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime);
 }

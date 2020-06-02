@@ -13,7 +13,7 @@ public interface ITaskConditionUserProgressDAO {
             "#{taskId}, #{taskProgressId}, #{userId}, #{channelId}, #{taskConditionId}, #{current}, #{finished}, #{finishedTime}, 0",
             ")"
     })
-    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskConditionUserProgressPO taskUserProgressPO);
 
     @Update({"UPDATE user_task_condition_progress SET ",
@@ -25,10 +25,10 @@ public interface ITaskConditionUserProgressDAO {
             "current = #{current}, ",
             "finished = #{finished}, ",
             "finished_time = #{finishedTime} ",
-            "WHERE id = #{id}"})
+            "WHERE id = #{id} AND user_id = #{userId}"})
     int update(TaskConditionUserProgressPO taskUserProgressPO);
 
-    @Update("UPDATE user_task_condition_progress SET deleted = 1 WHERE id = #{id}")
+    @Update("UPDATE user_task_condition_progress SET deleted = 1 WHERE id = #{id} AND user_id = #{userId}")
     void delete(TaskConditionUserProgressPO taskUserProgressPO);
 
     @Select("SELECT * FROM user_task_condition_progress WHERE user_id = #{userId} AND task_progress_id = #{taskProgressId} AND deleted = 0")

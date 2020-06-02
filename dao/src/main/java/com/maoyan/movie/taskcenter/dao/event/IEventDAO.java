@@ -42,7 +42,7 @@ public interface IEventDAO {
             "#{updaterMis} ",
             ")"
     })
-    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(EventPO eventPO);
 
     @Update({"UPDATE event SET ",

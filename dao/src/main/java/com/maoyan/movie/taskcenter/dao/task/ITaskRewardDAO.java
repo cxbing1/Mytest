@@ -13,7 +13,7 @@ public interface ITaskRewardDAO {
             "#{taskId}, #{title}, #{subTitle}, #{imageUrl}, #{redirectDesc}, #{redirectUrl}, #{type}, #{detail}, 0",
             ")"
     })
-    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskRewardPO taskRewardPO);
 
     @Update({"UPDATE task_reward SET ",

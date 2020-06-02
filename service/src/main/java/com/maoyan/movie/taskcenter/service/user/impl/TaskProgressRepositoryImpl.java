@@ -14,16 +14,22 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUser
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressPO;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.annotation.Resource;
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service("taskProgressRepository")
 public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
@@ -37,8 +43,10 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     @Resource
     private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
 
-    // 进度ID->进度
-    private ISquirrelTransactionBindingCacheService.Fn<Integer, TaskUserProgress> progressCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, TaskUserProgress>() {
+    /**
+     * 进度ID+用户ID->进度
+     */
+    private ISquirrelTransactionBindingCacheService.Fn<Pair<Integer, Long>, TaskUserProgress> progressCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Pair<Integer, Long>, TaskUserProgress>() {
 
         @Override
         public String category() {
@@ -46,13 +54,13 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         }
 
         @Override
-        public String key(Integer progressId) {
-            return "taskprogress:id:" + progressId;
+        public String key(Pair<Integer, Long> shardCacheKey) {
+            return String.format("taskprogress:id:%s:userid:%s", shardCacheKey.getLeft(), shardCacheKey.getRight());
         }
 
         @Override
-        public TaskUserProgress get(Integer progressId) {
-            return getById(progressId);
+        public TaskUserProgress get(Pair<Integer, Long> shardCacheKey) {
+            return getById(shardCacheKey.getLeft(), shardCacheKey.getRight());
         }
 
         @Override
@@ -88,10 +96,10 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             taskUserProgressDAO.add(progressPO);
             taskUserProgress.setId(progressPO.getId());
         } else {
-            TaskUserProgressPO oldProgressPO = taskUserProgressDAO.getById(taskUserProgress.getId());
+            TaskUserProgressPO oldProgressPO = taskUserProgressDAO.getById(taskUserProgress.getId(), taskUserProgress.getUserId());
             Preconditions.checkArgument(oldProgressPO != null, "taskUserProgress does not exist");
             taskUserProgressDAO.update(progressPO);
-            squirrelTransactionBindingCacheService.evict(taskUserProgress.getId(), progressCacheFn);
+            squirrelTransactionBindingCacheService.evict(Pair.of(taskUserProgress.getId(), taskUserProgress.getUserId()), progressCacheFn);
         }
 
         saveConditionProgress(taskUserProgress);
@@ -107,7 +115,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         if (progressId == null) {
             return null;
         }
-        return squirrelTransactionBindingCacheService.getCache(progressId, progressCacheFn);
+        return squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn);
     }
 
     @Override
@@ -131,7 +139,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         if (progressId == null) {
             return null;
         }
-        return squirrelTransactionBindingCacheService.getCache(progressId, progressCacheFn);
+        return squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn);
     }
 
     @Override
@@ -147,7 +155,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             return null;
         }
         return progressIdList.stream().
-                map(progressId -> squirrelTransactionBindingCacheService.getCache(progressId, progressCacheFn)).
+                map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
                 filter(Objects::nonNull).
                 sorted(SAME_PERIOD_PROGRESS_COMPARATOR).
                 collect(Collectors.toList());
@@ -162,21 +170,6 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         Preconditions.checkArgument(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
 
         return taskUserProgressDAO.getProgressCountInTimeRange(userId, channelId, taskId, beginTime, endTime);
-    }
-
-    @Override
-    public TaskUserProgress getUnfinishedProgressInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
-        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
-        Preconditions.checkArgument(channelId > 0, "channelId must be greater than 0");
-        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
-        Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
-        Preconditions.checkArgument(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
-
-        Integer progressId = taskUserProgressDAO.getUnfinishedProgressInTimeRange(userId, channelId, taskId, beginTime, endTime);
-        if (progressId == null) {
-            return null;
-        }
-        return squirrelTransactionBindingCacheService.getCache(progressId, progressCacheFn);
     }
 
     private TaskUserProgress createTaskProgress(TaskUserProgressPO taskUserProgressPO,
@@ -226,8 +219,8 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         }
     }
 
-    private TaskUserProgress getById(int progressId) {
-        TaskUserProgressPO taskUserProgressPO = taskUserProgressDAO.getById(progressId);
+    private TaskUserProgress getById(int progressId, long userId) {
+        TaskUserProgressPO taskUserProgressPO = taskUserProgressDAO.getById(progressId, userId);
         if (taskUserProgressPO == null) {
             return null;
         }
@@ -235,7 +228,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         Map<Integer, List<TaskConditionUserProgressRecordPO>> conditionProgressRecordMap = new HashMap<>();
         if (conditionProgressPOList != null) {
             conditionProgressPOList.forEach(conditionProgress -> {
-                List<TaskConditionUserProgressRecordPO> conditionProgressRecords = taskConditionUserProgressRecordDAO.getByConditionProgressId(conditionProgress.getId());
+                List<TaskConditionUserProgressRecordPO> conditionProgressRecords = taskConditionUserProgressRecordDAO.getByConditionProgressId(conditionProgress.getId(), conditionProgress.getUserId());
                 if (conditionProgressRecords != null) {
                     conditionProgressRecordMap.put(conditionProgress.getId(), conditionProgressRecords);
                 }
@@ -322,7 +315,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                 map(r -> transformConditionProgressRecordToPO(conditionProgressPO, r)).
                 collect(Collectors.toList());
 
-        List<TaskConditionUserProgressRecordPO> oldList = taskConditionUserProgressRecordDAO.getByConditionProgressId(conditionProgressPO.getId());
+        List<TaskConditionUserProgressRecordPO> oldList = taskConditionUserProgressRecordDAO.getByConditionProgressId(conditionProgressPO.getId(), conditionProgressPO.getUserId());
         if (oldList == null) {
             oldList = Collections.emptyList();
         }
