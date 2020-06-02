@@ -18,7 +18,7 @@ public interface ITaskTagDAO {
             "#{tagKey} ",
             ")"
     })
-    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskTagPO taskTagPO);
 
     @Update({"UPDATE task_tag SET ",

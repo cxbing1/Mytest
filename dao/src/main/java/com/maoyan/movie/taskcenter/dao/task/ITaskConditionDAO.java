@@ -16,7 +16,7 @@ public interface ITaskConditionDAO {
             "#{conditionMatchRules, typeHandler=com.maoyan.movie.taskcenter.dao.fieldhandler.TaskConditionEventRuleWrapperHandler}, 0",
             ")"
     })
-    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskConditionPO taskRewardPO);
 
     @Update({"UPDATE task_condition SET ",
