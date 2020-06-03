@@ -18,7 +18,7 @@ JVM_SIZE="-Xmx4g -Xms4g"
 
 function init() {
     if [ -z "$LOG_PATH" ]; then
-        LOG_PATH="/opt/logs/mobile/$MODULE"
+        LOG_PATH="/opt/logs/$APPKEY"
     fi
 
     if [ -z "$WORK_PATH" ]; then

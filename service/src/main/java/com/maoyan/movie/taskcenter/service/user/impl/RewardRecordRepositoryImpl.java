@@ -2,6 +2,8 @@ package com.maoyan.movie.taskcenter.service.user.impl;
 
 import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
+import com.google.common.base.Preconditions;
+import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.user.reward.ICouponRewardRecordDAO;
 import com.maoyan.movie.taskcenter.dao.user.reward.IRewardRecordDAO;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
@@ -12,7 +14,6 @@ import com.maoyan.movie.taskcenter.domain.user.reward.po.UserCouponRewardPO;
 import com.maoyan.movie.taskcenter.domain.user.reward.po.UserRewardPO;
 import com.maoyan.movie.taskcenter.service.user.IRewardRecordRepository;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.http.util.Asserts;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,7 +29,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
     @Resource
     private ICouponRewardRecordDAO couponRewardRecordDAO;
     @Resource(name = "redisClient")
-    private RedisStoreClient storeClient;
+    private RedisStoreClient redisClient;
 
     @Override
     @Transactional
@@ -44,27 +45,27 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
     @Override
     @Transactional
     public void update(UserReward userReward) {
-        Asserts.check(userReward.getId() > 0, "userReward id cannot be negative");
+        Preconditions.checkArgument(userReward.getId() > 0, "userReward id cannot be negative");
         validate(userReward);
 
         saveRewardDetail(userReward.getRewardDetail());
-        UserRewardPO oldRewardPO = rewardRecordDAO.getById(userReward.getId());
-        Asserts.check(oldRewardPO != null, "userReward does not exist");
+        UserRewardPO oldRewardPO = rewardRecordDAO.getById(userReward.getId(), userReward.getUserId());
+        Preconditions.checkArgument(oldRewardPO != null, "userReward does not exist");
         UserRewardPO userRewardPO = transformUserRewardToPO(userReward);
         rewardRecordDAO.update(userRewardPO);
 
-        StoreKey key = getRewardCacheKey(userRewardPO.getId());
-        storeClient.delete(key);
+        StoreKey key = getRewardCacheKey(userRewardPO.getId(), userRewardPO.getUserId());
+        redisClient.delete(key);
     }
 
     void validate(UserReward userReward) {
-        Asserts.check(userReward != null, "userReward cannot be null");
-        Asserts.check(userReward.getTaskId() > 0, "userReward taskId greater than 0");
-        Asserts.check(userReward.getTaskProgressId() > 0, "userReward taskProgressId must be greater than 0");
-        Asserts.check(userReward.getUserId() > 0, "userReward userId must be greater than 0");
-        Asserts.check(userReward.getChannelId() > 0, "userReward channelId must be greater than 0");
-        Asserts.check(userReward.getRewardDetail() != null, "userReward rewardDetail must be greater than 0");
-        Asserts.check(userReward.getDeliverTime() != null && userReward.getDeliverTime().getTime() > 0, "userReward deliverTime must be valid time");
+        Preconditions.checkArgument(userReward != null, "userReward cannot be null");
+        Preconditions.checkArgument(userReward.getTaskId() > 0, "userReward taskId greater than 0");
+        Preconditions.checkArgument(userReward.getTaskProgressId() > 0, "userReward taskProgressId must be greater than 0");
+        Preconditions.checkArgument(userReward.getUserId() > 0, "userReward userId must be greater than 0");
+        Preconditions.checkArgument(userReward.getChannelId() > 0, "userReward channelId must be greater than 0");
+        Preconditions.checkArgument(userReward.getRewardDetail() != null, "userReward rewardDetail must be greater than 0");
+        Preconditions.checkArgument(userReward.getDeliverTime() != null && userReward.getDeliverTime().getTime() > 0, "userReward deliverTime must be valid time");
     }
 
     @Override
@@ -73,34 +74,34 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         if (CollectionUtils.isEmpty(rewardRecordIdList)) {
             return null;
         }
-        return rewardRecordIdList.stream().map(this::getById).collect(Collectors.toList());
+        return rewardRecordIdList.stream().map(rewardRecordId -> getById(rewardRecordId, userId)).collect(Collectors.toList());
     }
 
-    private UserReward getById(int id) {
-        StoreKey key = getRewardCacheKey(id);
-        UserReward userRward = (UserReward)storeClient.get(key);
-        if (userRward != null) {
-            return userRward;
+    private UserReward getById(int id, long userId) {
+        StoreKey key = getRewardCacheKey(id, userId);
+        UserReward userReward = (UserReward) redisClient.get(key);
+        if (userReward != null) {
+            return userReward;
         }
-        UserRewardPO rewardPO = rewardRecordDAO.getById(id);
+        UserRewardPO rewardPO = rewardRecordDAO.getById(id, userId);
         IUserRewardDetail detail = loadRewardDetail(rewardPO);
 
-        UserReward userReward = transformUserRewardFromPO(rewardPO);
+        userReward = transformUserRewardFromPO(rewardPO);
         userReward.setRewardDetail(detail);
 
-        storeClient.add(key, userReward);
+        redisClient.add(key, userReward);
 
         return userReward;
     }
 
-    private StoreKey getRewardCacheKey(int id) {
-        return new StoreKey("taskcenter", "user:reward:" + id);
+    private StoreKey getRewardCacheKey(int id, long userId) {
+        return new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("user:reward:%s:userid:%s", id, userId));
     }
 
     private IUserRewardDetail loadRewardDetail(UserRewardPO userRewardPO) {
         IUserRewardDetail detail = null;
         if (userRewardPO.getRewardType() == TaskRewardTypeEnum.COUPON.getCode()) {
-            UserCouponRewardPO couponRewardPO = couponRewardRecordDAO.getById(userRewardPO.getTypeRewardId());
+            UserCouponRewardPO couponRewardPO = couponRewardRecordDAO.getById(userRewardPO.getTypeRewardId(), userRewardPO.getUserId());
             detail = transformCouponRewardFromPO(couponRewardPO);
         }
         return detail;
@@ -111,8 +112,8 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
             UserCouponReward couponReward = (UserCouponReward)userRewardDetail;
             UserCouponRewardPO couponRewardPO = transformCouponRewardToPO(couponReward);
             if (couponRewardPO.getId() > 0) {
-                UserCouponRewardPO oldCouponRewardPO = couponRewardRecordDAO.getById(couponRewardPO.getId());
-                Asserts.check(oldCouponRewardPO != null, "userRewardDetail does not exist");
+                UserCouponRewardPO oldCouponRewardPO = couponRewardRecordDAO.getById(couponRewardPO.getId(), couponRewardPO.getUserId());
+                Preconditions.checkArgument(oldCouponRewardPO != null, "userRewardDetail does not exist");
                 couponRewardRecordDAO.update(couponRewardPO);
             } else {
                 couponRewardRecordDAO.add(couponRewardPO);
@@ -122,11 +123,11 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
     }
 
     private UserReward transformUserRewardFromPO(UserRewardPO userRewardPO) {
-        Asserts.check(userRewardPO != null, "userRewardPO cannot be null");
+        Preconditions.checkArgument(userRewardPO != null, "userRewardPO cannot be null");
 
         TaskRewardTypeEnum detailType = TaskRewardTypeEnum.getByCode(userRewardPO.getRewardType());
-        Asserts.check(detailType != TaskRewardTypeEnum.UNKNOWN, "rewardType is unknown");
-        Asserts.check(userRewardPO.getTypeRewardId() > 0, "typeRewardId must be greater than 0");
+        Preconditions.checkArgument(detailType != TaskRewardTypeEnum.UNKNOWN, "rewardType is unknown");
+        Preconditions.checkArgument(userRewardPO.getTypeRewardId() > 0, "typeRewardId must be greater than 0");
 
         UserReward r = new UserReward();
         r.setId(userRewardPO.getId());
@@ -143,13 +144,13 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
     }
 
     private UserRewardPO transformUserRewardToPO(UserReward userReward) {
-        Asserts.check(userReward != null, "userReward cannot be null");
+        Preconditions.checkArgument(userReward != null, "userReward cannot be null");
 
         IUserRewardDetail rewardDetail = userReward.getRewardDetail();
 
-        Asserts.check(rewardDetail != null, "userReward detail cannot be null");
-        Asserts.check(rewardDetail.getId() <= 0, "userReward detail id must be greater than 0");
-        Asserts.check(rewardDetail.getType() != null, "userReward detail type cannot be null");
+        Preconditions.checkArgument(rewardDetail != null, "userReward detail cannot be null");
+        Preconditions.checkArgument(rewardDetail.getId() > 0, "userReward detail id must be greater than 0");
+        Preconditions.checkArgument(rewardDetail.getType() != null, "userReward detail type cannot be null");
 
         UserRewardPO userRewardPO = new UserRewardPO();
         userRewardPO.setId(userReward.getId());

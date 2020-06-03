@@ -5,18 +5,22 @@ import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
-import com.maoyan.movie.taskcenter.domain.taskpool.po.EventTaskMapPO;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.service.taskpool.IEventTaskMapRepository;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
  * 事件-任务映射管理器
  *
- * 用户事件与任务的映射关系，是一个独立的逻辑，将其独立出来，可使该逻辑的性能更好，更精准，且与其他模块的耦合更小
+ * 用户事件与任务的映射关系，是一个独立的逻辑，将其独立出来，可使该逻辑在需要扩展时，性能更好，更精准，且与其他模块的耦合更小
  */
 @Service
 class EventTaskMapperManager {
@@ -35,18 +39,57 @@ class EventTaskMapperManager {
      */
     List<Task> getRelatedTasksByUserEvent(UserEvent userEvent) {
         // 读取与用户事件类型匹配的任务，从一个事件映射器中检查
-        Event matchedEvent = userEventBiz.getMatchedEventByUserEvent(userEvent);
-        List<EventTaskMapPO> eventTaskMapList = eventTaskMapRepository.getByEvent(matchedEvent.getId());
-        if (eventTaskMapList == null) {
+        Event matchedEvent = userEventBiz.getMatchedEventByType(userEvent);
+        if (matchedEvent == null) {
+            return null;
+        }
+        if (CollectionUtils.isNotEmpty(matchedEvent.getServiceAppkeyList())) {
+            if (!matchedEvent.getServiceAppkeyList().contains(userEvent.getSourceAppkey())) {
+                return null;
+            }
+        }
+        List<Integer> taskIdList = eventTaskMapRepository.getTasksByEvent(matchedEvent.getId());
+        if (taskIdList == null) {
             return null;
         }
         // 读取当前进行中的任务，检查进行中状态，防止上游任务下线流程的不及时同步问题
-        return eventTaskMapList.stream()
-                .map(EventTaskMapPO::getTaskId)
+        return taskIdList.stream()
                 .distinct()
+                .filter(id -> id != null && id > 0)
                 .map(taskId -> taskBiz.getRunningTask(taskId))
-                .filter(task -> taskBiz.checkTaskCustomRules(task, userEvent))
+                .filter(task -> task != null && taskBiz.checkTaskCustomRules(task, userEvent))
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 获取与事件静态关联的运行中的任务
+     * @param event
+     * @return
+     */
+    List<Task> getRunnintTaskByRelatedEvent(Event event) {
+        List<Integer> taskIdList = eventTaskMapRepository.getTasksByEvent(event.getId());
+        if (taskIdList == null) {
+            return null;
+        }
+        // 读取当前进行中的任务，检查进行中状态，防止上游任务下线流程的不及时同步问题
+        return taskIdList.stream()
+                .distinct()
+                .filter(id -> id != null && id > 0)
+                .map(taskId -> taskBiz.getRunningTask(taskId))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    void updateRelatedEvents(Task task) {
+        List<Integer> newEventList = null;
+        if (task.getConditionComposer() != null && CollectionUtils.isNotEmpty(task.getConditionComposer().getTaskConditionList())) {
+            newEventList = task.getConditionComposer().getTaskConditionList().stream().
+                    filter(Objects::nonNull).
+                    filter(e -> e.getType() == TaskConditionTypeEnum.EVENT).
+                    map(e -> ((TaskConditionEventDetail)e.getDetail()).getEventId()).
+                    collect(Collectors.toList());
+        }
+        eventTaskMapRepository.updateTaskEventRelations(task.getId(), newEventList);
+    }
 }

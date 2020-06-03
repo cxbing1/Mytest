@@ -16,6 +16,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
+
 /**
  * @Author wuwenliang
  * @Date 2019/7/9 下午5:25
@@ -26,18 +28,18 @@ public class UgcRemoteServiceImpl implements IUgcRemoteService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UgcRemoteServiceImpl.class);
 
-    @Autowired
+    @Resource
     private TUgcService ugcThriftService;
 
     @Override
-    public TUgc get(UgcTypeEnum type, long id) {
+    public TUgc get(UgcTypeEnum type, long gid) {
         try {
             TUgcBaseParam tUgcBaseParam = new TUgcBaseParam();
-            tUgcBaseParam.setGid(id);
+            tUgcBaseParam.setGid(gid);
             tUgcBaseParam.setType(type);
             return ugcThriftService.getUgc(tUgcBaseParam);
         } catch (Exception e) {
-            LOGGER.error("UgcRemoteServiceImpl.get exception, id: {}", id, e);
+            LOGGER.error("UgcRemoteServiceImpl.get exception, id: {}", gid, e);
         }
         return null;
     }

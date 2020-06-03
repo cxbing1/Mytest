@@ -18,11 +18,11 @@ public class TaskPO {
 
     private Date endTime;
 
-    private int autoDraw; // 0：用户触发领取；1：用户自动领取
+    private int autoStart; // 0：用户触发领取；1：用户自动领取
 
     private int taskType; // 0：通过条件达成任务；1：通过其他任务达成
 
-    private int enableRollback;
+    private int rollbackType; // 回滚类型，0：无回滚；1：任务达成前可回滚
 
     private String title;
 
@@ -44,7 +44,9 @@ public class TaskPO {
 
     private List<TaskNoticeWrapperPO> taskNoticeList; // 是否启用默认的MQ通知
 
-    private String createrMis;
+    private String adminMisList; // 管理员mis列表
+
+    private String creatorMis;
 
     private String lastUpdaterMis;
 
@@ -94,12 +96,12 @@ public class TaskPO {
         this.endTime = endTime;
     }
 
-    public int getAutoDraw() {
-        return autoDraw;
+    public int getAutoStart() {
+        return autoStart;
     }
 
-    public void setAutoDraw(int autoDraw) {
-        this.autoDraw = autoDraw;
+    public void setAutoStart(int autoStart) {
+        this.autoStart = autoStart;
     }
 
     public int getTaskType() {
@@ -110,12 +112,12 @@ public class TaskPO {
         this.taskType = taskType;
     }
 
-    public int getEnableRollback() {
-        return enableRollback;
+    public int getRollbackType() {
+        return rollbackType;
     }
 
-    public void setEnableRollback(int enableRollback) {
-        this.enableRollback = enableRollback;
+    public void setRollbackType(int rollbackType) {
+        this.rollbackType = rollbackType;
     }
 
     public String getTitle() {
@@ -198,12 +200,20 @@ public class TaskPO {
         this.taskNoticeList = taskNoticeList;
     }
 
-    public String getCreaterMis() {
-        return createrMis;
+    public String getAdminMisList() {
+        return adminMisList;
     }
 
-    public void setCreaterMis(String createrMis) {
-        this.createrMis = createrMis;
+    public void setAdminMisList(String adminMisList) {
+        this.adminMisList = adminMisList;
+    }
+
+    public String getCreatorMis() {
+        return creatorMis;
+    }
+
+    public void setCreatorMis(String creatorMis) {
+        this.creatorMis = creatorMis;
     }
 
     public String getLastUpdaterMis() {
@@ -246,9 +256,9 @@ public class TaskPO {
                 ", onlineStatus=" + onlineStatus +
                 ", startTime=" + startTime +
                 ", endTime=" + endTime +
-                ", autoDraw=" + autoDraw +
+                ", autoStart=" + autoStart +
                 ", taskType=" + taskType +
-                ", enableRollback=" + enableRollback +
+                ", rollbackType=" + rollbackType +
                 ", title='" + title + '\'' +
                 ", subTitle='" + subTitle + '\'' +
                 ", imageUrl='" + imageUrl + '\'' +
@@ -259,7 +269,8 @@ public class TaskPO {
                 ", repeatableCountInPeriod=" + repeatableCountInPeriod +
                 ", repeatableTotalCount=" + repeatableTotalCount +
                 ", taskNoticeList=" + taskNoticeList +
-                ", createrMis='" + createrMis + '\'' +
+                ", adminMisList='" + adminMisList + '\'' +
+                ", creatorMis='" + creatorMis + '\'' +
                 ", lastUpdaterMis='" + lastUpdaterMis + '\'' +
                 ", deleted=" + deleted +
                 ", created=" + created +

@@ -8,29 +8,29 @@ import java.util.List;
 public interface ITaskConditionUserProgressDAO {
 
     @Insert({"INSERT INTO user_task_condition_progress",
-            "(task_id, task_progress_id, user_id, task_condition_id, current, finished, finished_time, related_biz_id_set, deleted)",
+            "(task_id, task_progress_id, user_id, channel_id, task_condition_id, current, finished, finished_time, deleted)",
             "VALUES(",
-            "#{taskId}, #{taskProgressId}, #{userId}, #{taskConditionId}, #{current}, #{finished}, #{finishedTime}, relatedBizIdSet, 0",
+            "#{taskId}, #{taskProgressId}, #{userId}, #{channelId}, #{taskConditionId}, #{current}, #{finished}, #{finishedTime}, 0",
             ")"
     })
-    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskConditionUserProgressPO taskUserProgressPO);
 
     @Update({"UPDATE user_task_condition_progress SET ",
             "task_id = #{taskId}, ",
             "task_progress_id = #{taskProgressId}, ",
             "user_id = #{userId}, ",
+            "channel_id = #{channelId}, ",
             "task_condition_id = #{taskConditionId}, ",
             "current = #{current}, ",
             "finished = #{finished}, ",
-            "finished_time = #{finishedTime}, ",
-            "related_biz_id_set = #{relatedBizIdSet}",
-            "WHERE id = #{id}"})
+            "finished_time = #{finishedTime} ",
+            "WHERE id = #{id} AND user_id = #{userId}"})
     int update(TaskConditionUserProgressPO taskUserProgressPO);
 
-    @Update("UPDATE user_task_condition_progress SET deleted = 1 WHERE id = #{id}")
+    @Update("UPDATE user_task_condition_progress SET deleted = 1 WHERE id = #{id} AND user_id = #{userId}")
     void delete(TaskConditionUserProgressPO taskUserProgressPO);
 
     @Select("SELECT * FROM user_task_condition_progress WHERE user_id = #{userId} AND task_progress_id = #{taskProgressId} AND deleted = 0")
-    List<TaskConditionUserProgressPO> getByProgressId(@Param("user_id") long userId, @Param("taskProgressId") int taskProgressId);
+    List<TaskConditionUserProgressPO> getByProgressId(@Param("userId") long userId, @Param("taskProgressId") int taskProgressId);
 }

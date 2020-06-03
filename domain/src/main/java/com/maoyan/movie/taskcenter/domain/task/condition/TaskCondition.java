@@ -5,6 +5,9 @@ import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditio
 import java.io.Serializable;
 import java.util.List;
 
+/**
+ * 任务条件
+ */
 public class TaskCondition implements Serializable {
 
     private static final long serialVersionUID = 7671949744798610850L;

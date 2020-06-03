@@ -19,11 +19,12 @@
         </property>
     </bean>
 
-    <bean class="oceanus.sdk.core.OceanusBeanPostProcessor">
-        <property name="basePackage" value="com.maoyan.movie.taskcenter"></property> <!--扫描注解时的根目录，默认为 com.meituan 和 com.maoyan-->
-        <property name="appkey" value="${oceanus_appkey}"></property> <!--服务标示，默认使用 META-INF/app.properties 文件中的 app.name-->
-        <property name="rpcTimeOutMillis" value="200"></property> <!--配置调用流控断言服务超时时间，不配置则默认为 20 ms-->
-    </bean>
+    <!-- 流控的配置 -->
+    <!--<bean class="oceanus.sdk.core.OceanusBeanPostProcessor">-->
+        <!--<property name="basePackage" value="com.maoyan.movie.taskcenter"></property> &lt;!&ndash;扫描注解时的根目录，默认为 com.meituan 和 com.maoyan&ndash;&gt;-->
+        <!--<property name="appkey" value="${oceanus_appkey}"></property> &lt;!&ndash;服务标示，默认使用 META-INF/app.properties 文件中的 app.name&ndash;&gt;-->
+        <!--<property name="rpcTimeOutMillis" value="200"></property> &lt;!&ndash;配置调用流控断言服务超时时间，不配置则默认为 20 ms&ndash;&gt;-->
+    <!--</bean>-->
 
     <mvc:annotation-driven/>
     <mvc:interceptors>

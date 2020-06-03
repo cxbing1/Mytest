@@ -1,0 +1,158 @@
+package com.maoyan.movie.taskcenter.service.discovery.impl;
+
+import com.alibaba.fastjson.JSON;
+import com.google.common.base.Preconditions;
+import com.google.common.collect.Lists;
+import com.maoyan.movie.taskcenter.common.util.CacheConsts;
+import com.maoyan.movie.taskcenter.dao.discovery.ITagDAO;
+import com.maoyan.movie.taskcenter.domain.discovery.Tag;
+import com.maoyan.movie.taskcenter.domain.discovery.po.TagPO;
+import com.maoyan.movie.taskcenter.domain.discovery.support.SearchTagRequest;
+import com.maoyan.movie.taskcenter.service.discovery.ITagRepository;
+import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import java.util.Set;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
+import com.google.common.collect.Sets;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+@Service("tagRepository")
+public class TagRepositoryImpl implements ITagRepository {
+
+    @Resource
+    private ITagDAO tagDAO;
+    @Resource
+    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+
+    // 标签关系ID->标签关系
+    private ISquirrelTransactionBindingCacheService.Fn<Integer, Tag> tagFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, Tag>() {
+        @Override
+        public String category() {
+            return CacheConsts.CATEGORY_TASKCENTER;
+        }
+
+        @Override
+        public String key(Integer tagId) {
+            return "discovery:tag:"+tagId;
+        }
+
+        @Override
+        public Tag get(Integer tagId) {
+            TagPO tagPO = tagDAO.getById(tagId);
+            if (tagPO == null || tagPO.getDeleted() != 0) {
+                return null;
+            }
+            return transformFromPO(tagPO);
+        }
+
+        @Override
+        public int timeOut() {
+            return 30 * MinuteUnit;
+        }
+    };
+
+    @Override
+    @Transactional
+    public void add(Tag tag) {
+        validate(tag);
+        TagPO tagPO = transformToPO(tag);
+        tagDAO.add(tagPO);
+        tag.setId(tagPO.getId());
+    }
+
+    @Override
+    @Transactional
+    public void update(Tag tag) {
+        Preconditions.checkArgument(tag.getId() > 0, "无效的标签ID:" + tag.getId());
+        validate(tag);
+        TagPO tagPO = transformToPO(tag);
+        Preconditions.checkArgument(tagPO != null && tagPO.getDeleted() == 0, "标签不存在");
+        tagDAO.update(tagPO);
+        squirrelTransactionBindingCacheService.evict(tagPO.getId(), tagFn);
+    }
+
+    @Override
+    @Transactional
+    public void remove(Tag tag) {
+        Preconditions.checkArgument(tag.getId() > 0, "无效的标签ID:" + tag.getId());
+        TagPO tagPO = transformToPO(tag);
+        Preconditions.checkArgument(tagPO != null && tagPO.getDeleted() == 0, "标签不存在");
+        tagDAO.delete(tagPO.getId(), tagPO.getUpdaterMis());
+        squirrelTransactionBindingCacheService.evict(tagPO.getId(), tagFn);
+    }
+
+    @Override
+    public Tag getById(int tagId) {
+        Preconditions.checkArgument(tagId > 0, "无效的标签ID:" + tagId);
+        return squirrelTransactionBindingCacheService.getCache(tagId, tagFn);
+    }
+
+    @Override
+    public List<Tag> searchTagsByName(SearchTagRequest searchTagRequest) {
+        Preconditions.checkArgument(searchTagRequest != null, "搜索条件不能为null");
+        List<Integer> allOnlineTagIdList = tagDAO.searchTags(searchTagRequest);
+        if (CollectionUtils.isEmpty(allOnlineTagIdList)) {
+            return null;
+        }
+        return squirrelTransactionBindingCacheService.getCacheList(allOnlineTagIdList, tagFn);
+    }
+
+    @Override
+    public int searchTagsCountByName(SearchTagRequest searchTagRequest) {
+        Preconditions.checkArgument(searchTagRequest != null, "搜索条件不能为null");
+        return tagDAO.searchTagsCount(searchTagRequest);
+    }
+
+    private void validate(Tag tag) {
+        Preconditions.checkArgument(tag != null, "标签不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(tag.getName()), "标签名不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(tag.getDetail()), "标签详细说明不能为空");
+
+        Set<String> adminMisSet = Sets.newHashSet(tag.getAdminMisList());
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(adminMisSet), "标签管理员不能为空");
+        Preconditions.checkArgument(adminMisSet.size() >= 2, "标签管理员至少包含2人");
+        adminMisSet.forEach(mis -> {
+            Preconditions.checkArgument(StringUtils.isNotBlank(mis), "标签管理员不能包含空白mis");
+        });
+        tag.setAdminMisList(Lists.newArrayList(adminMisSet));
+
+        Preconditions.checkArgument(StringUtils.isNotBlank(tag.getCreatorMis()), "标签创建人不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(tag.getUpdaterMis()), "标签更新人不能为空");
+    }
+
+    private Tag transformFromPO(TagPO tagPO) {
+        if (tagPO == null) {
+            return null;
+        }
+        Tag tag = new Tag();
+        tag.setId(tagPO.getId());
+        tag.setName(tagPO.getName());
+        tag.setDetail(tagPO.getDetail());
+        tag.setAdminMisList(JSON.parseArray(tagPO.getAdminMisList(), String.class));
+        tag.setCreatorMis(tagPO.getCreatorMis());
+        tag.setUpdaterMis(tagPO.getUpdaterMis());
+        tag.setCreated(tagPO.getCreated());
+        tag.setUpdated(tagPO.getUpdated());
+        return tag;
+    }
+
+    private TagPO transformToPO(Tag tag) {
+        if (tag == null) {
+            return null;
+        }
+        TagPO tagPO = new TagPO();
+        tagPO.setId(tag.getId());
+        tagPO.setName(StringUtils.defaultIfEmpty(tag.getName(), ""));
+        tagPO.setDetail(StringUtils.defaultIfEmpty(tag.getDetail(), ""));
+        tagPO.setAdminMisList(JSON.toJSONString(tag.getAdminMisList()));
+        tagPO.setCreatorMis(tag.getCreatorMis());
+        tagPO.setUpdaterMis(tag.getUpdaterMis());
+        tagPO.setCreated(tag.getCreated());
+        tagPO.setUpdated(tag.getUpdated());
+        return tagPO;
+    }
+}

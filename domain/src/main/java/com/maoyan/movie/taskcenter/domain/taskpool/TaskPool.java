@@ -9,10 +9,10 @@ public class TaskPool {
     /**
      * 自动领取的任务池
      */
-    private List<Task> autoDrawTaskList;
+    private List<Task> autoStartTaskList;
 
     /**
      * 需要手动领取的任务池
      */
-    private List<Task> manualDrawTaskList;
+    private List<Task> manualStartTaskList;
 }

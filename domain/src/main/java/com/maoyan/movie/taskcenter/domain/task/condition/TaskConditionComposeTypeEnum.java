@@ -31,6 +31,6 @@ public enum TaskConditionComposeTypeEnum {
                 return e;
             }
         }
-        throw new RuntimeException("invalid TaskConditionComposeTypeEnum code: " + code);
+        throw new IllegalArgumentException("invalid TaskConditionComposeTypeEnum code: " + code);
     }
 }

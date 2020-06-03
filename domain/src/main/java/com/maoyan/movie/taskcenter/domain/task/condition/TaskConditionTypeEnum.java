@@ -30,6 +30,6 @@ public enum TaskConditionTypeEnum {
                 return e;
             }
         }
-        throw new RuntimeException("invalid TaskConditionTypeEnum code: " + code);
+        throw new IllegalArgumentException("invalid TaskConditionTypeEnum code: " + code);
     }
 }

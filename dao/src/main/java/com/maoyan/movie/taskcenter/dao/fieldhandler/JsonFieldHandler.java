@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.dao.fieldhandler;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.TypeReference;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.type.JdbcType;
 import org.apache.ibatis.type.TypeHandler;
@@ -52,12 +53,26 @@ public abstract class JsonFieldHandler<T> implements TypeHandler<T>, IJsonField<
             return null;
         }
         try {
-            return (T) JSON.parseObject(str, getCls());
+            Class<T> cls = getCls();
+            if (cls != null) {
+                return (T) JSON.parseObject(str, getCls());
+            }
+            TypeReference<T> type = getType();
+            if (type != null) {
+                return (T) JSON.parseObject(str, type);
+            }
+            throw new RuntimeException("invalid JsonFieldHandler implemention, must override getCls or getType");
         } catch (Exception e) {
             logger.error("getJsonObject {} ", str, e);
             return null;
         }
     }
 
-    public abstract Class getCls();
+    public Class<T> getCls() {
+        return null;
+    }
+
+    public TypeReference<T> getType() {
+        return null;
+    }
 }

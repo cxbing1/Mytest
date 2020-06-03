@@ -10,7 +10,7 @@ import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskProgressSt
 import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskThriftNotice;
 import com.maoyan.movie.taskcenter.service.support.notice.IDefaultMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IOctoThriftService;
-import deps.redis.clients.util.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -72,9 +72,17 @@ class TaskNoticeManager {
         userTaskMQNotice.setUserId(processContext.getUserId());
         userTaskMQNotice.setChannelId(processContext.getChannelId());
         userTaskMQNotice.setTaskId(processContext.getCurrentTask().getId());
-        userTaskMQNotice.setProgressId(processResult.getTaskUserProgressId());
-        userTaskMQNotice.setProgressStatus(UserTaskProgressStatusEnum.COMPLETED.getCode());
-        userTaskMQNotice.setTimestamp(processResult.getTaskCompletedTime().getTime());
+        userTaskMQNotice.setProgressId(processResult.getTaskProgressId());
+        int status = 0;
+        if (processResult.isProgressCompletedNewStatus()) {
+            status = UserTaskProgressStatusEnum.COMPLETED.getCode();
+        } else if (processContext.isRollback()) {
+            status = UserTaskProgressStatusEnum.ROLLBACK.getCode();
+        } else {
+            status = UserTaskProgressStatusEnum.WORKING.getCode();
+        }
+        userTaskMQNotice.setProgressStatus(status);
+        userTaskMQNotice.setTimestamp(processResult.getTaskProgressCompletedTime().getTime());
         userTaskMQNotice.setCustomParams(defaultMQNotice.getCustomParams());
         defaultMQService.send(userTaskMQNotice);
     }
@@ -84,9 +92,17 @@ class TaskNoticeManager {
         userTaskThriftNotice.setUserId(processContext.getUserId());
         userTaskThriftNotice.setChannelId(processContext.getChannelId());
         userTaskThriftNotice.setTaskId(processContext.getCurrentTask().getId());
-        userTaskThriftNotice.setProgressId(processResult.getTaskUserProgressId());
-        userTaskThriftNotice.setProgressStatus(UserTaskProgressStatusEnum.COMPLETED);
-        userTaskThriftNotice.setTimestamp(processResult.getTaskCompletedTime().getTime());
+        userTaskThriftNotice.setProgressId(processResult.getTaskProgressId());
+        int status = 0;
+        if (processResult.isProgressCompletedNewStatus()) {
+            status = UserTaskProgressStatusEnum.COMPLETED.getCode();
+        } else if (processContext.isRollback()) {
+            status = UserTaskProgressStatusEnum.ROLLBACK.getCode();
+        } else {
+            status = UserTaskProgressStatusEnum.WORKING.getCode();
+        }
+        userTaskThriftNotice.setProgressStatus(UserTaskProgressStatusEnum.getByCode(status));
+        userTaskThriftNotice.setTimestamp(processResult.getTaskProgressCompletedTime().getTime());
         userTaskThriftNotice.setCustomParams(octoThriftNotice.getCustomParams());
         userTaskThriftNotice.setRemoteAppkey(octoThriftNotice.getRemoteAppkey());
         userTaskThriftNotice.setRemoteServerPort(octoThriftNotice.getRemoteServerPort());

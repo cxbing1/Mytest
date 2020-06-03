@@ -11,7 +11,7 @@ import java.io.IOException;
 @RequestMapping("/api/taskcenter")
 public class HealthController {
 
-    @RequestMapping(value = "alive", method = {RequestMethod.HEAD,RequestMethod.GET})
+    @RequestMapping(value = "/alive", method = {RequestMethod.HEAD,RequestMethod.GET})
     public ApiResponse healthCheck() throws IOException {
         return ApiResponse.buildSuccess();
     }

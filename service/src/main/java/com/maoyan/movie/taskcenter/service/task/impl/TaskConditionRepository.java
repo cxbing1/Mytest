@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.service.task.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.dao.task.ITaskConditionComposerDAO;
@@ -8,14 +9,13 @@ import com.maoyan.movie.taskcenter.dao.task.ITaskConditionDAO;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.TargetObjectMatchRuleEvent;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskConditionComposerPO;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskConditionEventRuleWrapperPO;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskConditionPO;
 import com.maoyan.movie.taskcenter.service.event.IEventRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
-import org.apache.http.util.Asserts;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -41,11 +41,15 @@ class TaskConditionRepository {
     @Resource
     private IEventRepository eventRepository;
 
-    // 比较器：条件ID
+    /**
+     * 比较器：条件ID
+     */
     private static final Equator<TaskConditionPO> EQUATOR_REWARD_ID = new Equator<TaskConditionPO>() {
         @Override
         public boolean equate(TaskConditionPO o1, TaskConditionPO o2) {
-            if (o1 == o2) return true;
+            if (o1 == o2) {
+                return true;
+            }
             return o1.getId() == o2.getId();
         }
 
@@ -60,28 +64,35 @@ class TaskConditionRepository {
      * @param composer
      */
     void validate(TaskConditionComposer composer) {
-        Asserts.check(composer != null, "condition composer cannot be null");
-        Asserts.check(composer.getComposeType() != null, "composer type cannot be null");
-        Asserts.check(composer.getTaskId() > 0, "composer's task id must be greater than 0");
+        Preconditions.checkArgument(composer != null, "条件组合不能为空");
+        Preconditions.checkArgument(composer.getComposeType() != null, "条件类型不能为空");
 
         if (composer.getTaskConditionList() != null) {
             for (TaskCondition condition : composer.getTaskConditionList()) {
-                Asserts.check(condition != null, "condition cannot be null");
-                Asserts.check(condition.getType() != null, "condition type cannot be null");
-                Asserts.check(condition.getDetail() != null, "condition detail cannot be null");
+                Preconditions.checkArgument(condition != null, "条件不能为空");
+                Preconditions.checkArgument(condition.getType() != null, "条件类型不能为空");
+                Preconditions.checkArgument(condition.getDetail() != null, "条件详情不能为空");
                 condition.getDetail().validate();
 
-                Asserts.check(condition.getTargetNum() > 0, "condition target num must be greater than 0");
+                Preconditions.checkArgument(condition.getTargetNum() > 0, "条件的目标数量必须大于0");
 
                 if (condition.getType() == TaskConditionTypeEnum.EVENT) {
                     TaskConditionEventDetail eventDetail = (TaskConditionEventDetail)condition.getDetail();
-                    Asserts.check(eventDetail != null, "condition eventDetail cannot be null");
+                    Preconditions.checkArgument(eventDetail != null, "条件的事件类参数不能为空");
                     Event event = eventRepository.getById(eventDetail.getEventId());
-                    Asserts.check(event != null, "condition's event is not exists");
+                    Preconditions.checkArgument(event != null, "条件中配置的事件不存在");
                     if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
+                        List<EventConditionMatchRuleTypeEnum> singletonRuleTypeList = EventConditionMatchRuleTypeEnum.getSingletonRuleType();
+                        Map<EventConditionMatchRuleTypeEnum, Integer> ruleTypeCount = singletonRuleTypeList.stream().collect(Collectors.toMap(type -> type, type -> 0));
                         for (EventConditionMatchRule rule : condition.getEventConditionMatchRules()) {
-                            Asserts.check(rule != null, "condition match rule list cannot contain null element");
-                            Asserts.check(rule.shouldProcessEventType(event), "condition match rule %s cannot process event %d", rule.getType(), event.getId());
+                            Preconditions.checkArgument(rule != null, "条件的规则列表不能包含空");
+                            Preconditions.checkArgument(rule.getType() != null, "不正确的条件规则类型");
+                            Preconditions.checkArgument(rule.shouldProcessEventType(event), "条件规则%s不能处理事件ID=%d", rule.getType().getName(), event.getId());
+                            Preconditions.checkArgument(ruleTypeCount.get(rule.getType()) == null || ruleTypeCount.get(rule.getType()) == 0,
+                                    "条件%s的规则类型【%s】不能同时填多个", condition.getTitle(), rule.getType().getName());
+                            if (ruleTypeCount.get(rule.getType()) != null) {
+                                ruleTypeCount.put(rule.getType(), ruleTypeCount.get(rule.getType()) + 1);
+                            }
                             rule.validate(event);
                         }
                     }
@@ -90,9 +101,9 @@ class TaskConditionRepository {
         }
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     void save(int taskId, TaskConditionComposer newComposer) {
-        Asserts.check(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "任务ID必须大于0");
 
         if (newComposer != null) {
             newComposer.setTaskId(taskId);
@@ -116,46 +127,54 @@ class TaskConditionRepository {
             taskConditionComposerDAO.add(newComposerPO);
             newComposer.setId(newComposerPO.getId());
 
-            saveConditions(newComposer.getTaskConditionList(), null);
+            saveConditions(taskId, newComposerPO.getId(), newComposer.getTaskConditionList(), null);
         }
 
-        List<TaskConditionPO> oldConditionPOList = oldComposer != null ? taskConditionDAO.getByComposerId(oldComposer.getId()) : Lists.newArrayList();
+        List<TaskConditionPO> oldConditionPOList = null;
+        if (oldComposer != null) {
+            oldConditionPOList = taskConditionDAO.getByComposerId(oldComposer.getId());
+        } else {
+            oldConditionPOList = Collections.emptyList();
+        }
         // 删除
         if (newComposer == null && oldComposer != null) {
             taskConditionComposerDAO.delete(oldComposer);
-            saveConditions(null, oldConditionPOList);
+            saveConditions(taskId, oldComposer.getId(), null, oldConditionPOList);
         }
 
         // 修改
         if (newComposer != null && oldComposer != null) {
             newComposer.setId(oldComposer.getId());
             taskConditionComposerDAO.update(transformComposerToPO(newComposer));
-            saveConditions(newComposer.getTaskConditionList(), oldConditionPOList);
+            saveConditions(taskId, oldComposer.getId(), newComposer.getTaskConditionList(), oldConditionPOList);
         }
     }
 
-    private void saveConditions(List<TaskCondition> newConditionList, List<TaskConditionPO> oldList) {
+    private void saveConditions(int taskId, int composerId, List<TaskCondition> newConditionList, List<TaskConditionPO> oldList) {
+        Preconditions.checkArgument(taskId > 0, "任务ID必须大于0");
+        Preconditions.checkArgument(composerId > 0, "任务的条件组合ID必须大于0");
         if (newConditionList == null) {
             newConditionList = Lists.newArrayList();
+        } else {
+            newConditionList.forEach(c -> {
+                c.setTaskId(taskId);
+                c.setComposerId(composerId);
+            });
         }
 
         if (oldList == null) {
             oldList = Lists.newArrayList();
         }
 
-        Map<TaskConditionPO, TaskCondition> poEntityMap = new HashMap<>();
+        // 增
         final List<TaskConditionPO> newList = newConditionList.stream().map(c -> {
             TaskConditionPO p = transformConditionToPO(c);
-            poEntityMap.put(p, c);
+            if (p.getId() == 0) {
+                taskConditionDAO.add(p);
+                c.setId(p.getId());
+            }
             return p;
         }).collect(Collectors.toList());
-
-        // 增
-        List<TaskConditionPO> addList = (List<TaskConditionPO>) CollectionUtils.removeAll(newList, oldList);
-        addList.forEach(t -> {
-            taskConditionDAO.add(t);
-            poEntityMap.get(t).setId(t.getId());
-        });
 
         // 删
         List<TaskConditionPO> deleteList = (List<TaskConditionPO>) CollectionUtils.removeAll(oldList, newList, EQUATOR_REWARD_ID);
@@ -173,10 +192,7 @@ class TaskConditionRepository {
      */
     TaskConditionComposer load(int taskId) {
         TaskConditionComposerPO composerPO = taskConditionComposerDAO.getByTaskId(taskId);
-        if (composerPO == null) {
-            logger.error("taskConditionComposerPO must not be null，taskId: {}", taskId);
-            throw new RuntimeException("taskConditionComposerPO must not be null，taskId:" + taskId);
-        }
+        Preconditions.checkArgument(composerPO != null, "条件不能为空，任务ID: %d", taskId);
 
         List<TaskConditionPO> taskConditionPOList = taskConditionDAO.getByComposerId(composerPO.getId());
         List<TaskCondition> taskConditionList = Lists.newArrayList();
@@ -244,48 +260,52 @@ class TaskConditionRepository {
         condition.setEventConditionMatchRules(eventConditionMatchRules);
 
         TaskConditionDetail detail = null;
+        TaskConditionTypeEnum typeEnum = TaskConditionTypeEnum.getByCode(taskConditionPO.getType());
         if (TaskConditionTypeEnum.EVENT.getCode() == taskConditionPO.getType()) {
             detail = JSON.parseObject(taskConditionPO.getDetail(), TaskConditionEventDetail.class);
         } else if (TaskConditionTypeEnum.SUB_TASK.getCode() == taskConditionPO.getType()) {
             detail = JSON.parseObject(taskConditionPO.getDetail(), TaskConditionSubTaskDetail.class);
         }
-        if (detail == null) {
-            logger.error("invalid condition detail, taskId: {}, conditionPO: {}", taskConditionPO.getTaskId(), taskConditionPO);
-            throw new RuntimeException("invalid condition detail, taskId: " + taskConditionPO.getTaskId() + ", eventId: " + taskConditionPO.getId());
-        }
+        Preconditions.checkArgument(detail != null, "无效的条件详情, 任务ID: %d, 条件详情: {}", taskConditionPO.getTaskId(), taskConditionPO);
+        condition.setType(typeEnum);
         condition.setDetail(detail);
+        condition.setTargetNum(taskConditionPO.getTargetNum());
 
         return condition;
     }
 
     private TaskConditionPO transformConditionToPO(TaskCondition taskCondition) {
-        Asserts.check(taskCondition != null, "taskCondition cannot be null");
+        Preconditions.checkArgument(taskCondition != null, "条件不能为空");
         TaskConditionPO conditionPO = new TaskConditionPO();
         conditionPO.setId(taskCondition.getId());
         conditionPO.setTaskId(taskCondition.getTaskId());
         conditionPO.setComposerId(taskCondition.getComposerId());
         conditionPO.setSort(taskCondition.getSort());
-        conditionPO.setTitle(taskCondition.getTitle());
-        conditionPO.setSubTitle(taskCondition.getSubTitle());
-        conditionPO.setImageUrl(taskCondition.getImageUrl());
-        conditionPO.setRedirectDesc(taskCondition.getRedirectDesc());
-        conditionPO.setRedirectUrl(taskCondition.getRedirectUrl());
+        conditionPO.setTitle(StringUtils.defaultIfEmpty(taskCondition.getTitle(), ""));
+        conditionPO.setSubTitle(StringUtils.defaultIfEmpty(taskCondition.getSubTitle(), ""));
+        conditionPO.setImageUrl(StringUtils.defaultIfEmpty(taskCondition.getImageUrl(), ""));
+        conditionPO.setRedirectDesc(StringUtils.defaultIfEmpty(taskCondition.getRedirectDesc(), ""));
+        conditionPO.setRedirectUrl(StringUtils.defaultIfEmpty(taskCondition.getRedirectUrl(), ""));
+
+        Preconditions.checkArgument(taskCondition.getDetail() != null,
+                "条件的详情不能为空, 任务ID: " + taskCondition.getTaskId() + ", 事件ID: " + taskCondition.getId());
+        conditionPO.setType(taskCondition.getType().getCode());
+        conditionPO.setDetail(JSON.toJSONString(taskCondition.getDetail()));
+        conditionPO.setTargetNum(taskCondition.getTargetNum());
 
         List<TaskConditionEventRuleWrapperPO> wrapperList = Lists.newArrayList();
-        for (EventConditionMatchRule rule : taskCondition.getEventConditionMatchRules()) {
-            if (rule == null) {
-                continue;
+        if (taskCondition.getEventConditionMatchRules() != null) {
+            for (EventConditionMatchRule rule : taskCondition.getEventConditionMatchRules()) {
+                if (rule == null) {
+                    continue;
+                }
+                TaskConditionEventRuleWrapperPO wrapperPO = new TaskConditionEventRuleWrapperPO();
+                wrapperPO.setRuleType(rule.getType().getCode());
+                wrapperPO.setJson(JSON.toJSONString(rule));
+                wrapperList.add(wrapperPO);
             }
-            TaskConditionEventRuleWrapperPO wrapperPO = new TaskConditionEventRuleWrapperPO();
-            wrapperPO.setRuleType(rule.getType().getCode());
-            wrapperPO.setJson(JSON.toJSONString(rule));
-            wrapperList.add(wrapperPO);
         }
         conditionPO.setConditionMatchRules(wrapperList);
-
-        Asserts.check(taskCondition.getDetail() != null,
-                "condition detail cannot be null, taskId: " + taskCondition.getTaskId() + ", eventId: " + taskCondition.getId());
-        conditionPO.setDetail(JSON.toJSONString(taskCondition.getDetail()));
 
         return conditionPO;
     }
@@ -298,14 +318,14 @@ class TaskConditionRepository {
     private EventConditionMatchRule buildConditionMatchEventRule(TaskConditionEventRuleWrapperPO ruleWrapperPO) {
         Class<? extends EventConditionMatchRule> ruleTypeClass = null;
 
-        if (EventConditionMatchRuleTypeEnum.OBJECT_ID.getCode() == ruleWrapperPO.getRuleType()) {
-            ruleTypeClass = TargetObjectMatchRuleEvent.class;
+        EventConditionMatchRuleTypeEnum typeEnum = EventConditionMatchRuleTypeEnum.getByCode(ruleWrapperPO.getRuleType());
+        if (typeEnum != null) {
+            ruleTypeClass = typeEnum.getRuleClass();
+            if (ruleTypeClass != null) {
+                return JSON.parseObject(ruleWrapperPO.getJson(), ruleTypeClass);
+            }
         }
-
-        if (ruleTypeClass != null) {
-            return JSON.parseObject(ruleWrapperPO.getJson(), ruleTypeClass);
-        }
-        logger.error("invalid condition match event rule, ruleWrapperPO: {}", ruleWrapperPO);
+        logger.error("invalid condition match event rule type, ruleWrapperPO: {}", ruleWrapperPO);
         return null;
     }
 }
