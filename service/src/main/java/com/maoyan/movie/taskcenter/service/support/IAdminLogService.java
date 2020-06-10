@@ -1,10 +1,29 @@
 package com.maoyan.movie.taskcenter.service.support;
 
 /**
- * @Author wuwenliang
- * @Date 2019/8/12 上午11:41
- * @Email wuwenliang02@maoyan.com
+ * 管理后台操作记录服务
  */
 public interface IAdminLogService {
-    void addLog(String operatorId, String objId, String objName, String event, String platForm);
+
+    /**
+     * 平台页面名称
+     */
+    String PLATFORM_TASK = "任务中心v2-任务管理";
+    String PLATFORM_EVENT = "任务中心v2-事件管理";
+    String PLATFORM_TAG = "任务中心v2-标签管理";
+
+    /**
+     * 事件名称
+     */
+    String EVENT_NEW = "新建";
+    String EVENT_EDIT = "编辑";
+    String EVENT_EDIT_FORCE = "编辑(强制保存)";
+    String EVENT_DELETE = "删除";
+    String EVENT_ONLINE = "上线";
+    String EVENT_OFFLINE = "下线";
+
+    /**
+     * 添加操作日志
+     */
+    void addLog(String operatorMis, String objId, String objName, String objBody, String event, String platform);
 }

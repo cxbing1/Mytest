@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.domain.event;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamConfig;
 
 import java.io.Serializable;
@@ -22,6 +23,9 @@ public class Event implements Serializable {
 
     private String detail; // 详细说明
 
+    private int behaviorEventId; // 用户事件服务的事件ID
+    private int behaviorSubEventId; // 用户事件服务的子事件ID
+
     private boolean isSystemEvent; // 是否为系统统一接入消息，仅限于管理员统一接入
     private List<String> adminMisList; // 管理员mis列表，仅isSystemEvent=false时可由业务方设置
     private List<String> serviceAppkeyList; // 消息所属服务appkey列表，仅isSystemEvent=false时可由业务方设置
@@ -31,9 +35,9 @@ public class Event implements Serializable {
 
     private List<EventParamConfig> customParamList; // 自定义参数
 
-    private String dataSample; // 数据样例
+    private String dataSample; // 对应用户事件的数据样例
 
-    private String createrMis; // 创建人mis
+    private String creatorMis; // 创建人mis
     private String updaterMis; // 更新人mis
 
     private Date created; // 创建时间
@@ -69,6 +73,22 @@ public class Event implements Serializable {
 
     public void setDetail(String detail) {
         this.detail = detail;
+    }
+
+    public int getBehaviorEventId() {
+        return behaviorEventId;
+    }
+
+    public void setBehaviorEventId(int behaviorEventId) {
+        this.behaviorEventId = behaviorEventId;
+    }
+
+    public int getBehaviorSubEventId() {
+        return behaviorSubEventId;
+    }
+
+    public void setBehaviorSubEventId(int behaviorSubEventId) {
+        this.behaviorSubEventId = behaviorSubEventId;
     }
 
     public boolean isSystemEvent() {
@@ -119,6 +139,7 @@ public class Event implements Serializable {
         this.customParamList = customParamList;
     }
 
+    @JSONField(serialize = false)
     public final Map<String, EventParamConfig> getCustomParamAsMap() {
         return customParamList.stream().collect(Collectors.toMap(EventParamConfig::getKey, Function.identity()));
     }
@@ -131,12 +152,12 @@ public class Event implements Serializable {
         this.dataSample = dataSample;
     }
 
-    public String getCreaterMis() {
-        return createrMis;
+    public String getCreatorMis() {
+        return creatorMis;
     }
 
-    public void setCreaterMis(String createrMis) {
-        this.createrMis = createrMis;
+    public void setCreatorMis(String creatorMis) {
+        this.creatorMis = creatorMis;
     }
 
     public String getUpdaterMis() {
@@ -170,6 +191,8 @@ public class Event implements Serializable {
                 ", name='" + name + '\'' +
                 ", shortName='" + shortName + '\'' +
                 ", detail='" + detail + '\'' +
+                ", behaviorEventId=" + behaviorEventId +
+                ", behaviorSubEventId=" + behaviorSubEventId +
                 ", isSystemEvent=" + isSystemEvent +
                 ", adminMisList=" + adminMisList +
                 ", serviceAppkeyList=" + serviceAppkeyList +
@@ -177,7 +200,7 @@ public class Event implements Serializable {
                 ", status=" + status +
                 ", customParamList=" + customParamList +
                 ", dataSample='" + dataSample + '\'' +
-                ", createrMis='" + createrMis + '\'' +
+                ", creatorMis='" + creatorMis + '\'' +
                 ", updaterMis='" + updaterMis + '\'' +
                 ", created=" + created +
                 ", updated=" + updated +

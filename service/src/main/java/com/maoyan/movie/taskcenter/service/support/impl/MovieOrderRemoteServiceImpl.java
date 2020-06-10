@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
  * @Date 2019/11/11 下午4:36
  * @Email wuwenliang02@maoyan.com
  */
-@Service
+//@Service
 public class MovieOrderRemoteServiceImpl implements IMovieOrderRemoteService {
 
     public static final Logger logger = LoggerFactory.getLogger(MovieOrderRemoteServiceImpl.class);

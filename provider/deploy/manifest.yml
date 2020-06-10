@@ -3,6 +3,9 @@ common:
   os: centos7
   tools:
     oracle-jdk: 8
+  env:
+    APPKEY: com.sankuai.movie.taskcenter
+    MODULE: movie-taskcenter
 build:
   tools:
     maven: 3.3.3

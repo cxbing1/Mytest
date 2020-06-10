@@ -1,0 +1,156 @@
+package com.maoyan.movie.taskcenter.service.support.notice.impl;
+
+import com.alibaba.fastjson.JSON;
+import com.google.common.base.Preconditions;
+import com.google.common.cache.*;
+import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
+import com.maoyan.movie.taskcenter.domain.task.support.notice.TaskProgressNotice;
+import com.maoyan.movie.taskcenter.service.support.mafka.CustomizePartitioner;
+import com.maoyan.movie.taskcenter.service.support.notice.ICustomMQService;
+import com.meituan.mafka.client.MafkaClient;
+import com.meituan.mafka.client.consumer.ConsumerConstants;
+import com.meituan.mafka.client.producer.IProducerProcessor;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.PreDestroy;
+import java.util.Objects;
+import java.util.Properties;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/**
+ * @author yangying14
+ * @since 2020-06-09
+ */
+@Service("customMQService")
+public class CustomMQServiceImpl implements ICustomMQService {
+
+    public static final Logger LOGGER = LoggerFactory.getLogger(CustomMQServiceImpl.class);
+
+    @Value("${oceanus_appkey}")
+    private String localAppKey;
+
+    // 关闭标志，在停止进程时可能刚好丢失一些尚未发送出去的消息
+    private AtomicBoolean closed = new AtomicBoolean(false);
+
+    private static class CustomProducerKey {
+
+        private String topic;
+
+        private String namespace;
+
+        private String appkey;
+
+        CustomProducerKey(String topic, String namespace, String appkey) {
+            this.topic = topic;
+            this.namespace = namespace;
+            this.appkey = appkey;
+        }
+
+        String getTopic() {
+            return topic;
+        }
+
+        String getNamespace() {
+            return namespace;
+        }
+
+        String getAppkey() {
+            return appkey;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (!(o instanceof CustomProducerKey)) return false;
+            CustomProducerKey that = (CustomProducerKey) o;
+            return topic.equals(that.topic) &&
+                    namespace.equals(that.namespace) &&
+                    Objects.equals(appkey, that.appkey);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(topic, namespace, appkey);
+        }
+
+        @Override
+        public String toString() {
+            return "CustomProducerKey{" +
+                    "topic='" + topic + '\'' +
+                    ", namespace='" + namespace + '\'' +
+                    ", appkey='" + appkey + '\'' +
+                    '}';
+        }
+    }
+
+    /**
+     * 用到的MQ生产者producer的缓存，每种生产者只有一个，闲置一小时则清理掉
+     */
+    private LoadingCache<CustomProducerKey, IProducerProcessor<String, String>> customProducerLoadingCache = CacheBuilder.newBuilder()
+            .maximumSize(50).expireAfterAccess(60, TimeUnit.MINUTES)
+            .removalListener(new RemovalListener<CustomProducerKey, IProducerProcessor<String, String>>() {
+                @Override
+                public void onRemoval(@SuppressWarnings("NullableProblems") RemovalNotification<CustomProducerKey, IProducerProcessor<String, String>> notification) {
+                    LOGGER.info("customMQService.remove begin: {}", notification);
+                    try {
+                        notification.getValue().close();
+                    } catch (Exception e) {
+                        LOGGER.info("customMQService.remove close failed: {}", notification, e);
+                    }
+                    LOGGER.info("customMQService.remove done: {}", notification);
+                }
+            })
+            .build(new CacheLoader<CustomProducerKey, IProducerProcessor<String, String>>() {
+                       @Override
+                       public IProducerProcessor<String, String> load(@SuppressWarnings("NullableProblems") CustomProducerKey customProducerKey) throws Exception {
+
+                           Properties properties = new Properties();
+                           // 设置业务所在BG的namespace
+                           properties.setProperty(ConsumerConstants.MafkaBGNamespace, customProducerKey.getNamespace());
+                           // 设置生产者appkey
+                           properties.setProperty(ConsumerConstants.MafkaClientAppkey, customProducerKey.getAppkey());
+                           //添加自己写的partitioner
+                           properties.put("partitioner.class", CustomizePartitioner.class.getName());
+
+                           return MafkaClient.buildProduceFactory(properties, customProducerKey.getTopic());
+                       }
+                   }
+            );
+
+    @Override
+    public void send(TaskProgressNotice taskProgressNotice, CustomMQNotice customMqNotice) {
+        if (closed.get()) {
+            LOGGER.error("send custom mq notice failed, server is closing, msg: {}, ", taskProgressNotice);
+            return;
+        }
+        Preconditions.checkArgument(StringUtils.isNotBlank(customMqNotice.getNamespace()), "customMQNotice.namespace cannot be blank");
+        Preconditions.checkArgument(StringUtils.isNotBlank(customMqNotice.getTopic()), "customMQNotice.getTopic cannot be blank");
+
+        String appkey = StringUtils.isBlank(customMqNotice.getAppkey()) ? this.localAppKey : customMqNotice.getAppkey();
+
+        CustomProducerKey customProducerKey = new CustomProducerKey(customMqNotice.getTopic(), customMqNotice.getNamespace(), appkey);
+        try {
+            IProducerProcessor<String, String> producer = customProducerLoadingCache.get(customProducerKey);
+            LOGGER.info("customMQService.send record, notice: {}, config: {}, producer: {}", taskProgressNotice, customMqNotice, producer);
+            //producer.sendMessage(JSON.toJSONString(taskProgressNotice), taskProgressNotice.getUserId());
+        } catch (Exception e) {
+            LOGGER.error("send custom mq notice failed, msg: {}, customMqNotice: {}",
+                    taskProgressNotice, customMqNotice, e);
+        }
+    }
+
+    @PreDestroy
+    public void close() {
+        LOGGER.info("customMQService.close begin");
+        closed.set(true);
+
+        customProducerLoadingCache.invalidateAll();
+        customProducerLoadingCache.cleanUp();
+        LOGGER.info("customMQService.close done");
+    }
+}

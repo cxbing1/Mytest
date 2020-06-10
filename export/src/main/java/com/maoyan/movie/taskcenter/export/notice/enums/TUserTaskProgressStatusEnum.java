@@ -1,7 +1,5 @@
 package com.maoyan.movie.taskcenter.export.notice.enums;
 
-import java.security.InvalidParameterException;
-
 /**
  * 用户的任务进度状态
  */
@@ -27,10 +25,13 @@ public enum TUserTaskProgressStatusEnum {
                 return eventEnum;
             }
         }
-        throw new InvalidParameterException("TUserTaskProgressStatusEnum code unknown: " + code);
+        throw new IllegalArgumentException("TUserTaskProgressStatusEnum code unknown: " + code);
 
     }
     public int getCode() {
         return this.code;
     }
-}
+
+    public String getDesc() {
+        return desc;
+    }}

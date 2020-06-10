@@ -1,14 +1,24 @@
 package com.maoyan.movie.taskcenter.biz.impl;
 
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
+import com.maoyan.movie.taskcenter.biz.event.IEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
+import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
+import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
-import com.meituan.service.mobile.userexp.model.UserBehavior;
-import com.meituan.service.mobile.usermission.model.UserMissionBehavior;
+import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
+import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Service("taskCenterApp")
 public class TaskCenterAppImpl implements ITaskCenterApp {
@@ -19,41 +29,56 @@ public class TaskCenterAppImpl implements ITaskCenterApp {
     @Resource
     private ITaskBiz taskBiz;
 
-    // TODO 需要补充调用方：用户事件的输入流程
+    @Resource
+    private IUserProgressBiz userProgressBiz;
+
+    @Resource
+    private IEventBiz eventBiz;
+
     @Override
-    public void processUserEvent(UserEvent userEvent) {
-        taskPoolBiz.processUserEvent(userEvent);
+    public Event getEventByBehaviorEvent(int behaviorEventId, int behaviorSubEventId) {
+        return eventBiz.getByBehaviorEvent(behaviorEventId, behaviorSubEventId);
     }
 
     @Override
-    public void processUserEventFromMQ(UserMissionBehavior userMissionBehavior) {
-        UserEvent userEvent = new UserEvent();
-        userEvent.setEventId(userMissionBehavior.getEventId());
-        userEvent.setUserId(userMissionBehavior.getUserId());
-        userEvent.setChannelId(userMissionBehavior.getChannelId());
-        userEvent.setBizId(userMissionBehavior.getBizId());
-        userEvent.setUniqueKey(userMissionBehavior.getUniqueId());
-        userEvent.setObjectId(userMissionBehavior.getCategoryId());
-        userEvent.setValueCount(1); // TODO 需要老平台的未上线需求里的数量字段
-        userEvent.setTimestamp(userMissionBehavior.getTimestamp());
-        userEvent.setRollbackMsg(userMissionBehavior.isSpam());
-        userEvent.setExtInfo(userMissionBehavior.getExtInfo());
-        processUserEvent(userEvent);
+    public List<UserTaskProcessResult> processUserEvent(UserEvent userEvent) {
+        return taskPoolBiz.processUserEvent(userEvent);
     }
 
     @Override
-    public void processOldUserEventFromMQ(UserBehavior userBehavior) {
-        UserEvent userEvent = new UserEvent();
-        userEvent.setEventId(userBehavior.getEventId());
-        userEvent.setUserId(userBehavior.getUserId());
-        userEvent.setChannelId(userBehavior.getChannelId());
-        userEvent.setBizId(String.valueOf(userBehavior.getObjectId()));
-        userEvent.setUniqueKey(String.valueOf(userBehavior.getObjectId()));
-        userEvent.setObjectId(String.valueOf(userBehavior.getForeignId()));
-        userEvent.setValueCount(1); // TODO 需要老平台的未上线需求里的数量字段
-        userEvent.setTimestamp(userBehavior.getTimestamp());
-        userEvent.setRollbackMsg(userBehavior.isSpam());
-        userEvent.setExtInfo(userBehavior.getExtInfo());
-        processUserEvent(userEvent);
+    public Task getTask(int taskId) {
+        return taskBiz.getTaskDetail(taskId);
     }
+
+    @Override
+    public List<Task> getTaskByTags(int tagId, String tagKey, boolean isRunningOnly) {
+        SearchTaskRequest searchTaskRequest = new SearchTaskRequest();
+        searchTaskRequest.setTagId(tagId);
+        if (tagKey != null) {
+            searchTaskRequest.setTagKey(tagKey);
+        }
+        if (isRunningOnly) {
+            searchTaskRequest.setOnlineStatus(TaskStatusEnum.ONLINE.getCode());
+            Date now = new Date();
+            searchTaskRequest.setStartTimeBefore(now);
+            searchTaskRequest.setEndTimeAfterEqual(now);
+        }
+        return taskBiz.searchTaskList(searchTaskRequest);
+    }
+
+    @Override
+    public TaskUserProgress startTaskProgress(long userId, int channelId, Task task) {
+        return userProgressBiz.startTaskProgress(userId, channelId, task);
+    }
+
+    @Override
+    public List<TaskUserProgress> getProgressList(long userId, int channelId, Task task, long progressAtTime) {
+        List<TaskUserProgress> progressList = userProgressBiz.getProgressListAtTimeForRunningTask(
+                userId, channelId, task, progressAtTime);
+        if (progressList == null) {
+            return null;
+        }
+        return progressList.stream().filter(Objects::nonNull).collect(Collectors.toList());
+    }
+
 }

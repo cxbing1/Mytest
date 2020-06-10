@@ -1,15 +1,16 @@
 package com.maoyan.movie.taskcenter.service.support.notice.impl;
 
+import com.google.common.base.Preconditions;
 import com.google.common.cache.*;
-import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskThriftNotice;
+import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
+import com.maoyan.movie.taskcenter.domain.task.support.notice.TaskProgressNotice;
 import com.maoyan.movie.taskcenter.export.notice.enums.TUserTaskProgressStatusEnum;
 import com.maoyan.movie.taskcenter.export.notice.models.TNotifyUserTaskCompletedRequest;
-import com.maoyan.movie.taskcenter.export.notice.services.TaskNoticeRemoteService;
+import com.maoyan.movie.taskcenter.export.notice.services.ITaskNoticeRemoteService;
 import com.maoyan.movie.taskcenter.service.support.notice.IOctoThriftService;
 import com.meituan.service.mobile.mtthrift.client.pool.MTThriftPoolConfig;
 import com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.util.Asserts;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -29,7 +30,7 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
     private static final int DEFAULT_THRIFT_TIMEOUT = 3000;
 
     // 最大超时秒数，目前是预估的可接受数
-    private static final int MAX_THRIFT_TIMEOUT = 10;
+    private static final int MAX_THRIFT_TIMEOUT = 10*1000;
 
     // TODO 关闭标志，在停止进程时可能刚好丢失一些尚未发送出去的消息，需要考虑这个的必达性，否则thrift方式不健壮
     private AtomicBoolean closed = new AtomicBoolean(false);
@@ -88,7 +89,9 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
             .removalListener(new RemovalListener<ThriftClientPair, ThriftClientProxy>() {
                 @Override
                 public void onRemoval(@SuppressWarnings("NullableProblems") RemovalNotification<ThriftClientPair, ThriftClientProxy> notification) {
+                    LOGGER.info("thriftClientProxyLoadingCache.remove begin: {}", notification);
                     notification.getValue().destroy();
+                    LOGGER.info("thriftClientProxyLoadingCache.remove done: {}", notification);
                 }
             })
             .build(new CacheLoader<ThriftClientPair, ThriftClientProxy>() {
@@ -96,7 +99,7 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
                 public ThriftClientProxy load(@SuppressWarnings("NullableProblems") ThriftClientPair thriftClientPair) throws Exception {
                     ThriftClientProxy thriftClientProxy = new ThriftClientProxy();
                     thriftClientProxy.setMtThriftPoolConfig(mtThriftPoolConfig);
-                    thriftClientProxy.setServiceInterface(TaskNoticeRemoteService.class); // TODO 在export中定义thrift服务接口
+                    thriftClientProxy.setServiceInterface(ITaskNoticeRemoteService.class); // TODO 在export中定义thrift服务接口
 
                     // TODO 目前异步调用会报错，稍后再找解决方法
 //                thriftClientProxy.setAsync(true);
@@ -118,54 +121,58 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
     private MTThriftPoolConfig mtThriftPoolConfig;
 
     @Override
-    public void send(UserTaskThriftNotice userTaskThriftNotice) {
-        Asserts.check(userTaskThriftNotice != null, "userTaskMQNotice cannot be null");
-        Asserts.check(StringUtils.isNotBlank(userTaskThriftNotice.getRemoteAppkey()), "remoteAppkey cannot be blank");
-        Asserts.check(userTaskThriftNotice.getRemoteServerPort() >= 0, "remoteServerPort cannot be negative");
-        Asserts.check(userTaskThriftNotice.getUserId() > 0, "userId must be positive");
-        Asserts.check(userTaskThriftNotice.getChannelId() > 0, "channelId must be positive");
-        Asserts.check(userTaskThriftNotice.getTaskId() > 0, "taskId must be positive");
-        Asserts.check(userTaskThriftNotice.getProgressId() > 0, "progressId must be positive");
-        Asserts.check(userTaskThriftNotice.getProgressStatus() != null, "timestamp must not be null");
-        Asserts.check(userTaskThriftNotice.getTimestamp() > 0, "timestamp must be positive");
+    public void send(TaskProgressNotice userTaskProgressNotice, OctoThriftNotice octoThriftNotice) {
+        Preconditions.checkArgument(userTaskProgressNotice != null, "userTaskMQNotice cannot be null");
+        Preconditions.checkArgument(StringUtils.isNotBlank(octoThriftNotice.getRemoteAppkey()), "remoteAppkey cannot be blank");
+        Preconditions.checkArgument(octoThriftNotice.getRemoteServerPort() >= 0, "remoteServerPort cannot be negative");
+        Preconditions.checkArgument(userTaskProgressNotice.getUserId() > 0, "userId must be positive");
+        Preconditions.checkArgument(userTaskProgressNotice.getChannelId() > 0, "channelId must be positive");
+        Preconditions.checkArgument(userTaskProgressNotice.getTaskId() > 0, "taskId must be positive");
+        Preconditions.checkArgument(userTaskProgressNotice.getProgressId() > 0, "progressId must be positive");
+        Preconditions.checkArgument(userTaskProgressNotice.getProgressStatus() >= 0, "progressStatus must not be negative");
+        Preconditions.checkArgument(userTaskProgressNotice.getTimestamp() > 0, "timestamp must be positive");
 
         if (closed.get()) {
+            LOGGER.error("send thrift notice failed, server is closing, msg: {}, ", userTaskProgressNotice);
             return;
         }
 
-        final String remoteAppkey = userTaskThriftNotice.getRemoteAppkey();
-        final int remotePort = userTaskThriftNotice.getRemoteServerPort() > 0 ? userTaskThriftNotice.getRemoteServerPort() : 0;
-        final int timeout = userTaskThriftNotice.getTimeout() > 0 ? Math.min(userTaskThriftNotice.getTimeout(), MAX_THRIFT_TIMEOUT) : 0;
+        final String remoteAppkey = octoThriftNotice.getRemoteAppkey();
+        final int remotePort = octoThriftNotice.getRemoteServerPort() > 0 ? octoThriftNotice.getRemoteServerPort() : 0;
+        final int timeout = octoThriftNotice.getTimeout() > 0 ? Math.min(octoThriftNotice.getTimeout(), MAX_THRIFT_TIMEOUT) : 0;
 
         try {
             ThriftClientPair thriftClientPair = new ThriftClientPair(remoteAppkey, remotePort, timeout);
             ThriftClientProxy thriftClientProxy = thriftClientProxyLoadingCache.get(thriftClientPair);
             if (thriftClientProxy == null) {
-                LOGGER.error("cannot get thrift client, thrift client pair: {}", thriftClientPair);
+                LOGGER.error("cannot get thrift client, thrift client pair: {}, msg: {}", thriftClientPair, userTaskProgressNotice);
                 return;
             }
-            TaskNoticeRemoteService taskNoticeRemoteService = (TaskNoticeRemoteService) thriftClientProxy.getObject();
-            Asserts.check(taskNoticeRemoteService != null, "taskNoticeRemoteService cannot be null, thriftClientPair: " + thriftClientPair);
+            ITaskNoticeRemoteService ITaskNoticeRemoteService = (ITaskNoticeRemoteService) thriftClientProxy.getObject();
+            Preconditions.checkArgument(ITaskNoticeRemoteService != null, "ITaskNoticeRemoteService cannot be null, thriftClientPair: " + thriftClientPair);
 
             TNotifyUserTaskCompletedRequest req = new TNotifyUserTaskCompletedRequest();
-            req.setUserId(userTaskThriftNotice.getUserId());
-            req.setChannelId(userTaskThriftNotice.getChannelId());
-            req.setTaskId(userTaskThriftNotice.getTaskId());
-            req.setProgressId(userTaskThriftNotice.getProgressId());
-            req.setStatus(TUserTaskProgressStatusEnum.getByCode(userTaskThriftNotice.getProgressStatus().getCode()));
-            req.setTimestamp(userTaskThriftNotice.getTimestamp());
-            req.setCustomParams(userTaskThriftNotice.getCustomParams());
-            taskNoticeRemoteService.notifyUserTaskCompleted(req);
+            req.setUserId(userTaskProgressNotice.getUserId());
+            req.setChannelId(userTaskProgressNotice.getChannelId());
+            req.setTaskId(userTaskProgressNotice.getTaskId());
+            req.setProgressId(userTaskProgressNotice.getProgressId());
+            req.setStatus(TUserTaskProgressStatusEnum.getByCode(userTaskProgressNotice.getProgressStatus()));
+            req.setTimestamp(userTaskProgressNotice.getTimestamp());
+            req.setCustomParams(userTaskProgressNotice.getCustomParams());
+            ITaskNoticeRemoteService.notifyUserTaskCompleted(req);
         } catch (Exception e) {
-            LOGGER.error("create ThriftClientProxy failed, remoteAppkey: {}, remoteServerPort: {}, timeout: {}", remoteAppkey, remotePort, timeout, e);
+            LOGGER.error("send thrift notice failed, msg: {}, remoteAppkey: {}, remoteServerPort: {}, timeout: {}",
+                    userTaskProgressNotice, remoteAppkey, remotePort, timeout, e);
         }
     }
 
     @PreDestroy
     public void close() {
+        LOGGER.info("OctoThriftServiceImpl.close begin");
         closed.set(true);
 
         thriftClientProxyLoadingCache.invalidateAll();
         thriftClientProxyLoadingCache.cleanUp();
+        LOGGER.info("OctoThriftServiceImpl.close done");
     }
 }

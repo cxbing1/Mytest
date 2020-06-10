@@ -14,11 +14,11 @@ public interface ITaskRelationRepository {
      */
     void updateTaskRelations(int parentTaskId, List<Integer> newSubTaskIdList);
 
-    /**
-     * 移除任务，包括与所有父任务和子任务的关系
-     * @param taskId
-     */
-    void removeTask(int taskId);
+//    /**
+//     * 移除任务，包括与所有父任务和子任务的关系
+//     * @param taskId
+//     */
+//    void removeByTask(int taskId);
 
     /**
      * 获取父任务列表

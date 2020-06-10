@@ -5,9 +5,10 @@ package com.maoyan.movie.taskcenter.domain.event;
  */
 public enum EventStatusEnum {
 
-    ONLINE(0, "已上线"),
-    OFFLINE(1, "已下线"),
-    DELETED(2, "已删除");
+    NOT_ONLINE(0, "新建未上线"),
+    ONLINE(1, "已上线"),
+    OFFLINE(2, "已下线"),
+    DELETED(3, "已删除");
 
     private int code;
     private String name;
@@ -31,6 +32,6 @@ public enum EventStatusEnum {
                 return e;
             }
         }
-        throw new RuntimeException("invalid EventStatusEnum code: " + code);
+        throw new IllegalArgumentException("invalid EventStatusEnum code: " + code);
     }
 }

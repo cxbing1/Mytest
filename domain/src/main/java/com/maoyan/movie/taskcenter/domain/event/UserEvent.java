@@ -11,12 +11,27 @@ public class UserEvent {
     private long userId; // 用户ID
     private int channelId; // 用户渠道号
     private String bizId; // 业务记录ID
-    private String uniqueKey; // 业务记录的幂等键，可以与bizId不同
-    private String objectId; // 用户事件对应的目标对象ID
     private long valueCount; // 事件包含的数量，不填则默认1
     private long timestamp; // 事件发生的时间戳
     private boolean isRollbackMsg; // 是否为回滚事件
+    private String sourceAppkey; // 事件源的appkey
     private Map<String, String> extInfo; // 事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套
+
+    public UserEvent() {
+    }
+
+    public UserEvent(int eventId, long userId, int channelId, String bizId,
+                     long valueCount, long timestamp, boolean isRollbackMsg, String sourceAppkey, Map<String, String> extInfo) {
+        this.eventId = eventId;
+        this.userId = userId;
+        this.channelId = channelId;
+        this.bizId = bizId;
+        this.valueCount = valueCount;
+        this.timestamp = timestamp;
+        this.isRollbackMsg = isRollbackMsg;
+        this.sourceAppkey = sourceAppkey;
+        this.extInfo = extInfo;
+    }
 
     public int getEventId() {
         return eventId;
@@ -50,22 +65,6 @@ public class UserEvent {
         this.bizId = bizId;
     }
 
-    public String getUniqueKey() {
-        return uniqueKey;
-    }
-
-    public void setUniqueKey(String uniqueKey) {
-        this.uniqueKey = uniqueKey;
-    }
-
-    public String getObjectId() {
-        return objectId;
-    }
-
-    public void setObjectId(String objectId) {
-        this.objectId = objectId;
-    }
-
     public long getValueCount() {
         return valueCount;
     }
@@ -90,6 +89,14 @@ public class UserEvent {
         isRollbackMsg = rollbackMsg;
     }
 
+    public String getSourceAppkey() {
+        return sourceAppkey;
+    }
+
+    public void setSourceAppkey(String sourceAppkey) {
+        this.sourceAppkey = sourceAppkey;
+    }
+
     public Map<String, String> getExtInfo() {
         return extInfo;
     }
@@ -105,11 +112,10 @@ public class UserEvent {
                 ", userId=" + userId +
                 ", channelId=" + channelId +
                 ", bizId='" + bizId + '\'' +
-                ", uniqueKey='" + uniqueKey + '\'' +
-                ", objectId='" + objectId + '\'' +
                 ", valueCount=" + valueCount +
                 ", timestamp=" + timestamp +
                 ", isRollbackMsg=" + isRollbackMsg +
+                ", sourceAppkey='" + sourceAppkey + '\'' +
                 ", extInfo=" + extInfo +
                 '}';
     }

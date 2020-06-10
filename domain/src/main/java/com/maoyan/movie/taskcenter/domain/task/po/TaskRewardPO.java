@@ -12,6 +12,9 @@ public class TaskRewardPO {
     private int taskId; // 任务ID
     private String title; // 奖励标题
     private String subTitle; // 奖励副标题
+    private String imageUrl; // 图片链接
+    private String redirectDesc; // 跳转文案
+    private String redirectUrl; // 跳转链接
     private int type; // 奖励类型，0：优惠券
     private String detail; // 奖励类型的具体信息
     private int deleted; // 是否已删除
@@ -48,6 +51,30 @@ public class TaskRewardPO {
 
     public void setSubTitle(String subTitle) {
         this.subTitle = subTitle;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public String getRedirectDesc() {
+        return redirectDesc;
+    }
+
+    public void setRedirectDesc(String redirectDesc) {
+        this.redirectDesc = redirectDesc;
+    }
+
+    public String getRedirectUrl() {
+        return redirectUrl;
+    }
+
+    public void setRedirectUrl(String redirectUrl) {
+        this.redirectUrl = redirectUrl;
     }
 
     public int getType() {
@@ -91,25 +118,15 @@ public class TaskRewardPO {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof TaskRewardPO)) return false;
-        TaskRewardPO that = (TaskRewardPO) o;
-        return id == that.id;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id);
-    }
-
-    @Override
     public String toString() {
         return "TaskRewardPO{" +
                 "id=" + id +
                 ", taskId=" + taskId +
                 ", title='" + title + '\'' +
                 ", subTitle='" + subTitle + '\'' +
+                ", imageUrl='" + imageUrl + '\'' +
+                ", redirectDesc='" + redirectDesc + '\'' +
+                ", redirectUrl='" + redirectUrl + '\'' +
                 ", type=" + type +
                 ", detail='" + detail + '\'' +
                 ", deleted=" + deleted +

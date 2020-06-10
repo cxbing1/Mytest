@@ -1,6 +1,9 @@
 package com.maoyan.movie.taskcenter.service.event.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.google.common.base.Preconditions;
+import com.google.common.collect.Lists;
+import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.event.IEventDAO;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamConfig;
@@ -8,17 +11,17 @@ import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamTypeEnum;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamValuePair;
 import com.maoyan.movie.taskcenter.domain.event.po.EventPO;
+import com.maoyan.movie.taskcenter.domain.event.support.SearchEventRequest;
 import com.maoyan.movie.taskcenter.service.event.IEventRepository;
+import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.util.Asserts;
-import org.assertj.core.util.Lists;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
+import org.assertj.core.util.Sets;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service("eventRepository")
@@ -29,6 +32,32 @@ public class EventRepositoryImpl implements IEventRepository {
     @Resource
     private IEventDAO eventDAO;
 
+    @Resource
+    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+
+    // 任务ID->任务
+    private ISquirrelTransactionBindingCacheService.Fn<Integer, Event> eventCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, Event>() {
+        @Override
+        public String category() {
+            return CacheConsts.CATEGORY_TASKCENTER;
+        }
+
+        @Override
+        public String key(Integer eventId) {
+            return "event:"+eventId;
+        }
+
+        @Override
+        public Event get(Integer eventId) {
+            return getFromDB(eventId);
+        }
+
+        @Override
+        public int timeOut() {
+            return 3 * HourUnit;
+        }
+    };
+
     @Override
     public void add(Event event) {
         validate(event);
@@ -38,64 +67,111 @@ public class EventRepositoryImpl implements IEventRepository {
     }
 
     @Override
-    @CacheEvict(value = "taskcenter", key = "'event:'+#event.id")
     public void update(Event event) {
-        Asserts.check(event.getId() > 0, "event id must be greater than 0");
+        Preconditions.checkArgument(event.getId() > 0, "事件ID必须大于0");
         validate(event);
         EventPO eventPO = transformToPO(event);
-        Asserts.check(eventPO != null && eventPO.getStatus() != EventStatusEnum.DELETED.getCode(), "event does not exist");
+        Preconditions.checkArgument(eventPO != null && eventPO.getStatus() != EventStatusEnum.DELETED.getCode(), "事件不存在");
         eventDAO.update(eventPO);
+        squirrelTransactionBindingCacheService.evict(event.getId(), eventCacheFn);
     }
 
     @Override
-    @CacheEvict(value = "taskcenter", key = "'event:'+#event.id")
     public void remove(Event event) {
-        Asserts.check(event.getId() > 0, "event id must be greater than 0");
+        Preconditions.checkArgument(event.getId() > 0, "事件ID必须大于0");
         EventPO eventPO = transformToPO(event);
-        Asserts.check(eventPO != null && eventPO.getStatus() != EventStatusEnum.DELETED.getCode(), "event does not exist");
-        eventDAO.delete(eventPO.getId(), EventStatusEnum.DELETED.getCode());
+        Preconditions.checkArgument(eventPO != null && eventPO.getStatus() != EventStatusEnum.DELETED.getCode(), "事件不存在");
+        eventDAO.delete(eventPO.getId(), EventStatusEnum.DELETED.getCode(), eventPO.getUpdaterMis());
+        squirrelTransactionBindingCacheService.evict(event.getId(), eventCacheFn);
     }
 
     @Override
-    @Cacheable(value = "taskcenter", key = "'event:'+#eventId")
     public Event getById(int eventId) {
-        EventPO eventPO = eventDAO.get(eventId);
+        return squirrelTransactionBindingCacheService.getCache(eventId, eventCacheFn);
+    }
+
+    private Event getFromDB(int eventId) {
+        EventPO eventPO = eventDAO.getById(eventId);
         if (eventPO == null || eventPO.getStatus() == EventStatusEnum.DELETED.getCode()) {
             return null;
         }
         return transformFromPO(eventPO);
     }
 
+    @Override
+    public Event getByBehaviorEvent(int behaviorEventId, int behaviorSubEventId) {
+        // TODO 后面可以考虑优化缓存
+        Integer eventId = eventDAO.getByBehaviorEvent(behaviorEventId, behaviorSubEventId);
+        if (eventId == null || eventId <= 0) {
+            return null;
+        }
+        return getById(eventId);
+    }
+
+    @Override
+    public List<Event> getAllOnlineEvents() {
+        List<Integer> allOnlineEventIdList = eventDAO.getAllOnlineEventIdList();
+        if (CollectionUtils.isEmpty(allOnlineEventIdList)) {
+            return null;
+        }
+        return allOnlineEventIdList.stream().map(this::getById).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Event> searchEvents(SearchEventRequest searchEventRequest) {
+        List<Integer> allOnlineEventIdList = eventDAO.searchEventIdList(searchEventRequest);
+        if (CollectionUtils.isEmpty(allOnlineEventIdList)) {
+            return null;
+        }
+        return allOnlineEventIdList.stream().map(this::getById).collect(Collectors.toList());
+    }
+
+    @Override
+    public int searchEventsCount(SearchEventRequest searchEventRequest) {
+        return eventDAO.searchEventCount(searchEventRequest);
+    }
+
     private void validate(Event event) {
-        Asserts.check(event != null, "event cannot be null");
-        Asserts.check(StringUtils.isNotBlank(event.getName()), "name cannot be blank");
-        Asserts.check(StringUtils.isNotBlank(event.getDetail()), "detail cannot be null");
+        Preconditions.checkArgument(event != null, "事件不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(event.getName()), "事件名不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(event.getDetail()), "事件详细说明不能为空");
+
+        Preconditions.checkArgument(event.getBehaviorEventId() >= 0, "事件的绑定类型ID不能小于0");
+        Preconditions.checkArgument(event.getBehaviorSubEventId() >= 0, "事件的绑定子类型ID不能小于0");
 
         if (!event.isSystemEvent()) {
             // 校验
-            Asserts.check(CollectionUtils.isNotEmpty(event.getAdminMisList()), "event admin mis list cannot be empty when it's system event");
-            event.getAdminMisList().forEach(mis -> {
-                Asserts.check(StringUtils.isNotBlank(mis), "admin mis cannot be blank");
+            Set<String> adminMisSet = Sets.newHashSet(event.getAdminMisList());
+            Preconditions.checkArgument(CollectionUtils.isNotEmpty(adminMisSet), "管理员不能为空");
+            Preconditions.checkArgument(adminMisSet.size() >= 2, "至少2名管理员");
+            adminMisSet.forEach(mis -> {
+                Preconditions.checkArgument(StringUtils.isNotBlank(mis), "管理员mis不能为空白");
             });
-            Asserts.check(CollectionUtils.isNotEmpty(event.getServiceAppkeyList()), "event service appkey list cannot be empty when it's system event");
-            event.getServiceAppkeyList().forEach(appkey -> {
-                Asserts.check(StringUtils.isNotBlank(appkey), "service appkey cannot be blank");
-            });
+            event.setAdminMisList(Lists.newArrayList(adminMisSet));
+
+            Set<String> appkeySet = Sets.newHashSet(event.getServiceAppkeyList());
+            if (CollectionUtils.isNotEmpty(appkeySet)) {
+                appkeySet.forEach(appkey -> {
+                    Preconditions.checkArgument(StringUtils.isNotBlank(appkey), "事件源的服务appkey列表不能包含空白appkey");
+                });
+            }
+            event.setServiceAppkeyList(Lists.newArrayList(appkeySet));
         }
-        Asserts.check(event.getStatus() != null, "event status cannot be null");
+        Preconditions.checkArgument(event.getStatus() != null, "事件状态不能为空");
 
         if (CollectionUtils.isNotEmpty(event.getCustomParamList())) {
             List<String> distinctKeyList = event.getCustomParamList().stream().map(EventParamConfig::getKey).distinct().collect(Collectors.toList());
-            Asserts.check(distinctKeyList.size() == event.getCustomParamList().size(), "custom param list cannot contain repeated parameter key");
+            Preconditions.checkArgument(distinctKeyList.size() == event.getCustomParamList().size(), "预定义参数列表不能包含重复的参数名");
             for (EventParamConfig paramConfig : event.getCustomParamList()) {
-                Asserts.check(paramConfig != null, "custom param list cannot contain null");
-                Asserts.check(StringUtils.isNotBlank(paramConfig.getKey()), "custom param key cannot be blank");
-                Asserts.check(paramConfig.getType() != null && paramConfig.getType() != EventParamTypeEnum.NOT_SUPPORTE,
-                        "custom param type cannot be null or not supported");
+                Preconditions.checkArgument(paramConfig != null, "预定义参数列表不能包含空参数");
+                Preconditions.checkArgument(StringUtils.isNotBlank(paramConfig.getKey()), "预定义参数列表不能包含空白参数名");
+                Preconditions.checkArgument(paramConfig.getType() != null && paramConfig.getType() != EventParamTypeEnum.NOT_SUPPORTE,
+                        "不支持的预定义参数类型");
+                Preconditions.checkArgument(StringUtils.isNotBlank(paramConfig.getDesc()), "预定义参数的备注不能为空");
                 if (CollectionUtils.isNotEmpty(paramConfig.getValidValueList())) {
                     for (EventParamValuePair paramValuePair : paramConfig.getValidValueList()) {
-                        Asserts.check(paramValuePair != null, "event param valid value list cannot contain null");
-                        Asserts.check(StringUtils.isNotBlank(paramValuePair.getValue()), "event param valid value cannot contain blank value");
+                        Preconditions.checkArgument(paramValuePair != null, "有效值列表不能包含空");
+                        Preconditions.checkArgument(StringUtils.isNotBlank(paramValuePair.getValue()), "有效值列表不能包含空白");
 
                         paramValuePair.setValue(paramValuePair.getValue().trim());
                         if (paramConfig.getType() == EventParamTypeEnum.LONG) {
@@ -103,22 +179,21 @@ public class EventRepositoryImpl implements IEventRepository {
                             try {
                                 long l = Long.parseLong(paramValuePair.getValue());
                             } catch (NumberFormatException e) {
-                                throw new IllegalStateException("event param valid value is not valid long type");
+                                throw new IllegalArgumentException("有效值不是合法的整型值");
                             }
                         } else if (paramConfig.getType() == EventParamTypeEnum.DOUBLE) {
                             try {
                                 double d = Double.parseDouble(paramValuePair.getValue());
                             } catch (NumberFormatException e) {
-                                throw new IllegalStateException("event param valid value is not valid double type");
+                                throw new IllegalArgumentException("有效值不是合法的浮点值");
                             }
                         }
                     }
                 }
             }
         }
-        Asserts.check(StringUtils.isNotBlank(event.getDataSample()), "event sample cannot be blank");
-        Asserts.check(StringUtils.isNotBlank(event.getCreaterMis()), "event createrMis cannot be blank");
-        Asserts.check(StringUtils.isNotBlank(event.getUpdaterMis()), "event updaterMis cannot be blank");
+        Preconditions.checkArgument(StringUtils.isNotBlank(event.getCreatorMis()), "事件的创建人不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(event.getUpdaterMis()), "事件的更新人不能为空");
     }
 
     private Event transformFromPO(EventPO eventPO) {
@@ -130,6 +205,8 @@ public class EventRepositoryImpl implements IEventRepository {
         event.setName(eventPO.getName());
         event.setShortName(eventPO.getShortName());
         event.setDetail(eventPO.getDetail());
+        event.setBehaviorEventId(eventPO.getBehaviorEventId());
+        event.setBehaviorSubEventId(eventPO.getBehaviorSubEventId());
         event.setSystemEvent(eventPO.getIsSystemEvent() == 1);
         event.setAdminMisList(StringUtils.isNotBlank(eventPO.getAdminMisList()) ? JSON.parseArray(eventPO.getAdminMisList(), String.class) : EMPTY_LIST);
         event.setServiceAppkeyList(StringUtils.isNotBlank(eventPO.getServiceAppkeyList()) ? JSON.parseArray(eventPO.getServiceAppkeyList(), String.class) : EMPTY_LIST);
@@ -137,7 +214,7 @@ public class EventRepositoryImpl implements IEventRepository {
         event.setStatus(EventStatusEnum.getByCode(eventPO.getStatus()));
         event.setCustomParamList(JSON.parseArray(eventPO.getCustomParamList(), EventParamConfig.class));
         event.setDataSample(eventPO.getDataSample());
-        event.setCreaterMis(eventPO.getCreaterMis());
+        event.setCreatorMis(eventPO.getCreatorMis());
         event.setUpdaterMis(eventPO.getUpdaterMis());
         event.setCreated(eventPO.getCreated());
         event.setUpdated(eventPO.getUpdated());
@@ -151,8 +228,10 @@ public class EventRepositoryImpl implements IEventRepository {
         EventPO eventPO = new EventPO();
         eventPO.setId(event.getId());
         eventPO.setName(event.getName());
-        eventPO.setShortName(event.getShortName());
+        eventPO.setShortName(StringUtils.defaultIfEmpty(event.getShortName(), ""));
         eventPO.setDetail(event.getDetail());
+        eventPO.setBehaviorEventId(event.getBehaviorEventId());
+        eventPO.setBehaviorSubEventId(event.getBehaviorSubEventId());
         eventPO.setIsSystemEvent(event.isSystemEvent() ? 1 : 0);
         eventPO.setAdminMisList(CollectionUtils.isNotEmpty(event.getAdminMisList()) ? JSON.toJSONString(event.getAdminMisList()) : "");
         eventPO.setServiceAppkeyList(CollectionUtils.isNotEmpty(event.getServiceAppkeyList()) ? JSON.toJSONString(event.getServiceAppkeyList()) : "");
@@ -160,7 +239,7 @@ public class EventRepositoryImpl implements IEventRepository {
         eventPO.setStatus(event.getStatus().getCode());
         eventPO.setCustomParamList(JSON.toJSONString(event.getCustomParamList()));
         eventPO.setDataSample(event.getDataSample());
-        eventPO.setCreaterMis(event.getCreaterMis());
+        eventPO.setCreatorMis(event.getCreatorMis());
         eventPO.setUpdaterMis(event.getUpdaterMis());
         eventPO.setCreated(event.getCreated());
         eventPO.setUpdated(event.getUpdated());

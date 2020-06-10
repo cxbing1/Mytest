@@ -1,16 +1,33 @@
 package com.maoyan.movie.taskcenter.domain.task.condition.matchrule;
 
+import com.google.common.collect.Lists;
+import java.util.List;
+
 /**
  * 事件类条件匹配规则类型
  */
 public enum EventConditionMatchRuleTypeEnum {
 
-    OBJECT_ID(0, "目标对象匹配", "判断用户事件的目标对象objectId是否为预配置的值", TargetObjectMatchRuleEvent.class),
-    EVENT_CUSTOM_PARAM(1, "事件自定义参数匹配", "判断用户事件的某一个自定义参数是否为预配置的值", EventCustomParamMatchRuleEvent.class);
+    /**
+     * 业务ID
+     */
+    BIZ_ID(0, "业务ID", "判断用户事件的业务ID是否为预配置的值", 0, TargetBizIDMatchRule.class),
+    /**
+     * 事件内置参数
+     */
+    EVENT_CUSTOM_PARAM(1, "事件内置参数", "判断用户事件的某一个自定义参数是否为预配置的值", 2, EventCustomParamMatchRule.class),
+    /**
+     * 渠道
+     */
+    CHANNEL_ID(2, "渠道", "匹配部分渠道用户", 1, ChannelMatchRule.class);
 
     private int code;
     private String name;
     private String desc;
+    /**
+     * 排序序号
+     */
+    private int sort;
     private Class<? extends EventConditionMatchRule> ruleClass;
 
     public int getCode() {
@@ -25,19 +42,40 @@ public enum EventConditionMatchRuleTypeEnum {
         return desc;
     }
 
-    EventConditionMatchRuleTypeEnum(int code, String name, String desc, Class<? extends EventConditionMatchRule> ruleClass) {
+    public int getSort() {
+        return sort;
+    }
+
+    public Class<? extends EventConditionMatchRule> getRuleClass() {
+        return ruleClass;
+    }
+
+    EventConditionMatchRuleTypeEnum(int code, String name, String desc, int sort, Class<? extends EventConditionMatchRule> ruleClass) {
         this.code = code;
         this.name = name;
         this.desc = desc;
+        this.sort = sort;
         this.ruleClass = ruleClass;
     }
 
-    public EventConditionMatchRuleTypeEnum getByCode(int code) {
+    public static EventConditionMatchRuleTypeEnum getByCode(int code) {
         for (EventConditionMatchRuleTypeEnum e : values()) {
             if (e.getCode() == code) {
                 return e;
             }
         }
-        throw new RuntimeException("invalid EventConditionMatchRuleTypeEnum code: " + code);
+        throw new IllegalArgumentException("invalid EventConditionMatchRuleTypeEnum code: " + code);
+    }
+
+    /**
+     * 管理后台修改条件时限制只能创建单个规则的规则类型，后续如果有新增的规则类型需要限制，要在这里加上
+     */
+    private static List<EventConditionMatchRuleTypeEnum> singletonRuleType =
+            Lists.newArrayList(
+                    EventConditionMatchRuleTypeEnum.BIZ_ID,
+                    EventConditionMatchRuleTypeEnum.CHANNEL_ID);
+
+    public static List<EventConditionMatchRuleTypeEnum> getSingletonRuleType() {
+        return singletonRuleType;
     }
 }

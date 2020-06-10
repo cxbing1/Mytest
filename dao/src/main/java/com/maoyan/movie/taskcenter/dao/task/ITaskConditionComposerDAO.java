@@ -14,7 +14,7 @@ public interface ITaskConditionComposerDAO {
             "#{taskId}, #{composeType}, 0",
             ")"
     })
-    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskConditionComposerPO taskRewardPO);
 
     @Update({"UPDATE task_condition_composer SET ",

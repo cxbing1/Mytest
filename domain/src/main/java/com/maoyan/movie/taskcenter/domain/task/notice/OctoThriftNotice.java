@@ -1,7 +1,7 @@
 package com.maoyan.movie.taskcenter.domain.task.notice;
 
+import com.google.common.base.Preconditions;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.util.Asserts;
 
 import java.io.Serializable;
 
@@ -18,12 +18,12 @@ public class OctoThriftNotice extends TaskNotice implements Serializable {
 
     @Override
     public void validate() {
-        Asserts.check(StringUtils.isNotBlank(remoteAppkey), "remoteAppkey cannot be empty");
+        Preconditions.checkArgument(StringUtils.isNotBlank(remoteAppkey), "服务的appkey不能为空");
         remoteAppkey = remoteAppkey.trim();
         if (remoteServerPort < 0) {
             remoteServerPort = 0;
         }
-        Asserts.check(timeout <= 10, "timeout cannot be greater than 10 seconds");
+        Preconditions.checkArgument(timeout <= 10000, "超时事件不能大于10秒");
     }
 
     @Override

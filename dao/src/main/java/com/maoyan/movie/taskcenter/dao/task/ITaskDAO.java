@@ -1,8 +1,12 @@
 package com.maoyan.movie.taskcenter.dao.task;
 
 import com.maoyan.movie.taskcenter.dao.fieldhandler.TaskNoticeWrapperHandler;
+import com.maoyan.movie.taskcenter.dao.task.provider.TaskSQLProvider;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskPO;
+import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import org.apache.ibatis.annotations.*;
+
+import java.util.List;
 
 public interface ITaskDAO {
 
@@ -11,9 +15,9 @@ public interface ITaskDAO {
             "online_status, ",
             "start_time, ",
             "end_time, ",
-            "auto_draw, ",
+            "auto_start, ",
             "task_type, ",
-            "enable_rollback, ",
+            "rollback_type, ",
             "title, ",
             "sub_title, ",
             "image_url, ",
@@ -24,7 +28,8 @@ public interface ITaskDAO {
             "repeatable_count_in_period, ",
             "repeatable_total_count, ",
             "task_notice_list, ",
-            "creater_mis, ",
+            "admin_mis_list, ",
+            "creator_mis, ",
             "last_updater_mis, ",
             "deleted",
             ")",
@@ -33,9 +38,9 @@ public interface ITaskDAO {
             "#{onlineStatus}, ",
             "#{startTime}, ",
             "#{endTime}, ",
-            "#{autoDraw}, ",
+            "#{autoStart}, ",
             "#{taskType}, ",
-            "#{enableRollback}, ",
+            "#{rollbackType}, ",
             "#{title}, ",
             "#{subTitle}, ",
             "#{imageUrl}, ",
@@ -45,13 +50,14 @@ public interface ITaskDAO {
             "#{repeatablePeriod}, ",
             "#{repeatableCountInPeriod}, ",
             "#{repeatableTotalCount}, ",
-            "#{taskNoticeList, typehandler=com.maoyan.movie.taskcenter.dao.taskcenter.fieldhandler.TaskNoticeWrapperHandler}, ",
-            "#{createrMis}, ",
+            "#{taskNoticeList, typeHandler=com.maoyan.movie.taskcenter.dao.fieldhandler.TaskNoticeWrapperHandler}, ",
+            "#{adminMisList}, ",
+            "#{creatorMis}, ",
             "#{lastUpdaterMis}, ",
             "0",
             ")"
     })
-    @SelectKey(statement = "SELECT LAST_INSERT_ID() AS id", keyProperty = "id", before = false, resultType = Integer.class)
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskPO taskPO);
 
     @Update({"UPDATE task SET ",
@@ -59,9 +65,9 @@ public interface ITaskDAO {
             "online_status = #{onlineStatus}, ",
             "start_time = #{startTime}, ",
             "end_time = #{endTime}, ",
-            "auto_draw = #{autoDraw}, ",
+            "auto_start = #{autoStart}, ",
             "task_type = #{taskType}, ",
-            "enable_rollback = #{enableRollback}, ",
+            "rollback_type = #{rollbackType}, ",
             "title = #{title}, ",
             "sub_title = #{subTitle}, ",
             "image_url = #{imageUrl}, ",
@@ -71,13 +77,13 @@ public interface ITaskDAO {
             "repeatable_period = #{repeatablePeriod}, ",
             "repeatable_count_in_period = #{repeatableCountInPeriod}, ",
             "repeatable_total_count = #{repeatableTotalCount}, ",
-            "task_notice_list = #{taskNoticeList, typehandler=com.maoyan.movie.taskcenter.dao.taskcenter.fieldhandler.TaskNoticeWrapperHandler}, ",
-            "creater_mis = #{createrMis}, ",
+            "task_notice_list = #{taskNoticeList, typeHandler=com.maoyan.movie.taskcenter.dao.fieldhandler.TaskNoticeWrapperHandler}, ",
+            "admin_mis_list = #{adminMisList}, ",
             "last_updater_mis = #{lastUpdaterMis} ",
             "WHERE id = #{id}"})
     void update(TaskPO taskPO);
 
-    @Update("UPDATE task SET deleted = 1 WHERE id = #{id}")
+    @Update("UPDATE task SET deleted = 1, last_updater_mis=#{lastUpdaterMis} WHERE id = #{id}")
     void delete(TaskPO taskPO);
 
     @Select("SELECT * FROM task WHERE id=#{id} AND deleted = 0")
@@ -85,4 +91,7 @@ public interface ITaskDAO {
             @Result(column = "task_notice_list", property = "taskNoticeList", typeHandler = TaskNoticeWrapperHandler.class)
     })
     TaskPO get(@Param("id") int id);
+
+    @SelectProvider(type = TaskSQLProvider.class, method = "searchEventIdList")
+    List<Integer> searchTaskList(SearchTaskRequest searchTaskRequest);
 }

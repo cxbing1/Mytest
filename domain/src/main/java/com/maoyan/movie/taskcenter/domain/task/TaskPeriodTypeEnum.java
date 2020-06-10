@@ -34,6 +34,6 @@ public enum TaskPeriodTypeEnum {
                 return e;
             }
         }
-        throw new RuntimeException("invalid TaskPeriodTypeEnum code: " + code);
+        throw new IllegalArgumentException("invalid TaskPeriodTypeEnum code: " + code);
     }
 }

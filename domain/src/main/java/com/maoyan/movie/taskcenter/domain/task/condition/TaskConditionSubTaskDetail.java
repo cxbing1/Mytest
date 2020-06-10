@@ -1,9 +1,12 @@
 package com.maoyan.movie.taskcenter.domain.task.condition;
 
-import org.apache.http.util.Asserts;
+import com.google.common.base.Preconditions;
 
 import java.io.Serializable;
 
+/**
+ * 子任务类型的条件内容
+ */
 public class TaskConditionSubTaskDetail implements TaskConditionDetail, Serializable {
 
     private static final long serialVersionUID = -2803153509518070547L;
@@ -20,7 +23,7 @@ public class TaskConditionSubTaskDetail implements TaskConditionDetail, Serializ
 
     @Override
     public void validate() {
-        Asserts.check(subTaskId > 0, "condition sub task id must be greater than 0");
+        Preconditions.checkArgument(subTaskId > 0, "条件的子任务ID必须大于0");
     }
 
     @Override

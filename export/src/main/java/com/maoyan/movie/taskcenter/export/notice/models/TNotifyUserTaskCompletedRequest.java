@@ -18,7 +18,7 @@ public class TNotifyUserTaskCompletedRequest {
 
     private int taskId;
 
-    private int progressId;
+    private long progressId;
 
     private TUserTaskProgressStatusEnum status;
 
@@ -57,12 +57,12 @@ public class TNotifyUserTaskCompletedRequest {
     }
 
     @ThriftField(4)
-    public int getProgressId() {
+    public long getProgressId() {
         return progressId;
     }
 
     @ThriftField
-    public void setProgressId(int progressId) {
+    public void setProgressId(long progressId) {
         this.progressId = progressId;
     }
 
