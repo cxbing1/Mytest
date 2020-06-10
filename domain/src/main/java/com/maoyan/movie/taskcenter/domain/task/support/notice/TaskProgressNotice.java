@@ -3,25 +3,46 @@ package com.maoyan.movie.taskcenter.domain.task.support.notice;
 import java.util.Map;
 
 /**
- * @Author wuwenliang
- * @Date 2019/7/18 下午2:45
- * @Email wuwenliang02@maoyan.com
+ * @author yangying14
+ * @since 2020/6/9
  */
-public class UserTaskMQNotice {
+public class TaskProgressNotice {
 
+    /**
+     * 用户ID
+     */
     private long userId;
 
+    /**
+     * 渠道ID，完成任务的最后一项事件的渠道
+     */
     private int channelId;
 
+    /**
+     * 任务ID
+     */
     private int taskId;
 
-    private int progressId;
+    /**
+     * 任务进度ID
+     */
+    private long progressId;
 
-    private int progressStatus; // 完成状态，UserTaskProgressStatusEnum
+    /**
+     * 完成状态，UserTaskProgressStatusEnum
+     */
+    private int progressStatus;
 
-    private long timestamp; // 状态变更时间
+    /**
+     * 状态变更时间
+     */
+    private long timestamp;
 
+    /**
+     * 任务配置的自定义参数，在任务的通知配置中设置的固定参数
+     */
     private Map<String, String> customParams;
+
 
     public long getUserId() {
         return userId;
@@ -47,11 +68,11 @@ public class UserTaskMQNotice {
         this.taskId = taskId;
     }
 
-    public int getProgressId() {
+    public long getProgressId() {
         return progressId;
     }
 
-    public void setProgressId(int progressId) {
+    public void setProgressId(long progressId) {
         this.progressId = progressId;
     }
 
@@ -81,7 +102,7 @@ public class UserTaskMQNotice {
 
     @Override
     public String toString() {
-        return "UserTaskMQNotice{" +
+        return "TaskProgressNotice{" +
                 "userId=" + userId +
                 ", channelId=" + channelId +
                 ", taskId=" + taskId +
