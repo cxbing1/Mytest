@@ -4,7 +4,7 @@
 
 
 function compile_provider() {
-    mvn clean -U package -Dmaven.test.skip=false -P$PROFILE
+    mvn clean -U package -Dmaven.test.skip=true -P$PROFILE
 }
 
 compile_provider
