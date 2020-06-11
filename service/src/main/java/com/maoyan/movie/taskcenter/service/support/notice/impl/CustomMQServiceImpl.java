@@ -137,7 +137,7 @@ public class CustomMQServiceImpl implements ICustomMQService {
         try {
             IProducerProcessor<String, String> producer = customProducerLoadingCache.get(customProducerKey);
             LOGGER.info("customMQService.send record, notice: {}, config: {}, producer: {}", taskProgressNotice, customMqNotice, producer);
-            //producer.sendMessage(JSON.toJSONString(taskProgressNotice), taskProgressNotice.getUserId());
+            producer.sendMessage(JSON.toJSONString(taskProgressNotice), taskProgressNotice.getUserId());
         } catch (Exception e) {
             LOGGER.error("send custom mq notice failed, msg: {}, customMqNotice: {}",
                     taskProgressNotice, customMqNotice, e);
