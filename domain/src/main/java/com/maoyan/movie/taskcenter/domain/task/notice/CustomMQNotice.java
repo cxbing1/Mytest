@@ -1,10 +1,13 @@
 package com.maoyan.movie.taskcenter.domain.task.notice;
 
 import com.google.common.base.Preconditions;
-import org.apache.logging.log4j.util.Strings;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.Serializable;
 
+/**
+ * 自定义Mafka通知的配置
+ */
 public class CustomMQNotice extends TaskNotice implements Serializable {
 
     private static final long serialVersionUID = 9149010880879597234L;
@@ -26,8 +29,8 @@ public class CustomMQNotice extends TaskNotice implements Serializable {
 
     @Override
     public void validate() {
-        Preconditions.checkArgument(Strings.isNotBlank(this.topic), "消息队列主题不能为空");
-        Preconditions.checkArgument(Strings.isNotBlank(this.namespace), "消息队列业务名不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(this.topic), "消息队列主题不能为空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(this.namespace), "消息队列业务名不能为空");
     }
 
     @Override
@@ -57,11 +60,5 @@ public class CustomMQNotice extends TaskNotice implements Serializable {
 
     public void setAppkey(String appkey) {
         this.appkey = appkey;
-    }
-
-    public static void main(String[] args) {
-        String a = "ab";
-        String b = "a" + "b";
-        System.out.println(a == b);
     }
 }
