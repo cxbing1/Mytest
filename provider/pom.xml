@@ -15,6 +15,12 @@
         <dependency>
             <groupId>com.maoyan</groupId>
             <artifactId>movie-taskcenter-biz</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>spring-core</artifactId>
+                    <groupId>org.springframework</groupId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.maoyan</groupId>

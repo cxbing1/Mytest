@@ -4,11 +4,20 @@ import java.util.Map;
 
 public class UserTaskThriftNotice {
 
-    private String remoteAppkey; // thrift服务的appkey，不可为空
+    /**
+     * thrift服务的appkey，不可为空
+     */
+    private String remoteAppkey;
 
-    private int remoteServerPort; // thrift服务的appkey，可为0，将使用OCTO thrift的任意端口
+    /**
+     * thrift服务的appkey，可为0，将使用OCTO thrift的任意端口
+     */
+    private int remoteServerPort;
 
-    private int timeout; // 超时豪秒数，最大不能超过10s，0表示使用默认超时
+    /**
+     * 超时豪秒数，最大不能超过10s，0表示使用默认超时
+     */
+    private int timeout;
 
     private long userId;
 
@@ -18,9 +27,20 @@ public class UserTaskThriftNotice {
 
     private int progressId;
 
-    private UserTaskProgressStatusEnum progressStatus; // 完成状态
+    /**
+     * 全局ID
+     */
+    private long taskProgressGlobalId;
 
-    private long timestamp; // 状态变更时间
+    /**
+     * 完成状态
+     */
+    private UserTaskProgressStatusEnum progressStatus;
+
+    /**
+     * 状态变更时间
+     */
+    private long timestamp;
 
     private Map<String, String> customParams;
 
@@ -80,6 +100,14 @@ public class UserTaskThriftNotice {
         this.progressId = progressId;
     }
 
+    public long getTaskProgressGlobalId() {
+        return taskProgressGlobalId;
+    }
+
+    public void setTaskProgressGlobalId(long taskProgressGlobalId) {
+        this.taskProgressGlobalId = taskProgressGlobalId;
+    }
+
     public UserTaskProgressStatusEnum getProgressStatus() {
         return progressStatus;
     }
@@ -114,6 +142,7 @@ public class UserTaskThriftNotice {
                 ", channelId=" + channelId +
                 ", taskId=" + taskId +
                 ", progressId=" + progressId +
+                ", taskProgressGlobalId=" + taskProgressGlobalId +
                 ", progressStatus=" + progressStatus +
                 ", timestamp=" + timestamp +
                 ", customParams=" + customParams +

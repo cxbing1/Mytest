@@ -4,22 +4,31 @@ import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
 import com.google.common.util.concurrent.Uninterruptibles;
+import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
+import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
+import com.maoyan.movie.taskcenter.domain.event.Event;
+import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.*;
-import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
-import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
-import com.maoyan.movie.taskcenter.domain.event.Event;
-import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.concurrent.TimeUnit;
+import javax.annotation.Resource;
 import joptsimple.internal.Strings;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -27,12 +36,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.annotation.Resource;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 任务进度处理器
@@ -208,6 +211,7 @@ class TaskProgressProcessor {
         userProgressBiz.save(taskUserProgress);
         Preconditions.checkArgument(taskUserProgress.getId() > 0, "taskUserProgress id should not be 0 after saving");
         processResult.setTaskProgressId(taskUserProgress.getId());
+        processResult.setTaskProgressGlobalId(taskUserProgress.getGlobalId());
 
         return processResult;
     }
@@ -326,6 +330,7 @@ class TaskProgressProcessor {
         userProgressBiz.save(taskUserProgress);
         Preconditions.checkArgument(taskUserProgress.getId() > 0, "taskUserProgress id should not be 0 after saving");
         processResult.setTaskProgressId(taskUserProgress.getId()); // 这里不会有新增的进度，初始化时就设置好了，只是防止以后有变化
+        processResult.setTaskProgressGlobalId(taskUserProgress.getGlobalId());
 
         return processResult;
     }
@@ -334,6 +339,7 @@ class TaskProgressProcessor {
         UserTaskProcessResult processResult = new UserTaskProcessResult();
         processResult.setTaskId(task.getId());
         processResult.setTaskProgressId(taskUserProgress.getId());
+        processResult.setTaskProgressGlobalId(taskUserProgress.getGlobalId());
         processResult.setProgressCompletedOldStatus(taskUserProgress.isFinished());
         processResult.setTaskConditionId(targetCondition.getId());
         processResult.setTaskConditionProgressOldFinishedStatus(targetConditionProgress.isFinished());

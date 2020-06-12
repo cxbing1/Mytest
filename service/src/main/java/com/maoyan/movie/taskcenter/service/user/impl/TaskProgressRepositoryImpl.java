@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.service.user.impl;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
+import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskConditionUserProgressDAO;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskConditionUserProgressRecordDAO;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskUserProgressDAO;
@@ -12,6 +13,7 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressPO;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressRecordPO;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressPO;
+import com.maoyan.movie.taskcenter.service.leaf.ILeafService;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import java.util.Collections;
@@ -42,6 +44,8 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     private ITaskConditionUserProgressRecordDAO taskConditionUserProgressRecordDAO;
     @Resource
     private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+    @Resource
+    private ILeafService leafService;
 
     /**
      * 进度ID+用户ID->进度
@@ -93,8 +97,10 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
         TaskUserProgressPO progressPO = transformTaskProgressToPO(taskUserProgress);
         if (taskUserProgress.getId() == 0) {
+            progressPO.setGlobalId(leafService.genId(Consts.TASK_CENTER_LEAF_KEY));
             taskUserProgressDAO.add(progressPO);
             taskUserProgress.setId(progressPO.getId());
+            taskUserProgress.setGlobalId(progressPO.getGlobalId());
         } else {
             TaskUserProgressPO oldProgressPO = taskUserProgressDAO.getById(taskUserProgress.getId(), taskUserProgress.getUserId());
             Preconditions.checkArgument(oldProgressPO != null, "taskUserProgress does not exist");
@@ -240,6 +246,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     private TaskUserProgressPO transformTaskProgressToPO(TaskUserProgress taskUserProgress) {
         TaskUserProgressPO progressPO = new TaskUserProgressPO();
         progressPO.setId(taskUserProgress.getId());
+        progressPO.setGlobalId(taskUserProgress.getGlobalId());
         progressPO.setTaskId(taskUserProgress.getTaskId());
         progressPO.setUserId(taskUserProgress.getUserId());
         progressPO.setChannelId(taskUserProgress.getChannelId());
@@ -252,6 +259,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     private TaskUserProgress transformTaskProgressFromPO(TaskUserProgressPO progressPO) {
         TaskUserProgress progress = new TaskUserProgress();
         progress.setId(progressPO.getId());
+        progress.setGlobalId(progressPO.getGlobalId());
         progress.setTaskId(progressPO.getTaskId());
         progress.setUserId(progressPO.getUserId());
         progress.setChannelId(progressPO.getChannelId());

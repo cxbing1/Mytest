@@ -12,6 +12,7 @@ public class TaskUserProgress implements Serializable {
     private static final long serialVersionUID = 54350407304566561L;
 
     private int id; // 用户一次任务进度的ID
+    private long globalId; // 任务进度的唯一ID
     private int taskId; // 任务ID
     private long userId; // 用户ID
     private int channelId; // 渠道号，对应用户首次生成进度
@@ -26,6 +27,14 @@ public class TaskUserProgress implements Serializable {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public long getGlobalId() {
+        return globalId;
+    }
+
+    public void setGlobalId(long globalId) {
+        this.globalId = globalId;
     }
 
     public int getTaskId() {
@@ -88,6 +97,7 @@ public class TaskUserProgress implements Serializable {
     public String toString() {
         return "TaskUserProgress{" +
                 "id=" + id +
+                ", globalId=" + globalId +
                 ", taskId=" + taskId +
                 ", userId=" + userId +
                 ", channelId=" + channelId +

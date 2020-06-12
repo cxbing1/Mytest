@@ -16,6 +16,7 @@
             <groupId>com.maoyan</groupId>
             <artifactId>movie-taskcenter-dao</artifactId>
          </dependency>
+
         <dependency>
             <groupId>com.maoyan</groupId>
             <artifactId>movie-taskcenter-export</artifactId>
@@ -30,10 +31,17 @@
             <groupId>com.maoyan</groupId>
             <artifactId>movie-user-behavior-export</artifactId>
         </dependency>
+
         <dependency>
             <groupId>com.maoyan.movie</groupId>
             <artifactId>movie-mario-client</artifactId>
             <version>1.1.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.sankuai.inf.leaf</groupId>
+            <artifactId>leaf-idl</artifactId>
+            <version>1.0.2</version>
         </dependency>
     </dependencies>
 

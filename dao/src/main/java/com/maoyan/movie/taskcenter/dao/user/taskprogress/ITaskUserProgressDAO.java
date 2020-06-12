@@ -10,15 +10,16 @@ import java.util.List;
 public interface ITaskUserProgressDAO {
 
     @Insert({"INSERT INTO user_task_progress",
-            "(task_id, user_id, channel_id, created_time, finished, finished_time, deleted)",
+            "(global_id, task_id, user_id, channel_id, created_time, finished, finished_time, deleted)",
             "VALUES(",
-            "#{taskId}, #{userId}, #{channelId}, #{createdTime}, #{finished}, #{finishedTime}, 0",
+            "#{globalId}, #{taskId}, #{userId}, #{channelId}, #{createdTime}, #{finished}, #{finishedTime}, 0",
             ")"
     })
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskUserProgressPO taskUserProgressPO);
 
     @Update({"UPDATE user_task_progress SET ",
+            "global_id = #{globalId}, ",
             "task_id = #{taskId}, ",
             "user_id = #{userId}, ",
             "channel_id = #{channelId}, ",

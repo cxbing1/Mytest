@@ -17,9 +17,20 @@ public class UserTaskMQNotice {
 
     private int progressId;
 
-    private int progressStatus; // 完成状态，UserTaskProgressStatusEnum
+    /**
+     * 全局ID
+     */
+    private long taskProgressGlobalId;
 
-    private long timestamp; // 状态变更时间
+    /**
+     * 完成状态，UserTaskProgressStatusEnum
+     */
+    private int progressStatus;
+
+    /**
+     * 状态变更时间
+     */
+    private long timestamp;
 
     private Map<String, String> customParams;
 
@@ -55,6 +66,14 @@ public class UserTaskMQNotice {
         this.progressId = progressId;
     }
 
+    public long getTaskProgressGlobalId() {
+        return taskProgressGlobalId;
+    }
+
+    public void setTaskProgressGlobalId(long taskProgressGlobalId) {
+        this.taskProgressGlobalId = taskProgressGlobalId;
+    }
+
     public int getProgressStatus() {
         return progressStatus;
     }
@@ -86,6 +105,7 @@ public class UserTaskMQNotice {
                 ", channelId=" + channelId +
                 ", taskId=" + taskId +
                 ", progressId=" + progressId +
+                ", taskProgressGlobalId=" + taskProgressGlobalId +
                 ", progressStatus=" + progressStatus +
                 ", timestamp=" + timestamp +
                 ", customParams=" + customParams +

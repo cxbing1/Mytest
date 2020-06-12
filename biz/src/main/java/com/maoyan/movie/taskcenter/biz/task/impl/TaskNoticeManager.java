@@ -4,19 +4,18 @@ import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
-import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
+import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskProgressStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskThriftNotice;
 import com.maoyan.movie.taskcenter.service.support.notice.IDefaultMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IOctoThriftService;
+import java.util.List;
+import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-
-import javax.annotation.Resource;
-import java.util.List;
 
 /**
  * 任务通知管理器
@@ -73,6 +72,7 @@ class TaskNoticeManager {
         userTaskMQNotice.setChannelId(processContext.getChannelId());
         userTaskMQNotice.setTaskId(processContext.getCurrentTask().getId());
         userTaskMQNotice.setProgressId(processResult.getTaskProgressId());
+        userTaskMQNotice.setTaskProgressGlobalId(processResult.getTaskProgressGlobalId());
         int status = 0;
         if (processResult.isProgressCompletedNewStatus()) {
             status = UserTaskProgressStatusEnum.COMPLETED.getCode();
@@ -93,6 +93,7 @@ class TaskNoticeManager {
         userTaskThriftNotice.setChannelId(processContext.getChannelId());
         userTaskThriftNotice.setTaskId(processContext.getCurrentTask().getId());
         userTaskThriftNotice.setProgressId(processResult.getTaskProgressId());
+        userTaskThriftNotice.setTaskProgressGlobalId(processResult.getTaskProgressGlobalId());
         int status = 0;
         if (processResult.isProgressCompletedNewStatus()) {
             status = UserTaskProgressStatusEnum.COMPLETED.getCode();
