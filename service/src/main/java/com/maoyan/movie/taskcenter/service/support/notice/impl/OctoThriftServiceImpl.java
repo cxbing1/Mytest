@@ -159,7 +159,7 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
             req.setStatus(TUserTaskProgressStatusEnum.getByCode(userTaskProgressNotice.getProgressStatus()));
             req.setTimestamp(userTaskProgressNotice.getTimestamp());
             req.setCustomParams(userTaskProgressNotice.getCustomParams());
-            ITaskNoticeRemoteService.notifyUserTaskCompleted(req);
+            taskNoticeRemoteService.notifyUserTaskCompleted(req);
         } catch (Exception e) {
             LOGGER.error("send thrift notice failed, msg: {}, remoteAppkey: {}, remoteServerPort: {}, timeout: {}",
                     userTaskProgressNotice, remoteAppkey, remotePort, timeout, e);
