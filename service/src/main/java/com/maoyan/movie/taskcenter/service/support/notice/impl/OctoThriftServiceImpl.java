@@ -148,8 +148,8 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
                 LOGGER.error("cannot get thrift client, thrift client pair: {}, msg: {}", thriftClientPair, userTaskProgressNotice);
                 return;
             }
-            ITaskNoticeRemoteService ITaskNoticeRemoteService = (ITaskNoticeRemoteService) thriftClientProxy.getObject();
-            Preconditions.checkArgument(ITaskNoticeRemoteService != null, "ITaskNoticeRemoteService cannot be null, thriftClientPair: " + thriftClientPair);
+            ITaskNoticeRemoteService taskNoticeRemoteService = (ITaskNoticeRemoteService) thriftClientProxy.getObject();
+            Preconditions.checkArgument(taskNoticeRemoteService != null, "ITaskNoticeRemoteService cannot be null, thriftClientPair: " + thriftClientPair);
 
             TNotifyUserTaskCompletedRequest req = new TNotifyUserTaskCompletedRequest();
             req.setUserId(userTaskProgressNotice.getUserId());
@@ -159,7 +159,7 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
             req.setStatus(TUserTaskProgressStatusEnum.getByCode(userTaskProgressNotice.getProgressStatus()));
             req.setTimestamp(userTaskProgressNotice.getTimestamp());
             req.setCustomParams(userTaskProgressNotice.getCustomParams());
-            ITaskNoticeRemoteService.notifyUserTaskCompleted(req);
+            taskNoticeRemoteService.notifyUserTaskCompleted(req);
         } catch (Exception e) {
             LOGGER.error("send thrift notice failed, msg: {}, remoteAppkey: {}, remoteServerPort: {}, timeout: {}",
                     userTaskProgressNotice, remoteAppkey, remotePort, timeout, e);

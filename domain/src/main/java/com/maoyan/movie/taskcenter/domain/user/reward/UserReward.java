@@ -12,7 +12,7 @@ public class UserReward implements Serializable {
 
     private int id; // 记录ID
     private int taskId; // 任务ID
-    private int taskProgressId; // 用户任务进度ID
+    private long taskProgressId; // 用户任务进度ID
     private long userId; // 用户ID
     private int channelId; // 渠道ID
     private IUserRewardDetail rewardDetail; // 奖励类型相关的详情
@@ -37,11 +37,11 @@ public class UserReward implements Serializable {
         this.taskId = taskId;
     }
 
-    public int getTaskProgressId() {
+    public long getTaskProgressId() {
         return taskProgressId;
     }
 
-    public void setTaskProgressId(int taskProgressId) {
+    public void setTaskProgressId(long taskProgressId) {
         this.taskProgressId = taskProgressId;
     }
 

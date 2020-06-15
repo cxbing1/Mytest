@@ -34,7 +34,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     @Override
     public TaskUserProgress newTaskProgress(long userId, int channelId, int taskId, Date createTime) {
         TaskUserProgress progress = new TaskUserProgress();
-        progress.setId(0);
+        progress.setTaskProgressId(0);
         progress.setTaskId(taskId);
         progress.setUserId(userId);
         progress.setChannelId(channelId);
@@ -48,7 +48,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     @Override
     public TaskConditionUserProgress newTaskConditionProgress(int conditionId) {
         TaskConditionUserProgress p = new TaskConditionUserProgress();
-        p.setId(0);
+        p.setTaskConditionProgressId(0);
         p.setTaskConditionId(conditionId);
         p.setCurrentValue(0);
         p.setRelatedBizRecordMap(new HashMap<>());

@@ -3,7 +3,6 @@ package com.maoyan.movie.taskcenter.domain.user.taskprogress;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * 任务单个条件的用户进度
@@ -12,19 +11,19 @@ public class TaskConditionUserProgress implements Serializable {
 
     private static final long serialVersionUID = -7804947413966551721L;
 
-    private int id; // 条件进度的ID
+    private long taskConditionProgressId; // 条件进度的ID
     private int taskConditionId; // 任务条件ID
     private long currentValue; // 当前进度值
     private boolean finished; // 是否已完成
     private Date finishedTime; // 完成时间
     private Map<String, TaskConditionUserProgressRecord> relatedBizRecordMap; // 进度相关的业务事件bizId
 
-    public int getId() {
-        return id;
+    public long getTaskConditionProgressId() {
+        return taskConditionProgressId;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public void setTaskConditionProgressId(long taskConditionProgressId) {
+        this.taskConditionProgressId = taskConditionProgressId;
     }
 
     public int getTaskConditionId() {
@@ -70,10 +69,11 @@ public class TaskConditionUserProgress implements Serializable {
     @Override
     public String toString() {
         return "TaskConditionUserProgress{" +
-                "id=" + id +
+                "taskConditionProgressId=" + taskConditionProgressId +
                 ", taskConditionId=" + taskConditionId +
                 ", currentValue=" + currentValue +
                 ", finished=" + finished +
+                ", finishedTime=" + finishedTime +
                 ", relatedBizRecordMap=" + relatedBizRecordMap +
                 '}';
     }

@@ -49,6 +49,12 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     }
 
     @Override
+    public TGetTaskListResponse getTaskList(TGetTaskListRequest request) {
+        // TODO
+        return null;
+    }
+
+    @Override
     public TGetTaskByTagsResponse getTaskByTags(TGetTaskByTagsRequest request) {
         TGetTaskByTagsResponse response = new TGetTaskByTagsResponse();
         try {
@@ -127,6 +133,12 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     }
 
     @Override
+    public TGetUserTaskProgressListResponse getUserTaskProgressList(TGetUserTaskProgressListRequest request) {
+        // TODO
+        return null;
+    }
+
+    @Override
     public TAddUserEventResponse addUserEvent(TAddUserEventRequest request) {
         TAddUserEventResponse response = new TAddUserEventResponse();
         try {
@@ -144,6 +156,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
                     tUserEvent.getValueCount(),
                     tUserEvent.getTimestamp() > 0 ? tUserEvent.getTimestamp(): System.currentTimeMillis(),
                     tUserEvent.isRollbackMsg(),
+                    tUserEvent.getStatus(),
                     ClientInfoUtil.getClientAppKey(),
                     tUserEvent.getExtInfo());
             List<UserTaskProcessResult> userTaskProcessResults = taskCenterApp.processUserEvent(userEvent);
