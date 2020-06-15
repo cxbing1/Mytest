@@ -20,5 +20,5 @@ public interface ITaskConditionUserProgressRecordDAO {
     void delete(TaskConditionUserProgressRecordPO taskUserProgressRecordPO);
 
     @Select("SELECT * FROM user_task_condition_progress_record WHERE task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId}")
-    List<TaskConditionUserProgressRecordPO> getByConditionProgressId(@Param("taskConditionProgressId") int taskConditionProgressId, @Param("userId") long userId);
+    List<TaskConditionUserProgressRecordPO> getByConditionProgressId(@Param("taskConditionProgressId") long taskConditionProgressId, @Param("userId") long userId);
 }

@@ -15,12 +15,7 @@ public class UserTaskMQNotice {
 
     private int taskId;
 
-    private int progressId;
-
-    /**
-     * 全局ID
-     */
-    private long taskProgressGlobalId;
+    private long progressId;
 
     /**
      * 完成状态，UserTaskProgressStatusEnum
@@ -58,20 +53,12 @@ public class UserTaskMQNotice {
         this.taskId = taskId;
     }
 
-    public int getProgressId() {
+    public long getProgressId() {
         return progressId;
     }
 
-    public void setProgressId(int progressId) {
+    public void setProgressId(long progressId) {
         this.progressId = progressId;
-    }
-
-    public long getTaskProgressGlobalId() {
-        return taskProgressGlobalId;
-    }
-
-    public void setTaskProgressGlobalId(long taskProgressGlobalId) {
-        this.taskProgressGlobalId = taskProgressGlobalId;
     }
 
     public int getProgressStatus() {
@@ -105,7 +92,6 @@ public class UserTaskMQNotice {
                 ", channelId=" + channelId +
                 ", taskId=" + taskId +
                 ", progressId=" + progressId +
-                ", taskProgressGlobalId=" + taskProgressGlobalId +
                 ", progressStatus=" + progressStatus +
                 ", timestamp=" + timestamp +
                 ", customParams=" + customParams +

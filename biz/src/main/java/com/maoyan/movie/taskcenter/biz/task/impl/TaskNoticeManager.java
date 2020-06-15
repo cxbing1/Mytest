@@ -10,6 +10,7 @@ import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskProgressSt
 import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskThriftNotice;
 import com.maoyan.movie.taskcenter.service.support.notice.IDefaultMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IOctoThriftService;
+import com.maoyan.movie.user.behavior.export.enums.UserEventStatusEnum;
 import java.util.List;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
@@ -72,12 +73,15 @@ class TaskNoticeManager {
         userTaskMQNotice.setChannelId(processContext.getChannelId());
         userTaskMQNotice.setTaskId(processContext.getCurrentTask().getId());
         userTaskMQNotice.setProgressId(processResult.getTaskProgressId());
-        userTaskMQNotice.setTaskProgressGlobalId(processResult.getTaskProgressGlobalId());
         int status = 0;
         if (processResult.isProgressCompletedNewStatus()) {
             status = UserTaskProgressStatusEnum.COMPLETED.getCode();
         } else if (processContext.isRollback()) {
-            status = UserTaskProgressStatusEnum.ROLLBACK.getCode();
+            if (processContext.getCurrentUserDataStatus() == UserEventStatusEnum.CANCELLED.getCode()) {
+                status = UserTaskProgressStatusEnum.ROLLBACK_CANCELLED.getCode();
+            } else if (processContext.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM.getCode()) {
+                status = UserTaskProgressStatusEnum.ROLLBACK_SPAM.getCode();
+            }
         } else {
             status = UserTaskProgressStatusEnum.WORKING.getCode();
         }
@@ -93,12 +97,15 @@ class TaskNoticeManager {
         userTaskThriftNotice.setChannelId(processContext.getChannelId());
         userTaskThriftNotice.setTaskId(processContext.getCurrentTask().getId());
         userTaskThriftNotice.setProgressId(processResult.getTaskProgressId());
-        userTaskThriftNotice.setTaskProgressGlobalId(processResult.getTaskProgressGlobalId());
         int status = 0;
         if (processResult.isProgressCompletedNewStatus()) {
             status = UserTaskProgressStatusEnum.COMPLETED.getCode();
         } else if (processContext.isRollback()) {
-            status = UserTaskProgressStatusEnum.ROLLBACK.getCode();
+            if (processContext.getCurrentUserDataStatus() == UserEventStatusEnum.CANCELLED.getCode()) {
+                status = UserTaskProgressStatusEnum.ROLLBACK_CANCELLED.getCode();
+            } else if (processContext.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM.getCode()) {
+                status = UserTaskProgressStatusEnum.ROLLBACK_SPAM.getCode();
+            }
         } else {
             status = UserTaskProgressStatusEnum.WORKING.getCode();
         }

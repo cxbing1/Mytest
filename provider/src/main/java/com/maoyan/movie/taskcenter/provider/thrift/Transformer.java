@@ -6,14 +6,12 @@ import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardCouponDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.export.task.enums.*;
 import com.maoyan.movie.taskcenter.export.task.models.*;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * thrift接口类型转换器
@@ -120,7 +118,7 @@ class Transformer {
         Preconditions.checkArgument(task.getConditionComposer() != null, "任务条件组合不能为空");
 
         TUserTaskProgress tProgress = new TUserTaskProgress();
-        tProgress.setId(progress.getId());
+        tProgress.setTaskProgressId(progress.getTaskProgressId());
         tProgress.setFinished(progress.isFinished());
         if (progress.getFinishedTime() != null) {
             tProgress.setFinishedTime(progress.getFinishedTime().getTime());
@@ -131,7 +129,7 @@ class Transformer {
             Map<Integer, TUserTaskConditionProgress> tConditionProgressMap = new HashMap<>();
             progress.getConditionProgressMap().forEach((conditionId, conditionProgress) -> {
                 TUserTaskConditionProgress tConditionProgress = new TUserTaskConditionProgress();
-                tConditionProgress.setId(conditionProgress.getId());
+                tConditionProgress.setTaskConditionProgressId(conditionProgress.getTaskConditionProgressId());
                 tConditionProgress.setTaskConditionId(conditionProgress.getTaskConditionId());
                 tConditionProgress.setFinished(conditionProgress.isFinished());
                 if (conditionProgress.getFinishedTime() != null) {

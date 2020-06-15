@@ -4,7 +4,6 @@ import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
-
 import java.util.Map;
 
 /**
@@ -21,6 +20,7 @@ public class TaskProgressContext {
     private String currentUserDataUniqueId;
     private long addConditionProgressCount;
     private boolean isRollback;
+    private int currentUserDataStatus;
     private final Map<String, String> sourceExtInfo; // 源事件的扩展参数
     private TaskProgressContext previousContext;
 
@@ -41,6 +41,7 @@ public class TaskProgressContext {
                 userEvent.getBizId(),
                 userEvent.getValueCount(),
                 userEvent.isRollbackMsg(),
+                userEvent.getStatus(),
                 userEvent.getExtInfo(),
                 null);
     }
@@ -66,13 +67,14 @@ public class TaskProgressContext {
                 String.valueOf(subTask.getId()),
                 1,
                 previousContext.isRollback(),
+                previousContext.getCurrentUserDataStatus(),
                 previousContext.getSourceExtInfo(),
                 previousContext);
     }
 
     private TaskProgressContext(Task currentTask, long userId, int channelId, long timestamp, TaskConditionTypeEnum currentUserDataType,
                                 Object currentUserData, String currentUserDataUniqueId, long addConditionProgressCount,
-                                boolean isRollback, final Map<String, String> sourceExtInfo, TaskProgressContext previousContext) {
+                                boolean isRollback, int currentUserDataStatus, final Map<String, String> sourceExtInfo, TaskProgressContext previousContext) {
         this.currentTask = currentTask;
         this.userId = userId;
         this.channelId = channelId;
@@ -82,6 +84,7 @@ public class TaskProgressContext {
         this.currentUserDataUniqueId = currentUserDataUniqueId;
         this.addConditionProgressCount = addConditionProgressCount;
         this.isRollback = isRollback;
+        this.currentUserDataStatus = currentUserDataStatus;
         this.sourceExtInfo = sourceExtInfo;
         this.previousContext = previousContext;
     }
@@ -128,5 +131,9 @@ public class TaskProgressContext {
 
     public TaskProgressContext getPreviousContext() {
         return previousContext;
+    }
+
+    public int getCurrentUserDataStatus() {
+        return currentUserDataStatus;
     }
 }

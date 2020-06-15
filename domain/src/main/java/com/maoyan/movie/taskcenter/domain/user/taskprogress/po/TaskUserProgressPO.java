@@ -5,7 +5,7 @@ import java.util.Date;
 public class TaskUserProgressPO {
 
     private int id; // 用户一次任务进度的ID
-    private long globalId; // 任务进度唯一ID
+    private long taskProgressId; // 任务进度唯一ID
     private int taskId; // 任务ID
     private long userId; // 用户ID
     private int channelId; // 渠道号，对应用户首次生成进度
@@ -24,12 +24,12 @@ public class TaskUserProgressPO {
         this.id = id;
     }
 
-    public long getGlobalId() {
-        return globalId;
+    public long getTaskProgressId() {
+        return taskProgressId;
     }
 
-    public void setGlobalId(long globalId) {
-        this.globalId = globalId;
+    public void setTaskProgressId(long taskProgressId) {
+        this.taskProgressId = taskProgressId;
     }
 
     public int getTaskId() {

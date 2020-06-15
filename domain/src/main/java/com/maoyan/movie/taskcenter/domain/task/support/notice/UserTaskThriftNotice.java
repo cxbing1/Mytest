@@ -25,12 +25,7 @@ public class UserTaskThriftNotice {
 
     private int taskId;
 
-    private int progressId;
-
-    /**
-     * 全局ID
-     */
-    private long taskProgressGlobalId;
+    private long progressId;
 
     /**
      * 完成状态
@@ -92,20 +87,12 @@ public class UserTaskThriftNotice {
         this.taskId = taskId;
     }
 
-    public int getProgressId() {
+    public long getProgressId() {
         return progressId;
     }
 
-    public void setProgressId(int progressId) {
+    public void setProgressId(long progressId) {
         this.progressId = progressId;
-    }
-
-    public long getTaskProgressGlobalId() {
-        return taskProgressGlobalId;
-    }
-
-    public void setTaskProgressGlobalId(long taskProgressGlobalId) {
-        this.taskProgressGlobalId = taskProgressGlobalId;
     }
 
     public UserTaskProgressStatusEnum getProgressStatus() {
@@ -142,7 +129,6 @@ public class UserTaskThriftNotice {
                 ", channelId=" + channelId +
                 ", taskId=" + taskId +
                 ", progressId=" + progressId +
-                ", taskProgressGlobalId=" + taskProgressGlobalId +
                 ", progressStatus=" + progressStatus +
                 ", timestamp=" + timestamp +
                 ", customParams=" + customParams +

@@ -113,7 +113,7 @@ class TaskRewardProcessor {
         }
     }
 
-    private String getCouponUniqueKey(String type, int taskId, int progressId, long userId, int channelId) {
+    private String getCouponUniqueKey(String type, int taskId, long progressId, long userId, int channelId) {
         return String.format("taskcenter:%s:task:%d:progress:%d:user:%d:channel:%d", type, taskId, progressId, userId, channelId);
     }
 }

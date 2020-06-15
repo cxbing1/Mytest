@@ -11,7 +11,7 @@ public class ProgressSQLProvider {
 
     public String getProgressIdListInTimeRange(Map<String, Object> params) {
         SQL sql = new SQL();
-        sql.SELECT("id");
+        sql.SELECT("task_progress_id");
         sql.FROM(TABLE_NAME);
 
         sql.WHERE("deleted = 0");
@@ -47,7 +47,7 @@ public class ProgressSQLProvider {
 
     public String getUnfinishedProgressInTimeRange(Map<String, Object> params) {
         SQL sql = new SQL();
-        sql.SELECT("id");
+        sql.SELECT("task_progress_id");
         sql.FROM(TABLE_NAME);
 
         sql.WHERE("deleted = 0");

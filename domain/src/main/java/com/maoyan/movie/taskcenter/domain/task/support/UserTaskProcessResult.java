@@ -9,8 +9,7 @@ import java.util.List;
 public class UserTaskProcessResult {
 
     private int taskId; // 任务ID
-    private int taskProgressId; // 用户的任务进度的ID，任务可重复完成时，用户会有多个进度ID
-    private long taskProgressGlobalId; // 用户的任务进度的全局ID
+    private long taskProgressId; // 用户的任务进度的ID，任务可重复完成时，用户会有多个进度ID
     private boolean progressCompletedNewStatus; // 用户事件后的任务完成状态
     private boolean progressCompletedOldStatus; // 用户事件前的任务完成状态
     private Date taskProgressCompletedTime; // 任务完成的事件，仅用在本次用户事件完成了任务进度时
@@ -32,20 +31,12 @@ public class UserTaskProcessResult {
         this.taskId = taskId;
     }
 
-    public int getTaskProgressId() {
+    public long getTaskProgressId() {
         return taskProgressId;
     }
 
-    public void setTaskProgressId(int taskProgressId) {
+    public void setTaskProgressId(long taskProgressId) {
         this.taskProgressId = taskProgressId;
-    }
-
-    public long getTaskProgressGlobalId() {
-        return taskProgressGlobalId;
-    }
-
-    public void setTaskProgressGlobalId(long taskProgressGlobalId) {
-        this.taskProgressGlobalId = taskProgressGlobalId;
     }
 
     public boolean isProgressCompletedNewStatus() {
@@ -133,7 +124,6 @@ public class UserTaskProcessResult {
         return "UserTaskProcessResult{" +
                 "taskId=" + taskId +
                 ", taskProgressId=" + taskProgressId +
-                ", taskProgressGlobalId=" + taskProgressGlobalId +
                 ", progressCompletedNewStatus=" + progressCompletedNewStatus +
                 ", progressCompletedOldStatus=" + progressCompletedOldStatus +
                 ", taskProgressCompletedTime=" + taskProgressCompletedTime +

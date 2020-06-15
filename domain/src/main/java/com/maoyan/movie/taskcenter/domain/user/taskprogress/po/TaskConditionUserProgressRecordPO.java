@@ -8,8 +8,8 @@ public class TaskConditionUserProgressRecordPO {
     private long userId; // 用户ID
     private int channelId; // 用户渠道ID
     private int taskId; // 任务ID
-    private int taskProgressId; // 任务进度ID
-    private int taskConditionProgressId; // 任务条件进度ID
+    private long taskProgressId; // 任务进度ID
+    private long taskConditionProgressId; // 任务条件进度ID
     private String bizId; // 用户事件业务ID
     private long progressCount; // 用户事件的进度数量
     private Date created;
@@ -47,19 +47,19 @@ public class TaskConditionUserProgressRecordPO {
         this.taskId = taskId;
     }
 
-    public int getTaskProgressId() {
+    public long getTaskProgressId() {
         return taskProgressId;
     }
 
-    public void setTaskProgressId(int taskProgressId) {
+    public void setTaskProgressId(long taskProgressId) {
         this.taskProgressId = taskProgressId;
     }
 
-    public int getTaskConditionProgressId() {
+    public long getTaskConditionProgressId() {
         return taskConditionProgressId;
     }
 
-    public void setTaskConditionProgressId(int taskConditionProgressId) {
+    public void setTaskConditionProgressId(long taskConditionProgressId) {
         this.taskConditionProgressId = taskConditionProgressId;
     }
 

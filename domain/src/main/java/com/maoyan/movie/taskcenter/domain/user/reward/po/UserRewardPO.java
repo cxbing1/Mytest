@@ -6,7 +6,7 @@ public class UserRewardPO {
 
     private int id;
     private int taskId;
-    private int taskProgressId;
+    private long taskProgressId;
     private long userId;
     private int channelId;
     private int rewardType;
@@ -32,11 +32,11 @@ public class UserRewardPO {
         this.taskId = taskId;
     }
 
-    public int getTaskProgressId() {
+    public long getTaskProgressId() {
         return taskProgressId;
     }
 
-    public void setTaskProgressId(int taskProgressId) {
+    public void setTaskProgressId(long taskProgressId) {
         this.taskProgressId = taskProgressId;
     }
 
