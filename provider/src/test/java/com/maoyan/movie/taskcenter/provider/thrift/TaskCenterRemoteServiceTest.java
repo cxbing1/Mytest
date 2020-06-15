@@ -25,7 +25,7 @@ import java.util.Date;
 import java.util.Map;
 
 @RunWith(SpringJUnit4ClassRunner.class)
-@SpringBootTest(classes = { AppBootstrap.class })
+@SpringBootTest(classes = { AppBootstrap.class }, webEnvironment = SpringBootTest.WebEnvironment.NONE)
 public class TaskCenterRemoteServiceTest {
 
     private static final int TASK_ID = 23;
