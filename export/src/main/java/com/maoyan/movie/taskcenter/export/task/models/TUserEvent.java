@@ -1,0 +1,116 @@
+package com.maoyan.movie.taskcenter.export.task.models;
+
+import com.facebook.swift.codec.ThriftField;
+import com.facebook.swift.codec.ThriftStruct;
+
+import java.util.Map;
+
+/**
+ * 用户事件
+ */
+@ThriftStruct
+public class TUserEvent {
+
+    private int eventId; // 任务中心配置的事件ID
+    private long userId; // 用户ID
+    private int channelId; // 用户渠道号
+    private String bizId; // 业务记录ID
+    private long valueCount = 1; // 事件包含的数量，不填则默认1
+    private long timestamp; // 事件发生的时间戳
+    private boolean isRollbackMsg = false; // 是否为回滚事件
+    private Map<String, String> extInfo; // 事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套
+
+    @ThriftField(1)
+    public int getEventId() {
+        return eventId;
+    }
+
+    @ThriftField
+    public void setEventId(int eventId) {
+        this.eventId = eventId;
+    }
+
+    @ThriftField(2)
+    public long getUserId() {
+        return userId;
+    }
+
+    @ThriftField
+    public void setUserId(long userId) {
+        this.userId = userId;
+    }
+
+    @ThriftField(3)
+    public int getChannelId() {
+        return channelId;
+    }
+
+    @ThriftField
+    public void setChannelId(int channelId) {
+        this.channelId = channelId;
+    }
+
+    @ThriftField(4)
+    public String getBizId() {
+        return bizId;
+    }
+
+    @ThriftField
+    public void setBizId(String bizId) {
+        this.bizId = bizId;
+    }
+
+    @ThriftField(5)
+    public long getValueCount() {
+        return valueCount;
+    }
+
+    @ThriftField
+    public void setValueCount(long valueCount) {
+        this.valueCount = valueCount;
+    }
+
+    @ThriftField(6)
+    public long getTimestamp() {
+        return timestamp;
+    }
+
+    @ThriftField
+    public void setTimestamp(long timestamp) {
+        this.timestamp = timestamp;
+    }
+
+    @ThriftField(7)
+    public boolean isRollbackMsg() {
+        return isRollbackMsg;
+    }
+
+    @ThriftField
+    public void setRollbackMsg(boolean rollbackMsg) {
+        isRollbackMsg = rollbackMsg;
+    }
+
+    @ThriftField(8)
+    public Map<String, String> getExtInfo() {
+        return extInfo;
+    }
+
+    @ThriftField
+    public void setExtInfo(Map<String, String> extInfo) {
+        this.extInfo = extInfo;
+    }
+
+    @Override
+    public String toString() {
+        return "TUserEvent{" +
+                "eventId=" + eventId +
+                ", userId=" + userId +
+                ", channelId=" + channelId +
+                ", bizId='" + bizId + '\'' +
+                ", valueCount=" + valueCount +
+                ", timestamp=" + timestamp +
+                ", isRollbackMsg=" + isRollbackMsg +
+                ", extInfo=" + extInfo +
+                '}';
+    }
+}

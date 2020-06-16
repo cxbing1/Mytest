@@ -16,15 +16,15 @@ public class Task implements Serializable {
 
     private String name; // 任务名称
 
-    private int onlineStatus; // 上线状态，0：未上线，1：已上线
+    private TaskStatusEnum onlineStatus; // 上线状态
 
     private Date startTime; // 任务开始时间
 
     private Date endTime; // 任务结束时间
 
-    private boolean autoDraw; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
+    private boolean autoStart; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
 
-    private boolean enableRollback; // 任务是否启用进度的回滚机制
+    private TaskRollbackTypeEnum rollbackType; // 用户进度的回滚类型
 
     private String title; // 标题
 
@@ -44,13 +44,17 @@ public class Task implements Serializable {
 
     private int repeatableTotalCount; // 可重复完成的总次数，0：不限制，正数：限制所有周期的次数总和上限
 
-    private TaskConditionComposer conditionComposer;
+    private TaskConditionComposer conditionComposer; // 条件的组合器
 
-    private List<TaskReward> rewardList;
+    private List<TaskReward> rewardList; // 奖励配置列表
 
-    private List<TaskNotice> taskNoticeList;
+    private List<TaskNotice> taskNoticeList; // 通知配置列表
 
-    private String createrMis; // 创建人mis号
+    private List<TaskTag> taskTagList; // 标签列表
+
+    private List<String> adminMisList; // 管理员mis列表
+
+    private String creatorMis; // 创建人mis号
 
     private String lastUpdaterMis; // 最后更新人mis号
 
@@ -74,11 +78,11 @@ public class Task implements Serializable {
         this.name = name;
     }
 
-    public int getOnlineStatus() {
+    public TaskStatusEnum getOnlineStatus() {
         return onlineStatus;
     }
 
-    public void setOnlineStatus(int onlineStatus) {
+    public void setOnlineStatus(TaskStatusEnum onlineStatus) {
         this.onlineStatus = onlineStatus;
     }
 
@@ -98,20 +102,20 @@ public class Task implements Serializable {
         this.endTime = endTime;
     }
 
-    public boolean isAutoDraw() {
-        return autoDraw;
+    public boolean isAutoStart() {
+        return autoStart;
     }
 
-    public void setAutoDraw(boolean autoDraw) {
-        this.autoDraw = autoDraw;
+    public void setAutoStart(boolean autoStart) {
+        this.autoStart = autoStart;
     }
 
-    public boolean isEnableRollback() {
-        return enableRollback;
+    public TaskRollbackTypeEnum getRollbackType() {
+        return rollbackType;
     }
 
-    public void setEnableRollback(boolean enableRollback) {
-        this.enableRollback = enableRollback;
+    public void setRollbackType(TaskRollbackTypeEnum rollbackType) {
+        this.rollbackType = rollbackType;
     }
 
     public String getTitle() {
@@ -210,12 +214,28 @@ public class Task implements Serializable {
         this.taskNoticeList = taskNoticeList;
     }
 
-    public String getCreaterMis() {
-        return createrMis;
+    public List<TaskTag> getTaskTagList() {
+        return taskTagList;
     }
 
-    public void setCreaterMis(String createrMis) {
-        this.createrMis = createrMis;
+    public void setTaskTagList(List<TaskTag> taskTagList) {
+        this.taskTagList = taskTagList;
+    }
+
+    public List<String> getAdminMisList() {
+        return adminMisList;
+    }
+
+    public void setAdminMisList(List<String> adminMisList) {
+        this.adminMisList = adminMisList;
+    }
+
+    public String getCreatorMis() {
+        return creatorMis;
+    }
+
+    public void setCreatorMis(String creatorMis) {
+        this.creatorMis = creatorMis;
     }
 
     public String getLastUpdaterMis() {
@@ -250,8 +270,8 @@ public class Task implements Serializable {
                 ", onlineStatus=" + onlineStatus +
                 ", startTime=" + startTime +
                 ", endTime=" + endTime +
-                ", autoDraw=" + autoDraw +
-                ", enableRollback=" + enableRollback +
+                ", autoStart=" + autoStart +
+                ", rollbackType=" + rollbackType +
                 ", title='" + title + '\'' +
                 ", subTitle='" + subTitle + '\'' +
                 ", imageUrl='" + imageUrl + '\'' +
@@ -264,7 +284,9 @@ public class Task implements Serializable {
                 ", conditionComposer=" + conditionComposer +
                 ", rewardList=" + rewardList +
                 ", taskNoticeList=" + taskNoticeList +
-                ", createrMis='" + createrMis + '\'' +
+                ", taskTagList=" + taskTagList +
+                ", adminMisList=" + adminMisList +
+                ", creatorMis='" + creatorMis + '\'' +
                 ", lastUpdaterMis='" + lastUpdaterMis + '\'' +
                 ", created=" + created +
                 ", updated=" + updated +

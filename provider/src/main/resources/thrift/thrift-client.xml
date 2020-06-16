@@ -63,4 +63,22 @@
         <property name="timeout" value="5000"/>
     </bean>
 
+    <!--新用户中心服务-->
+    <bean id="userCenterThriftService" class="com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy" destroy-method="destroy">
+        <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig" />
+        <property name="serviceInterface" value="com.maoyan.inf.thrift.profile.user.UserService" />
+        <property name="remoteAppkey" value="com.sankuai.movie.inf.userprofile" />
+        <property name="remoteServerPort" value="9002" />
+        <property name="appKey" value="${oceanus_appkey}" />
+        <property name="timeout" value="3000" />
+    </bean>
+
+    <bean id="userRemoteService" class="com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy" destroy-method="destroy">
+        <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig"/>
+        <property name="serviceInterface" value="com.maoyan.user.center.export.service.UserRemoteService"/>
+        <property name="appKey" value="${oceanus_appkey}" />
+        <property name="remoteAppkey" value="com.sankuai.movie.inf.usercenter"/>
+        <property name="remoteServerPort" value="9000"/>
+    </bean>
+
 </beans>

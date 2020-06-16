@@ -1,16 +1,17 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
+import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
-import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskMQNotice;
+import com.maoyan.movie.taskcenter.domain.task.support.notice.TaskProgressNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskProgressStatusEnum;
-import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskThriftNotice;
+import com.maoyan.movie.taskcenter.service.support.notice.ICustomMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IDefaultMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IOctoThriftService;
-import deps.redis.clients.util.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,8 @@ class TaskNoticeManager {
     private IDefaultMQService defaultMQService;
     @Resource
     private IOctoThriftService octoThriftService;
+    @Resource
+    private ICustomMQService customMQService;
 
     /**
      * 通知任务完成的消息
@@ -57,6 +60,9 @@ class TaskNoticeManager {
                     case OCTO_THRIFT:
                         doNoticeOctoThrift(processContext, processResult, (OctoThriftNotice)taskNotice);
                         break;
+                    case CUSTOM_MQ:
+                        doNoticeCustomMQ(processContext, processResult, (CustomMQNotice)taskNotice);
+                        break;
                     default:
                         LOGGER.error("notifyCompletedTask not support type, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice);
                         break;
@@ -68,29 +74,38 @@ class TaskNoticeManager {
     }
 
     private void doNoticeDefaultMQ(TaskProgressContext processContext, UserTaskProcessResult processResult, DefaultMQNotice defaultMQNotice) {
-        UserTaskMQNotice userTaskMQNotice = new UserTaskMQNotice();
-        userTaskMQNotice.setUserId(processContext.getUserId());
-        userTaskMQNotice.setChannelId(processContext.getChannelId());
-        userTaskMQNotice.setTaskId(processContext.getCurrentTask().getId());
-        userTaskMQNotice.setProgressId(processResult.getTaskUserProgressId());
-        userTaskMQNotice.setProgressStatus(UserTaskProgressStatusEnum.COMPLETED.getCode());
-        userTaskMQNotice.setTimestamp(processResult.getTaskCompletedTime().getTime());
-        userTaskMQNotice.setCustomParams(defaultMQNotice.getCustomParams());
-        defaultMQService.send(userTaskMQNotice);
+        TaskProgressNotice userTaskProgressNotice = createTaskProgressNotice(processContext, processResult, defaultMQNotice);
+        defaultMQService.send(userTaskProgressNotice);
     }
 
     private void doNoticeOctoThrift(TaskProgressContext processContext, UserTaskProcessResult processResult, OctoThriftNotice octoThriftNotice) {
-        UserTaskThriftNotice userTaskThriftNotice = new UserTaskThriftNotice();
-        userTaskThriftNotice.setUserId(processContext.getUserId());
-        userTaskThriftNotice.setChannelId(processContext.getChannelId());
-        userTaskThriftNotice.setTaskId(processContext.getCurrentTask().getId());
-        userTaskThriftNotice.setProgressId(processResult.getTaskUserProgressId());
-        userTaskThriftNotice.setProgressStatus(UserTaskProgressStatusEnum.COMPLETED);
-        userTaskThriftNotice.setTimestamp(processResult.getTaskCompletedTime().getTime());
-        userTaskThriftNotice.setCustomParams(octoThriftNotice.getCustomParams());
-        userTaskThriftNotice.setRemoteAppkey(octoThriftNotice.getRemoteAppkey());
-        userTaskThriftNotice.setRemoteServerPort(octoThriftNotice.getRemoteServerPort());
-        userTaskThriftNotice.setTimeout(octoThriftNotice.getTimeout());
-        octoThriftService.send(userTaskThriftNotice);
+        TaskProgressNotice userTaskProgressNotice = createTaskProgressNotice(processContext, processResult, octoThriftNotice);
+        octoThriftService.send(userTaskProgressNotice, octoThriftNotice);
+    }
+
+    private void doNoticeCustomMQ(TaskProgressContext processContext, UserTaskProcessResult processResult, CustomMQNotice customMQNotice) {
+        TaskProgressNotice userTaskProgressNotice = createTaskProgressNotice(processContext, processResult, customMQNotice);
+        customMQService.send(userTaskProgressNotice, customMQNotice);
+    }
+
+
+    private TaskProgressNotice createTaskProgressNotice(TaskProgressContext processContext, UserTaskProcessResult processResult, TaskNotice taskNotice) {
+        TaskProgressNotice userTaskProgressNotice = new TaskProgressNotice();
+        userTaskProgressNotice.setUserId(processContext.getUserId());
+        userTaskProgressNotice.setChannelId(processContext.getChannelId());
+        userTaskProgressNotice.setTaskId(processContext.getCurrentTask().getId());
+        userTaskProgressNotice.setProgressId(processResult.getTaskProgressId());
+        int status = 0;
+        if (processResult.isProgressCompletedNewStatus()) {
+            status = UserTaskProgressStatusEnum.COMPLETED.getCode();
+        } else if (processContext.isRollback()) {
+            status = UserTaskProgressStatusEnum.ROLLBACK.getCode();
+        } else {
+            status = UserTaskProgressStatusEnum.WORKING.getCode();
+        }
+        userTaskProgressNotice.setProgressStatus(status);
+        userTaskProgressNotice.setTimestamp(processResult.getTaskProgressCompletedTime().getTime());
+        userTaskProgressNotice.setCustomParams(taskNotice.getCustomParams());
+        return userTaskProgressNotice;
     }
 }

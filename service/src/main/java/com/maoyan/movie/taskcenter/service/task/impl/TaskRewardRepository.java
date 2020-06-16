@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.service.task.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.dao.task.ITaskRewardDAO;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
@@ -10,15 +11,13 @@ import com.maoyan.movie.taskcenter.domain.task.po.TaskRewardPO;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardDetail;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
-import org.apache.http.util.Asserts;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -27,6 +26,8 @@ import java.util.stream.Collectors;
  */
 @Service("taskRewardRepository")
 class TaskRewardRepository {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(TaskRewardRepository.class);
 
     @Resource
     private ITaskRewardDAO taskRewardDAO;
@@ -54,10 +55,10 @@ class TaskRewardRepository {
         if (rewardList != null) {
             for (TaskReward taskReward : rewardList) {
                 // 检查必填字段
-                Asserts.check(taskReward != null, "reward cannot be null");
-                Asserts.check(taskReward.getId() >= 0, "reward id cannot be negative");
-                Asserts.check(taskReward.getType() != null, "reward type cannot be null");
-                Asserts.check(taskReward.getDetail() != null, "reward detail cannot be null");
+                Preconditions.checkArgument(taskReward != null, "任务奖励不能包含空");
+                Preconditions.checkArgument(taskReward.getId() >= 0, "任务奖励的ID必须大于0");
+                Preconditions.checkArgument(taskReward.getType() != null, "任务奖励的类型不能为空");
+                Preconditions.checkArgument(taskReward.getDetail() != null, "任务奖励的详细参数不能为空");
                 taskReward.getDetail().validate();
             }
         }
@@ -65,27 +66,36 @@ class TaskRewardRepository {
 
     @Transactional
     void save(int taskId, List<TaskReward> rewardList) {
-        Asserts.check(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "任务ID必须大于0");
 
         // 修改照片列表
         if (rewardList == null) {
             rewardList = Lists.newArrayList();
+        } else {
+            rewardList.forEach(taskReward -> taskReward.setTaskId(taskId));
         }
-        rewardList.forEach(taskReward -> taskReward.setTaskId(taskId));
 
         Map<TaskRewardPO, TaskReward> poEntityMap = new HashMap<>();
-        final List<TaskRewardPO> newList = rewardList.stream().map(r -> {
+        List<TaskRewardPO> newList = rewardList.stream().map(r -> {
             TaskRewardPO p = transformRewardToPO(r);
             poEntityMap.put(p, r);
             return p;
         }).collect(Collectors.toList());
-        final List<TaskRewardPO> oldList = taskRewardDAO.getByTaskId(taskId);
+        List<TaskRewardPO> oldList = taskRewardDAO.getByTaskId(taskId);
+        if (oldList == null) {
+            oldList = Collections.emptyList();
+        }
 
         // 增
-        List<TaskRewardPO> addList = (List<TaskRewardPO>) CollectionUtils.removeAll(newList, oldList);
+        List<TaskRewardPO> addList = (List<TaskRewardPO>) CollectionUtils.removeAll(newList, oldList, EQUATOR_REWARD_ID);
         addList.forEach(t -> {
             taskRewardDAO.add(t);
-            poEntityMap.get(t).setId(t.getId());
+            TaskReward r = poEntityMap.get(t);
+            if (r != null) {
+                r.setId(t.getId());
+            } else {
+                LOGGER.error("found no reward by TaskRewardPO in map because hashCode problem, should be fixed later po: {}, hashCode", t, t.hashCode());
+            }
         });
 
         // 删
@@ -127,6 +137,9 @@ class TaskRewardRepository {
         taskReward.setTaskId(taskRewardPO.getTaskId());
         taskReward.setTitle(taskRewardPO.getTitle());
         taskReward.setSubTitle(taskRewardPO.getSubTitle());
+        taskReward.setImageUrl(taskRewardPO.getImageUrl());
+        taskReward.setRedirectDesc(taskRewardPO.getRedirectDesc());
+        taskReward.setRedirectUrl(taskRewardPO.getRedirectUrl());
 
         // 使用简单的编码判断类型，以后如果有更简易易用的实现时，可以替换掉
         TaskRewardTypeEnum type = TaskRewardTypeEnum.getByCode(taskRewardPO.getType());
@@ -146,9 +159,14 @@ class TaskRewardRepository {
         taskRewardPO.setTaskId(taskReward.getTaskId());
         taskRewardPO.setTitle(taskReward.getTitle());
         taskRewardPO.setSubTitle(taskReward.getSubTitle());
+        taskRewardPO.setImageUrl(taskReward.getImageUrl());
+        taskRewardPO.setRedirectDesc(taskReward.getRedirectDesc());
+        taskRewardPO.setRedirectUrl(taskReward.getRedirectUrl());
         taskRewardPO.setType(taskReward.getType().getCode());
         if (taskReward.getDetail() != null) {
             taskRewardPO.setDetail(JSON.toJSONString(taskReward.getDetail()));
+        } else {
+            taskRewardPO.setDetail("");
         }
         return taskRewardPO;
     }

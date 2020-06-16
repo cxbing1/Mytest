@@ -8,51 +8,107 @@ import java.util.List;
  */
 public class UserTaskProcessResult {
 
-    private int taskUserProgressId;
-    private int relatedConditionId;
-    private boolean taskCompletedNewStatus;
-    private boolean taskCompletedOldStatus;
-    private Date taskCompletedTime;
-    private List<UserTaskProcessResult> parentUserTaskProcessResultList;
+    private int taskId; // 任务ID
+    private int taskProgressId; // 用户的任务进度的ID，任务可重复完成时，用户会有多个进度ID
+    private boolean progressCompletedNewStatus; // 用户事件后的任务完成状态
+    private boolean progressCompletedOldStatus; // 用户事件前的任务完成状态
+    private Date taskProgressCompletedTime; // 任务完成的事件，仅用在本次用户事件完成了任务进度时
 
-    public int getTaskUserProgressId() {
-        return taskUserProgressId;
+    private int taskConditionId; // 用户事件关联的任务条件ID
+    private boolean taskConditionProgressNewFinishedStatus; // 用户事件关联的任务条件的新进度完成状态
+    private boolean taskConditionProgressOldFinishedStatus; // 用户事件关联的任务条件的旧进度完成状态
+    private long taskConditionProgressNewValue; // 用户事件关联的任务条件的新进度值
+    private long taskConditionProgressOldValue; // 用户事件关联的任务条件的旧进度值
+    private long taskConditionProgressTargetValue; // 用户事件关联的任务条件的目标值
+
+    private List<UserTaskProcessResult> parentUserTaskProcessResultList; // 本任务刚刚完成时，包含父任务的完成状态
+
+    public int getTaskId() {
+        return taskId;
     }
 
-    public void setTaskUserProgressId(int taskUserProgressId) {
-        this.taskUserProgressId = taskUserProgressId;
+    public void setTaskId(int taskId) {
+        this.taskId = taskId;
     }
 
-    public int getRelatedConditionId() {
-        return relatedConditionId;
+    public int getTaskProgressId() {
+        return taskProgressId;
     }
 
-    public void setRelatedConditionId(int relatedConditionId) {
-        this.relatedConditionId = relatedConditionId;
+    public void setTaskProgressId(int taskProgressId) {
+        this.taskProgressId = taskProgressId;
     }
 
-    public boolean isTaskCompletedNewStatus() {
-        return taskCompletedNewStatus;
+    public boolean isProgressCompletedNewStatus() {
+        return progressCompletedNewStatus;
     }
 
-    public void setTaskCompletedNewStatus(boolean taskCompletedNewStatus) {
-        this.taskCompletedNewStatus = taskCompletedNewStatus;
+    public void setProgressCompletedNewStatus(boolean progressCompletedNewStatus) {
+        this.progressCompletedNewStatus = progressCompletedNewStatus;
     }
 
-    public boolean isTaskCompletedOldStatus() {
-        return taskCompletedOldStatus;
+    public boolean isProgressCompletedOldStatus() {
+        return progressCompletedOldStatus;
     }
 
-    public void setTaskCompletedOldStatus(boolean taskCompletedOldStatus) {
-        this.taskCompletedOldStatus = taskCompletedOldStatus;
+    public void setProgressCompletedOldStatus(boolean progressCompletedOldStatus) {
+        this.progressCompletedOldStatus = progressCompletedOldStatus;
     }
 
-    public Date getTaskCompletedTime() {
-        return taskCompletedTime;
+    public Date getTaskProgressCompletedTime() {
+        return taskProgressCompletedTime;
     }
 
-    public void setTaskCompletedTime(Date taskCompletedTime) {
-        this.taskCompletedTime = taskCompletedTime;
+    public void setTaskProgressCompletedTime(Date taskProgressCompletedTime) {
+        this.taskProgressCompletedTime = taskProgressCompletedTime;
+    }
+
+    public int getTaskConditionId() {
+        return taskConditionId;
+    }
+
+    public void setTaskConditionId(int taskConditionId) {
+        this.taskConditionId = taskConditionId;
+    }
+
+    public boolean isTaskConditionProgressNewFinishedStatus() {
+        return taskConditionProgressNewFinishedStatus;
+    }
+
+    public void setTaskConditionProgressNewFinishedStatus(boolean taskConditionProgressNewFinishedStatus) {
+        this.taskConditionProgressNewFinishedStatus = taskConditionProgressNewFinishedStatus;
+    }
+
+    public boolean isTaskConditionProgressOldFinishedStatus() {
+        return taskConditionProgressOldFinishedStatus;
+    }
+
+    public void setTaskConditionProgressOldFinishedStatus(boolean taskConditionProgressOldFinishedStatus) {
+        this.taskConditionProgressOldFinishedStatus = taskConditionProgressOldFinishedStatus;
+    }
+
+    public long getTaskConditionProgressNewValue() {
+        return taskConditionProgressNewValue;
+    }
+
+    public void setTaskConditionProgressNewValue(long taskConditionProgressNewValue) {
+        this.taskConditionProgressNewValue = taskConditionProgressNewValue;
+    }
+
+    public long getTaskConditionProgressOldValue() {
+        return taskConditionProgressOldValue;
+    }
+
+    public void setTaskConditionProgressOldValue(long taskConditionProgressOldValue) {
+        this.taskConditionProgressOldValue = taskConditionProgressOldValue;
+    }
+
+    public long getTaskConditionProgressTargetValue() {
+        return taskConditionProgressTargetValue;
+    }
+
+    public void setTaskConditionProgressTargetValue(long taskConditionProgressTargetValue) {
+        this.taskConditionProgressTargetValue = taskConditionProgressTargetValue;
     }
 
     public List<UserTaskProcessResult> getParentUserTaskProcessResultList() {
@@ -66,11 +122,17 @@ public class UserTaskProcessResult {
     @Override
     public String toString() {
         return "UserTaskProcessResult{" +
-                "taskUserProgressId=" + taskUserProgressId +
-                ", relatedConditionId=" + relatedConditionId +
-                ", taskCompletedNewStatus=" + taskCompletedNewStatus +
-                ", taskCompletedOldStatus=" + taskCompletedOldStatus +
-                ", taskCompletedTime=" + taskCompletedTime +
+                "taskId=" + taskId +
+                ", taskProgressId=" + taskProgressId +
+                ", progressCompletedNewStatus=" + progressCompletedNewStatus +
+                ", progressCompletedOldStatus=" + progressCompletedOldStatus +
+                ", taskProgressCompletedTime=" + taskProgressCompletedTime +
+                ", taskConditionId=" + taskConditionId +
+                ", taskConditionProgressNewFinishedStatus=" + taskConditionProgressNewFinishedStatus +
+                ", taskConditionProgressOldFinishedStatus=" + taskConditionProgressOldFinishedStatus +
+                ", taskConditionProgressNewValue=" + taskConditionProgressNewValue +
+                ", taskConditionProgressOldValue=" + taskConditionProgressOldValue +
+                ", taskConditionProgressTargetValue=" + taskConditionProgressTargetValue +
                 ", parentUserTaskProcessResultList=" + parentUserTaskProcessResultList +
                 '}';
     }

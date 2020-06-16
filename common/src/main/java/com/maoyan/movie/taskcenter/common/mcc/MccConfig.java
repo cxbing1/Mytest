@@ -1,11 +1,22 @@
 package com.maoyan.movie.taskcenter.common.mcc;
 
 import com.sankuai.meituan.config.annotation.MtConfig;
+import org.apache.commons.lang3.StringUtils;
+
+import java.util.Arrays;
 
 public class MccConfig {
 
-    // 任务发奖的风控开关
-//    @MtConfig(clientId = "com.sankuai.movie.taskcenter",key= "missionRewardRiskSwitch")
-//    public volatile static boolean missionRewardRiskSwitch = true;
+    // 系统管理员mis，临时的，以后还是做数据库表存储
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter",key= "systemAdminMis")
+    public volatile static String systemAdminMis = "";
 
+    // 检查是否为系统管理员
+    public static boolean isSystemAdmin(String mis) {
+        if (StringUtils.isNotBlank(mis) && StringUtils.isNotBlank(systemAdminMis)) {
+            String[] misList = StringUtils.split(systemAdminMis, ",");
+            return Arrays.stream(misList).anyMatch(adminMis -> adminMis .equals(mis));
+        }
+        return false;
+    }
 }

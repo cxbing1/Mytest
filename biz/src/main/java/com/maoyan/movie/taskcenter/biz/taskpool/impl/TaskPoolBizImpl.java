@@ -1,18 +1,21 @@
 package com.maoyan.movie.taskcenter.biz.taskpool.impl;
 
+import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
+import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
 
-@Service
+@Service("taskPoolBiz")
 public class TaskPoolBizImpl implements ITaskPoolBiz {
 
     @Resource
@@ -46,8 +49,25 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
         return taskRelationManager.getRunningParentTaskList(task);
     }
 
+    @Override
+    @Transactional
+    public void updateTaskRelations(Task task) {
+        Preconditions.checkArgument(task != null, "任务不能为空");
+        eventTaskMapperManager.updateRelatedEvents(task);
+        taskRelationManager.updateRelatedTasks(task);
+    }
+
+    @Override
+    public List<Task> getRunnintTaskByRelatedEvent(Event event) {
+        return eventTaskMapperManager.getRunnintTaskByRelatedEvent(event);
+    }
 
     private List<Task> getRelatedRunningTasksByUserEvent(UserEvent userEvent) {
+        /*
+        关于手动领取和自动领取的任务；
+        1、现在直接用事件和任务的关联关系；
+        2、如果以后要扩展领取功能，需要在这里做查询，现在由于逻辑比较简单，已经耦合在查找用户进度的逻辑中
+         */
         return eventTaskMapperManager.getRelatedTasksByUserEvent(userEvent);
     }
 }

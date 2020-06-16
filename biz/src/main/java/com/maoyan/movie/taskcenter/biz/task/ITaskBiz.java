@@ -2,7 +2,12 @@ package com.maoyan.movie.taskcenter.biz.task;
 
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
+import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 对应任务的处理
@@ -10,11 +15,45 @@ import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
  */
 public interface ITaskBiz {
 
+    void addTask(Task task, String mis);
+
+    void updateTask(Task task, String mis, boolean forceUpdate);
+
+    void removeTask(int taskId, String mis);
+
+    void onlineTask(int taskId, String mis);
+
+    void offlineTask(int taskId, String mis);
+
+    Task getTaskDetail(int taskId);
+
+    List<Task> searchTaskList(SearchTaskRequest searchTaskRequest);
+
+    int searchTaskCount(SearchTaskRequest searchTaskRequest);
+
+    /**
+     * 获取任务当前详细的运行状态
+     * @return
+     */
+    TaskRunningStatusEnum getTaskRunningStatus(Task task);
+
+    /**
+     * 获取任务在指定时间的详细的运行状态
+     * @return
+     */
+    TaskRunningStatusEnum getTaskRunningStatus(Task task, Date atDate);
+
     /**
      * 判断任务是否在进行中
      * @return
      */
     boolean isTaskRunning(Task task);
+
+    /**
+     * 判断任务在date时间时，是否处于进行中
+     * @return
+     */
+    boolean isTaskRunning(Task task, Date atDate);
 
     /**
      * 获取taskId对应的在进行中的任务
@@ -35,4 +74,9 @@ public interface ITaskBiz {
      * 尝试通过事件计算任务
      */
     UserTaskProcessResult processTaskByEvent(Task task, UserEvent event);
+
+
+    Date calculateTaskThisPeriodStartTime(Task task, long eventTime);
+
+    Date calculateTaskThisPeriodEndTime(Task task, long eventTime);
 }

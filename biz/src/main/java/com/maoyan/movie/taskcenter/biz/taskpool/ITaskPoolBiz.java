@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.biz.taskpool;
 
+import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
@@ -20,4 +21,15 @@ public interface ITaskPoolBiz {
      * @return
      */
     List<Task> getRunningParentTaskList(Task task);
+
+    /**
+     * 更新任务与事件、子任务之间的关联关系
+     * @param task
+     */
+    void updateTaskRelations(Task task);
+
+    /**
+     * 获取与事件静态相关的任务
+     */
+    List<Task> getRunnintTaskByRelatedEvent(Event event);
 }

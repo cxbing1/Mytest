@@ -1,6 +1,5 @@
 package com.maoyan.movie.taskcenter.service.support.mafka;
 
-import com.maoyan.movie.taskcenter.common.mafka.CustomizePartitioner;
 import com.meituan.mafka.client.MafkaClient;
 import com.meituan.mafka.client.consumer.ConsumerConstants;
 import com.meituan.mafka.client.producer.IProducerProcessor;

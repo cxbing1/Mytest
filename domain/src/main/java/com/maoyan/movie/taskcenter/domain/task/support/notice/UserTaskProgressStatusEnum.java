@@ -32,6 +32,6 @@ public enum UserTaskProgressStatusEnum {
                 return e;
             }
         }
-        throw new RuntimeException("invalid UserTaskProgressStatusEnum code: " + code);
+        throw new IllegalArgumentException("invalid UserTaskProgressStatusEnum code: " + code);
     }
 }
