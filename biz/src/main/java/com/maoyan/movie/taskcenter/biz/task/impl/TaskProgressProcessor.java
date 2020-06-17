@@ -324,7 +324,7 @@ class TaskProgressProcessor {
         targetConditionProgress.setCurrentValue(newValue);
         targetConditionProgress.setFinished(newValue >= targetCondition.getTargetNum());
         if (targetConditionProgress.isFinished()) {
-            targetConditionProgress.setFinishedTime(new Date());
+            targetConditionProgress.setFinishedTime(new Date(context.getTimestamp()));
         } else {
             targetConditionProgress.setFinishedTime(null);
         }
@@ -340,6 +340,9 @@ class TaskProgressProcessor {
         targetTaskUserProgress.setFinishedTime(isTaskCompleted ? getLastConditionFinishedTime(targetTaskUserProgress) : null);
         processResult.setProgressCompletedNewStatus(targetConditionProgress.isFinished()); // 新状态
         processResult.setTaskProgressCompletedTime(targetConditionProgress.getFinishedTime());
+        if (processResult.isProgressCompletedOldStatus() && !processResult.isProgressCompletedNewStatus()) {
+            processResult.setTaskProgressCompletedRollbackTime(new Date(context.getTimestamp()));
+        }
 
         // 存储变更的用户进度
         userProgressBiz.save(targetTaskUserProgress);
