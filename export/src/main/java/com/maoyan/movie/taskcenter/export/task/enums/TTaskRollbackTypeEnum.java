@@ -6,7 +6,8 @@ package com.maoyan.movie.taskcenter.export.task.enums;
 public enum TTaskRollbackTypeEnum {
 
     DISABLE(0, "可回滚"),
-    ROLLBACK_BEFORE_COMPLETED(1, "任务完成前可回滚");
+    ROLLBACK_BEFORE_COMPLETED(1, "任务完成前可回滚"),
+    ROLLBACK_ONCE_COMPLETED(2, "单次即完成可回滚");
 
     private int code;
     private String name;
