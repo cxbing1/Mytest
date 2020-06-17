@@ -28,9 +28,6 @@ import com.maoyan.movie.taskcenter.export.task.models.TTaskTag;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgress;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgressRecord;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,7 +45,7 @@ class Transformer {
         tTask.setName(task.getName());
         tTask.setOnlineStatus(TTaskStatusEnum.getByCode(task.getOnlineStatus().getCode()));
         tTask.setStartTime(task.getStartTime().getTime());
-        tTask.setEndTime(task.getEndTime().getTime());
+        tTask.setEndTime(task.getEndTime() != null ? task.getEndTime().getTime() : 0);
         tTask.setAutoStart(task.isAutoStart());
         tTask.setRollbackType(TTaskRollbackTypeEnum.getByCode(task.getRollbackType().getCode()));
         tTask.setTitle(task.getTitle());
@@ -185,10 +182,4 @@ class Transformer {
 
         return tProgress;
     }
-
-
-    public static void main(String[] args) {
-        System.out.println(LocalDateTime.parse("2020-06-04 15:19:59", DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).toInstant(ZoneOffset.ofHours(8)).toEpochMilli());
-    }
-
 }
