@@ -269,6 +269,11 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     private void saveConditionProgress(TaskUserProgress taskUserProgress) {
 
+        List<TaskConditionUserProgressPO> oldList = taskConditionUserProgressDAO.getByProgressId(taskUserProgress.getUserId(), taskUserProgress.getTaskProgressId());
+        if (oldList == null) {
+            oldList = Collections.emptyList();
+        }
+
         // 增
         Map<Long, TaskConditionUserProgress> progressIdMap = new HashMap<>();
         List<TaskConditionUserProgressPO> newList = Lists.newArrayList();
@@ -279,16 +284,11 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                     progressPO.setTaskConditionProgressId(leafService.genId(Consts.TASK_CENTER_LEAF_KEY));
                     taskConditionUserProgressDAO.add(progressPO);
                     progress.setTaskConditionProgressId(progressPO.getTaskConditionProgressId());
+                    saveConditionProgressRecordList(progressPO, Lists.newArrayList(progress.getRelatedBizRecordMap().values()));
                 }
-                saveConditionProgressRecordList(progressPO, Lists.newArrayList(progress.getRelatedBizRecordMap().values()));
                 newList.add(progressPO);
                 progressIdMap.put(progress.getTaskConditionProgressId(), progress);
             });
-        }
-
-        List<TaskConditionUserProgressPO> oldList = taskConditionUserProgressDAO.getByProgressId(taskUserProgress.getUserId(), taskUserProgress.getTaskProgressId());
-        if (oldList == null) {
-            oldList = Collections.emptyList();
         }
 
         // 删
@@ -382,7 +382,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         recordPO.setUserId(t.getUserId());
         recordPO.setChannelId(t.getChannelId());
         recordPO.setTaskId(t.getTaskId());
-        recordPO.setTaskProgressId(t.getTaskConditionProgressId());
+        recordPO.setTaskProgressId(t.getTaskProgressId());
         recordPO.setTaskConditionProgressId(t.getTaskConditionProgressId());
         recordPO.setBizId(StringUtils.defaultIfEmpty(record.getBizId(), ""));
         recordPO.setProgressCount(record.getCount());

@@ -26,7 +26,7 @@ public interface ITaskUserProgressDAO {
             "created_time = #{createdTime}, ",
             "finished = #{finished}, ",
             "finished_time = #{finishedTime} ",
-            "WHERE id = #{id} AND user_id = #{userId}"})
+            "WHERE task_progress_id = #{taskProgressId} AND user_id = #{userId}"})
     int update(TaskUserProgressPO taskUserProgressPO);
 
     @Update("UPDATE user_task_progress SET deleted = 1 WHERE task_progress_id = #{taskProgressId} AND user_id = #{userId}")
