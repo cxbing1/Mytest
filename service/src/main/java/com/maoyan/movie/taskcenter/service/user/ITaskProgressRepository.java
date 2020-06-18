@@ -66,4 +66,15 @@ public interface ITaskProgressRepository {
      * @return
      */
     int getProgressCountInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime);
+
+    /**
+     * 查到用户进度记录对应的任务进度
+     * @param userId
+     * @param channelId
+     * @param taskId
+     * @param bizType
+     * @param bizId
+     * @return
+     */
+    TaskUserProgress getProgressByRelatedRecord(long userId, int channelId, int taskId, int bizType, String bizId);
 }

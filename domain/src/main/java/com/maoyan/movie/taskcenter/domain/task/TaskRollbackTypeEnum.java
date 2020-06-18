@@ -4,7 +4,7 @@ public enum TaskRollbackTypeEnum {
 
     DISABLE(0, "不可回滚"),
     ROLLBACK_BEFORE_COMPLETED(1, "任务完成前可回滚"),
-    ROLLBACK_AFTER_COMPLETED(2, "任务完成后可回滚");
+    ROLLBACK_ONCE_CONDITION_AND_ONCE_TARGET(2, "单条件单目标即完成的任务可回滚");
 
     private int code;
     private String name;

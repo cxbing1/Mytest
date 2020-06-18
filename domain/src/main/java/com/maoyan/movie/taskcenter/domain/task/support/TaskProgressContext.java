@@ -17,6 +17,7 @@ public class TaskProgressContext {
     private long timestamp;
     private TaskConditionTypeEnum currentUserDataType;
     private Object currentUserData;
+    private int currentUserDataBizType;
     private String currentUserDataUniqueId;
     private long addConditionProgressCount;
     private boolean isRollback;
@@ -38,6 +39,7 @@ public class TaskProgressContext {
                 userEvent.getTimestamp(),
                 TaskConditionTypeEnum.EVENT,
                 userEvent,
+                userEvent.getEventId(),
                 userEvent.getBizId(),
                 userEvent.getValueCount(),
                 userEvent.isRollbackMsg(),
@@ -55,7 +57,8 @@ public class TaskProgressContext {
      * @return
      */
     public static TaskProgressContext createFromSubTaskPreviousContext(Task currentTask, Task subTask, long timestamp,
-                                                                TaskProgressContext previousContext) {
+                                                                       TaskProgressContext previousContext,
+                                                                       UserTaskProcessResult subTaskProcessResult) {
         Preconditions.checkArgument(previousContext != null, "previousContext cannot be null");
         return new TaskProgressContext(
                 currentTask,
@@ -64,7 +67,8 @@ public class TaskProgressContext {
                 timestamp,
                 TaskConditionTypeEnum.SUB_TASK,
                 subTask,
-                String.valueOf(subTask.getId()),
+                0,
+                String.valueOf(subTaskProcessResult.getTaskProgressId()),
                 1,
                 previousContext.isRollback(),
                 previousContext.getCurrentUserDataStatus(),
@@ -73,7 +77,7 @@ public class TaskProgressContext {
     }
 
     private TaskProgressContext(Task currentTask, long userId, int channelId, long timestamp, TaskConditionTypeEnum currentUserDataType,
-                                Object currentUserData, String currentUserDataUniqueId, long addConditionProgressCount,
+                                Object currentUserData, int currentUserDataBizType, String currentUserDataUniqueId, long addConditionProgressCount,
                                 boolean isRollback, int currentUserDataStatus, final Map<String, String> sourceExtInfo, TaskProgressContext previousContext) {
         this.currentTask = currentTask;
         this.userId = userId;
@@ -81,6 +85,7 @@ public class TaskProgressContext {
         this.timestamp = timestamp;
         this.currentUserDataType = currentUserDataType;
         this.currentUserData = currentUserData;
+        this.currentUserDataBizType = currentUserDataBizType;
         this.currentUserDataUniqueId = currentUserDataUniqueId;
         this.addConditionProgressCount = addConditionProgressCount;
         this.isRollback = isRollback;
@@ -111,6 +116,10 @@ public class TaskProgressContext {
 
     public Object getCurrentUserData() {
         return currentUserData;
+    }
+
+    public int getCurrentUserDataBizType() {
+        return currentUserDataBizType;
     }
 
     public String getCurrentUserDataUniqueId() {
