@@ -23,5 +23,5 @@ public interface ITaskConditionUserProgressRecordDAO {
     List<TaskConditionUserProgressRecordPO> getByConditionProgressId(@Param("taskConditionProgressId") long taskConditionProgressId, @Param("userId") long userId);
 
     @Select("SELECT * FROM user_task_condition_progress_record WHERE user_id = #{userId} AND channel_id = #{channelId} AND task_id = #{taskId} AND biz_type = #{bizType} AND biz_id = #{bizId} AND biz_id_crc32 = #{bizIdCrc32} LIMIT 1")
-    TaskConditionUserProgressRecordPO getUserRecoreByBizId(@Param("userId") long userId, @Param("channelId") int channelId, @Param("taskId") int taskId, @Param("bizType") int bizType, @Param("bizId") String bizId, @Param("bizIdCrc32") long bizIdCrc32);
+    TaskConditionUserProgressRecordPO getUserRecoreByBizId(@Param("userId") long userId, @Param("channelId") int channelId, @Param("taskId") int taskId, @Param("bizType") int bizType, @Param("bizId") String bizId, @Param("bizIdCrc32") int bizIdCrc32);
 }

@@ -180,9 +180,12 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     @Override
     public TaskUserProgress getProgressByRelatedRecord(long userId, int channelId, int taskId, int bizType, String bizId) {
-        CRC32 crc32 = new CRC32();
-        crc32.update(bizId.getBytes());
-        long bizIdCrc32 = crc32.getValue();
+        int bizIdCrc32 = 0;
+        if (StringUtils.isNotBlank(bizId)) {
+            CRC32 crc32 = new CRC32();
+            crc32.update(bizId.getBytes());
+            bizIdCrc32 = (int) crc32.getValue();
+        }
         TaskConditionUserProgressRecordPO recordPO = taskConditionUserProgressRecordDAO.getUserRecoreByBizId(userId, channelId, taskId, bizType, bizId, bizIdCrc32);
         return squirrelTransactionBindingCacheService.getCache(Pair.of(recordPO.getTaskProgressId(), userId), progressCacheFn);
     }
@@ -397,9 +400,13 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         recordPO.setTaskConditionProgressId(t.getTaskConditionProgressId());
         recordPO.setBizType(record.getBizType());
         recordPO.setBizId(StringUtils.defaultIfEmpty(record.getBizId(), ""));
-        CRC32 crc32 = new CRC32();
-        crc32.update(recordPO.getBizId().getBytes());
-        recordPO.setBizIdCrc32(crc32.getValue());
+        int bizIdCrc32 = 0;
+        if (StringUtils.isNotBlank(recordPO.getBizId())) {
+            CRC32 crc32 = new CRC32();
+            crc32.update(recordPO.getBizId().getBytes());
+            bizIdCrc32 = (int) crc32.getValue();
+        }
+        recordPO.setBizIdCrc32(bizIdCrc32);
         recordPO.setProgressCount(record.getCount());
         return recordPO;
     }
