@@ -3,7 +3,6 @@ package com.maoyan.movie.taskcenter.biz.user;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-
 import java.util.Date;
 import java.util.List;
 
@@ -87,6 +86,17 @@ public interface IUserProgressBiz {
      * @return 新开启的进度
      */
     TaskUserProgress startTaskProgress(long userId, int channelId, Task task);
+
+    /**
+     * 查到用户进度记录对应的任务进度
+     * @param userId
+     * @param channelId
+     * @param taskId
+     * @param bizType
+     * @param bizId
+     * @return
+     */
+    TaskUserProgress getProgressByRelatedRecord(long userId, int channelId, int taskId, int bizType, String bizId);
 
 //    /**
 //     * 获取已完成的用户任务进度的总数

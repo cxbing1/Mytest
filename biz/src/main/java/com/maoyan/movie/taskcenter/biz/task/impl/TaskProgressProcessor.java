@@ -6,13 +6,14 @@ import com.google.common.base.Preconditions;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
+import com.maoyan.movie.taskcenter.biz.task.impl.rollback.AbstractRollbackStrategy;
+import com.maoyan.movie.taskcenter.biz.task.impl.rollback.RollbackStrategyFactory;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
@@ -27,11 +28,9 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserPro
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 import javax.annotation.Resource;
 import joptsimple.internal.Strings;
 import org.apache.commons.collections4.CollectionUtils;
@@ -194,7 +193,7 @@ class TaskProgressProcessor {
             targetConditionProgress.setFinishedTime(null);
         }
         if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
-            TaskConditionUserProgressRecord record = new TaskConditionUserProgressRecord(context.getCurrentUserDataUniqueId(), addValue);
+            TaskConditionUserProgressRecord record = new TaskConditionUserProgressRecord(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId(), addValue);
             targetConditionProgress.getRelatedBizRecordMap().put(context.getCurrentUserDataUniqueId(), record);
         }
         taskUserProgress.getConditionProgressMap().put(targetCondition.getId(), targetConditionProgress);
@@ -242,79 +241,25 @@ class TaskProgressProcessor {
      3以后再迭代(业务上也很少会硬性需要)，也可以考虑替代的延迟发放或完成
      */
     private UserTaskProcessResult tryDecreaseProgress(TaskProgressContext context, Task task) {
-        if (task.getRollbackType() == TaskRollbackTypeEnum.DISABLE) {
-            // 任务未启用回滚
+        AbstractRollbackStrategy rollbackStrategy = RollbackStrategyFactory.getInstance().getStrategy(task.getRollbackType());
+        // 检查任务配置与事件参数
+        if (!check(context, task, rollbackStrategy)) {
             return null;
         }
-        // 任务条件是有序的暂不支持回滚，后顺序条件要回滚的话业务逻辑较复杂，可以考虑只支持回滚最新的未完成条件
-        if (task.getConditionComposer().getComposeType() == TaskConditionComposeTypeEnum.ORDER) {
-            return null;
-        }
+        // userId+channelId+eventId+bizId找到事件对应的条件进度和任务进度
+        TaskUserProgress targetTaskUserProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(), context.getChannelId(), task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
+        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, targetTaskUserProgress);
 
-        // 无bizId的，不支持回滚；由于eventId属于一个大的事件类型，而null和空白bizId存在歧义，不能确定业务方是指该次bizId为空，还是该
-        // 类事件的bizId为空，为了避免该问题，统一要求需要回滚功能的，bizId都为必传
-        if (StringUtils.isBlank(context.getCurrentUserDataUniqueId())) {
+        // 回滚前数据的检查
+        if (!checkTaskProgress(context, task, targetTaskUserProgress, targetConditionPair, rollbackStrategy)) {
             return null;
         }
-
-        // 找到周期内的所有任务进度
-        List<TaskUserProgress> taskUserProgressList = userProgressBiz.getProgressListAtTimeForRunningTask(context.getUserId(), context.getChannelId(), task, context.getTimestamp());
-        if (CollectionUtils.isEmpty(taskUserProgressList)) {
-            return null;
-        }
-
-        TaskUserProgress targetTaskUserProgress = null;
-        TargetConditionProgressPair targetConditionPair = null;
-        // 任务允许完成前回滚的情况下，只取未完成的任务进度
-        if (task.getRollbackType() == TaskRollbackTypeEnum.ROLLBACK_BEFORE_COMPLETED) {
-            taskUserProgressList = taskUserProgressList.stream()
-                    .filter(taskUserProgress -> !taskUserProgress.isFinished())
-                    .collect(Collectors.toList());
-        }
-        // 找到对应的任务进度
-        // 找到对应的条件和条件进度
-        for (TaskUserProgress taskUserProgress : taskUserProgressList) {
-            TargetConditionProgressPair conditionProgressPair = searchTargetConditionWithProgress(context, taskUserProgress);
-            if (conditionProgressPair != null) {
-                targetConditionPair = conditionProgressPair;
-                targetTaskUserProgress = taskUserProgress;
-                break;
-            }
-        }
-
-        if (targetTaskUserProgress == null) {
-            return null;
-        }
-
-        if (targetConditionPair == null) {
-            // 没有可用的条件
-            return null;
-        }
-        Preconditions.checkArgument(targetConditionPair.getCondition() != null, "target condition cannot be null");
 
         TaskCondition targetCondition = targetConditionPair.getCondition();
         TaskConditionUserProgress targetConditionProgress = targetConditionPair.getProgress();
-
-        // 条件进度还未开始，返回
-        if (targetConditionProgress == null || targetConditionProgress.getCurrentValue() == 0) {
-            return null;
-        }
-
-        Preconditions.checkArgument(targetCondition != null, "target condition cannot be null");
+        TaskConditionUserProgressRecord record = targetConditionProgress.getRelatedBizRecordMap().get(context.getCurrentUserDataUniqueId());
 
         UserTaskProcessResult processResult = initUserTaskProcessResult(task, targetTaskUserProgress, targetCondition, targetConditionProgress);
-
-        // 检查条件进度是否已包含该事件，不包含则返回，认为是不对应的条件，或者已经回滚过了
-        TaskConditionUserProgressRecord record = null;
-
-        // 无bizId的，无处理回滚问题
-        if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
-            record = targetConditionProgress.getRelatedBizRecordMap().get(context.getCurrentUserDataUniqueId());
-        }
-        if (record == null) {
-            // 已回滚过
-            return null;
-        }
 
         // 确定可以回滚了
 
@@ -350,6 +295,53 @@ class TaskProgressProcessor {
         processResult.setTaskProgressId(targetTaskUserProgress.getTaskProgressId()); // 这里不会有新增的进度，初始化时就设置好了，只是防止以后有变化
 
         return processResult;
+    }
+
+    private boolean check(TaskProgressContext context, Task task, AbstractRollbackStrategy rollbackStrategy) {
+        Preconditions.checkNotNull(rollbackStrategy, "rollbackStrategy cannot be null");
+        if (StringUtils.isBlank(context.getCurrentUserDataUniqueId())) {
+            return false;
+        }
+
+        if (!rollbackStrategy.check(task)) {
+            return false;
+        }
+        return true;
+    }
+
+    private boolean checkTaskProgress(TaskProgressContext context, Task task,
+                                      TaskUserProgress targetTaskUserProgress, TargetConditionProgressPair targetConditionPair, AbstractRollbackStrategy rollbackStrategy) {
+        Preconditions.checkNotNull(rollbackStrategy, "rollbackStrategy cannot be null");
+        if (targetTaskUserProgress == null) {
+            return false;
+        }
+
+        if (targetConditionPair == null) {
+            // 没有可用的条件
+            return false;
+        }
+        if (!rollbackStrategy.checkProgress(context, task, targetTaskUserProgress, targetConditionPair.getCondition(), targetConditionPair.getProgress())) {
+            return false;
+        }
+
+        TaskConditionUserProgress targetConditionProgress = targetConditionPair.getProgress();
+
+        // 条件进度还未开始，返回
+        if (targetConditionProgress == null || targetConditionProgress.getCurrentValue() == 0) {
+            return false;
+        }
+        // 检查条件进度是否已包含该事件，不包含则返回，认为是不对应的条件，或者已经回滚过了
+        TaskConditionUserProgressRecord record = null;
+
+        // 无bizId的，无处理回滚问题
+        if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
+            record = targetConditionProgress.getRelatedBizRecordMap().get(context.getCurrentUserDataUniqueId());
+        }
+        if (record == null) {
+            // 已回滚过
+            return false;
+        }
+        return true;
     }
 
     private Date getLastConditionFinishedTime(TaskUserProgress targetTaskUserProgress) {

@@ -6,15 +6,25 @@ public class TaskConditionUserProgressRecord implements Serializable {
 
     private static final long serialVersionUID = -8302338699828858125L;
 
+    private long bizType;
     private String bizId;
     private long count;
 
     public TaskConditionUserProgressRecord() {
     }
 
-    public TaskConditionUserProgressRecord(String bizId, long count) {
+    public TaskConditionUserProgressRecord(long bizType, String bizId, long count) {
+        this.bizType = bizType;
         this.bizId = bizId;
         this.count = count;
+    }
+
+    public long getBizType() {
+        return bizType;
+    }
+
+    public void setBizType(long bizType) {
+        this.bizType = bizType;
     }
 
     public String getBizId() {
@@ -36,7 +46,8 @@ public class TaskConditionUserProgressRecord implements Serializable {
     @Override
     public String toString() {
         return "TaskConditionUserProgressRecord{" +
-                "bizId='" + bizId + '\'' +
+                "bizType=" + bizType +
+                ", bizId='" + bizId + '\'' +
                 ", count=" + count +
                 '}';
     }

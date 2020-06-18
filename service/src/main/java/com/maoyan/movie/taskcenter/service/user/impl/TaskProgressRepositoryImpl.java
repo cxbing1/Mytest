@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.zip.CRC32;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
@@ -175,6 +176,15 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         Preconditions.checkArgument(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
 
         return taskUserProgressDAO.getProgressCountInTimeRange(userId, channelId, taskId, beginTime, endTime);
+    }
+
+    @Override
+    public TaskUserProgress getProgressByRelatedRecord(long userId, int channelId, int taskId, int bizType, String bizId) {
+        CRC32 crc32 = new CRC32();
+        crc32.update(bizId.getBytes());
+        long bizIdCrc32 = crc32.getValue();
+        TaskConditionUserProgressRecordPO recordPO = taskConditionUserProgressRecordDAO.getUserRecoreByBizId(userId, channelId, taskId, bizType, bizId, bizIdCrc32);
+        return squirrelTransactionBindingCacheService.getCache(Pair.of(recordPO.getTaskProgressId(), userId), progressCacheFn);
     }
 
     private TaskUserProgress createTaskProgress(TaskUserProgressPO taskUserProgressPO,
@@ -372,6 +382,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     private TaskConditionUserProgressRecord transformConditionProgressRecordFromPO(TaskConditionUserProgressRecordPO recordPO) {
         TaskConditionUserProgressRecord record = new TaskConditionUserProgressRecord();
+        record.setBizType(recordPO.getBizType());
         record.setBizId(recordPO.getBizId());
         record.setCount(recordPO.getProgressCount());
         return record;
@@ -384,7 +395,11 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         recordPO.setTaskId(t.getTaskId());
         recordPO.setTaskProgressId(t.getTaskProgressId());
         recordPO.setTaskConditionProgressId(t.getTaskConditionProgressId());
+        recordPO.setBizType(record.getBizType());
         recordPO.setBizId(StringUtils.defaultIfEmpty(record.getBizId(), ""));
+        CRC32 crc32 = new CRC32();
+        crc32.update(recordPO.getBizId().getBytes());
+        recordPO.setBizIdCrc32(crc32.getValue());
         recordPO.setProgressCount(record.getCount());
         return recordPO;
     }
