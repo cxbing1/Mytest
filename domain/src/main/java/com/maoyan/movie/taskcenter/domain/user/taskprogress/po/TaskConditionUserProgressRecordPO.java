@@ -12,7 +12,7 @@ public class TaskConditionUserProgressRecordPO {
     private long taskConditionProgressId; // 任务条件进度ID
     private long bizType; // 业务关联类型
     private String bizId; // 用户事件业务ID
-    private long bizIdCrc32; // 用户事件业务ID的CRC32码
+    private int bizIdCrc32; // 用户事件业务ID的CRC32码
     private long progressCount; // 用户事件的进度数量
     private Date created;
     private Date updated;
@@ -81,11 +81,11 @@ public class TaskConditionUserProgressRecordPO {
         this.bizId = bizId;
     }
 
-    public long getBizIdCrc32() {
+    public int getBizIdCrc32() {
         return bizIdCrc32;
     }
 
-    public void setBizIdCrc32(long bizIdCrc32) {
+    public void setBizIdCrc32(int bizIdCrc32) {
         this.bizIdCrc32 = bizIdCrc32;
     }
 
