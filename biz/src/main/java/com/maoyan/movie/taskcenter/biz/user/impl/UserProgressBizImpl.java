@@ -10,13 +10,15 @@ import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.annotation.Resource;
-import java.util.*;
 
 /**
  * 用户进度服务
@@ -34,7 +36,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     @Override
     public TaskUserProgress newTaskProgress(long userId, int channelId, int taskId, Date createTime) {
         TaskUserProgress progress = new TaskUserProgress();
-        progress.setId(0);
+        progress.setTaskProgressId(0);
         progress.setTaskId(taskId);
         progress.setUserId(userId);
         progress.setChannelId(channelId);
@@ -48,7 +50,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     @Override
     public TaskConditionUserProgress newTaskConditionProgress(int conditionId) {
         TaskConditionUserProgress p = new TaskConditionUserProgress();
-        p.setId(0);
+        p.setTaskConditionProgressId(0);
         p.setTaskConditionId(conditionId);
         p.setCurrentValue(0);
         p.setRelatedBizRecordMap(new HashMap<>());
@@ -181,6 +183,11 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         TaskUserProgress progress = newTaskProgress(userId, channelId, task.getId(), new Date());
         save(progress);
         return progress;
+    }
+
+    @Override
+    public TaskUserProgress getProgressByRelatedRecord(long userId, int channelId, int taskId, int bizType, String bizId) {
+        return taskProgressRepository.getProgressByRelatedRecord(userId, channelId, taskId, bizType, bizId);
     }
 
     private CanStartNewStatusEnum calcStartNewProgress(long userId, int channelId, Task task, Date startProgressTime) {

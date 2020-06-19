@@ -5,8 +5,9 @@ import java.util.Date;
 public class TaskConditionUserProgressPO {
 
     private int id; // 任务条件的用户进度ID
+    private long taskConditionProgressId; // 全局ID
     private int taskId; // 任务ID
-    private int taskProgressId; // 任务的用户进度ID
+    private long taskProgressId; // 任务的用户进度ID
     private long userId; // 用户ID
     private int channelId; // 用户渠道
     private int taskConditionId; // 任务条件ID
@@ -25,6 +26,14 @@ public class TaskConditionUserProgressPO {
         this.id = id;
     }
 
+    public long getTaskConditionProgressId() {
+        return taskConditionProgressId;
+    }
+
+    public void setTaskConditionProgressId(long taskConditionProgressId) {
+        this.taskConditionProgressId = taskConditionProgressId;
+    }
+
     public int getTaskId() {
         return taskId;
     }
@@ -33,11 +42,11 @@ public class TaskConditionUserProgressPO {
         this.taskId = taskId;
     }
 
-    public int getTaskProgressId() {
+    public long getTaskProgressId() {
         return taskProgressId;
     }
 
-    public void setTaskProgressId(int taskProgressId) {
+    public void setTaskProgressId(long taskProgressId) {
         this.taskProgressId = taskProgressId;
     }
 

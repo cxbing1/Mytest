@@ -11,20 +11,20 @@ import java.util.Map;
 @ThriftStruct
 public class TUserTaskProgress {
 
-    private int id; // 用户一次任务进度的ID
+    private long taskProgressId; // 用户一次任务进度的ID
     private long createdTime; // 进度的开始时间
     private Map<Integer, TUserTaskConditionProgress> conditionProgressMap; // 条件的进度，key是任务条件ID，value是具体进度
     private boolean finished; // 是否已完成
     private long finishedTime;
 
     @ThriftField(1)
-    public int getId() {
-        return id;
+    public long getTaskProgressId() {
+        return taskProgressId;
     }
 
     @ThriftField
-    public void setId(int id) {
-        this.id = id;
+    public void setTaskProgressId(long taskProgressId) {
+        this.taskProgressId = taskProgressId;
     }
 
     @ThriftField(2)
@@ -70,7 +70,7 @@ public class TUserTaskProgress {
     @Override
     public String toString() {
         return "TUserTaskProgress{" +
-                "id=" + id +
+                "taskProgressId=" + taskProgressId +
                 ", createdTime=" + createdTime +
                 ", conditionProgressMap=" + conditionProgressMap +
                 ", finished=" + finished +

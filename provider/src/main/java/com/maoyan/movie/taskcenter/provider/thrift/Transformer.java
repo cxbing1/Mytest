@@ -3,17 +3,35 @@ package com.maoyan.movie.taskcenter.provider.thrift;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.domain.task.condition.*;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardCouponDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-import com.maoyan.movie.taskcenter.export.task.enums.*;
-import com.maoyan.movie.taskcenter.export.task.models.*;
+import com.maoyan.movie.taskcenter.export.task.enums.TTaskConditionComposeTypeEnum;
+import com.maoyan.movie.taskcenter.export.task.enums.TTaskConditionTypeEnum;
+import com.maoyan.movie.taskcenter.export.task.enums.TTaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.export.task.enums.TTaskRewardTypeEnum;
+import com.maoyan.movie.taskcenter.export.task.enums.TTaskRollbackTypeEnum;
+import com.maoyan.movie.taskcenter.export.task.enums.TTaskStatusEnum;
+import com.maoyan.movie.taskcenter.export.task.models.TTask;
+import com.maoyan.movie.taskcenter.export.task.models.TTaskCondition;
+import com.maoyan.movie.taskcenter.export.task.models.TTaskConditionComposer;
+import com.maoyan.movie.taskcenter.export.task.models.TTaskConditionEventDetail;
+import com.maoyan.movie.taskcenter.export.task.models.TTaskConditionSubTaskDetail;
+import com.maoyan.movie.taskcenter.export.task.models.TTaskReward;
+import com.maoyan.movie.taskcenter.export.task.models.TTaskRewardCouponDetail;
+import com.maoyan.movie.taskcenter.export.task.models.TTaskTag;
+import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgress;
+import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgressRecord;
+import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.apache.commons.collections4.CollectionUtils;
-
-import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * thrift接口类型转换器
@@ -27,7 +45,7 @@ class Transformer {
         tTask.setName(task.getName());
         tTask.setOnlineStatus(TTaskStatusEnum.getByCode(task.getOnlineStatus().getCode()));
         tTask.setStartTime(task.getStartTime().getTime());
-        tTask.setEndTime(task.getEndTime().getTime());
+        tTask.setEndTime(task.getEndTime() != null ? task.getEndTime().getTime() : 0);
         tTask.setAutoStart(task.isAutoStart());
         tTask.setRollbackType(TTaskRollbackTypeEnum.getByCode(task.getRollbackType().getCode()));
         tTask.setTitle(task.getTitle());
@@ -120,7 +138,7 @@ class Transformer {
         Preconditions.checkArgument(task.getConditionComposer() != null, "任务条件组合不能为空");
 
         TUserTaskProgress tProgress = new TUserTaskProgress();
-        tProgress.setId(progress.getId());
+        tProgress.setTaskProgressId(progress.getTaskProgressId());
         tProgress.setFinished(progress.isFinished());
         if (progress.getFinishedTime() != null) {
             tProgress.setFinishedTime(progress.getFinishedTime().getTime());
@@ -131,7 +149,7 @@ class Transformer {
             Map<Integer, TUserTaskConditionProgress> tConditionProgressMap = new HashMap<>();
             progress.getConditionProgressMap().forEach((conditionId, conditionProgress) -> {
                 TUserTaskConditionProgress tConditionProgress = new TUserTaskConditionProgress();
-                tConditionProgress.setId(conditionProgress.getId());
+                tConditionProgress.setTaskConditionProgressId(conditionProgress.getTaskConditionProgressId());
                 tConditionProgress.setTaskConditionId(conditionProgress.getTaskConditionId());
                 tConditionProgress.setFinished(conditionProgress.isFinished());
                 if (conditionProgress.getFinishedTime() != null) {
@@ -164,5 +182,4 @@ class Transformer {
 
         return tProgress;
     }
-
 }

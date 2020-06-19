@@ -5,19 +5,19 @@ import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
-import com.maoyan.movie.taskcenter.domain.task.support.notice.TaskProgressNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
+import com.maoyan.movie.taskcenter.domain.task.support.notice.TaskProgressNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskProgressStatusEnum;
 import com.maoyan.movie.taskcenter.service.support.notice.ICustomMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IDefaultMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IOctoThriftService;
+import com.maoyan.movie.user.behavior.export.enums.UserEventStatusEnum;
+import java.util.List;
+import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-
-import javax.annotation.Resource;
-import java.util.List;
 
 /**
  * 任务通知管理器
@@ -98,13 +98,18 @@ class TaskNoticeManager {
         int status = 0;
         if (processResult.isProgressCompletedNewStatus()) {
             status = UserTaskProgressStatusEnum.COMPLETED.getCode();
+            userTaskProgressNotice.setTimestamp(processResult.getTaskProgressCompletedTime() != null ? processResult.getTaskProgressCompletedTime().getTime() : 0);
         } else if (processContext.isRollback()) {
-            status = UserTaskProgressStatusEnum.ROLLBACK.getCode();
+            if (processContext.getCurrentUserDataStatus() == UserEventStatusEnum.CANCELLED.getCode()) {
+                status = UserTaskProgressStatusEnum.ROLLBACK_CANCELLED.getCode();
+            } else if (processContext.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM.getCode()) {
+                status = UserTaskProgressStatusEnum.ROLLBACK_SPAM.getCode();
+            }
+            userTaskProgressNotice.setTimestamp(processResult.getTaskProgressCompletedRollbackTime() != null ? processResult.getTaskProgressCompletedRollbackTime().getTime() : 0);
         } else {
             status = UserTaskProgressStatusEnum.WORKING.getCode();
         }
         userTaskProgressNotice.setProgressStatus(status);
-        userTaskProgressNotice.setTimestamp(processResult.getTaskProgressCompletedTime().getTime());
         userTaskProgressNotice.setCustomParams(taskNotice.getCustomParams());
         return userTaskProgressNotice;
     }

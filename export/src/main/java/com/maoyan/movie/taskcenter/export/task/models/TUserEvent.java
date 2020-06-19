@@ -18,6 +18,7 @@ public class TUserEvent {
     private long valueCount = 1; // 事件包含的数量，不填则默认1
     private long timestamp; // 事件发生的时间戳
     private boolean isRollbackMsg = false; // 是否为回滚事件
+    private int status; // 事件状态
     private Map<String, String> extInfo; // 事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套
 
     @ThriftField(1)
@@ -91,6 +92,16 @@ public class TUserEvent {
     }
 
     @ThriftField(8)
+    public int getStatus() {
+        return status;
+    }
+
+    @ThriftField
+    public void setStatus(int status) {
+        this.status = status;
+    }
+
+    @ThriftField(9)
     public Map<String, String> getExtInfo() {
         return extInfo;
     }
@@ -110,6 +121,7 @@ public class TUserEvent {
                 ", valueCount=" + valueCount +
                 ", timestamp=" + timestamp +
                 ", isRollbackMsg=" + isRollbackMsg +
+                ", status=" + status +
                 ", extInfo=" + extInfo +
                 '}';
     }

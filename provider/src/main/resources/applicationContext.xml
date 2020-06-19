@@ -11,4 +11,5 @@
     <import resource="classpath:oceanus/oceanus-config.xml"/>
     <import resource="classpath:thrift/thrift-client.xml"/>
     <import resource="classpath:thrift/thrift-server.xml"/>
+    <import resource="classpath:leaf/leaf-config.xml"/>
 </beans>

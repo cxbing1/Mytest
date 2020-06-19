@@ -8,9 +8,9 @@ import java.util.List;
 public interface ITaskConditionUserProgressRecordDAO {
 
     @Insert({"INSERT INTO user_task_condition_progress_record",
-            "(user_id, channel_id, task_id, task_progress_id, task_condition_progress_id, biz_id, progress_count)",
+            "(user_id, channel_id, task_id, task_progress_id, task_condition_progress_id, biz_type, biz_id, biz_id_crc32, progress_count)",
             "VALUES(",
-            "#{userId}, #{channelId}, #{taskId}, #{taskProgressId}, #{taskConditionProgressId}, #{bizId}, #{progressCount}",
+            "#{userId}, #{channelId}, #{taskId}, #{taskProgressId}, #{taskConditionProgressId}, #{bizType}, #{bizId}, #{bizIdCrc32}, #{progressCount}",
             ")"
     })
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
@@ -20,5 +20,8 @@ public interface ITaskConditionUserProgressRecordDAO {
     void delete(TaskConditionUserProgressRecordPO taskUserProgressRecordPO);
 
     @Select("SELECT * FROM user_task_condition_progress_record WHERE task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId}")
-    List<TaskConditionUserProgressRecordPO> getByConditionProgressId(@Param("taskConditionProgressId") int taskConditionProgressId, @Param("userId") long userId);
+    List<TaskConditionUserProgressRecordPO> getByConditionProgressId(@Param("taskConditionProgressId") long taskConditionProgressId, @Param("userId") long userId);
+
+    @Select("SELECT * FROM user_task_condition_progress_record WHERE user_id = #{userId} AND channel_id = #{channelId} AND task_id = #{taskId} AND biz_type = #{bizType} AND biz_id = #{bizId} AND biz_id_crc32 = #{bizIdCrc32} LIMIT 1")
+    TaskConditionUserProgressRecordPO getUserRecoreByBizId(@Param("userId") long userId, @Param("channelId") int channelId, @Param("taskId") int taskId, @Param("bizType") int bizType, @Param("bizId") String bizId, @Param("bizIdCrc32") int bizIdCrc32);
 }
