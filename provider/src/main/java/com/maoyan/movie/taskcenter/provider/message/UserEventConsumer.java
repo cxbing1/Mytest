@@ -2,9 +2,7 @@ package com.maoyan.movie.taskcenter.provider.message;
 
 import com.alibaba.fastjson.JSON;
 import com.google.common.base.Preconditions;
-import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
 import com.maoyan.movie.taskcenter.biz.support.IUserEventAdapter;
-import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.meituan.mafka.client.MafkaClient;
 import com.meituan.mafka.client.consumer.ConsumeStatus;
 import com.meituan.mafka.client.consumer.ConsumerConstants;
@@ -12,12 +10,10 @@ import com.meituan.mafka.client.consumer.IConsumerProcessor;
 import com.meituan.mafka.client.consumer.IMessageListener;
 import com.meituan.mafka.client.message.MafkaMessage;
 import com.meituan.mafka.client.message.MessagetContext;
-
 import java.util.Properties;
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import javax.annotation.Resource;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -63,6 +59,9 @@ public class UserEventConsumer {
                                                  MessagetContext messagetContext) {
                     try {
                         userEventAdapter.process((String) mafkaMessage.getBody());
+                    } catch (IllegalArgumentException iae) {
+                        logger.error("recvMessage parsing failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), iae);
+                        return ConsumeStatus.CONSUME_SUCCESS;
                     } catch (Exception e) {
                         logger.error("recvMessage parsing failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                         throw e;
