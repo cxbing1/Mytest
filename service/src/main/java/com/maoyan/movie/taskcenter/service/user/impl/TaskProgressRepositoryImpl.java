@@ -187,6 +187,9 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             bizIdCrc32 = (int) crc32.getValue();
         }
         TaskConditionUserProgressRecordPO recordPO = taskConditionUserProgressRecordDAO.getUserRecoreByBizId(userId, channelId, taskId, bizType, bizId, bizIdCrc32);
+        if (recordPO == null) {
+            return null;
+        }
         return squirrelTransactionBindingCacheService.getCache(Pair.of(recordPO.getTaskProgressId(), userId), progressCacheFn);
     }
 

@@ -247,7 +247,11 @@ class TaskProgressProcessor {
             return null;
         }
         // userId+channelId+eventId+bizId找到事件对应的条件进度和任务进度
-        TaskUserProgress targetTaskUserProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(), context.getChannelId(), task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
+        TaskUserProgress targetTaskUserProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(),
+                context.getChannelId(), task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
+        if (targetTaskUserProgress == null) {
+            return null;
+        }
         TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, targetTaskUserProgress);
 
         // 回滚前数据的检查
