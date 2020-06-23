@@ -17,6 +17,10 @@ public class TaskProgressContext {
     private long timestamp;
     private TaskConditionTypeEnum currentUserDataType;
     private Object currentUserData;
+    /**
+     * 0: 子任务
+     * >0: 事件，该值为eventId
+     */
     private int currentUserDataBizType;
     private String currentUserDataUniqueId;
     private long addConditionProgressCount;
