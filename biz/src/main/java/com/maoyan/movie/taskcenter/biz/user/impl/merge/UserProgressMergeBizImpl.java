@@ -1,32 +1,36 @@
 package com.maoyan.movie.taskcenter.biz.user.impl.merge;
 
-import com.dianping.squirrel.client.StoreKey;
-import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
-import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
-import com.maoyan.movie.taskcenter.common.util.CacheConsts;
-import com.maoyan.movie.taskcenter.domain.user.merge.MergeRecord;
+import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
+import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
+import com.maoyan.movie.taskcenter.export.notice.models.TaskProgressMergeNoticeMsg;
+import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeAssetProducer;
+import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Resource;
-import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 用户进度融合业务处理类
+ * 进度融合服务
  *
  * @Author wuwenliang
- * @Date 2020/6/23 下午4:22
+ * @Date 2020/6/24 上午11:03
  * @Email wuwenliang02@maoyan.com
  */
 @Service
 public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
 
-    public static final Logger LOGGER = LoggerFactory.getLogger(UserProgressMergeBizImpl.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserProgressMergeBizImpl.class);
 
     @Resource
     private ITaskPoolBiz taskPoolBiz;
@@ -37,30 +41,75 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
     @Resource
     private IUserProgressBiz userProgressBiz;
 
-    @Resource(name = "redisClient")
-    private RedisStoreClient redisClient;
+    @Resource
+    private ITaskProgressRepository taskProgressRepository;
 
+    @Resource
+    private MergeAssetProducer mergeAssetProducer;
+
+    @Transactional(rollbackFor = Exception.class)
     @Override
-    public void merge(long sourceUserId, long targetUserId) {
-        MergeRecord mergeRecord = getMergeRecord();
+    public void mergeTaskProgress(long srcUserId, long destUserId) {
+        List<TaskUserProgress> allSrcUserProgress = taskProgressRepository.getAllUserProgress(srcUserId);
+        List<TaskUserProgress> allDestUserProgress = taskProgressRepository.getAllUserProgress(destUserId);
+        Map<Integer, Task> taskMap = new HashMap<>(allDestUserProgress.size());
+        Map<Date, Long> progressCountInPeriodMap = new HashMap<>();
 
-        List<TaskUserProgress> allSourceUserProgress = getAllUserProgress(sourceUserId);
-        List<TaskUserProgress> allTargetUserProgress = getAllUserProgress(targetUserId);
-
-        if (CollectionUtils.isEmpty(allTargetUserProgress)) {
-
+        for (TaskUserProgress srcUserProgress : allSrcUserProgress) {
+            taskProgressRepository.updateUser(srcUserProgress, destUserId);
+            TaskProgressMergeNoticeMsg updateNoticeMsg = new TaskProgressMergeNoticeMsg();
+            updateNoticeMsg.setSrcUserId(srcUserId);
+            updateNoticeMsg.setDestUserId(destUserId);
+            updateNoticeMsg.setChannelId(srcUserProgress.getChannelId());
+            updateNoticeMsg.setTaskId(srcUserProgress.getTaskId());
+            updateNoticeMsg.setProgressId(srcUserProgress.getId());
+            updateNoticeMsg.setFinished(srcUserProgress.isFinished());
+            updateNoticeMsg.setFinishedTime(srcUserProgress.getFinishedTime());
+            updateNoticeMsg.setOperation(0);
+            mergeAssetProducer.send(updateNoticeMsg);
         }
-        for (TaskUserProgress sourceUserProgress : allSourceUserProgress) {
 
+        for (TaskUserProgress destUserProgress : allDestUserProgress) {
+            int taskId = destUserProgress.getTaskId();
+            Task task = taskMap.get(taskId);
+            if (task == null) {
+                task = taskBiz.getTaskDetail(taskId);
+                taskMap.put(taskId, task);
+            }
+            int maxProgressCount = 0;
+            if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
+                maxProgressCount = 1;
+            } else {
+                if (task.getRepeatableCountInPeriod() <= 1) {
+                    maxProgressCount = 1;
+                } else {
+                    maxProgressCount = task.getRepeatableCountInPeriod();
+                }
+            }
+
+            Date periodBeginTimeForProgress = taskBiz.calculateTaskThisPeriodStartTime(task, destUserProgress.getCreatedTime().getTime());
+            Date periodEndTimeForProgress = taskBiz.calculateTaskThisPeriodEndTime(task, destUserProgress.getCreatedTime().getTime());
+            Long progressCountInPeriod = progressCountInPeriodMap.get(periodBeginTimeForProgress);
+            if (progressCountInPeriod == null) {
+                progressCountInPeriod = allSrcUserProgress.parallelStream().filter(taskUserProgress -> {
+                    Date createdTime = taskUserProgress.getCreatedTime();
+                    return createdTime.after(periodBeginTimeForProgress) && createdTime.before(periodEndTimeForProgress);
+                }).count();
+                progressCountInPeriodMap.put(periodBeginTimeForProgress, progressCountInPeriod);
+            }
+            if (progressCountInPeriod >= maxProgressCount) {
+                taskProgressRepository.deleteProgress(destUserProgress);
+                TaskProgressMergeNoticeMsg deleteNoticeMsg = new TaskProgressMergeNoticeMsg();
+                deleteNoticeMsg.setSrcUserId(srcUserId);
+                deleteNoticeMsg.setDestUserId(destUserId);
+                deleteNoticeMsg.setChannelId(destUserProgress.getChannelId());
+                deleteNoticeMsg.setTaskId(destUserProgress.getTaskId());
+                deleteNoticeMsg.setProgressId(destUserProgress.getId());
+                deleteNoticeMsg.setFinished(destUserProgress.isFinished());
+                deleteNoticeMsg.setFinishedTime(destUserProgress.getFinishedTime());
+                deleteNoticeMsg.setOperation(1);
+                mergeAssetProducer.send(deleteNoticeMsg);
+            }
         }
-    }
-
-    private MergeRecord getMergeRecord(long sourceUserId) {
-        MergeRecord mergeRecord = redisClient.hget(getMergeRecordCacheKey("yyyyMMdd"), String.valueOf(sourceUserId));
-        return mergeRecord;
-    }
-
-    private StoreKey getMergeRecordCacheKey(String date) {
-        return new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("user:merge:record:date:%s", date));
     }
 }

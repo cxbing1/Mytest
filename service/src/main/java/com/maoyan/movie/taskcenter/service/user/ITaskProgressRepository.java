@@ -66,4 +66,24 @@ public interface ITaskProgressRepository {
      * @return
      */
     int getProgressCountInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime);
+
+    /**
+     * 获取某个用户所有的任务进度
+     * @param userId 用户ID
+     * @return
+     */
+    List<TaskUserProgress> getAllUserProgress(long userId);
+
+    /**
+     * 迁移进度的所属用户
+     * @param userProgress
+     * @param destUserId
+     */
+    void updateUser(TaskUserProgress userProgress, long destUserId);
+
+    /**
+     * 删除进度
+     * @param taskUserProgress
+     */
+    void deleteProgress(TaskUserProgress taskUserProgress);
 }

@@ -172,6 +172,50 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         return taskUserProgressDAO.getProgressCountInTimeRange(userId, channelId, taskId, beginTime, endTime);
     }
 
+    @Override
+    public List<TaskUserProgress> getAllUserProgress(long userId) {
+
+        return null;
+    }
+
+    @Override
+    public void updateUser(TaskUserProgress taskUserProgress, long destUserId) {
+        TaskUserProgressPO progressPO = transformTaskProgressToPO(taskUserProgress);
+        taskUserProgressDAO.delete(progressPO);
+        progressPO.setUserId(destUserId);
+        taskUserProgressDAO.add(progressPO);
+
+        taskUserProgress.getConditionProgressMap().forEach((conditionId, conditionProgress) -> {
+            TaskConditionUserProgressPO conditionProgressPO = transformConditionProgressToPO(taskUserProgress, conditionProgress);
+            taskConditionUserProgressDAO.delete(conditionProgressPO);
+            conditionProgress.getRelatedBizRecordMap().values().forEach(taskConditionUserProgressRecord -> {
+                TaskConditionUserProgressRecordPO recordPO = transformConditionProgressRecordToPO(conditionProgressPO, taskConditionUserProgressRecord);
+                taskConditionUserProgressRecordDAO.delete(recordPO);
+            });
+
+            conditionProgressPO.setUserId(destUserId);
+            taskConditionUserProgressDAO.add(conditionProgressPO);
+            conditionProgress.getRelatedBizRecordMap().values().forEach(taskConditionUserProgressRecord -> {
+                TaskConditionUserProgressRecordPO recordPO = transformConditionProgressRecordToPO(conditionProgressPO, taskConditionUserProgressRecord);
+                taskConditionUserProgressRecordDAO.add(recordPO);
+            });
+        });
+    }
+
+    @Override
+    public void deleteProgress(TaskUserProgress taskUserProgress) {
+        TaskUserProgressPO progressPO = transformTaskProgressToPO(taskUserProgress);
+        taskUserProgressDAO.delete(progressPO);
+        taskUserProgress.getConditionProgressMap().forEach((conditionId, conditionProgress) -> {
+            TaskConditionUserProgressPO conditionProgressPO = transformConditionProgressToPO(taskUserProgress, conditionProgress);
+            taskConditionUserProgressDAO.delete(conditionProgressPO);
+            conditionProgress.getRelatedBizRecordMap().values().forEach(taskConditionUserProgressRecord -> {
+                TaskConditionUserProgressRecordPO recordPO = transformConditionProgressRecordToPO(conditionProgressPO, taskConditionUserProgressRecord);
+                taskConditionUserProgressRecordDAO.delete(recordPO);
+            });
+        });
+    }
+
     private TaskUserProgress createTaskProgress(TaskUserProgressPO taskUserProgressPO,
                                                 List<TaskConditionUserProgressPO> conditionProgressPOList,
                                                 Map<Integer, List<TaskConditionUserProgressRecordPO>> conditionProgressRecordMap) {

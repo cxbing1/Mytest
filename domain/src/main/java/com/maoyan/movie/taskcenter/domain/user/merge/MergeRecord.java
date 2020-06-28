@@ -68,4 +68,15 @@ public class MergeRecord implements Serializable {
     public void setUpdatedTime(long updatedTime) {
         this.updatedTime = updatedTime;
     }
+
+    @Override
+    public String toString() {
+        return "MergeRecord{" +
+                "srcUserId=" + srcUserId +
+                ", destUserId=" + destUserId +
+                ", stage=" + stage +
+                ", createdTime=" + createdTime +
+                ", updatedTime=" + updatedTime +
+                '}';
+    }
 }

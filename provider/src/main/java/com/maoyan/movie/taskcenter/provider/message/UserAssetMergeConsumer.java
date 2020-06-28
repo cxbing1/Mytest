@@ -1,7 +1,9 @@
 package com.maoyan.movie.taskcenter.provider.message;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.google.common.base.Preconditions;
+import com.maoyan.movie.taskcenter.biz.user.impl.merge.UserAssetMergeProcessor;
 import com.meituan.mafka.client.MafkaClient;
 import com.meituan.mafka.client.consumer.ConsumeStatus;
 import com.meituan.mafka.client.consumer.ConsumerConstants;
@@ -11,6 +13,8 @@ import com.meituan.mafka.client.message.MafkaMessage;
 import com.meituan.mafka.client.message.MessagetContext;
 import java.util.Properties;
 import javax.annotation.PostConstruct;
+import javax.annotation.PreDestroy;
+import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,6 +40,9 @@ public class UserAssetMergeConsumer {
 
     private IConsumerProcessor consumerProcessor = null;
 
+    @Resource
+    private UserAssetMergeProcessor userAssetMergeProcessor;
+
     @PostConstruct
     public void init() {
         LOGGER.info("UserAssetMergeConsumer start...");
@@ -59,7 +66,13 @@ public class UserAssetMergeConsumer {
                 public ConsumeStatus recvMessage(MafkaMessage mafkaMessage,
                                                  MessagetContext messagetContext) {
                     try {
-                        userEventAdapter.process((String) mafkaMessage.getBody());
+                        String messageBody = (String) mafkaMessage.getBody();
+                        JSONObject jsonObject = JSON.parseObject(messageBody);
+                        Long sourceUserId = (Long) jsonObject.get("sourceUserId");
+                        Long targetUserId = (Long) jsonObject.get("targetUserId");
+                        userAssetMergeProcessor.mergeAsset(sourceUserId, targetUserId);
+                    } catch (ClassCastException e) {
+                        LOGGER.error("recvMessage failed: {} {}", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                     } catch (Exception e) {
                         LOGGER.error("recvMessage failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                         throw e;
@@ -70,6 +83,17 @@ public class UserAssetMergeConsumer {
         } catch (Exception e) {
             LOGGER.error("init UserAssetMergeConsumer fail", e);
             throw new RuntimeException(e);
+        }
+    }
+
+    @PreDestroy
+    public void close() {
+        try {
+            if (consumerProcessor != null) {
+                consumerProcessor.close();
+            }
+        } catch (Exception e) {
+            LOGGER.error("close UserAssetMergeConsumer fail", e);
         }
     }
 }

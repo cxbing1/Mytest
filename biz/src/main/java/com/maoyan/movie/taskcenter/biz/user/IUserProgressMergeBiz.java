@@ -1,13 +1,13 @@
 package com.maoyan.movie.taskcenter.biz.user;
 
 /**
- * 用户进度融合业务处理接口
+ * 进度融合接口
  *
  * @Author wuwenliang
- * @Date 2020/6/23 下午4:04
+ * @Date 2020/6/24 上午11:03
  * @Email wuwenliang02@maoyan.com
  */
 public interface IUserProgressMergeBiz {
 
-    void merge(long sourceUserId, long targetUserId);
+    void mergeTaskProgress(long srcUserId, long destUserId);
 }
