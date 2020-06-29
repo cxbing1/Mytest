@@ -8,9 +8,9 @@ jetty:
       idleTimeout: 30000
 
 zebra:
-  jdbcRef: movie_snsadmin_taskcenter_test
+  jdbcRefDataCenter: movie_taskcenter_taskcenter_test
   poolType: druid
-  shardRuleName: moviesns_admin_test
+  shardRuleName: movie_taskcenter_test
 
 mybatis:
     configLocation: classpath:/mybatis-config.xml

@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.dao.user.taskprogress;
 
+import com.dianping.zebra.dao.datasource.ZebraRouting;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.provider.ProgressSQLProvider;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressPO;
 import org.apache.ibatis.annotations.*;
@@ -7,6 +8,7 @@ import org.apache.ibatis.annotations.*;
 import java.util.Date;
 import java.util.List;
 
+@ZebraRouting("userProgressDataSource")
 public interface ITaskUserProgressDAO {
 
     @Insert({"INSERT INTO user_task_progress",
