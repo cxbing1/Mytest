@@ -35,25 +35,25 @@ public interface ITaskUserProgressDAO {
     @Select("SELECT * FROM user_task_progress WHERE deleted = 0 AND task_progress_id = #{taskProgressId} AND user_id = #{userId}")
     TaskUserProgressPO getById(@Param("taskProgressId") long taskProgressId, @Param("userId") long userId);
 
-    @Select("SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND channel_id = #{channelId} AND task_id = #{taskId} AND deleted = 0 LIMIT 1")
-    Long getIdByUserTask(@Param("userId") long userId, @Param("channelId") int channelId, @Param("taskId") int taskId);
+    @Select("SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND task_id = #{taskId} AND deleted = 0 LIMIT 1")
+    Long getIdByUserTask(@Param("userId") long userId, @Param("taskId") int taskId);
 
-    @Select({"SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND channel_id = #{channelId} AND task_id = #{taskId} ",
+    @Select({"SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND task_id = #{taskId} ",
             "AND #{beginTime} <= created_time AND created_time < #{endTime} AND deleted = 0 LIMIT 1"
     })
-    Long getProgressIdInTimeRange(@Param("userId") long userId, @Param("channelId") int channelId, @Param("taskId") int taskId,
+    Long getProgressIdInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId,
                                       @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
 
     @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressIdListInTimeRange")
-    List<Long> getProgressIdListInTimeRange(@Param("userId") long userId, @Param("channelId") int channelId, @Param("taskId") int taskId,
+    List<Long> getProgressIdListInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId,
                                                @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
 
-    @Select({"SELECT COUNT(*) FROM user_task_progress WHERE user_id = #{userId} AND channel_id = #{channelId} AND task_id = #{taskId} ",
+    @Select({"SELECT COUNT(*) FROM user_task_progress WHERE user_id = #{userId} AND task_id = #{taskId} ",
             "AND deleted = 0 AND finished = 1"
     })
-    int getFinishedProgressCount(@Param("userId") long userId, @Param("channelId") int channelId, @Param("taskId") int taskId);
+    int getFinishedProgressCount(@Param("userId") long userId, @Param("taskId") int taskId);
 
     @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressCountInTimeRange")
-    int getProgressCountInTimeRange(@Param("userId") long userId, @Param("channelId") int channelId, @Param("taskId") int taskId,
+    int getProgressCountInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId,
                                      @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
 }

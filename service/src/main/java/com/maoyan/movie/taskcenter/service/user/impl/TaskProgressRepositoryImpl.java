@@ -112,12 +112,11 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     }
 
     @Override
-    public TaskUserProgress getProgress(long userId, int channelId, int taskId) {
+    public TaskUserProgress getProgress(long userId, int taskId) {
         Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
-        Preconditions.checkArgument(channelId > 0, "channelId must be greater than 0");
         Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
 
-        Long progressId = taskUserProgressDAO.getIdByUserTask(userId, channelId, taskId);
+        Long progressId = taskUserProgressDAO.getIdByUserTask(userId, taskId);
         if (progressId == null) {
             return null;
         }
@@ -125,23 +124,21 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     }
 
     @Override
-    public int getFinishedProgressCount(long userId, int channelId, int taskId) {
+    public int getFinishedProgressCount(long userId, int taskId) {
         Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
-        Preconditions.checkArgument(channelId > 0, "channelId must be greater than 0");
         Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
 
-        return taskUserProgressDAO.getFinishedProgressCount(userId, channelId, taskId);
+        return taskUserProgressDAO.getFinishedProgressCount(userId, taskId);
     }
 
     @Override
-    public TaskUserProgress getProgressInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
+    public TaskUserProgress getProgressInTimeRange(long userId, int taskId, Date beginTime, Date endTime) {
         Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
-        Preconditions.checkArgument(channelId > 0, "channelId must be greater than 0");
         Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
         Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
         Preconditions.checkArgument(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
 
-        Long progressId = taskUserProgressDAO.getProgressIdInTimeRange(userId, channelId, taskId, beginTime, endTime);
+        Long progressId = taskUserProgressDAO.getProgressIdInTimeRange(userId, taskId, beginTime, endTime);
         if (progressId == null) {
             return null;
         }
@@ -149,14 +146,13 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     }
 
     @Override
-    public List<TaskUserProgress> getProgressListInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
+    public List<TaskUserProgress> getProgressListInTimeRange(long userId, int taskId, Date beginTime, Date endTime) {
         Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
-        Preconditions.checkArgument(channelId > 0, "channelId must be greater than 0");
         Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
         Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
         Preconditions.checkArgument(endTime == null || endTime.after(beginTime), "endTime must be null or after beginTime");
 
-        List<Long> progressIdList = taskUserProgressDAO.getProgressIdListInTimeRange(userId, channelId, taskId, beginTime, endTime);
+        List<Long> progressIdList = taskUserProgressDAO.getProgressIdListInTimeRange(userId, taskId, beginTime, endTime);
         if (CollectionUtils.isEmpty(progressIdList)) {
             return null;
         }
@@ -168,25 +164,27 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     }
 
     @Override
-    public int getProgressCountInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime) {
+    public int getProgressCountInTimeRange(long userId, int taskId, Date beginTime, Date endTime) {
         Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
-        Preconditions.checkArgument(channelId > 0, "channelId must be greater than 0");
         Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
         Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
         Preconditions.checkArgument(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
 
-        return taskUserProgressDAO.getProgressCountInTimeRange(userId, channelId, taskId, beginTime, endTime);
+        return taskUserProgressDAO.getProgressCountInTimeRange(userId, taskId, beginTime, endTime);
     }
 
     @Override
-    public TaskUserProgress getProgressByRelatedRecord(long userId, int channelId, int taskId, int bizType, String bizId) {
+    public TaskUserProgress getProgressByRelatedRecord(long userId, int taskId, int bizType, String bizId) {
         int bizIdCrc32 = 0;
         if (StringUtils.isNotBlank(bizId)) {
             CRC32 crc32 = new CRC32();
             crc32.update(bizId.getBytes());
             bizIdCrc32 = (int) crc32.getValue();
         }
-        TaskConditionUserProgressRecordPO recordPO = taskConditionUserProgressRecordDAO.getUserRecoreByBizId(userId, channelId, taskId, bizType, bizId, bizIdCrc32);
+        TaskConditionUserProgressRecordPO recordPO = taskConditionUserProgressRecordDAO.getUserRecordByBizId(userId, taskId, bizType, bizId, bizIdCrc32);
+        if (recordPO == null) {
+            return null;
+        }
         return squirrelTransactionBindingCacheService.getCache(Pair.of(recordPO.getTaskProgressId(), userId), progressCacheFn);
     }
 

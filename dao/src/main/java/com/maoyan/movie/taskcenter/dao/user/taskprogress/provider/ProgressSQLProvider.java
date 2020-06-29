@@ -16,7 +16,6 @@ public class ProgressSQLProvider {
 
         sql.WHERE("deleted = 0");
         sql.WHERE("user_id = #{userId}");
-        sql.WHERE("channel_id = #{channelId}");
         sql.WHERE("task_id = #{taskId}");
         sql.WHERE("#{beginTime} <= created_time");
 
@@ -34,7 +33,6 @@ public class ProgressSQLProvider {
 
         sql.WHERE("deleted = 0");
         sql.WHERE("user_id = #{userId}");
-        sql.WHERE("channel_id = #{channelId}");
         sql.WHERE("task_id = #{taskId}");
         sql.WHERE("#{beginTime} <= created_time");
 

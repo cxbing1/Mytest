@@ -153,7 +153,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
 
             final Task task = taskCenterApp.getTask(request.getTaskId());
             List<TaskUserProgress> progressList = taskCenterApp.getProgressList(
-                    request.getUserId(), request.getChannelId(), task,
+                    request.getUserId(), task,
                     request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis());
             if (progressList == null) {
                 progressList = Collections.emptyList();
@@ -315,7 +315,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             Task task = taskMap.get(taskId);
             taskMap.put(taskId, task);
             Callable<List<TaskUserProgress>> callable = () -> taskCenterApp.getProgressList(
-                    request.getUserId(), request.getChannelId(), task,
+                    request.getUserId(), task,
                     request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis());
             getTaskProgressCallableList.add(callable);
         }
