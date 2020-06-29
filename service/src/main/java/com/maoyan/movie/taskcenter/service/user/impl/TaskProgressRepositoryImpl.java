@@ -208,7 +208,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         Preconditions.checkArgument(taskUserProgress.getTaskProgressId() >= 0, "taskUserProgress progressId cannot be negative");
         Preconditions.checkArgument(taskUserProgress.getTaskId() > 0, "taskUserProgress taskId greater than 0");
         Preconditions.checkArgument(taskUserProgress.getUserId() > 0, "progress userId must be greater than 0");
-        Preconditions.checkArgument(taskUserProgress.getChannelId() > 0, "progress channelId must be greater than 0");
+        Preconditions.checkArgument(taskUserProgress.getChannelId() >= 0, "progress channelId cannot be negative");
         Preconditions.checkArgument(taskUserProgress.getCreatedTime() != null && taskUserProgress.getCreatedTime().getTime() > 0, "progress createTime must be greater than 0");
 
         if (taskUserProgress.getConditionProgressMap() != null) {

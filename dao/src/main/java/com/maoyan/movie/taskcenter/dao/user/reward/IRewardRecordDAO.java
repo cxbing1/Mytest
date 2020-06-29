@@ -31,6 +31,6 @@ public interface IRewardRecordDAO {
     @Select("SELECT * FROM user_reward WHERE id = #{id} AND user_id = #{userId}")
     UserRewardPO getById(@Param("id") int id, @Param("userId") long userId);
 
-    @Select("SELECT id FROM user_reward WHERE user_id = #{userId} AND channel_id = #{channelId} AND task_id = #{taskId} AND task_progress_id = #{taskProgressId}")
-    List<Integer> getIdByTaskProgress(@Param("userId") long userId, @Param("channelId") int channelId, @Param("taskId") int taskId, @Param("taskProgressId") int taskProgressId);
+    @Select("SELECT id FROM user_reward WHERE user_id = #{userId} AND task_id = #{taskId} AND task_progress_id = #{taskProgressId}")
+    List<Integer> getIdByTaskProgress(@Param("userId") long userId, @Param("taskId") int taskId, @Param("taskProgressId") int taskProgressId);
 }

@@ -101,7 +101,7 @@ class TaskProgressProcessor {
         Preconditions.checkArgument(context != null, "context cannot be null");
         Preconditions.checkArgument(context.getCurrentTask() != null, "current task cannot be null");
         Preconditions.checkArgument(context.getUserId() > 0, "user id must be positive");
-        Preconditions.checkArgument(context.getChannelId() >= 0, "channel id must not be negative");
+        Preconditions.checkArgument(context.getChannelId() >= 0, "channel id cannot be negative");
         Preconditions.checkArgument(context.getTimestamp() > 0, "timestamp must be positive");
         Preconditions.checkArgument(context.getCurrentUserDataType() != null, "current user data type cannot be null");
         Preconditions.checkArgument(context.getCurrentUserData() != null, "current user data cannot be null");

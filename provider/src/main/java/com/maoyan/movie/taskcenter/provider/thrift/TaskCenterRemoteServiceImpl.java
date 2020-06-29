@@ -123,7 +123,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     public TStartUserTaskProgressResponse startUserTaskProgress(TStartUserTaskProgressRequest request) {
         TStartUserTaskProgressResponse response = new TStartUserTaskProgressResponse();
         try {
-            Preconditions.checkArgument(request != null && request.getTaskId() > 0 && request.getUserId() > 0 && request.getChannelId() > 0,
+            Preconditions.checkArgument(request != null && request.getTaskId() > 0 && request.getUserId() > 0 && request.getChannelId() >= 0,
                     "请求参数无效: " + request);
 
             Task task = taskCenterApp.getTask(request.getTaskId());
@@ -148,7 +148,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
         TGetUserTaskProgressResponse response = new TGetUserTaskProgressResponse();
         try {
             Preconditions.checkArgument(request != null && request.getTaskId() > 0 &&
-                            request.getUserId() > 0 && request.getChannelId() > 0 && request.getProgressAtTime() >= 0,
+                            request.getUserId() > 0 && request.getChannelId() >= 0 && request.getProgressAtTime() >= 0,
                     "请求参数无效: " + request);
 
             final Task task = taskCenterApp.getTask(request.getTaskId());
@@ -180,7 +180,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
         TGetUserTaskProgressListResponse response = new TGetUserTaskProgressListResponse();
         try {
             Preconditions.checkArgument(request != null && request.getTaskIdList() != null &&
-                            request.getUserId() > 0 && request.getChannelId() > 0 && request.getProgressAtTime() >= 0,
+                            request.getUserId() > 0 && request.getChannelId() >= 0 && request.getProgressAtTime() >= 0,
                     "请求参数无效: " + request);
             if (CollectionUtils.isEmpty(request.getTaskIdList())) {
                 response.setData(Collections.emptyMap());
@@ -228,7 +228,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             TUserEvent tUserEvent = request.getUserEvent();
             Preconditions.checkArgument(tUserEvent.getEventId() > 0, "invalid eventId: " + tUserEvent.getEventId());
             Preconditions.checkArgument(tUserEvent.getUserId() > 0, "invalid userId: " + tUserEvent.getUserId());
-            Preconditions.checkArgument(tUserEvent.getChannelId() > 0, "invalid channelId: " + tUserEvent.getChannelId());
+            Preconditions.checkArgument(tUserEvent.getChannelId() >= 0, "invalid channelId: " + tUserEvent.getChannelId());
             Preconditions.checkArgument(tUserEvent.getValueCount() > 0, "invalid valueCount: " + tUserEvent.getValueCount());
 
             UserEvent userEvent = new UserEvent(tUserEvent.getEventId(),

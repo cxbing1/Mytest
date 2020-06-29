@@ -126,7 +126,7 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
         Preconditions.checkArgument(StringUtils.isNotBlank(octoThriftNotice.getRemoteAppkey()), "remoteAppkey cannot be blank");
         Preconditions.checkArgument(octoThriftNotice.getRemoteServerPort() >= 0, "remoteServerPort cannot be negative");
         Preconditions.checkArgument(userTaskProgressNotice.getUserId() > 0, "userId must be positive");
-        Preconditions.checkArgument(userTaskProgressNotice.getChannelId() > 0, "channelId must be positive");
+        Preconditions.checkArgument(userTaskProgressNotice.getChannelId() >= 0, "channelId cannot be negative");
         Preconditions.checkArgument(userTaskProgressNotice.getTaskId() > 0, "taskId must be positive");
         Preconditions.checkArgument(userTaskProgressNotice.getProgressId() > 0, "progressId must be positive");
         Preconditions.checkArgument(userTaskProgressNotice.getProgressStatus() >= 0, "progressStatus must not be negative");
