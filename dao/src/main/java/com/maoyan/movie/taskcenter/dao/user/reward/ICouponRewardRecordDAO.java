@@ -1,10 +1,8 @@
 package com.maoyan.movie.taskcenter.dao.user.reward;
 
-import com.dianping.zebra.dao.datasource.ZebraRouting;
 import com.maoyan.movie.taskcenter.domain.user.reward.po.UserCouponRewardPO;
 import org.apache.ibatis.annotations.*;
 
-@ZebraRouting("userProgressDataSource")
 public interface ICouponRewardRecordDAO {
 
     @Insert({"INSERT INTO user_reward_coupon",

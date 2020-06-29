@@ -1,6 +1,5 @@
 package com.maoyan.movie.taskcenter.provider.config;
 
-import com.dianping.zebra.dao.datasource.ZebraRoutingDataSource;
 import com.dianping.zebra.group.jdbc.GroupDataSource;
 import com.dianping.zebra.shard.jdbc.ShardDataSource;
 import com.google.common.collect.ImmutableMap;
@@ -30,6 +29,10 @@ public class DataSourceConfig {
     private String poolType;
     private String shardRuleName;
     private String jdbcRefDataCenter;
+    private String jdbcRefUserProgress0;
+    private String jdbcRefUserProgress1;
+    private String jdbcRefUserProgress2;
+    private String jdbcRefUserProgress3;
 
 
     @Bean(destroyMethod = "close", initMethod = "init", name = "dataCenterDataSource")
@@ -44,11 +47,10 @@ public class DataSourceConfig {
         return dataSource;
     }
 
-    @Bean(destroyMethod = "close", initMethod = "init", name = "userProgressDataSource")
-    public ShardDataSource userProgressDataSource() {
-        ShardDataSource dataSource = new ShardDataSource();
-        dataSource.setRuleName(shardRuleName);
-        dataSource.setDefaultDatasource(jdbcRefDataCenter);
+    @Bean(destroyMethod = "close", initMethod = "init", name = "userProgressDataSource0")
+    public GroupDataSource userProgressDataSource0() {
+        GroupDataSource dataSource = new GroupDataSource();
+        dataSource.setJdbcRef(jdbcRefUserProgress0);
         dataSource.setPoolType(poolType);
         dataSource.setMinPoolSize(10);
         dataSource.setMaxPoolSize(100);
@@ -57,28 +59,73 @@ public class DataSourceConfig {
         return dataSource;
     }
 
-    @Bean(name = "routeDataSource")
-    public ZebraRoutingDataSource routeDataSource() {
-        ZebraRoutingDataSource dataSource = new ZebraRoutingDataSource();
-        dataSource.setTargetDataSources(ImmutableMap.<String, DataSource>builder()
-                .put("dataCenterDataSource", dataCenterDataSource())
-                .put("userProgressDataSource", userProgressDataSource())
+    @Bean(destroyMethod = "close", initMethod = "init", name = "userProgressDataSource1")
+    public GroupDataSource userProgressDataSource1() {
+        GroupDataSource dataSource = new GroupDataSource();
+        dataSource.setJdbcRef(jdbcRefUserProgress1);
+        dataSource.setPoolType(poolType);
+        dataSource.setMinPoolSize(10);
+        dataSource.setMaxPoolSize(100);
+        dataSource.setConnectionInitSql("set names utf8mb4");
+        dataSource.setExtraJdbcUrlParams("useSSL=false&zeroDateTimeBehavior=convertToNull");
+        return dataSource;
+    }
+
+    @Bean(destroyMethod = "close", initMethod = "init", name = "userProgressDataSource2")
+    public GroupDataSource userProgressDataSource2() {
+        GroupDataSource dataSource = new GroupDataSource();
+        dataSource.setJdbcRef(jdbcRefUserProgress2);
+        dataSource.setPoolType(poolType);
+        dataSource.setMinPoolSize(10);
+        dataSource.setMaxPoolSize(100);
+        dataSource.setConnectionInitSql("set names utf8mb4");
+        dataSource.setExtraJdbcUrlParams("useSSL=false&zeroDateTimeBehavior=convertToNull");
+        return dataSource;
+    }
+
+    @Bean(destroyMethod = "close", initMethod = "init", name = "userProgressDataSource3")
+    public GroupDataSource userProgressDataSource3() {
+        GroupDataSource dataSource = new GroupDataSource();
+        dataSource.setJdbcRef(jdbcRefUserProgress3);
+        dataSource.setPoolType(poolType);
+        dataSource.setMinPoolSize(10);
+        dataSource.setMaxPoolSize(100);
+        dataSource.setConnectionInitSql("set names utf8mb4");
+        dataSource.setExtraJdbcUrlParams("useSSL=false&zeroDateTimeBehavior=convertToNull");
+        return dataSource;
+    }
+
+    @Bean(destroyMethod = "close", initMethod = "init", name = "userProgressDataSource")
+    public ShardDataSource userProgressDataSource() {
+        ShardDataSource dataSource = new ShardDataSource();
+        dataSource.setRuleName(shardRuleName);
+        dataSource.setDefaultDatasource(jdbcRefDataCenter);
+        dataSource.setDataSourcePool(ImmutableMap.<String, DataSource>builder()
+                .put(this.jdbcRefDataCenter, dataCenterDataSource())
+                .put(this.jdbcRefUserProgress0, userProgressDataSource0())
+                .put(this.jdbcRefUserProgress1, userProgressDataSource1())
+                .put(this.jdbcRefUserProgress2, userProgressDataSource2())
+                .put(this.jdbcRefUserProgress3, userProgressDataSource3())
                 .build());
-        dataSource.setDefaultTargetDataSource(dataCenterDataSource());
+        dataSource.setPoolType(poolType);
+        dataSource.setMinPoolSize(10);
+        dataSource.setMaxPoolSize(100);
+        dataSource.setConnectionInitSql("set names utf8mb4");
+        dataSource.setExtraJdbcUrlParams("useSSL=false&zeroDateTimeBehavior=convertToNull");
         return dataSource;
     }
 
     @Bean
     public SqlSessionFactory sqlSessionFactory() throws Exception {
         SqlSessionFactoryBean sessionFactory = new SqlSessionFactoryBean();
-        sessionFactory.setDataSource(routeDataSource());
+        sessionFactory.setDataSource(userProgressDataSource());
         sessionFactory.setConfigLocation(new ClassPathResource("mybatis-config.xml"));
         return sessionFactory.getObject();
     }
 
     @Bean
     public PlatformTransactionManager txManager() {
-        return new DataSourceTransactionManager(routeDataSource());
+        return new DataSourceTransactionManager(userProgressDataSource());
     }
 
     public String getJdbcRefDataCenter() {
@@ -87,6 +134,38 @@ public class DataSourceConfig {
 
     public void setJdbcRefDataCenter(String jdbcRefDataCenter) {
         this.jdbcRefDataCenter = jdbcRefDataCenter;
+    }
+
+    public String getJdbcRefUserProgress0() {
+        return jdbcRefUserProgress0;
+    }
+
+    public void setJdbcRefUserProgress0(String jdbcRefUserProgress0) {
+        this.jdbcRefUserProgress0 = jdbcRefUserProgress0;
+    }
+
+    public String getJdbcRefUserProgress1() {
+        return jdbcRefUserProgress1;
+    }
+
+    public void setJdbcRefUserProgress1(String jdbcRefUserProgress1) {
+        this.jdbcRefUserProgress1 = jdbcRefUserProgress1;
+    }
+
+    public String getJdbcRefUserProgress2() {
+        return jdbcRefUserProgress2;
+    }
+
+    public void setJdbcRefUserProgress2(String jdbcRefUserProgress2) {
+        this.jdbcRefUserProgress2 = jdbcRefUserProgress2;
+    }
+
+    public String getJdbcRefUserProgress3() {
+        return jdbcRefUserProgress3;
+    }
+
+    public void setJdbcRefUserProgress3(String jdbcRefUserProgress3) {
+        this.jdbcRefUserProgress3 = jdbcRefUserProgress3;
     }
 
     public String getPoolType() {

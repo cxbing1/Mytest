@@ -1,12 +1,10 @@
 package com.maoyan.movie.taskcenter.dao.user.taskprogress;
 
-import com.dianping.zebra.dao.datasource.ZebraRouting;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressRecordPO;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
-@ZebraRouting("userProgressDataSource")
 public interface ITaskConditionUserProgressRecordDAO {
 
     @Insert({"INSERT INTO user_task_condition_progress_record",

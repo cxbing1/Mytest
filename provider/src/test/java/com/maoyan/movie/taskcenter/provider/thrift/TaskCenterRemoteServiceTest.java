@@ -177,6 +177,8 @@ public class TaskCenterRemoteServiceTest {
         final int conditionId2 = 20;
         final String bizId2 = "biz2";
 
+        System.out.println("[---test---] userId: " + userId);
+
         // 开启
         TStartUserTaskProgressRequest startReq = new TStartUserTaskProgressRequest(TASK_ID, userId, channelId);
         TStartUserTaskProgressResponse startResp = taskCenterRemoteService.startUserTaskProgress(startReq);
