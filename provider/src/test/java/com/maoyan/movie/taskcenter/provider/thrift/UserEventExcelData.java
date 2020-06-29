@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.provider.thrift;
 
 import com.alibaba.excel.annotation.ExcelProperty;
+import java.util.Map;
 import lombok.Data;
 
 /**
@@ -38,6 +39,6 @@ public class UserEventExcelData {
     @ExcelProperty("eventcount")
     private int eventCount;
 
-    @ExcelProperty("extinfo")
-    private String extInfo;
+    @ExcelProperty(value = "extinfo", converter = CustomStringMapConverter.class)
+    private Map<String, String> extInfo;
 }

@@ -30,7 +30,7 @@ public class UserEventExcelDataListener extends AnalysisEventListener<UserEventE
                 .replaceAll("\"eventRollback\"", "\"rollback\"")
                 .replaceAll("\"eventCount\"", "\"count\"");
         System.out.println(replacedString);
-        userEventAdapter.process(replacedString);
+//        userEventAdapter.process(replacedString);
     }
 
     @Override
