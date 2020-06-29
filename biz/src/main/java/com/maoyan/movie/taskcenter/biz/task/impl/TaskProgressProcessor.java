@@ -135,7 +135,7 @@ class TaskProgressProcessor {
     private UserTaskProcessResult tryIncreaseProgress(TaskProgressContext context, Task task) {
         // userId+channelId+eventId+bizId找到事件对应的条件进度和任务进度
         TaskUserProgress targetTaskUserProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(),
-                context.getChannelId(), task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
+                task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
         if (targetTaskUserProgress != null) {
             return null;
         }
@@ -254,7 +254,7 @@ class TaskProgressProcessor {
         }
         // userId+channelId+eventId+bizId找到事件对应的条件进度和任务进度
         TaskUserProgress targetTaskUserProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(),
-                context.getChannelId(), task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
+                task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
         if (targetTaskUserProgress == null) {
             return null;
         }
