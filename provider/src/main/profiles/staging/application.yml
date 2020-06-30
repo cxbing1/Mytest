@@ -9,10 +9,6 @@ jetty:
 
 zebra:
   jdbcRefDataCenter: movie_taskcenter_taskcenter_product
-  jdbcRefUserProgress0: movie_taskcenter_userprogress0_product
-  jdbcRefUserProgress1: movie_taskcenter_userprogress1_product
-  jdbcRefUserProgress2: movie_taskcenter_userprogress2_product
-  jdbcRefUserProgress3: movie_taskcenter_userprogress3_product
   poolType: druid
   shardRuleName: movie_taskcenter_product
 
