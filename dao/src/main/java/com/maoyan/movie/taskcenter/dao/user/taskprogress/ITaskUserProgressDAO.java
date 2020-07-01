@@ -55,4 +55,7 @@ public interface ITaskUserProgressDAO {
     @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressCountInTimeRange")
     int getProgressCountInTimeRange(@Param("userId") long userId, @Param("channelId") int channelId, @Param("taskId") int taskId,
                                      @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
+
+    @Select("SELECT id FROM user_task_progress WHERE user_id = #{userId}")
+    List<Integer> getAllUserProgressId(long userId);
 }

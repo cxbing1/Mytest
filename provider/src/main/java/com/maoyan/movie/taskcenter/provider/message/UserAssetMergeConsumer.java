@@ -18,7 +18,6 @@ import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 
 /**
  * 用户资产融合通知消费者
@@ -27,7 +26,7 @@ import org.springframework.stereotype.Component;
  * @Date 2020/6/23 下午3:42
  * @Email wuwenliang02@maoyan.com
  */
-@Component
+//@Component
 public class UserAssetMergeConsumer {
 
     public static final Logger LOGGER = LoggerFactory.getLogger(UserAssetMergeConsumer.class);

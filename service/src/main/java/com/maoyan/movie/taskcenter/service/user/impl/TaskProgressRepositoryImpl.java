@@ -174,8 +174,11 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     @Override
     public List<TaskUserProgress> getAllUserProgress(long userId) {
-
-        return null;
+        List<Integer> progressIdList = taskUserProgressDAO.getAllUserProgressId(userId);
+        return progressIdList.stream().
+                map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
+                filter(Objects::nonNull).
+                collect(Collectors.toList());
     }
 
     @Override
