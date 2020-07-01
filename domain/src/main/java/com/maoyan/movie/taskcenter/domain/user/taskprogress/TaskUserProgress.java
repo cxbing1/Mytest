@@ -11,7 +11,7 @@ public class TaskUserProgress implements Serializable {
 
     private static final long serialVersionUID = 54350407304566561L;
 
-    private int id; // 用户一次任务进度的ID
+    private long taskProgressId; // 用户一次任务进度的ID
     private int taskId; // 任务ID
     private long userId; // 用户ID
     private int channelId; // 渠道号，对应用户首次生成进度
@@ -20,12 +20,12 @@ public class TaskUserProgress implements Serializable {
     private boolean finished; // 是否已完成
     private Date finishedTime;
 
-    public int getId() {
-        return id;
+    public long getTaskProgressId() {
+        return taskProgressId;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public void setTaskProgressId(long taskProgressId) {
+        this.taskProgressId = taskProgressId;
     }
 
     public int getTaskId() {
@@ -87,7 +87,7 @@ public class TaskUserProgress implements Serializable {
     @Override
     public String toString() {
         return "TaskUserProgress{" +
-                "id=" + id +
+                "taskProgressId=" + taskProgressId +
                 ", taskId=" + taskId +
                 ", userId=" + userId +
                 ", channelId=" + channelId +

@@ -4,7 +4,6 @@ import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
-
 import java.util.Map;
 
 /**
@@ -18,9 +17,15 @@ public class TaskProgressContext {
     private long timestamp;
     private TaskConditionTypeEnum currentUserDataType;
     private Object currentUserData;
+    /**
+     * 0: 子任务
+     * >0: 事件，该值为eventId
+     */
+    private int currentUserDataBizType;
     private String currentUserDataUniqueId;
     private long addConditionProgressCount;
     private boolean isRollback;
+    private int currentUserDataStatus;
     private final Map<String, String> sourceExtInfo; // 源事件的扩展参数
     private TaskProgressContext previousContext;
 
@@ -38,9 +43,11 @@ public class TaskProgressContext {
                 userEvent.getTimestamp(),
                 TaskConditionTypeEnum.EVENT,
                 userEvent,
+                userEvent.getEventId(),
                 userEvent.getBizId(),
                 userEvent.getValueCount(),
                 userEvent.isRollbackMsg(),
+                userEvent.getStatus(),
                 userEvent.getExtInfo(),
                 null);
     }
@@ -54,7 +61,8 @@ public class TaskProgressContext {
      * @return
      */
     public static TaskProgressContext createFromSubTaskPreviousContext(Task currentTask, Task subTask, long timestamp,
-                                                                TaskProgressContext previousContext) {
+                                                                       TaskProgressContext previousContext,
+                                                                       UserTaskProcessResult subTaskProcessResult) {
         Preconditions.checkArgument(previousContext != null, "previousContext cannot be null");
         return new TaskProgressContext(
                 currentTask,
@@ -63,25 +71,29 @@ public class TaskProgressContext {
                 timestamp,
                 TaskConditionTypeEnum.SUB_TASK,
                 subTask,
-                String.valueOf(subTask.getId()),
+                0,
+                String.valueOf(subTaskProcessResult.getTaskProgressId()),
                 1,
                 previousContext.isRollback(),
+                previousContext.getCurrentUserDataStatus(),
                 previousContext.getSourceExtInfo(),
                 previousContext);
     }
 
     private TaskProgressContext(Task currentTask, long userId, int channelId, long timestamp, TaskConditionTypeEnum currentUserDataType,
-                                Object currentUserData, String currentUserDataUniqueId, long addConditionProgressCount,
-                                boolean isRollback, final Map<String, String> sourceExtInfo, TaskProgressContext previousContext) {
+                                Object currentUserData, int currentUserDataBizType, String currentUserDataUniqueId, long addConditionProgressCount,
+                                boolean isRollback, int currentUserDataStatus, final Map<String, String> sourceExtInfo, TaskProgressContext previousContext) {
         this.currentTask = currentTask;
         this.userId = userId;
         this.channelId = channelId;
         this.timestamp = timestamp;
         this.currentUserDataType = currentUserDataType;
         this.currentUserData = currentUserData;
+        this.currentUserDataBizType = currentUserDataBizType;
         this.currentUserDataUniqueId = currentUserDataUniqueId;
         this.addConditionProgressCount = addConditionProgressCount;
         this.isRollback = isRollback;
+        this.currentUserDataStatus = currentUserDataStatus;
         this.sourceExtInfo = sourceExtInfo;
         this.previousContext = previousContext;
     }
@@ -110,6 +122,10 @@ public class TaskProgressContext {
         return currentUserData;
     }
 
+    public int getCurrentUserDataBizType() {
+        return currentUserDataBizType;
+    }
+
     public String getCurrentUserDataUniqueId() {
         return currentUserDataUniqueId;
     }
@@ -128,5 +144,9 @@ public class TaskProgressContext {
 
     public TaskProgressContext getPreviousContext() {
         return previousContext;
+    }
+
+    public int getCurrentUserDataStatus() {
+        return currentUserDataStatus;
     }
 }

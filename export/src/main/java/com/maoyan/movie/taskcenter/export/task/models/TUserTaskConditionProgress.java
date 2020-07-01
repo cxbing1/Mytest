@@ -11,7 +11,7 @@ import java.util.Map;
 @ThriftStruct
 public class TUserTaskConditionProgress {
 
-    private int id; // 条件进度的ID
+    private long taskConditionProgressId; // 条件进度的ID
     private int taskConditionId; // 任务条件ID
     private long currentValue; // 当前进度值
     private long targetValue; // 进度的目标值
@@ -20,13 +20,13 @@ public class TUserTaskConditionProgress {
     private Map<String, TUserTaskConditionProgressRecord> relatedBizRecordMap; // 进度中生效的事件记录
 
     @ThriftField(1)
-    public int getId() {
-        return id;
+    public long getTaskConditionProgressId() {
+        return taskConditionProgressId;
     }
 
     @ThriftField
-    public void setId(int id) {
-        this.id = id;
+    public void setTaskConditionProgressId(long taskConditionProgressId) {
+        this.taskConditionProgressId = taskConditionProgressId;
     }
 
     @ThriftField(2)
@@ -92,11 +92,12 @@ public class TUserTaskConditionProgress {
     @Override
     public String toString() {
         return "TUserTaskConditionProgress{" +
-                "id=" + id +
+                "taskConditionProgressId=" + taskConditionProgressId +
                 ", taskConditionId=" + taskConditionId +
                 ", currentValue=" + currentValue +
                 ", targetValue=" + targetValue +
                 ", finished=" + finished +
+                ", finishedTime=" + finishedTime +
                 ", relatedBizRecordMap=" + relatedBizRecordMap +
                 '}';
     }

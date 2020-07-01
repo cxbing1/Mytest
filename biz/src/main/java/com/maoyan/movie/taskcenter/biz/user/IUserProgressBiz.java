@@ -3,7 +3,6 @@ package com.maoyan.movie.taskcenter.biz.user;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-
 import java.util.Date;
 import java.util.List;
 
@@ -47,22 +46,20 @@ public interface IUserProgressBiz {
     /**
      * 在一个正在运行的任务中，获取用户在对应周期的一个运行中的可用进度
      * @param userId 用户ID
-     * @param channelId 用户渠道号
      * @param task 任务
      * @param progressAtTime 进度对应的时间
      * @return 运行中的进度，如果没有，返回null
      */
-    TaskUserProgress getRunningProgressAtTimeForDecreasing(long userId, int channelId, Task task, long progressAtTime);
+    TaskUserProgress getRunningProgressAtTimeForDecreasing(long userId, Task task, long progressAtTime);
 
     /**
      * 在一个正在运行的任务中，获取用户在对应周期的进度列表，仅包含已完成的和进行中的，不包含未开始的
      * @param userId 用户ID
-     * @param channelId 用户渠道号
      * @param task 任务
      * @param progressAtTime 进度对应的时间
      * @return 已完成的和进行中的进度，不包含未开始的
      */
-    List<TaskUserProgress> getProgressListAtTimeForRunningTask(long userId, int channelId, Task task, long progressAtTime);
+    List<TaskUserProgress> getProgressListAtTimeForRunningTask(long userId, Task task, long progressAtTime);
 
     /**
      * 新增或更新一个用户任务进度
@@ -87,6 +84,16 @@ public interface IUserProgressBiz {
      * @return 新开启的进度
      */
     TaskUserProgress startTaskProgress(long userId, int channelId, Task task);
+
+    /**
+     * 查到用户进度记录对应的任务进度
+     * @param userId
+     * @param taskId
+     * @param bizType
+     * @param bizId
+     * @return
+     */
+    TaskUserProgress getProgressByRelatedRecord(long userId, int taskId, int bizType, String bizId);
 
 //    /**
 //     * 获取已完成的用户任务进度的总数

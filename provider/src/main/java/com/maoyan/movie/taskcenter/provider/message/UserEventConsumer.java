@@ -1,10 +1,10 @@
 package com.maoyan.movie.taskcenter.provider.message;
 
 import com.alibaba.fastjson.JSON;
+import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
-import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
 import com.maoyan.movie.taskcenter.biz.support.IUserEventAdapter;
-import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.meituan.mafka.client.MafkaClient;
 import com.meituan.mafka.client.consumer.ConsumeStatus;
 import com.meituan.mafka.client.consumer.ConsumerConstants;
@@ -12,18 +12,16 @@ import com.meituan.mafka.client.consumer.IConsumerProcessor;
 import com.meituan.mafka.client.consumer.IMessageListener;
 import com.meituan.mafka.client.message.MafkaMessage;
 import com.meituan.mafka.client.message.MessagetContext;
-
 import java.util.Properties;
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import javax.annotation.Resource;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-//@Component
+@Component
 public class UserEventConsumer {
     private static final Logger logger = LoggerFactory.getLogger(UserEventConsumer.class);
 
@@ -31,7 +29,7 @@ public class UserEventConsumer {
     private String topic;
     private static final String MAOYAN_BG_NAME = "maoyan";
     private static final String CLIENT_APP_KEY = "com.sankuai.movie.taskcenter";
-    private static final String SUBSCRIBE_GROUP = "movie-taskcenter";
+    private static final String SUBSCRIBE_GROUP = "maoyan-behavior-notify-consumer-taskcenter";
 
     private IConsumerProcessor consumerProcessor = null;
 
@@ -63,6 +61,10 @@ public class UserEventConsumer {
                                                  MessagetContext messagetContext) {
                     try {
                         userEventAdapter.process((String) mafkaMessage.getBody());
+                    } catch (IllegalArgumentException e) {
+                        Cat.logEvent(Consts.USER_EVENT_CONSUME_ERROR_TYPE, Consts.ILLEGAL_ARGUMENT_NAME);
+                        logger.warn("recvMessage parsing failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
+                        return ConsumeStatus.CONSUME_SUCCESS;
                     } catch (Exception e) {
                         logger.error("recvMessage parsing failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                         throw e;

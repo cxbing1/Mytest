@@ -11,12 +11,11 @@ public class ProgressSQLProvider {
 
     public String getProgressIdListInTimeRange(Map<String, Object> params) {
         SQL sql = new SQL();
-        sql.SELECT("id");
+        sql.SELECT("task_progress_id");
         sql.FROM(TABLE_NAME);
 
         sql.WHERE("deleted = 0");
         sql.WHERE("user_id = #{userId}");
-        sql.WHERE("channel_id = #{channelId}");
         sql.WHERE("task_id = #{taskId}");
         sql.WHERE("#{beginTime} <= created_time");
 
@@ -34,7 +33,6 @@ public class ProgressSQLProvider {
 
         sql.WHERE("deleted = 0");
         sql.WHERE("user_id = #{userId}");
-        sql.WHERE("channel_id = #{channelId}");
         sql.WHERE("task_id = #{taskId}");
         sql.WHERE("#{beginTime} <= created_time");
 
@@ -47,7 +45,7 @@ public class ProgressSQLProvider {
 
     public String getUnfinishedProgressInTimeRange(Map<String, Object> params) {
         SQL sql = new SQL();
-        sql.SELECT("id");
+        sql.SELECT("task_progress_id");
         sql.FROM(TABLE_NAME);
 
         sql.WHERE("deleted = 0");

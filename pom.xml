@@ -304,6 +304,12 @@
                 <version>3.1</version>
             </dependency>
 
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>easyexcel</artifactId>
+                <version>2.2.6</version>
+            </dependency>
+
         </dependencies>
 
 

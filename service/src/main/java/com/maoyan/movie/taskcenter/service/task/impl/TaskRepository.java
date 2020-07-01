@@ -336,10 +336,11 @@ public class TaskRepository implements ITaskRepository {
             }
             TaskNotice notice = null;
             try {
-                if (wrapperPO.getType() == TaskNoticeTypeEnum.DEFAULT_MQ.getCode()) {
-                    notice = JSON.parseObject(wrapperPO.getJson(), DefaultMQNotice.class);
-                } else if (wrapperPO.getType() == TaskNoticeTypeEnum.OCTO_THRIFT.getCode()) {
-                    notice = JSON.parseObject(wrapperPO.getJson(), OctoThriftNotice.class);
+                TaskNoticeTypeEnum noticeTypeEnum = TaskNoticeTypeEnum.getByCode(wrapperPO.getType());
+                if (noticeTypeEnum != null) {
+                    notice = JSON.parseObject(wrapperPO.getJson(), noticeTypeEnum.getNoticeClass());
+                } else {
+                    LOGGER.error("not supported notice type, notice: {}", wrapperPO);
                 }
             } catch (Exception e) {
                 LOGGER.error("parse task notice failed, noticeWrapper: {}", wrapperPO, e);

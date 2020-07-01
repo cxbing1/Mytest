@@ -1,7 +1,7 @@
 package com.maoyan.movie.taskcenter.service.support.notice.impl;
 
 import com.alibaba.fastjson.JSON;
-import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskMQNotice;
+import com.maoyan.movie.taskcenter.domain.task.support.notice.TaskProgressNotice;
 import com.maoyan.movie.taskcenter.service.support.mafka.Producer;
 import com.maoyan.movie.taskcenter.service.support.notice.IDefaultMQService;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,7 +23,7 @@ public class DefaultMQNoticeServiceImpl extends Producer implements IDefaultMQSe
     }
 
     @Override
-    public void send(UserTaskMQNotice userTaskMQNotice) {
-        sendMessage(JSON.toJSONString(userTaskMQNotice), userTaskMQNotice.getUserId());
+    public void send(TaskProgressNotice taskProgressNotice) {
+        sendMessage(JSON.toJSONString(taskProgressNotice), taskProgressNotice.getUserId());
     }
 }

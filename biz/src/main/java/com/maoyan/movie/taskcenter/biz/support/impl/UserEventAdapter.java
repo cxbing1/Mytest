@@ -54,6 +54,7 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
                 count,
                 userEventMsg.getTimestamp(),
                 userEventMsg.isRollback(),
+                userEventMsg.getStatus(),
                 userEventMsg.getClientAppKey(),
                 userEventMsg.getExtInfo()
         );

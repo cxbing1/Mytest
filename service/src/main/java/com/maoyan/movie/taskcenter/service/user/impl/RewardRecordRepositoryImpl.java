@@ -63,14 +63,14 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         Preconditions.checkArgument(userReward.getTaskId() > 0, "userReward taskId greater than 0");
         Preconditions.checkArgument(userReward.getTaskProgressId() > 0, "userReward taskProgressId must be greater than 0");
         Preconditions.checkArgument(userReward.getUserId() > 0, "userReward userId must be greater than 0");
-        Preconditions.checkArgument(userReward.getChannelId() > 0, "userReward channelId must be greater than 0");
+        Preconditions.checkArgument(userReward.getChannelId() >= 0, "userReward channelId cannot be negative");
         Preconditions.checkArgument(userReward.getRewardDetail() != null, "userReward rewardDetail must be greater than 0");
         Preconditions.checkArgument(userReward.getDeliverTime() != null && userReward.getDeliverTime().getTime() > 0, "userReward deliverTime must be valid time");
     }
 
     @Override
-    public List<UserReward> getRecordList(int taskId, int taskProgressId, long userId, int channelId) {
-        List<Integer> rewardRecordIdList = rewardRecordDAO.getIdByTaskProgress(userId, channelId, taskId, taskProgressId);
+    public List<UserReward> getRecordList(int taskId, int taskProgressId, long userId) {
+        List<Integer> rewardRecordIdList = rewardRecordDAO.getIdByTaskProgress(userId, taskId, taskProgressId);
         if (CollectionUtils.isEmpty(rewardRecordIdList)) {
             return null;
         }
