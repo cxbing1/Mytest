@@ -17,12 +17,14 @@ import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 /**
  * @Author wuwenliang
  * @Date 2020/6/15 下午5:39
  * @Email wuwenliang02@maoyan.com
  */
+@Component
 public class UserEventDataReplayConsumer {
     private static final Logger logger = LoggerFactory.getLogger(UserEventDataReplayConsumer.class);
 
@@ -30,7 +32,7 @@ public class UserEventDataReplayConsumer {
     private String topic;
     private static final String MAOYAN_BG_NAME = "maoyan";
     private static final String CLIENT_APP_KEY = "com.sankuai.movie.taskcenter";
-    private static final String SUBSCRIBE_GROUP = "movie-taskcenter";
+    private static final String SUBSCRIBE_GROUP = "taskcenter-membergrowth-consumer";
 
     private IConsumerProcessor consumerProcessor = null;
 
@@ -62,10 +64,7 @@ public class UserEventDataReplayConsumer {
                                                  MessagetContext messagetContext) {
                     try {
                         String messageBody = (String) mafkaMessage.getBody();
-                        String replacedString = messageBody
-                                .replaceAll("\"eventRollback\"", "\"rollback\"")
-                                .replaceAll("\"eventCount\"", "\"count\"");
-                        userEventAdapter.process(replacedString);
+                        userEventAdapter.process(messageBody);
                     } catch (Exception e) {
                         logger.error("recvMessage parsing failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                         throw e;
