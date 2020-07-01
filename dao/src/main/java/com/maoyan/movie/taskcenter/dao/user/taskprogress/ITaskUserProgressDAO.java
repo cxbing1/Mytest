@@ -33,7 +33,7 @@ public interface ITaskUserProgressDAO {
     void delete(TaskUserProgressPO taskUserProgressPO);
 
     @Select("SELECT * FROM user_task_progress WHERE deleted = 0 AND task_progress_id = #{taskProgressId} AND user_id = #{userId}")
-    TaskUserProgressPO getById(@Param("taskProgressId") long taskProgressId, @Param("userId") long userId);
+    TaskUserProgressPO getUserTaskProgressById(@Param("taskProgressId") long taskProgressId, @Param("userId") long userId);
 
     @Select("SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND task_id = #{taskId} AND deleted = 0 LIMIT 1")
     Long getIdByUserTask(@Param("userId") long userId, @Param("taskId") int taskId);
