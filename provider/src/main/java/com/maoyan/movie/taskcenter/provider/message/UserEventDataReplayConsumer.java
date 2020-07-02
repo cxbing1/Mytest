@@ -30,6 +30,8 @@ public class UserEventDataReplayConsumer {
 
     @Value("${mafka_task_user_event_data_replay_topic}")
     private String topic;
+    @Value("${mafka_task_user_event_data_replay_topic_open}")
+    private boolean open;
     private static final String MAOYAN_BG_NAME = "maoyan";
     private static final String CLIENT_APP_KEY = "com.sankuai.movie.taskcenter";
     private static final String SUBSCRIBE_GROUP = "taskcenter-membergrowth-consumer";
@@ -41,6 +43,9 @@ public class UserEventDataReplayConsumer {
 
     @PostConstruct
     public void init() {
+        if (!open) {
+            return;
+        }
         // init consumer for mafka
         logger.info("UserEventDataReplayConsumer start...");
         try {
