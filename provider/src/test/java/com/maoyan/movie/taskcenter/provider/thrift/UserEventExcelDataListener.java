@@ -4,6 +4,8 @@ import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.event.AnalysisEventListener;
 import com.alibaba.fastjson.JSON;
 import com.maoyan.movie.taskcenter.biz.support.IUserEventAdapter;
+import java.util.HashMap;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,6 +27,12 @@ public class UserEventExcelDataListener extends AnalysisEventListener<UserEventE
     @Override
     public void invoke(UserEventExcelData userEventExcelData, AnalysisContext analysisContext) {
         userEventExcelData.setBizId(userEventExcelData.getBizId().substring(1, userEventExcelData.getBizId().length() - 1));
+
+        Map<String, String> extInfo = userEventExcelData.getExtInfo();
+        if (extInfo == null) {
+            extInfo = new HashMap<>();
+        }
+        extInfo.put("selfEvent", "false");
         String messageBody = JSON.toJSONString(userEventExcelData);
         String replacedString = messageBody
                 .replaceAll("\"eventRollback\"", "\"rollback\"")
