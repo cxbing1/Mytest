@@ -31,11 +31,11 @@ public class UserAssetMergeConsumer {
 
     public static final Logger LOGGER = LoggerFactory.getLogger(UserAssetMergeConsumer.class);
 
-    @Value("${mafka_user_asset_merge_topic}")
+    @Value("${mafka_merge_center_account_topic}")
     private String topic;
     private static final String MAOYAN_BG_NAME = "maoyan";
     private static final String CLIENT_APP_KEY = "com.sankuai.movie.taskcenter";
-    private static final String SUBSCRIBE_GROUP = "";
+    private static final String SUBSCRIBE_GROUP = "movie.merge.center.account-consumer-taskcenter";
 
     private IConsumerProcessor consumerProcessor = null;
 

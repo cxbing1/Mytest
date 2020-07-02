@@ -71,7 +71,6 @@ public interface ITaskProgressRepository {
      * @return
      */
     TaskUserProgress getProgressByRelatedRecord(long userId, int taskId, int bizType, String bizId);
-    int getProgressCountInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime);
 
     /**
      * 获取某个用户所有的任务进度

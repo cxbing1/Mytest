@@ -31,6 +31,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -190,7 +191,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     @Override
     public List<TaskUserProgress> getAllUserProgress(long userId) {
-        List<Integer> progressIdList = taskUserProgressDAO.getAllUserProgressId(userId);
+        List<Long> progressIdList = taskUserProgressDAO.getAllUserProgressId(userId);
         return progressIdList.stream().
                 map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
                 filter(Objects::nonNull).
@@ -202,21 +203,30 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         TaskUserProgressPO progressPO = transformTaskProgressToPO(taskUserProgress);
         taskUserProgressDAO.delete(progressPO);
         progressPO.setUserId(destUserId);
-        taskUserProgressDAO.add(progressPO);
+        TaskUserProgressPO userTaskProgressById = taskUserProgressDAO.getUserTaskProgressById(progressPO.getTaskProgressId(), progressPO.getUserId());
+        if (userTaskProgressById == null) {
+            taskUserProgressDAO.add(progressPO);
+        }
 
         taskUserProgress.getConditionProgressMap().forEach((conditionId, conditionProgress) -> {
             TaskConditionUserProgressPO conditionProgressPO = transformConditionProgressToPO(taskUserProgress, conditionProgress);
             taskConditionUserProgressDAO.delete(conditionProgressPO);
             conditionProgress.getRelatedBizRecordMap().values().forEach(taskConditionUserProgressRecord -> {
                 TaskConditionUserProgressRecordPO recordPO = transformConditionProgressRecordToPO(conditionProgressPO, taskConditionUserProgressRecord);
+                recordPO = taskConditionUserProgressRecordDAO.getUserRecordByBizId(recordPO.getUserId(), recordPO.getTaskId(), (int) recordPO.getBizType(), recordPO.getBizId(), recordPO.getBizIdCrc32());
                 taskConditionUserProgressRecordDAO.delete(recordPO);
             });
 
             conditionProgressPO.setUserId(destUserId);
-            taskConditionUserProgressDAO.add(conditionProgressPO);
+            try {
+                taskConditionUserProgressDAO.add(conditionProgressPO);
+            } catch (DuplicateKeyException ignored) {}
             conditionProgress.getRelatedBizRecordMap().values().forEach(taskConditionUserProgressRecord -> {
                 TaskConditionUserProgressRecordPO recordPO = transformConditionProgressRecordToPO(conditionProgressPO, taskConditionUserProgressRecord);
-                taskConditionUserProgressRecordDAO.add(recordPO);
+                TaskConditionUserProgressRecordPO userRecordByBizId = taskConditionUserProgressRecordDAO.getUserRecordByBizId(recordPO.getUserId(), recordPO.getTaskId(), (int) recordPO.getBizType(), recordPO.getBizId(), recordPO.getBizIdCrc32());
+                if (userRecordByBizId == null) {
+                    taskConditionUserProgressRecordDAO.add(recordPO);
+                }
             });
         });
     }

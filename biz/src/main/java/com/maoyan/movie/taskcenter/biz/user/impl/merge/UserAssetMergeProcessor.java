@@ -3,9 +3,13 @@ package com.maoyan.movie.taskcenter.biz.user.impl.merge;
 import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
+import com.maoyan.merge.center.export.enums.AssetsCodeEnum;
+import com.maoyan.merge.center.export.enums.KeywordEnum;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
+import com.maoyan.movie.taskcenter.domain.user.merge.MergeCenterTraceMsg;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeRecord;
+import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeCenterTraceProducer;
 import java.time.LocalDate;
 import javax.annotation.Resource;
 import org.slf4j.Logger;
@@ -26,6 +30,9 @@ public class UserAssetMergeProcessor {
 
     @Resource
     private IUserProgressMergeBiz userProgressMergeBiz;
+
+    @Resource
+    private MergeCenterTraceProducer mergeCenterTraceProducer;
 
     @Resource(name = "redisClient")
     private RedisStoreClient redisClient;
@@ -59,7 +66,15 @@ public class UserAssetMergeProcessor {
         Preconditions.checkArgument(mergeRecord.getSrcUserId() > 0, "srcUserId must be positive");
         Preconditions.checkArgument(mergeRecord.getDestUserId() > 0, "destUserId must be positive");
 
-        // TODO 上报轨迹：已开始
+        MergeCenterTraceMsg mergeCenterTraceMsg = new MergeCenterTraceMsg();
+        mergeCenterTraceMsg.setSourceUserId(mergeRecord.getSrcUserId());
+        mergeCenterTraceMsg.setTargetUserId(mergeRecord.getDestUserId());
+        mergeCenterTraceMsg.setBusiness("媒体-用户成长值");
+        mergeCenterTraceMsg.setKeyword(KeywordEnum.START.getDesc());
+        mergeCenterTraceMsg.setAssetsCode(AssetsCodeEnum.MEDIA_USER_GROWTH.getCode());
+        mergeCenterTraceMsg.setAppkey("com.sankuai.movie.taskcenter");
+        mergeCenterTraceMsg.setTime(System.currentTimeMillis());
+        mergeCenterTraceProducer.send(mergeCenterTraceMsg);
 
         mergeRecord.setStage(1);
         mergeRecord.setUpdatedTime(System.currentTimeMillis());
@@ -87,7 +102,15 @@ public class UserAssetMergeProcessor {
     }
 
     private void doStageTwo(MergeRecord mergeRecord, String today) {
-        // TODO 上报轨迹：成功
+        MergeCenterTraceMsg mergeCenterTraceMsg = new MergeCenterTraceMsg();
+        mergeCenterTraceMsg.setSourceUserId(mergeRecord.getSrcUserId());
+        mergeCenterTraceMsg.setTargetUserId(mergeRecord.getDestUserId());
+        mergeCenterTraceMsg.setBusiness("媒体-用户成长值");
+        mergeCenterTraceMsg.setKeyword(KeywordEnum.SUCCESS.getDesc());
+        mergeCenterTraceMsg.setAssetsCode(AssetsCodeEnum.MEDIA_USER_GROWTH.getCode());
+        mergeCenterTraceMsg.setAppkey("com.sankuai.movie.taskcenter");
+        mergeCenterTraceMsg.setTime(System.currentTimeMillis());
+        mergeCenterTraceProducer.send(mergeCenterTraceMsg);
 
         removeMergeRecord(mergeRecord.getSrcUserId(), today);
     }

@@ -17,19 +17,20 @@ import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 
 /**
  * @Author wuwenliang
  * @Date 2020/6/15 下午5:39
  * @Email wuwenliang02@maoyan.com
  */
-@Component
+//@Component
 public class UserEventDataReplayConsumer {
     private static final Logger logger = LoggerFactory.getLogger(UserEventDataReplayConsumer.class);
 
     @Value("${mafka_task_user_event_data_replay_topic}")
     private String topic;
+    @Value("${mafka_task_user_event_data_replay_topic_open}")
+    private boolean open;
     private static final String MAOYAN_BG_NAME = "maoyan";
     private static final String CLIENT_APP_KEY = "com.sankuai.movie.taskcenter";
     private static final String SUBSCRIBE_GROUP = "taskcenter-membergrowth-consumer";
@@ -41,6 +42,9 @@ public class UserEventDataReplayConsumer {
 
     @PostConstruct
     public void init() {
+        if (!open) {
+            return;
+        }
         // init consumer for mafka
         logger.info("UserEventDataReplayConsumer start...");
         try {

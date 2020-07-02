@@ -62,7 +62,7 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
             updateNoticeMsg.setDestUserId(destUserId);
             updateNoticeMsg.setChannelId(srcUserProgress.getChannelId());
             updateNoticeMsg.setTaskId(srcUserProgress.getTaskId());
-            updateNoticeMsg.setProgressId(srcUserProgress.getId());
+            updateNoticeMsg.setProgressId(srcUserProgress.getTaskProgressId());
             updateNoticeMsg.setFinished(srcUserProgress.isFinished());
             updateNoticeMsg.setFinishedTime(srcUserProgress.getFinishedTime());
             updateNoticeMsg.setOperation(0);
@@ -104,7 +104,7 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
                 deleteNoticeMsg.setDestUserId(destUserId);
                 deleteNoticeMsg.setChannelId(destUserProgress.getChannelId());
                 deleteNoticeMsg.setTaskId(destUserProgress.getTaskId());
-                deleteNoticeMsg.setProgressId(destUserProgress.getId());
+                deleteNoticeMsg.setProgressId(destUserProgress.getTaskProgressId());
                 deleteNoticeMsg.setFinished(destUserProgress.isFinished());
                 deleteNoticeMsg.setFinishedTime(destUserProgress.getFinishedTime());
                 deleteNoticeMsg.setOperation(1);

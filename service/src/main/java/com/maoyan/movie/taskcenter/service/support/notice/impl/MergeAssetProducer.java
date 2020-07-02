@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 @Service("mergeAssetProducer")
 public class MergeAssetProducer extends Producer {
 
-    @Value("${taskcenter_merge_asset_notice_mq}")
+    @Value("${mafka_taskcenter_merge_asset_notice_topic}")
     private String topic;
 
     private static final String appkey = "com.sankuai.movie.taskcenter";
