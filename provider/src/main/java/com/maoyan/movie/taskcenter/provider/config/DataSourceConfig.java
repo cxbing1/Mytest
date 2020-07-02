@@ -22,15 +22,16 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @MapperScan(basePackages = {"com.maoyan.movie.taskcenter.dao"})
 public class DataSourceConfig {
 
-    private String jdbcRef;
     private String poolType;
     private String shardRuleName;
+    private String jdbcRefDataCenter;
 
-    @Bean(destroyMethod = "close", initMethod = "init")
-    public ShardDataSource dataSource() {
+
+    @Bean(destroyMethod = "close", initMethod = "init", name = "userProgressDataSource")
+    public ShardDataSource userProgressDataSource() {
         ShardDataSource dataSource = new ShardDataSource();
         dataSource.setRuleName(shardRuleName);
-        dataSource.setDefaultDatasource(jdbcRef);
+        dataSource.setDefaultDatasource(jdbcRefDataCenter);
         dataSource.setPoolType(poolType);
         dataSource.setMinPoolSize(10);
         dataSource.setMaxPoolSize(100);
@@ -42,22 +43,22 @@ public class DataSourceConfig {
     @Bean
     public SqlSessionFactory sqlSessionFactory() throws Exception {
         SqlSessionFactoryBean sessionFactory = new SqlSessionFactoryBean();
-        sessionFactory.setDataSource(dataSource());
+        sessionFactory.setDataSource(userProgressDataSource());
         sessionFactory.setConfigLocation(new ClassPathResource("mybatis-config.xml"));
         return sessionFactory.getObject();
     }
 
     @Bean
     public PlatformTransactionManager txManager() {
-        return new DataSourceTransactionManager(dataSource());
+        return new DataSourceTransactionManager(userProgressDataSource());
     }
 
-    public String getJdbcRef() {
-        return jdbcRef;
+    public String getJdbcRefDataCenter() {
+        return jdbcRefDataCenter;
     }
 
-    public void setJdbcRef(String jdbcRef) {
-        this.jdbcRef = jdbcRef;
+    public void setJdbcRefDataCenter(String jdbcRefDataCenter) {
+        this.jdbcRefDataCenter = jdbcRefDataCenter;
     }
 
     public String getPoolType() {
