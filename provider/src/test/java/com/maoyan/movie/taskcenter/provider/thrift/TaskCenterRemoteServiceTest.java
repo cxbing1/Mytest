@@ -2,7 +2,6 @@ package com.maoyan.movie.taskcenter.provider.thrift;
 
 
 import com.google.common.collect.ImmutableMap;
-import com.maoyan.movie.mario.client.ChannelClient;
 import com.maoyan.movie.taskcenter.AppBootstrap;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
@@ -26,7 +25,7 @@ import java.util.Date;
 import java.util.Map;
 
 @RunWith(SpringJUnit4ClassRunner.class)
-@SpringBootTest(classes = { AppBootstrap.class })
+@SpringBootTest(classes = { AppBootstrap.class }, webEnvironment = SpringBootTest.WebEnvironment.NONE)
 public class TaskCenterRemoteServiceTest {
 
     private static final int TASK_ID = 23;
@@ -1000,13 +999,5 @@ public class TaskCenterRemoteServiceTest {
         Assert.assertEquals("结束时间 YEAR", ee.getTime(), end);
         System.out.println("YEAR start: " + start);
         System.out.println("YEAR end: " + end);
-    }
-
-    @Resource
-    private ChannelClient channelClient;
-
-    @Test
-    public void test_queryAllChannel() {
-        System.out.println(channelClient.queryAllChannels());
     }
 }

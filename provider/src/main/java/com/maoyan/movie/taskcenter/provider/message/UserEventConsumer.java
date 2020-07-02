@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-//@Component
+@Component
 public class UserEventConsumer {
     private static final Logger logger = LoggerFactory.getLogger(UserEventConsumer.class);
 
@@ -31,7 +31,7 @@ public class UserEventConsumer {
     private String topic;
     private static final String MAOYAN_BG_NAME = "maoyan";
     private static final String CLIENT_APP_KEY = "com.sankuai.movie.taskcenter";
-    private static final String SUBSCRIBE_GROUP = "movie-taskcenter";
+    private static final String SUBSCRIBE_GROUP = "maoyan-behavior-notify-consumer-taskcenter";
 
     private IConsumerProcessor consumerProcessor = null;
 

@@ -203,6 +203,12 @@
             </dependency>
 
             <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-test</artifactId>
+                <version>4.3.17.RELEASE</version>
+            </dependency>
+
+            <dependency>
                 <groupId>com.meituan.databus</groupId>
                 <artifactId>dbusUtils</artifactId>
                 <version>0.0.2</version>
