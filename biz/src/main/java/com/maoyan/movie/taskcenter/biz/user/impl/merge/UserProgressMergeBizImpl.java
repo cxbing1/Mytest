@@ -110,6 +110,7 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
                 deleteNoticeMsg.setOperation(1);
                 mergeAssetProducer.send(deleteNoticeMsg);
             }
+            progressCountInPeriodMap.put(periodBeginTimeForProgress, progressCountInPeriod + 1);
         }
     }
 }

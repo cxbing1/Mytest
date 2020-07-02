@@ -57,6 +57,6 @@ public interface ITaskUserProgressDAO {
     int getProgressCountInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId,
                                      @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
 
-    @Select("SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId}")
+    @Select("SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND deleted = 0")
     List<Long> getAllUserProgressId(long userId);
 }
