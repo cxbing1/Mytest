@@ -11,6 +11,7 @@ import com.maoyan.movie.taskcenter.domain.user.merge.MergeCenterTraceMsg;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeRecord;
 import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeCenterTraceProducer;
 import java.time.LocalDate;
+import java.util.Map;
 import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,11 +52,7 @@ public class UserAssetMergeProcessor {
             mergeRecord.setUpdatedTime(currentTime);
             setMergeRecord(mergeRecord, today);
         }
-        try {
-            mergeProcess(mergeRecord, today);
-        } catch (Exception e) {
-            return;
-        }
+        mergeProcess(mergeRecord, today);
     }
 
     public void mergeProcess(MergeRecord mergeRecord, String date) {
@@ -64,20 +61,40 @@ public class UserAssetMergeProcessor {
         Preconditions.checkArgument(mergeRecord.getDestUserId() > 0, "destUserId must be positive");
         if (mergeRecord.getStage() == 0) {
             trace(mergeRecord, KeywordEnum.START);
-            updateMergeRecordStage(mergeRecord, 1, date);
-            userProgressMergeBiz.mergeTaskProgress(mergeRecord.getSrcUserId(), mergeRecord.getDestUserId());
-            updateMergeRecordStage(mergeRecord, 2, date);
-            trace(mergeRecord, KeywordEnum.SUCCESS);
-            removeMergeRecord(mergeRecord.getSrcUserId(), date);
+            try {
+                updateMergeRecordStage(mergeRecord, 1, date);
+                userProgressMergeBiz.mergeTaskProgress(mergeRecord.getSrcUserId(), mergeRecord.getDestUserId());
+                updateMergeRecordStage(mergeRecord, 2, date);
+                trace(mergeRecord, KeywordEnum.SUCCESS);
+                removeMergeRecord(mergeRecord.getSrcUserId(), date);
+            } catch (Exception e) {
+                LOGGER.error("merge from stage 0 error, srcUserId: {}, destUserId: {}, date: {}",
+                        mergeRecord.getSrcUserId(), mergeRecord.getDestUserId(), date, e);
+            }
         } else if (mergeRecord.getStage() == 1) {
-            userProgressMergeBiz.mergeTaskProgress(mergeRecord.getSrcUserId(), mergeRecord.getDestUserId());
-            updateMergeRecordStage(mergeRecord, 2, date);
-            trace(mergeRecord, KeywordEnum.SUCCESS);
-            removeMergeRecord(mergeRecord.getSrcUserId(), date);
+            try {
+                userProgressMergeBiz.mergeTaskProgress(mergeRecord.getSrcUserId(), mergeRecord.getDestUserId());
+                updateMergeRecordStage(mergeRecord, 2, date);
+                trace(mergeRecord, KeywordEnum.SUCCESS);
+                removeMergeRecord(mergeRecord.getSrcUserId(), date);
+            } catch (Exception e) {
+                LOGGER.error("merge from stage 1 error, srcUserId: {}, destUserId: {}, date: {}",
+                        mergeRecord.getSrcUserId(), mergeRecord.getDestUserId(), date, e);
+            }
+
         } else if (mergeRecord.getStage() == 2) {
-            trace(mergeRecord, KeywordEnum.SUCCESS);
-            removeMergeRecord(mergeRecord.getSrcUserId(), date);
+            try {
+                trace(mergeRecord, KeywordEnum.SUCCESS);
+                removeMergeRecord(mergeRecord.getSrcUserId(), date);
+            } catch (Exception e) {
+                LOGGER.error("merge from stage 2 error, srcUserId: {}, destUserId: {}, date: {}",
+                        mergeRecord.getSrcUserId(), mergeRecord.getDestUserId(), date, e);
+            }
         }
+    }
+
+    public Map<String, MergeRecord> getMergeRecordOnDate(String date) {
+        return redisClient.hgetAllByScan(getMergeRecordCacheKey(date));
     }
 
     private void updateMergeRecordStage(MergeRecord mergeRecord, int stage, String date) {
