@@ -26,7 +26,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class UserAssetMergeProcessor {
 
-    public static final Logger LOGGER = LoggerFactory.getLogger(UserAssetMergeProcessor.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserAssetMergeProcessor.class);
 
     @Resource
     private IUserProgressMergeBiz userProgressMergeBiz;
@@ -51,68 +51,51 @@ public class UserAssetMergeProcessor {
             mergeRecord.setUpdatedTime(currentTime);
             setMergeRecord(mergeRecord, today);
         }
-
-        if (mergeRecord.getStage() == 0) {
-            doStageZero(mergeRecord, today);
-        } else if (mergeRecord.getStage() == 1) {
-            doStageOne(mergeRecord, today);
-        } else if (mergeRecord.getStage() == 2) {
-            doStageTwo(mergeRecord, today);
+        try {
+            mergeProcess(mergeRecord, today);
+        } catch (Exception e) {
+            return;
         }
     }
 
-    private void doStageZero(MergeRecord mergeRecord, String today) {
+    public void mergeProcess(MergeRecord mergeRecord, String date) {
         Preconditions.checkNotNull(mergeRecord, "merge record cannot be null");
         Preconditions.checkArgument(mergeRecord.getSrcUserId() > 0, "srcUserId must be positive");
         Preconditions.checkArgument(mergeRecord.getDestUserId() > 0, "destUserId must be positive");
+        if (mergeRecord.getStage() == 0) {
+            trace(mergeRecord, KeywordEnum.START);
+            updateMergeRecordStage(mergeRecord, 1, date);
+            userProgressMergeBiz.mergeTaskProgress(mergeRecord.getSrcUserId(), mergeRecord.getDestUserId());
+            updateMergeRecordStage(mergeRecord, 2, date);
+            trace(mergeRecord, KeywordEnum.SUCCESS);
+            removeMergeRecord(mergeRecord.getSrcUserId(), date);
+        } else if (mergeRecord.getStage() == 1) {
+            userProgressMergeBiz.mergeTaskProgress(mergeRecord.getSrcUserId(), mergeRecord.getDestUserId());
+            updateMergeRecordStage(mergeRecord, 2, date);
+            trace(mergeRecord, KeywordEnum.SUCCESS);
+            removeMergeRecord(mergeRecord.getSrcUserId(), date);
+        } else if (mergeRecord.getStage() == 2) {
+            trace(mergeRecord, KeywordEnum.SUCCESS);
+            removeMergeRecord(mergeRecord.getSrcUserId(), date);
+        }
+    }
 
+    private void updateMergeRecordStage(MergeRecord mergeRecord, int stage, String date) {
+        mergeRecord.setStage(stage);
+        mergeRecord.setUpdatedTime(System.currentTimeMillis());
+        setMergeRecord(mergeRecord, date);
+    }
+
+    private void trace(MergeRecord mergeRecord, KeywordEnum keywordEnum) {
         MergeCenterTraceMsg mergeCenterTraceMsg = new MergeCenterTraceMsg();
         mergeCenterTraceMsg.setSourceUserId(mergeRecord.getSrcUserId());
         mergeCenterTraceMsg.setTargetUserId(mergeRecord.getDestUserId());
         mergeCenterTraceMsg.setBusiness("媒体-用户成长值");
-        mergeCenterTraceMsg.setKeyword(KeywordEnum.START.getDesc());
+        mergeCenterTraceMsg.setKeyword(keywordEnum.getDesc());
         mergeCenterTraceMsg.setAssetsCode(AssetsCodeEnum.MEDIA_USER_GROWTH.getCode());
         mergeCenterTraceMsg.setAppkey("com.sankuai.movie.taskcenter");
         mergeCenterTraceMsg.setTime(System.currentTimeMillis());
         mergeCenterTraceProducer.send(mergeCenterTraceMsg);
-
-        mergeRecord.setStage(1);
-        mergeRecord.setUpdatedTime(System.currentTimeMillis());
-        setMergeRecord(mergeRecord, today);
-
-        try {
-            doStageOne(mergeRecord, today);
-        } catch (Exception e) {
-            LOGGER.error("do stage one fail, mergeRecord: {}", mergeRecord, e);
-        }
-    }
-
-    private void doStageOne(MergeRecord mergeRecord, String today) {
-        userProgressMergeBiz.mergeTaskProgress(mergeRecord.getSrcUserId(), mergeRecord.getDestUserId());
-
-        mergeRecord.setStage(2);
-        mergeRecord.setUpdatedTime(System.currentTimeMillis());
-        setMergeRecord(mergeRecord, today);
-
-        try {
-            doStageTwo(mergeRecord, today);
-        } catch (Exception e) {
-            LOGGER.error("do stage two fail, mergeRecord: {}", mergeRecord, e);
-        }
-    }
-
-    private void doStageTwo(MergeRecord mergeRecord, String today) {
-        MergeCenterTraceMsg mergeCenterTraceMsg = new MergeCenterTraceMsg();
-        mergeCenterTraceMsg.setSourceUserId(mergeRecord.getSrcUserId());
-        mergeCenterTraceMsg.setTargetUserId(mergeRecord.getDestUserId());
-        mergeCenterTraceMsg.setBusiness("媒体-用户成长值");
-        mergeCenterTraceMsg.setKeyword(KeywordEnum.SUCCESS.getDesc());
-        mergeCenterTraceMsg.setAssetsCode(AssetsCodeEnum.MEDIA_USER_GROWTH.getCode());
-        mergeCenterTraceMsg.setAppkey("com.sankuai.movie.taskcenter");
-        mergeCenterTraceMsg.setTime(System.currentTimeMillis());
-        mergeCenterTraceProducer.send(mergeCenterTraceMsg);
-
-        removeMergeRecord(mergeRecord.getSrcUserId(), today);
     }
 
     private void setMergeRecord(MergeRecord mergeRecord, String date) {
