@@ -47,6 +47,8 @@ public class DataSourceConfig {
             dataSource.setMaxPoolSize(100);
             dataSource.setConnectionInitSql("set names utf8mb4");
             dataSource.setExtraJdbcUrlParams("useSSL=false&zeroDateTimeBehavior=convertToNull");
+            dataSource.setForbidNoShardKeyQuery(true);
+            dataSource.setForbidNoShardKeyWrite(true);
             return dataSource;
         }
 
