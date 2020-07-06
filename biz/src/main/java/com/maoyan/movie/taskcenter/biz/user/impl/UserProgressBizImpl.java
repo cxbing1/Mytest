@@ -86,7 +86,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         }
         if (totalCount > 0) {
             int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, task.getId());
-            if (currentFinishedCount >= task.getRepeatableTotalCount()) {
+            if (currentFinishedCount >= totalCount) {
                 // 已达到总次数上限，不能再继续完成了
                 return null;
             }
@@ -202,7 +202,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         }
         if (totalCount > 0) {
             int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, task.getId());
-            if (currentFinishedCount >= task.getRepeatableTotalCount()) {
+            if (currentFinishedCount >= totalCount) {
                 // 已达到总次数上限，不能再继续完成了
                 return CanStartNewStatusEnum.OVER_COUNT_IN_TOTAL;
             }
