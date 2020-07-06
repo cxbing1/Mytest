@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.common.util.Consts;
+import com.maoyan.movie.taskcenter.common.util.EncodeUtils;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskConditionUserProgressDAO;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskConditionUserProgressRecordDAO;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskUserProgressDAO;
@@ -25,7 +26,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.zip.CRC32;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
@@ -175,12 +175,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     @Override
     public TaskUserProgress getProgressByRelatedRecord(long userId, int taskId, int bizType, String bizId) {
-        int bizIdCrc32 = 0;
-        if (StringUtils.isNotBlank(bizId)) {
-            CRC32 crc32 = new CRC32();
-            crc32.update(bizId.getBytes());
-            bizIdCrc32 = (int) crc32.getValue();
-        }
+        int bizIdCrc32 = EncodeUtils.getCrc32(bizId);
         TaskConditionUserProgressRecordPO recordPO = taskConditionUserProgressRecordDAO.getUserRecordByBizId(userId, taskId, bizType, bizId, bizIdCrc32);
         if (recordPO == null) {
             return null;
@@ -398,13 +393,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         recordPO.setTaskConditionProgressId(t.getTaskConditionProgressId());
         recordPO.setBizType(record.getBizType());
         recordPO.setBizId(StringUtils.defaultIfEmpty(record.getBizId(), ""));
-        int bizIdCrc32 = 0;
-        if (StringUtils.isNotBlank(recordPO.getBizId())) {
-            CRC32 crc32 = new CRC32();
-            crc32.update(recordPO.getBizId().getBytes());
-            bizIdCrc32 = (int) crc32.getValue();
-        }
-        recordPO.setBizIdCrc32(bizIdCrc32);
+        recordPO.setBizIdCrc32(EncodeUtils.getCrc32(recordPO.getBizId()));
         recordPO.setProgressCount(record.getCount());
         return recordPO;
     }

@@ -2,12 +2,8 @@ package com.maoyan.movie.taskcenter.biz.task.impl.rollback;
 
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
-import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 
 /**
  * 条件进度单次即完成的任务可回滚
@@ -39,10 +35,5 @@ public class RollbackOnceConditionAndOnceTargetStrategy extends AbstractRollback
             }
         }
         return false;
-    }
-
-    @Override
-    public boolean checkProgress(TaskProgressContext context, Task task, TaskUserProgress targetTaskUserProgress, TaskCondition condition, TaskConditionUserProgress progress) {
-        return true;
     }
 }
