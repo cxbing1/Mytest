@@ -247,7 +247,7 @@ class TaskProgressProcessor {
      3以后再迭代(业务上也很少会硬性需要)，也可以考虑替代的延迟发放或完成
      */
     private UserTaskProcessResult tryDecreaseProgress(TaskProgressContext context, Task task) {
-        AbstractRollbackStrategy rollbackStrategy = RollbackStrategyFactory.getInstance().getStrategy(task.getRollbackType());
+        AbstractRollbackStrategy rollbackStrategy = RollbackStrategyFactory.getStrategy(task.getRollbackType());
         // 检查任务配置与事件参数
         if (!check(context, task, rollbackStrategy)) {
             return null;

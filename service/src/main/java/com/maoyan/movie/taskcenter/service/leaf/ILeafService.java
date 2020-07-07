@@ -8,9 +8,16 @@ package com.maoyan.movie.taskcenter.service.leaf;
 public interface ILeafService {
 
     /**
-     * 从通用集群指定leafKey生成唯一ID
+     * 生成任务进度ID
      *
      * @return
      */
-    long genId(String leafKey);
+    long genTaskProgressId();
+
+    /**
+     * 生成条件进度ID
+     *
+     * @return
+     */
+    long genConditionProgressId();
 }

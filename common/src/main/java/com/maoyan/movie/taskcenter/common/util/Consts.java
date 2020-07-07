@@ -5,7 +5,9 @@ package com.maoyan.movie.taskcenter.common.util;
  */
 public class Consts {
 
-    public static final String TASK_CENTER_LEAF_KEY = "movie.media.taskcenter";
+    public static final String TASK_CENTER_TASK_PROGRESS_LEAF_KEY = "movie.media.taskcenter.taskprogress";
+
+    public static final String TASK_CENTER_CONDITION_PROGRESS_LEAF_KEY = "movie.media.taskcenter.conditionprogress";
 
     public static final String USER_EVENT_CONSUME_ERROR_TYPE = "UserEventConsumeError";
 

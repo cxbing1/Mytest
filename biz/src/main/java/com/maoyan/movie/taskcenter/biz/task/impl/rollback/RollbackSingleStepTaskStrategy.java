@@ -12,10 +12,10 @@ import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
  * @Date 2020/6/18 下午1:04
  * @Email wuwenliang02@maoyan.com
  */
-public class RollbackOnceConditionAndOnceTargetStrategy extends AbstractRollbackStrategy {
+public class RollbackSingleStepTaskStrategy extends AbstractRollbackStrategy {
     @Override
     public TaskRollbackTypeEnum getTaskRollbackType() {
-        return TaskRollbackTypeEnum.ROLLBACK_ONCE_CONDITION_AND_ONCE_TARGET;
+        return TaskRollbackTypeEnum.SINGLE_STEP_TASK_CAN_ROLLBACK;
     }
 
     /**

@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.service.leaf.impl;
 
 import com.google.common.base.Preconditions;
+import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.service.leaf.ILeafService;
 import com.sankuai.inf.leaf.thrift.IDGen;
 import com.sankuai.inf.leaf.thrift.Result;
@@ -27,7 +28,12 @@ public class LeafServiceImpl implements ILeafService {
     @Resource
     private IDGen.Iface leafClient;
 
-    @Override
+    /**
+     * 从通用集群指定leafKey生成唯一ID
+     *
+     * @param leafKey
+     * @return
+     */
     public long genId(String leafKey) {
         Preconditions.checkArgument(StringUtils.isNotBlank(leafKey), "请指定leafKey");
         int retryTime = 0;
@@ -53,5 +59,15 @@ public class LeafServiceImpl implements ILeafService {
         }
         LOGGER.error("leaf id生成异常");
         throw new RuntimeException("leaf id生成错误");
+    }
+
+    @Override
+    public long genTaskProgressId() {
+        return genId(Consts.TASK_CENTER_TASK_PROGRESS_LEAF_KEY);
+    }
+
+    @Override
+    public long genConditionProgressId() {
+        return genId(Consts.TASK_CENTER_CONDITION_PROGRESS_LEAF_KEY);
     }
 }

@@ -3,6 +3,8 @@ package com.maoyan.movie.taskcenter.export.notice.models;
 import java.util.Map;
 
 /**
+ * 任务进度通知MQ消息
+ *
  * @author wuwenliang02
  * @since 2020/6/16
  */

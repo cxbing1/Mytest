@@ -99,7 +99,7 @@ public class TaskCenterRemoteServiceTest {
             if (i == 0) {
                 Assert.assertTrue("adminMis should be yangying14", "yangying14".equals(adminMis));
             } else if (i == 1) {
-//                Assert.assertTrue("adminMis should be yangying", "yangying".equals(adminMis));
+                Assert.assertTrue("adminMis should be wuwenliang02", "wuwenliang02".equals(adminMis));
             }
         }
 

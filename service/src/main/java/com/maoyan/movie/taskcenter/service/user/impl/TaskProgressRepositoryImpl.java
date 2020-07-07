@@ -3,7 +3,6 @@ package com.maoyan.movie.taskcenter.service.user.impl;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
-import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.common.util.EncodeUtils;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskConditionUserProgressDAO;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskConditionUserProgressRecordDAO;
@@ -60,7 +59,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
         @Override
         public String key(Pair<Long, Long> shardCacheKey) {
-            return String.format("taskprogress:globalId:%s:userid:%s", shardCacheKey.getLeft(), shardCacheKey.getRight());
+            return String.format("taskprogress:progressId:%s:userid:%s", shardCacheKey.getLeft(), shardCacheKey.getRight());
         }
 
         @Override
@@ -98,7 +97,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
         TaskUserProgressPO progressPO = transformTaskProgressToPO(taskUserProgress);
         if (taskUserProgress.getTaskProgressId() == 0) {
-            progressPO.setTaskProgressId(leafService.genId(Consts.TASK_CENTER_LEAF_KEY));
+            progressPO.setTaskProgressId(leafService.genTaskProgressId());
             taskUserProgressDAO.add(progressPO);
             taskUserProgress.setTaskProgressId(progressPO.getTaskProgressId());
         } else {
@@ -287,7 +286,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             taskUserProgress.getConditionProgressMap().forEach((conditionId, progress) -> {
                 TaskConditionUserProgressPO progressPO = transformConditionProgressToPO(taskUserProgress, progress);
                 if (progress.getTaskConditionProgressId() == 0) {
-                    progressPO.setTaskConditionProgressId(leafService.genId(Consts.TASK_CENTER_LEAF_KEY));
+                    progressPO.setTaskConditionProgressId(leafService.genConditionProgressId());
                     taskConditionUserProgressDAO.add(progressPO);
                     progress.setTaskConditionProgressId(progressPO.getTaskConditionProgressId());
                     saveConditionProgressRecordList(progressPO, Lists.newArrayList(progress.getRelatedBizRecordMap().values()));

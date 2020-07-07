@@ -1,8 +1,10 @@
 package com.maoyan.movie.taskcenter.provider.message;
 
 import com.alibaba.fastjson.JSON;
+import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.support.IUserEventAdapter;
+import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.user.behavior.export.model.UserEventMsg;
 import com.meituan.mafka.client.MafkaClient;
 import com.meituan.mafka.client.consumer.ConsumeStatus;
@@ -77,8 +79,11 @@ public class UserEventDataReplayConsumer {
                         if (extInfo == null) {
                             extInfo = new HashMap<>();
                         }
-                        extInfo.put("selfEvent", "false");
                         userEventAdapter.process(JSON.toJSONString(userEventMsg));
+                    } catch (IllegalArgumentException e) {
+                        Cat.logEvent(Consts.USER_EVENT_CONSUME_ERROR_TYPE, Consts.ILLEGAL_ARGUMENT_NAME);
+                        logger.warn("recvMessage parsing failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
+                        return ConsumeStatus.CONSUME_SUCCESS;
                     } catch (Exception e) {
                         logger.error("recvMessage parsing failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                         throw e;
