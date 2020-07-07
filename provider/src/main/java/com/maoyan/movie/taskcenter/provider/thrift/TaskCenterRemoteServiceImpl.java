@@ -37,7 +37,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.stream.Collectors;
@@ -82,12 +81,10 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             return response;
         }
         List<TTask> taskList = new ArrayList<>(request.getTaskIdList().size());
-        List<Callable<Task>> getTaskTaskList = request.getTaskIdList().stream()
-                .map(taskId -> (Callable<Task>) () -> taskCenterApp.getTask(taskId))
-                .collect(Collectors.toList());
         try {
-            List<Future<Task>> getTaskFutureList = BizExecutor.getThreadPool().invokeAll(getTaskTaskList);
-
+            List<Future<Task>> getTaskFutureList = request.getTaskIdList().stream()
+                    .map(taskId -> BizExecutor.getThreadPool().submit(() -> taskCenterApp.getTask(taskId)))
+                    .collect(Collectors.toList());
             for (Future<Task> future : getTaskFutureList) {
                 taskList.add(Transformer.buildTTask(future.get()));
             }
@@ -197,15 +194,19 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
                     .map(taskId -> taskCenterApp.getTask(taskId))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toMap(Task::getId, t -> t));
-            List<Callable<List<TaskUserProgress>>> getTaskProgressCallableList = request.getTaskIdList().stream()
-                    .map(taskMap::get)
-                    .filter(Objects::nonNull)
-                    .map(task -> (Callable<List<TaskUserProgress>>) () -> taskCenterApp.getProgressList(
-                            request.getUserId(), task,
-                            request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis()))
-                    .collect(Collectors.toList());
 
-            List<Future<List<TaskUserProgress>>> getTaskProgressFutureList = BizExecutor.getThreadPool().invokeAll(getTaskProgressCallableList);
+            List<Future<List<TaskUserProgress>>> getTaskProgressFutureList = request.getTaskIdList().stream()
+                    .map(taskId -> {
+                        Task task = taskMap.get(taskId);
+                        if (task == null) {
+                            return null;
+                        }
+                        return BizExecutor.getThreadPool().submit(() -> taskCenterApp.getProgressList(
+                                request.getUserId(), task,
+                                request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis()));
+                    })
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
             for (Future<List<TaskUserProgress>> future : getTaskProgressFutureList) {
                 List<TaskUserProgress> progressList = future.get();
                 if (CollectionUtils.isNotEmpty(progressList)) {

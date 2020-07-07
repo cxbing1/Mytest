@@ -6,6 +6,9 @@ public class TaskConditionUserProgressRecord implements Serializable {
 
     private static final long serialVersionUID = -8302338699828858125L;
 
+    /**
+     * 业务ID关联的类型。>0:关联的是事件ID；=0代表是子任务，没有关联事件ID
+     */
     private int bizType;
     private String bizId;
     private long count;
