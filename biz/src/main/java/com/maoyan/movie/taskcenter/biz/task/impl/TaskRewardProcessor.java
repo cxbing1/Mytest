@@ -41,7 +41,7 @@ class TaskRewardProcessor {
         Preconditions.checkArgument(context != null, "processContext cannot be null");
         Preconditions.checkArgument(context.getCurrentTask() != null, "currentTask cannot be null");
         Preconditions.checkArgument(context.getUserId() > 0, "userId must be greater than 0");
-        Preconditions.checkArgument(context.getChannelId() > 0, "channelId must be greater than 0");
+        Preconditions.checkArgument(context.getChannelId() >= 0, "channelId cannot be negative");
         Preconditions.checkArgument(context.getTimestamp() > 0, "eventTime must be greater than 0");
         Preconditions.checkArgument(processResult != null, "processResult cannot be null");
         Preconditions.checkArgument(processResult.getTaskProgressId() > 0, "taskUserProgressId must be greater than 0");
@@ -113,7 +113,7 @@ class TaskRewardProcessor {
         }
     }
 
-    private String getCouponUniqueKey(String type, int taskId, int progressId, long userId, int channelId) {
+    private String getCouponUniqueKey(String type, int taskId, long progressId, long userId, int channelId) {
         return String.format("taskcenter:%s:task:%d:progress:%d:user:%d:channel:%d", type, taskId, progressId, userId, channelId);
     }
 }

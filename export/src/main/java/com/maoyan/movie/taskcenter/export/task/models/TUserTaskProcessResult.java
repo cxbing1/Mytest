@@ -13,7 +13,7 @@ public class TUserTaskProcessResult {
 
     private int taskId; // 任务ID
 
-    private int taskProgressId; // 用户的任务进度的ID，任务可重复完成时，用户会有多个进度ID
+    private long taskProgressId; // 用户的任务进度的ID，任务可重复完成时，用户会有多个进度ID
     private boolean taskProgressCompletedNewStatus; // 用户事件后的任务完成状态
     private boolean taskProgressCompletedOldStatus; // 用户事件前的任务完成状态
     private long taskProgressCompletedTime; // 任务完成的事件，仅用在本次用户事件完成了任务进度时
@@ -38,12 +38,12 @@ public class TUserTaskProcessResult {
     }
 
     @ThriftField(2)
-    public int getTaskProgressId() {
+    public long getTaskProgressId() {
         return taskProgressId;
     }
 
     @ThriftField
-    public void setTaskProgressId(int taskProgressId) {
+    public void setTaskProgressId(long taskProgressId) {
         this.taskProgressId = taskProgressId;
     }
 

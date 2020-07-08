@@ -10,13 +10,15 @@ import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.annotation.Resource;
-import java.util.*;
 
 /**
  * 用户进度服务
@@ -34,7 +36,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     @Override
     public TaskUserProgress newTaskProgress(long userId, int channelId, int taskId, Date createTime) {
         TaskUserProgress progress = new TaskUserProgress();
-        progress.setId(0);
+        progress.setTaskProgressId(0);
         progress.setTaskId(taskId);
         progress.setUserId(userId);
         progress.setChannelId(channelId);
@@ -48,7 +50,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     @Override
     public TaskConditionUserProgress newTaskConditionProgress(int conditionId) {
         TaskConditionUserProgress p = new TaskConditionUserProgress();
-        p.setId(0);
+        p.setTaskConditionProgressId(0);
         p.setTaskConditionId(conditionId);
         p.setCurrentValue(0);
         p.setRelatedBizRecordMap(new HashMap<>());
@@ -83,15 +85,15 @@ public class UserProgressBizImpl implements IUserProgressBiz {
             totalCount = task.getRepeatableTotalCount();
         }
         if (totalCount > 0) {
-            int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, channelId, task.getId());
-            if (currentFinishedCount >= task.getRepeatableTotalCount()) {
+            int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, task.getId());
+            if (currentFinishedCount >= totalCount) {
                 // 已达到总次数上限，不能再继续完成了
                 return null;
             }
         }
 
         // 从已完成或已开始的进度中，找到一个已开始的且未完成的
-        List<TaskUserProgress> progressList = getProgressListAtTimeForRunningTask(userId, channelId, task, progressAtTime);
+        List<TaskUserProgress> progressList = getProgressListAtTimeForRunningTask(userId, task, progressAtTime);
         if (progressList != null) {
             for (TaskUserProgress progress : progressList) {
                 if (progress == null || progress.isFinished()) {
@@ -119,8 +121,8 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     }
 
     @Override
-    public TaskUserProgress getRunningProgressAtTimeForDecreasing(long userId, int channelId, Task task, long progressAtTime) {
-        List<TaskUserProgress> progressList = getProgressListAtTimeForRunningTask(userId, channelId, task, progressAtTime);
+    public TaskUserProgress getRunningProgressAtTimeForDecreasing(long userId, Task task, long progressAtTime) {
+        List<TaskUserProgress> progressList = getProgressListAtTimeForRunningTask(userId, task, progressAtTime);
         if (progressList == null) {
             return null;
         }
@@ -129,14 +131,14 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     }
 
     @Override
-    public List<TaskUserProgress> getProgressListAtTimeForRunningTask(long userId, int channelId, Task task, long progressAtTime) {
+    public List<TaskUserProgress> getProgressListAtTimeForRunningTask(long userId, Task task, long progressAtTime) {
         Preconditions.checkArgument(taskBiz.isTaskRunning(task, new Date(progressAtTime)), "参数错误，只能查找运行中的任务");
 
         Date periodBeginTimeForEvent = taskBiz.calculateTaskThisPeriodStartTime(task, progressAtTime);
         Date periodEndTimeForEvent = taskBiz.calculateTaskThisPeriodEndTime(task, progressAtTime);
 
         List<TaskUserProgress> taskUserProgressList = taskProgressRepository.getProgressListInTimeRange(userId,
-                channelId, task.getId(), periodBeginTimeForEvent, periodEndTimeForEvent);
+                task.getId(), periodBeginTimeForEvent, periodEndTimeForEvent);
 
         if (taskUserProgressList != null) {
             int maxProgressCount = 0;
@@ -183,6 +185,11 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         return progress;
     }
 
+    @Override
+    public TaskUserProgress getProgressByRelatedRecord(long userId, int taskId, int bizType, String bizId) {
+        return taskProgressRepository.getProgressByRelatedRecord(userId, taskId, bizType, bizId);
+    }
+
     private CanStartNewStatusEnum calcStartNewProgress(long userId, int channelId, Task task, Date startProgressTime) {
         Preconditions.checkArgument(taskBiz.isTaskRunning(task, startProgressTime), "任务不在运行中");
 
@@ -194,15 +201,15 @@ public class UserProgressBizImpl implements IUserProgressBiz {
             totalCount = task.getRepeatableTotalCount();
         }
         if (totalCount > 0) {
-            int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, channelId, task.getId());
-            if (currentFinishedCount >= task.getRepeatableTotalCount()) {
+            int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, task.getId());
+            if (currentFinishedCount >= totalCount) {
                 // 已达到总次数上限，不能再继续完成了
                 return CanStartNewStatusEnum.OVER_COUNT_IN_TOTAL;
             }
         }
 
         // 检查当前周期的次数
-        List<TaskUserProgress> progressList = getProgressListAtTimeForRunningTask(userId, channelId, task, startProgressTime.getTime());
+        List<TaskUserProgress> progressList = getProgressListAtTimeForRunningTask(userId, task, startProgressTime.getTime());
         if (progressList != null) {
             int finished = 0;
             int notFinished = 0;

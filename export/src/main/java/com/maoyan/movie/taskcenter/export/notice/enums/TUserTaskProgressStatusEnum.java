@@ -8,8 +8,8 @@ public enum TUserTaskProgressStatusEnum {
     NOT_START(0, "未领取"), // 暂不支持
     WORKING(1, "进行中"), // 暂不支持
     COMPLETED(2, "已完成"),
-    ROLLBACK(3, "已回滚"); // 暂不支持
-
+    ROLLBACK_CANCELLED(3, "已回滚-被取消"),
+    ROLLBACK_SPAM(4, "已回滚-被风控");
 
     private int code;
     private String desc;

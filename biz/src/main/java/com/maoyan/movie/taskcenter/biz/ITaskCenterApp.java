@@ -53,12 +53,11 @@ public interface ITaskCenterApp {
     /**
      * 读取用户对一个任务在某一时间的进度列表；在任务可在一个周期内重复完成时，会返回所有已完成和刚已开始的进度
      * @param userId
-     * @param channelId
      * @param task
      * @param progressAtTime 查询该时间对应任务周期的用户进度
      * @return
      */
-    List<TaskUserProgress> getProgressList(long userId, int channelId, Task task, long progressAtTime);
+    List<TaskUserProgress> getProgressList(long userId, Task task, long progressAtTime);
 
 //    // 获取用户的简要任务进度
 //    void getUserTaskBriefProgress();

@@ -7,12 +7,12 @@ import com.maoyan.movie.taskcenter.biz.support.impl.processor.AbstractUserEventP
 import com.maoyan.movie.taskcenter.biz.support.impl.processor.ProcessorContext;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.user.behavior.export.model.UserEventMsg;
+import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-
-import javax.annotation.Resource;
 
 @Service("userEventAdapter")
 public class UserEventAdapter extends AbstractUserEventProcessor implements IUserEventAdapter {
@@ -54,6 +54,7 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
                 count,
                 userEventMsg.getTimestamp(),
                 userEventMsg.isRollback(),
+                UserEventStatusEnum.getByCode(userEventMsg.getStatus()),
                 userEventMsg.getClientAppKey(),
                 userEventMsg.getExtInfo()
         );

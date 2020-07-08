@@ -8,9 +8,9 @@ import java.util.List;
 public interface ITaskConditionUserProgressDAO {
 
     @Insert({"INSERT INTO user_task_condition_progress",
-            "(task_id, task_progress_id, user_id, channel_id, task_condition_id, current, finished, finished_time, deleted)",
+            "(task_condition_progress_id, task_id, task_progress_id, user_id, channel_id, task_condition_id, current, finished, finished_time, deleted)",
             "VALUES(",
-            "#{taskId}, #{taskProgressId}, #{userId}, #{channelId}, #{taskConditionId}, #{current}, #{finished}, #{finishedTime}, 0",
+            "#{taskConditionProgressId}, #{taskId}, #{taskProgressId}, #{userId}, #{channelId}, #{taskConditionId}, #{current}, #{finished}, #{finishedTime}, 0",
             ")"
     })
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
@@ -25,12 +25,12 @@ public interface ITaskConditionUserProgressDAO {
             "current = #{current}, ",
             "finished = #{finished}, ",
             "finished_time = #{finishedTime} ",
-            "WHERE id = #{id} AND user_id = #{userId}"})
+            "WHERE task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId}"})
     int update(TaskConditionUserProgressPO taskUserProgressPO);
 
-    @Update("UPDATE user_task_condition_progress SET deleted = 1 WHERE id = #{id} AND user_id = #{userId}")
+    @Update("UPDATE user_task_condition_progress SET deleted = 1 WHERE task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId}")
     void delete(TaskConditionUserProgressPO taskUserProgressPO);
 
     @Select("SELECT * FROM user_task_condition_progress WHERE user_id = #{userId} AND task_progress_id = #{taskProgressId} AND deleted = 0")
-    List<TaskConditionUserProgressPO> getByProgressId(@Param("userId") long userId, @Param("taskProgressId") int taskProgressId);
+    List<TaskConditionUserProgressPO> getByProgressId(@Param("userId") long userId, @Param("taskProgressId") long taskProgressId);
 }

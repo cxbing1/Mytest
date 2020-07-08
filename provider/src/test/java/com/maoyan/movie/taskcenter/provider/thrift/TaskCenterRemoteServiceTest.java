@@ -99,7 +99,7 @@ public class TaskCenterRemoteServiceTest {
             if (i == 0) {
                 Assert.assertTrue("adminMis should be yangying14", "yangying14".equals(adminMis));
             } else if (i == 1) {
-                Assert.assertTrue("adminMis should be yangying", "yangying".equals(adminMis));
+                Assert.assertTrue("adminMis should be wuwenliang02", "wuwenliang02".equals(adminMis));
             }
         }
 
@@ -159,7 +159,7 @@ public class TaskCenterRemoteServiceTest {
         TUserTaskProgress firstGetProgress = firstGetResp.getData().get(firstGetResp.getData().size() - 1);
         System.out.println("[---test---] firstGetProgress: " + firstGetProgress);
 
-        Assert.assertEquals("progress not equal: id", initProgress.getId(), firstGetProgress.getId());
+        Assert.assertEquals("progress not equal: id", initProgress.getTaskProgressId(), firstGetProgress.getTaskProgressId());
         Assert.assertTrue("progress failed: createdTime should be > 0", firstGetProgress.getCreatedTime() > 0);
         Assert.assertEquals("progress not equal: finished", initProgress.isFinished(), firstGetProgress.isFinished());
         int initSize = initProgress.getConditionProgressMap() != null ? initProgress.getConditionProgressMap().size() : 0;
@@ -204,7 +204,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress1 = getResp1.getData().get(getResp1.getData().size() - 1);
 
-        validateProgress(getProgress1, initProgress.getId(), 1, false);
+        validateProgress(getProgress1, initProgress.getTaskProgressId(), 1, false);
         validateConditionProgress(getProgress1, conditionId1, 1, 1,
                 true, bizId1);
 
@@ -221,7 +221,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress2 = getResp2.getData().get(getResp2.getData().size() - 1);
 
-        validateProgress(getProgress2, initProgress.getId(), 2, true);
+        validateProgress(getProgress2, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgress2, conditionId1, 1, 1,
                 true, bizId1);
         validateConditionProgress(getProgress2, conditionId2, 1, 1,
@@ -236,7 +236,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress3 = getResp3.getData().get(getResp3.getData().size() - 1);
 
-        validateProgress(getProgress3, initProgress.getId(), 2, true);
+        validateProgress(getProgress3, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgress3, conditionId1, 1, 1,
                 true, bizId1);
         validateConditionProgress(getProgress3, conditionId2, 1, 1,
@@ -281,7 +281,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress1 = getResp1.getData().get(getResp1.getData().size() - 1);
 
-        validateProgress(getProgress1, initProgress.getId(), 1, false);
+        validateProgress(getProgress1, initProgress.getTaskProgressId(), 1, false);
         validateConditionProgress(getProgress1, conditionId1, 1, 1,
                 true, bizId1);
 
@@ -298,7 +298,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress2 = getResp2.getData().get(getResp2.getData().size() - 1);
 
-        validateProgress(getProgress2, initProgress.getId(), 2, false);
+        validateProgress(getProgress2, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress2, conditionId1, 1, 1,
                 true, bizId1);
         validateConditionProgress(getProgress2, conditionId2, 1, 2,
@@ -317,7 +317,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress3 = getResp3.getData().get(getResp3.getData().size() - 1);
 
-        validateProgress(getProgress3, initProgress.getId(), 2, true);
+        validateProgress(getProgress3, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgress3, conditionId1, 1, 1,
                 true, bizId1);
         validateConditionProgress(getProgress3, conditionId2, 2, 2,
@@ -332,7 +332,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgressFinal = getRespFinal.getData().get(getRespFinal.getData().size() - 1);
 
-        validateProgress(getProgressFinal, initProgress.getId(), 2, true);
+        validateProgress(getProgressFinal, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgressFinal, conditionId1, 1, 1,
                 true, bizId1);
         validateConditionProgress(getProgressFinal, conditionId2, 2, 2,
@@ -379,7 +379,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress1 = getResp1.getData().get(getResp1.getData().size() - 1);
 
-        validateProgress(getProgress1, initProgress.getId(), 1, false);
+        validateProgress(getProgress1, initProgress.getTaskProgressId(), 1, false);
         validateConditionProgress(getProgress1, conditionId1, 1, 1,
                 true, bizId1);
 
@@ -395,7 +395,7 @@ public class TaskCenterRemoteServiceTest {
                 getResp1r != null && getResp1r.isSuccess() &&
                         getResp1r.getData() != null && getResp1r.getData().size() > 0);
         TUserTaskProgress getProgress1r = getResp1r.getData().get(getResp1r.getData().size() - 1);
-        validateProgress(getProgress1r, initProgress.getId(), 1, false);
+        validateProgress(getProgress1r, initProgress.getTaskProgressId(), 1, false);
         validateConditionProgress(getProgress1r, conditionId1, 0, 1,
                 false, null);
 
@@ -412,7 +412,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress2 = getResp2.getData().get(getResp2.getData().size() - 1);
 
-        validateProgress(getProgress2, initProgress.getId(), 2, false);
+        validateProgress(getProgress2, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress2, conditionId1, 0, 1,
                 true, bizId1);
         validateConditionProgress(getProgress2, conditionId2, 1, 2,
@@ -429,7 +429,7 @@ public class TaskCenterRemoteServiceTest {
         Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq2r + " resp: " + getResp2r,
                 getResp2r != null && getResp2r.isSuccess() && getResp2r.getData() != null);
         TUserTaskProgress getProgress2r = getResp2r.getData().get(getResp2r.getData().size() - 1);
-        validateProgress(getProgress2r, initProgress.getId(), 2, false);
+        validateProgress(getProgress2r, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress2r, conditionId1, 0, 1,
                 false, null);
         validateConditionProgress(getProgress2r, conditionId2, 0, 2,
@@ -446,7 +446,7 @@ public class TaskCenterRemoteServiceTest {
         Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq3 + " resp: " + getResp3,
                 getResp3 != null && getResp3.isSuccess() && getResp3.getData() != null);
         TUserTaskProgress getProgress3 = getResp3.getData().get(getResp3.getData().size() - 1);
-        validateProgress(getProgress3, initProgress.getId(), 2, false);
+        validateProgress(getProgress3, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress3, conditionId1, 0, 1,
                 false, bizId1);
         validateConditionProgress(getProgress3, conditionId2, 1, 2,
@@ -463,7 +463,7 @@ public class TaskCenterRemoteServiceTest {
         Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq4 + " resp: " + getResp4,
                 getResp4 != null && getResp4.isSuccess() && getResp4.getData() != null);
         TUserTaskProgress getProgress4 = getResp4.getData().get(getResp4.getData().size() - 1);
-        validateProgress(getProgress4, initProgress.getId(), 2, false);
+        validateProgress(getProgress4, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress4, conditionId1, 0, 1,
                 true, bizId1);
         validateConditionProgress(getProgress4, conditionId2, 2, 2,
@@ -480,7 +480,7 @@ public class TaskCenterRemoteServiceTest {
         Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq4r + " resp: " + getResp4r,
                 getResp4r != null && getResp4r.isSuccess() && getResp4r.getData() != null);
         TUserTaskProgress getProgress4r = getResp4r.getData().get(getResp4r.getData().size() - 1);
-        validateProgress(getProgress4r, initProgress.getId(), 2, false);
+        validateProgress(getProgress4r, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress4r, conditionId1, 0, 1,
                 false, bizId1);
         validateConditionProgress(getProgress4r, conditionId2, 1, 2,
@@ -499,7 +499,7 @@ public class TaskCenterRemoteServiceTest {
                 getResp5 != null && getResp5.isSuccess() &&
                         getResp5.getData() != null && getResp5.getData().size() > 0);
         TUserTaskProgress getProgress5 = getResp5.getData().get(getResp5.getData().size() - 1);
-        validateProgress(getProgress5, initProgress.getId(), 2, false);
+        validateProgress(getProgress5, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress5, conditionId1, 1, 1,
                 true, bizId1);
 
@@ -514,7 +514,7 @@ public class TaskCenterRemoteServiceTest {
         Assert.assertTrue("getUserTaskProgress failed, should not be empty, req: " + getReq6 + " resp: " + getResp6,
                 getResp6 != null && getResp6.isSuccess() && getResp6.getData() != null);
         TUserTaskProgress getProgress6 = getResp6.getData().get(getResp6.getData().size() - 1);
-        validateProgress(getProgress6, initProgress.getId(), 2, true);
+        validateProgress(getProgress6, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgress6, conditionId1, 1, 1,
                 true, bizId1);
         validateConditionProgress(getProgress6, conditionId2, 2, 2,
@@ -530,7 +530,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgressFinal = getRespFinal.getData().get(getRespFinal.getData().size() - 1);
 
-        validateProgress(getProgressFinal, initProgress.getId(), 2, true);
+        validateProgress(getProgressFinal, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgressFinal, conditionId1, 1, 1,
                 true, bizId1);
         validateConditionProgress(getProgressFinal, conditionId2, 2, 2,
@@ -576,7 +576,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress1 = getResp1.getData().get(getResp1.getData().size() - 1);
 
-        validateProgress(getProgress1, initProgress.getId(), 1, false);
+        validateProgress(getProgress1, initProgress.getTaskProgressId(), 1, false);
         validateConditionProgress(getProgress1, conditionId1, 1, 1,
                 true, bizId1);
 
@@ -593,7 +593,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress2 = getResp2.getData().get(getResp2.getData().size() - 1);
 
-        validateProgress(getProgress2, initProgress.getId(), 2, true);
+        validateProgress(getProgress2, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgress2, conditionId1, 1, 1,
                 true, bizId1);
         validateConditionProgress(getProgress2, conditionId2, 1, 1,
@@ -608,7 +608,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress3 = getResp3.getData().get(getResp3.getData().size() - 1);
 
-        validateProgress(getProgress3, initProgress.getId(), 2, true);
+        validateProgress(getProgress3, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgress3, conditionId1, 1, 1,
                 true, bizId1);
         validateConditionProgress(getProgress3, conditionId2, 1, 1,
@@ -671,7 +671,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress1 = getResp1.getData().get(getResp1.getData().size() - 1);
 
-        validateProgress(getProgress1, initProgress.getId(), 1, true);
+        validateProgress(getProgress1, initProgress.getTaskProgressId(), 1, true);
         validateConditionProgress(getProgress1, conditionId1, 1, 1,
                 true, bizId1);
     }
@@ -713,7 +713,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress2 = getResp2.getData().get(getResp2.getData().size() - 1);
 
-        validateProgress(getProgress2, initProgress.getId(), 1, true);
+        validateProgress(getProgress2, initProgress.getTaskProgressId(), 1, true);
         validateConditionProgress(getProgress2, conditionId1, 0, 1,
                 true, bizId1);
         validateConditionProgress(getProgress2, conditionId2, 1, 1,
@@ -728,7 +728,7 @@ public class TaskCenterRemoteServiceTest {
 
         TUserTaskProgress getProgress3 = getResp3.getData().get(getResp3.getData().size() - 1);
 
-        validateProgress(getProgress3, initProgress.getId(), 1, true);
+        validateProgress(getProgress3, initProgress.getTaskProgressId(), 1, true);
         validateConditionProgress(getProgress3, conditionId1, 0, 1,
                 false, bizId1);
         validateConditionProgress(getProgress3, conditionId2, 1, 1,
@@ -896,11 +896,11 @@ public class TaskCenterRemoteServiceTest {
     }
 
     private void validateProgress(TUserTaskProgress getProgress,
-                                  int expectedProgressId, int expectConditionProgressCount,
+                                  long expectedProgressId, int expectConditionProgressCount,
                                   boolean expectProgressFinished) {
         System.out.println("[---test---] getProgress: " + getProgress);
         if (expectedProgressId > 0) {
-            Assert.assertEquals("progress not equal: id", expectedProgressId, getProgress.getId());
+            Assert.assertEquals("progress not equal: id", expectedProgressId, getProgress.getTaskProgressId());
         }
         Assert.assertEquals("progress wrong: finished", expectProgressFinished, getProgress.isFinished());
         int count = getProgress.getConditionProgressMap() != null ? getProgress.getConditionProgressMap().size() : 0;

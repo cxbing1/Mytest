@@ -19,51 +19,56 @@ public interface ITaskProgressRepository {
     /**
      * 获取用户在任务中的任意一个进度，仅适用于任务只有唯一进度的情况
      * @param userId 用户ID
-     * @param channelId 用户渠道号
      * @param taskId 任务ID
      * @return
      */
-    TaskUserProgress getProgress(long userId, int channelId, int taskId);
+    TaskUserProgress getProgress(long userId, int taskId);
 
     /**
      * 获取已完成的用户任务进度的总数
      * @param userId
-     * @param channelId
      * @param taskId
      * @return
      */
-    int getFinishedProgressCount(long userId, int channelId, int taskId);
+    int getFinishedProgressCount(long userId, int taskId);
 
     /**
      * 获取一个指定时间段内的用户任务进度
      * @param userId 用户ID
-     * @param channelId 用户渠道号
      * @param taskId 任务ID
      * @param beginTime 时间段的开始时间，包含与beginTime相等的时
      * @param endTime 时间段的结束时间，不包含与endTime相等的时间
      * @return
      */
-    TaskUserProgress getProgressInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime);
+    TaskUserProgress getProgressInTimeRange(long userId, int taskId, Date beginTime, Date endTime);
 
     /**
      * 获取一个指定时间段内的用户任务进度
      * @param userId
-     * @param channelId
      * @param taskId
      * @param beginTime
      * @param endTime
      * @return
      */
-    List<TaskUserProgress> getProgressListInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime);
+    List<TaskUserProgress> getProgressListInTimeRange(long userId, int taskId, Date beginTime, Date endTime);
 
     /**
      * 获取一个指定时间段内的用户任务进度的总数，包括已完成的和进行中的
      * @param userId 用户ID
-     * @param channelId 用户渠道号
      * @param taskId 任务ID
      * @param beginTime 时间段的开始时间，包含与beginTime相等的时
      * @param endTime 时间段的结束时间，不包含与endTime相等的时间
      * @return
      */
-    int getProgressCountInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime);
+    int getProgressCountInTimeRange(long userId, int taskId, Date beginTime, Date endTime);
+
+    /**
+     * 查到用户进度记录对应的任务进度
+     * @param userId
+     * @param taskId
+     * @param bizType
+     * @param bizId
+     * @return
+     */
+    TaskUserProgress getProgressByRelatedRecord(long userId, int taskId, int bizType, String bizId);
 }

@@ -4,22 +4,34 @@ import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
 import com.google.common.util.concurrent.Uninterruptibles;
-import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
-import com.maoyan.movie.taskcenter.common.util.CacheConsts;
-import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
+import com.maoyan.movie.taskcenter.biz.task.impl.rollback.AbstractRollbackStrategy;
+import com.maoyan.movie.taskcenter.biz.task.impl.rollback.RollbackStrategyFactory;
+import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
+import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import javax.annotation.Resource;
 import joptsimple.internal.Strings;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -27,12 +39,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.annotation.Resource;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 任务进度处理器
@@ -95,7 +101,7 @@ class TaskProgressProcessor {
         Preconditions.checkArgument(context != null, "context cannot be null");
         Preconditions.checkArgument(context.getCurrentTask() != null, "current task cannot be null");
         Preconditions.checkArgument(context.getUserId() > 0, "user id must be positive");
-        Preconditions.checkArgument(context.getChannelId() > 0, "channel id must be positive");
+        Preconditions.checkArgument(context.getChannelId() >= 0, "channel id cannot be negative");
         Preconditions.checkArgument(context.getTimestamp() > 0, "timestamp must be positive");
         Preconditions.checkArgument(context.getCurrentUserDataType() != null, "current user data type cannot be null");
         Preconditions.checkArgument(context.getCurrentUserData() != null, "current user data cannot be null");
@@ -127,6 +133,12 @@ class TaskProgressProcessor {
     }
 
     private UserTaskProcessResult tryIncreaseProgress(TaskProgressContext context, Task task) {
+        // userId+channelId+eventId+bizId找到事件对应的条件进度和任务进度
+        TaskUserProgress targetTaskUserProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(),
+                task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
+        if (targetTaskUserProgress != null) {
+            return null;
+        }
         // 查找一个可继续使用的、未达成的进度
         TaskUserProgress taskUserProgress = userProgressBiz.getRunningProgressAtTimeForIncreasing(
                 context.getUserId(), context.getChannelId(), task, context.getTimestamp());
@@ -182,12 +194,12 @@ class TaskProgressProcessor {
         targetConditionProgress.setCurrentValue(newValue);
         targetConditionProgress.setFinished(newValue >= targetCondition.getTargetNum());
         if (targetConditionProgress.isFinished()) {
-            targetConditionProgress.setFinishedTime(new Date());
+            targetConditionProgress.setFinishedTime(new Date(context.getTimestamp()));
         } else {
             targetConditionProgress.setFinishedTime(null);
         }
         if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
-            TaskConditionUserProgressRecord record = new TaskConditionUserProgressRecord(context.getCurrentUserDataUniqueId(), addValue);
+            TaskConditionUserProgressRecord record = new TaskConditionUserProgressRecord(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId(), addValue);
             targetConditionProgress.getRelatedBizRecordMap().put(context.getCurrentUserDataUniqueId(), record);
         }
         taskUserProgress.getConditionProgressMap().put(targetCondition.getId(), targetConditionProgress);
@@ -199,15 +211,15 @@ class TaskProgressProcessor {
         boolean isTaskCompleted = checkProgressCompletedStatus(task, taskUserProgress);
         if (isTaskCompleted) {
             taskUserProgress.setFinished(true);
-            taskUserProgress.setFinishedTime(new Date());
+            taskUserProgress.setFinishedTime(new Date(context.getTimestamp()));
         }
         processResult.setProgressCompletedNewStatus(taskUserProgress.isFinished()); // 新状态
         processResult.setTaskProgressCompletedTime(taskUserProgress.getFinishedTime());
 
         // 存储变更的用户进度
         userProgressBiz.save(taskUserProgress);
-        Preconditions.checkArgument(taskUserProgress.getId() > 0, "taskUserProgress id should not be 0 after saving");
-        processResult.setTaskProgressId(taskUserProgress.getId());
+        Preconditions.checkArgument(taskUserProgress.getTaskProgressId() > 0, "taskUserProgress id should not be 0 after saving");
+        processResult.setTaskProgressId(taskUserProgress.getTaskProgressId());
 
         return processResult;
     }
@@ -235,67 +247,29 @@ class TaskProgressProcessor {
      3以后再迭代(业务上也很少会硬性需要)，也可以考虑替代的延迟发放或完成
      */
     private UserTaskProcessResult tryDecreaseProgress(TaskProgressContext context, Task task) {
-        if (task.getRollbackType() == TaskRollbackTypeEnum.DISABLE) {
-            // 任务未启用回滚
+        AbstractRollbackStrategy rollbackStrategy = RollbackStrategyFactory.getStrategy(task.getRollbackType());
+        // 检查任务配置与事件参数
+        if (!check(context, task, rollbackStrategy)) {
             return null;
         }
-
-        // 无bizId的，不支持回滚；由于eventId属于一个大的事件类型，而null和空白bizId存在歧义，不能确定业务方是指该次bizId为空，还是该
-        // 类事件的bizId为空，为了避免该问题，统一要求需要回滚功能的，bizId都为必传
-        if (StringUtils.isBlank(context.getCurrentUserDataUniqueId())) {
+        // userId+channelId+eventId+bizId找到事件对应的条件进度和任务进度
+        TaskUserProgress targetTaskUserProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(),
+                task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
+        if (targetTaskUserProgress == null) {
             return null;
         }
+        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, targetTaskUserProgress);
 
-        // 找到对应的任务进度
-        TaskUserProgress taskUserProgress = userProgressBiz.getRunningProgressAtTimeForDecreasing(context.getUserId(), context.getChannelId(), task, context.getTimestamp());
-        if (taskUserProgress == null) {
+        // 回滚前数据的检查
+        if (!checkTaskProgress(context, task, targetTaskUserProgress, targetConditionPair, rollbackStrategy)) {
             return null;
         }
-
-        // 回滚前的检查
-        if (task.getRollbackType() == TaskRollbackTypeEnum.ROLLBACK_BEFORE_COMPLETED) {
-            // 要检查任务是否已完成，完成则退出
-            if (taskUserProgress.isFinished()) {
-                return null;
-            }
-
-            // 条件组合不能是有序的，有序的不应该使用可回滚的条件业务，否则前一个步骤回滚，会产生是否应回滚后续已完成的条件的业务逻辑问题
-            if (task.getConditionComposer().getComposeType() == TaskConditionComposeTypeEnum.ORDER) {
-                return null;
-            }
-        }
-
-        // 找到对应的条件和条件进度
-        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, taskUserProgress);
-        if (targetConditionPair == null) {
-            // 没有可用的条件
-            return null;
-        }
-        Preconditions.checkArgument(targetConditionPair.getCondition() != null, "target condition cannot be null");
 
         TaskCondition targetCondition = targetConditionPair.getCondition();
         TaskConditionUserProgress targetConditionProgress = targetConditionPair.getProgress();
+        TaskConditionUserProgressRecord record = targetConditionProgress.getRelatedBizRecordMap().get(context.getCurrentUserDataUniqueId());
 
-        // 条件进度还未开始，返回
-        if (targetConditionProgress == null || targetConditionProgress.getCurrentValue() == 0) {
-            return null;
-        }
-
-        Preconditions.checkArgument(targetCondition != null, "target condition cannot be null");
-
-        UserTaskProcessResult processResult = initUserTaskProcessResult(task, taskUserProgress, targetCondition, targetConditionProgress);
-
-        // 检查条件进度是否已包含该事件，不包含则返回，认为是不对应的条件，或者已经回滚过了
-        TaskConditionUserProgressRecord record = null;
-
-        // 无bizId的，无处理回滚问题
-        if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
-            record = targetConditionProgress.getRelatedBizRecordMap().get(context.getCurrentUserDataUniqueId());
-        }
-        if (record == null) {
-            // 已回滚过
-            return null;
-        }
+        UserTaskProcessResult processResult = initUserTaskProcessResult(task, targetTaskUserProgress, targetCondition, targetConditionProgress);
 
         // 确定可以回滚了
 
@@ -305,35 +279,79 @@ class TaskProgressProcessor {
         targetConditionProgress.setCurrentValue(newValue);
         targetConditionProgress.setFinished(newValue >= targetCondition.getTargetNum());
         if (targetConditionProgress.isFinished()) {
-            targetConditionProgress.setFinishedTime(new Date());
+            targetConditionProgress.setFinishedTime(new Date(context.getTimestamp()));
         } else {
             targetConditionProgress.setFinishedTime(null);
         }
         targetConditionProgress.getRelatedBizRecordMap().remove(record.getBizId());
-        taskUserProgress.getConditionProgressMap().put(targetCondition.getId(), targetConditionProgress);
+        targetTaskUserProgress.getConditionProgressMap().put(targetCondition.getId(), targetConditionProgress);
 
         processResult.setTaskConditionProgressNewValue(targetConditionProgress.getCurrentValue());
         processResult.setTaskConditionProgressNewFinishedStatus(targetConditionProgress.isFinished());
 
-        // 回滚任务：不会生效，因为前面的判断已经确保了任务是未完成的
-        boolean isTaskCompleted = checkProgressCompletedStatus(task, taskUserProgress);
-        taskUserProgress.setFinished(isTaskCompleted);
-        taskUserProgress.setFinishedTime(isTaskCompleted ? new Date() : null);
-        processResult.setProgressCompletedNewStatus(taskUserProgress.isFinished()); // 新状态
-        processResult.setTaskProgressCompletedTime(taskUserProgress.getFinishedTime());
+        // 回滚任务：判断任务进度是否完成
+        boolean isTaskCompleted = checkProgressCompletedStatus(task, targetTaskUserProgress);
+        targetTaskUserProgress.setFinished(isTaskCompleted);
+        targetTaskUserProgress.setFinishedTime(isTaskCompleted ? getLastConditionFinishedTime(targetTaskUserProgress) : null);
+        processResult.setProgressCompletedNewStatus(targetConditionProgress.isFinished()); // 新状态
+        processResult.setTaskProgressCompletedTime(targetConditionProgress.getFinishedTime());
+        if (processResult.isProgressCompletedOldStatus() && !processResult.isProgressCompletedNewStatus()) {
+            processResult.setTaskProgressCompletedRollbackTime(new Date(context.getTimestamp()));
+        }
 
         // 存储变更的用户进度
-        userProgressBiz.save(taskUserProgress);
-        Preconditions.checkArgument(taskUserProgress.getId() > 0, "taskUserProgress id should not be 0 after saving");
-        processResult.setTaskProgressId(taskUserProgress.getId()); // 这里不会有新增的进度，初始化时就设置好了，只是防止以后有变化
+        userProgressBiz.save(targetTaskUserProgress);
+        Preconditions.checkArgument(targetTaskUserProgress.getTaskProgressId() > 0, "taskUserProgress id should not be 0 after saving");
+        processResult.setTaskProgressId(targetTaskUserProgress.getTaskProgressId()); // 这里不会有新增的进度，初始化时就设置好了，只是防止以后有变化
 
         return processResult;
+    }
+
+    private boolean check(TaskProgressContext context, Task task, AbstractRollbackStrategy rollbackStrategy) {
+        Preconditions.checkNotNull(rollbackStrategy, "rollbackStrategy cannot be null");
+        if (StringUtils.isBlank(context.getCurrentUserDataUniqueId())) {
+            return false;
+        }
+
+        if (!rollbackStrategy.check(task)) {
+            return false;
+        }
+        return true;
+    }
+
+    private boolean checkTaskProgress(TaskProgressContext context, Task task,
+                                      TaskUserProgress targetTaskUserProgress, TargetConditionProgressPair targetConditionPair, AbstractRollbackStrategy rollbackStrategy) {
+        Preconditions.checkNotNull(rollbackStrategy, "rollbackStrategy cannot be null");
+        if (targetTaskUserProgress == null) {
+            return false;
+        }
+
+        if (targetConditionPair == null) {
+            // 没有可用的条件
+            return false;
+        }
+        if (!rollbackStrategy.checkProgress(context, task, targetTaskUserProgress, targetConditionPair.getCondition(), targetConditionPair.getProgress())) {
+            return false;
+        }
+        return true;
+    }
+
+    private Date getLastConditionFinishedTime(TaskUserProgress targetTaskUserProgress) {
+        Date lastFinishedTime = null;
+        Set<Map.Entry<Integer, TaskConditionUserProgress>> entries = targetTaskUserProgress.getConditionProgressMap().entrySet();
+        for (Map.Entry<Integer, TaskConditionUserProgress> entry : entries) {
+            TaskConditionUserProgress conditionProgress = entry.getValue();
+            if (conditionProgress.isFinished() && (lastFinishedTime == null || conditionProgress.getFinishedTime().after(lastFinishedTime))) {
+                lastFinishedTime = conditionProgress.getFinishedTime();
+            }
+        }
+        return lastFinishedTime;
     }
 
     private UserTaskProcessResult initUserTaskProcessResult(Task task, TaskUserProgress taskUserProgress, TaskCondition targetCondition, TaskConditionUserProgress targetConditionProgress) {
         UserTaskProcessResult processResult = new UserTaskProcessResult();
         processResult.setTaskId(task.getId());
-        processResult.setTaskProgressId(taskUserProgress.getId());
+        processResult.setTaskProgressId(taskUserProgress.getTaskProgressId());
         processResult.setProgressCompletedOldStatus(taskUserProgress.isFinished());
         processResult.setTaskConditionId(targetCondition.getId());
         processResult.setTaskConditionProgressOldFinishedStatus(targetConditionProgress.isFinished());

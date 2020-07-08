@@ -14,5 +14,5 @@ public interface IRewardRecordRepository {
 
     void update(UserReward taskReward);
 
-    List<UserReward> getRecordList(int taskId, int taskProgressId, long userId, int channelId);
+    List<UserReward> getRecordList(int taskId, int taskProgressId, long userId);
 }

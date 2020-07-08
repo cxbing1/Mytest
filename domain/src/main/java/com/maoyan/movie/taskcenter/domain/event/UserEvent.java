@@ -14,6 +14,7 @@ public class UserEvent {
     private long valueCount; // 事件包含的数量，不填则默认1
     private long timestamp; // 事件发生的时间戳
     private boolean isRollbackMsg; // 是否为回滚事件
+    private UserEventStatusEnum status; // 事件的状态，0：正常；1：取消；2：风控
     private String sourceAppkey; // 事件源的appkey
     private Map<String, String> extInfo; // 事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套
 
@@ -21,7 +22,7 @@ public class UserEvent {
     }
 
     public UserEvent(int eventId, long userId, int channelId, String bizId,
-                     long valueCount, long timestamp, boolean isRollbackMsg, String sourceAppkey, Map<String, String> extInfo) {
+                     long valueCount, long timestamp, boolean isRollbackMsg, UserEventStatusEnum status, String sourceAppkey, Map<String, String> extInfo) {
         this.eventId = eventId;
         this.userId = userId;
         this.channelId = channelId;
@@ -29,6 +30,7 @@ public class UserEvent {
         this.valueCount = valueCount;
         this.timestamp = timestamp;
         this.isRollbackMsg = isRollbackMsg;
+        this.status = status;
         this.sourceAppkey = sourceAppkey;
         this.extInfo = extInfo;
     }
@@ -89,6 +91,14 @@ public class UserEvent {
         isRollbackMsg = rollbackMsg;
     }
 
+    public UserEventStatusEnum getStatus() {
+        return status;
+    }
+
+    public void setStatus(UserEventStatusEnum status) {
+        this.status = status;
+    }
+
     public String getSourceAppkey() {
         return sourceAppkey;
     }
@@ -115,6 +125,7 @@ public class UserEvent {
                 ", valueCount=" + valueCount +
                 ", timestamp=" + timestamp +
                 ", isRollbackMsg=" + isRollbackMsg +
+                ", status=" + status +
                 ", sourceAppkey='" + sourceAppkey + '\'' +
                 ", extInfo=" + extInfo +
                 '}';

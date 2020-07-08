@@ -267,7 +267,7 @@ public class TaskBizImpl implements ITaskBiz {
                 List<Task> parentTaskList = taskPoolBiz.getRunningParentTaskList(task);
                 if (parentTaskList != null) {
                     resultList = parentTaskList.stream()
-                            .map(parentTask -> processTaskByCompletedTask(parentTask, task, currentProgressContext))
+                            .map(parentTask -> processTaskByCompletedTask(parentTask, task, currentProgressContext, currentProcessResult))
                             .filter(Objects::nonNull)
                             .collect(Collectors.toList());
                 }
@@ -280,9 +280,11 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     // 子任务达成后，计算父任务的新进度状态
-    private UserTaskProcessResult processTaskByCompletedTask(Task task, Task subTask, TaskProgressContext preProcessContext) {
+    private UserTaskProcessResult processTaskByCompletedTask(Task task, Task subTask,
+                                                             TaskProgressContext preProcessContext,
+                                                             UserTaskProcessResult subTaskProcessResult) {
         TaskProgressContext currentProgressContext = TaskProgressContext.createFromSubTaskPreviousContext(task, subTask,
-                preProcessContext.getTimestamp(), preProcessContext);
+                preProcessContext.getTimestamp(), preProcessContext, subTaskProcessResult);
         return processTaskProgress(task, currentProgressContext);
     }
 

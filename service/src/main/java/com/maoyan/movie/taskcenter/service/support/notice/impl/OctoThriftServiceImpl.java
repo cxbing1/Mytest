@@ -126,7 +126,7 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
         Preconditions.checkArgument(StringUtils.isNotBlank(octoThriftNotice.getRemoteAppkey()), "remoteAppkey cannot be blank");
         Preconditions.checkArgument(octoThriftNotice.getRemoteServerPort() >= 0, "remoteServerPort cannot be negative");
         Preconditions.checkArgument(userTaskProgressNotice.getUserId() > 0, "userId must be positive");
-        Preconditions.checkArgument(userTaskProgressNotice.getChannelId() > 0, "channelId must be positive");
+        Preconditions.checkArgument(userTaskProgressNotice.getChannelId() >= 0, "channelId cannot be negative");
         Preconditions.checkArgument(userTaskProgressNotice.getTaskId() > 0, "taskId must be positive");
         Preconditions.checkArgument(userTaskProgressNotice.getProgressId() > 0, "progressId must be positive");
         Preconditions.checkArgument(userTaskProgressNotice.getProgressStatus() >= 0, "progressStatus must not be negative");
@@ -148,8 +148,8 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
                 LOGGER.error("cannot get thrift client, thrift client pair: {}, msg: {}", thriftClientPair, userTaskProgressNotice);
                 return;
             }
-            ITaskNoticeRemoteService ITaskNoticeRemoteService = (ITaskNoticeRemoteService) thriftClientProxy.getObject();
-            Preconditions.checkArgument(ITaskNoticeRemoteService != null, "ITaskNoticeRemoteService cannot be null, thriftClientPair: " + thriftClientPair);
+            ITaskNoticeRemoteService taskNoticeRemoteService = (ITaskNoticeRemoteService) thriftClientProxy.getObject();
+            Preconditions.checkArgument(taskNoticeRemoteService != null, "ITaskNoticeRemoteService cannot be null, thriftClientPair: " + thriftClientPair);
 
             TNotifyUserTaskCompletedRequest req = new TNotifyUserTaskCompletedRequest();
             req.setUserId(userTaskProgressNotice.getUserId());
@@ -159,7 +159,7 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
             req.setStatus(TUserTaskProgressStatusEnum.getByCode(userTaskProgressNotice.getProgressStatus()));
             req.setTimestamp(userTaskProgressNotice.getTimestamp());
             req.setCustomParams(userTaskProgressNotice.getCustomParams());
-            ITaskNoticeRemoteService.notifyUserTaskCompleted(req);
+            taskNoticeRemoteService.notifyUserTaskCompleted(req);
         } catch (Exception e) {
             LOGGER.error("send thrift notice failed, msg: {}, remoteAppkey: {}, remoteServerPort: {}, timeout: {}",
                     userTaskProgressNotice, remoteAppkey, remotePort, timeout, e);
