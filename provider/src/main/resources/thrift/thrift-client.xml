@@ -81,4 +81,13 @@
         <property name="remoteServerPort" value="9000"/>
     </bean>
 
+    <bean id="userThriftService" class="com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy" destroy-method="destroy">
+        <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig" /><!-- 可不配置:默认maxActive=100,maxIdle=20,minIdle=5,maxWait=3000 -->
+        <property name="serviceInterface" value="com.meituan.service.mobile.movie.thrift.user.UserService" /> <!-- service接口名 -->
+        <property name="remoteAppkey" value="com.sankuai.movie.base" />
+        <property name="remoteServerPort" value="9002" />
+        <property name="appKey" value="com.sankuai.movie.inf.usercenter" />
+        <property name="timeout" value="3000" /> <!-- thrift rpc 超时时间（毫秒） -->
+    </bean>
+
 </beans>
