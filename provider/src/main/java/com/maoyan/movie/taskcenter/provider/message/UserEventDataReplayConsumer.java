@@ -89,6 +89,7 @@ public class UserEventDataReplayConsumer {
                         }
                         extInfo.put("selfEvent", "false");
                         userEventAdapter.process(JSON.toJSONString(userEventMsg));
+                        logger.info("replay : {}", JSON.toJSONString(userEventMsg));
 
                         if (userEventMsg.getEventId() == UserEventTypeEnum.ADD_ACCOUNT_NICKNAME.getCode()) {
                             try {
@@ -98,6 +99,7 @@ public class UserEventDataReplayConsumer {
                                     BeanUtils.copyProperties(userEventMsg, addAccountAddressEventMsg);
                                     addAccountAddressEventMsg.setEventId(UserEventTypeEnum.ADD_ACCOUNT_ADD_ADDRESS.getCode());
                                     userEventAdapter.process(JSON.toJSONString(addAccountAddressEventMsg));
+                                    logger.info("replay : {}", JSON.toJSONString(userEventMsg));
                                 }
                             } catch (Exception e) {
                                 logger.error("get user address failed: {}", userEventMsg, e);
