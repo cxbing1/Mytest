@@ -8,58 +8,141 @@ import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 
+/**
+ * 任务，包含了任务的各项配置信息
+ */
 public class Task implements Serializable {
 
     private static final long serialVersionUID = 6684242916359187152L;
 
-    private int id; // 任务ID
+    /**
+     * 任务ID
+     */
+    private int id;
 
-    private String name; // 任务名称
+    /**
+     *  任务名称
+     */
+    private String name;
 
-    private TaskStatusEnum onlineStatus; // 上线状态
+    /**
+     * 上线状态
+     */
+    private TaskStatusEnum onlineStatus;
 
-    private Date startTime; // 任务开始时间
+    /**
+     * 任务开始时间
+     */
+    private Date startTime;
 
-    private Date endTime; // 任务结束时间
+    /**
+     * 任务结束时间
+     */
+    private Date endTime;
 
-    private boolean autoStart; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
+    /**
+     * 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
+     */
+    private boolean autoStart;
 
-    private TaskRollbackTypeEnum rollbackType; // 用户进度的回滚类型
+    /**
+     * 用户进度的回滚类型
+     */
+    private TaskRollbackTypeEnum rollbackType;
 
-    private String title; // 标题
+    /**
+     * 标题
+     */
+    private String title;
 
-    private String subTitle; // 副标题
+    /**
+     * 副标题
+     */
+    private String subTitle;
 
-    private String imageUrl; // 图片链接
+    /**
+     * 图片链接
+     */
+    private String imageUrl;
 
-    private String redirectDesc; // 跳转文案
+    /**
+     * 跳转文案
+     */
+    private String redirectDesc;
 
-    private String redirectUrl; // 跳转链接
+    /**
+     * 跳转链接
+     */
+    private String redirectUrl;
 
-    private TaskPeriodTypeEnum repeatablePeriodType; // 重复完成周期类型
+    /**
+     * 重复完成周期类型
+     */
+    private TaskPeriodTypeEnum repeatablePeriodType;
 
-    private long repeatablePeriod; // 自定义重复周期长度，毫秒，仅repeatablePeriodType=CUSTOM
+    /**
+     * 自定义重复周期长度，毫秒，仅repeatablePeriodType=CUSTOM
+     */
+    private long repeatablePeriod;
 
-    private int repeatableCountInPeriod; // 单周期内可重复完成的次数
+    /**
+     * 单周期内可重复完成的次数
+     */
+    private int repeatableCountInPeriod;
 
-    private int repeatableTotalCount; // 可重复完成的总次数，0：不限制，正数：限制所有周期的次数总和上限
+    /**
+     * 可重复完成的总次数，0：不限制，正数：限制所有周期的次数总和上限
+     */
+    private int repeatableTotalCount;
 
-    private TaskConditionComposer conditionComposer; // 条件的组合器
+    /**
+     * 条件的组合器
+     */
+    private TaskConditionComposer conditionComposer;
 
-    private List<TaskReward> rewardList; // 奖励配置列表
+    /**
+     * 奖励配置列表
+     */
+    private List<TaskReward> rewardList;
 
-    private List<TaskNotice> taskNoticeList; // 通知配置列表
+    /**
+     * 通知配置列表
+     */
+    private List<TaskNotice> taskNoticeList;
 
-    private List<TaskTag> taskTagList; // 标签列表
+    /**
+     * 业务自定义参数
+     */
+    private String customParam;
 
-    private List<String> adminMisList; // 管理员mis列表
+    /**
+     * 标签列表
+     */
+    private List<TaskTag> taskTagList;
 
-    private String creatorMis; // 创建人mis号
+    /**
+     * 管理员mis列表
+     */
+    private List<String> adminMisList;
 
-    private String lastUpdaterMis; // 最后更新人mis号
+    /**
+     * 创建人mis号
+     */
+    private String creatorMis;
 
+    /**
+     * 最后更新人mis号
+     */
+    private String lastUpdaterMis;
+
+    /**
+     * 创建时间
+     */
     private Date created;
 
+    /**
+     * 更新时间
+     */
     private Date updated;
 
     public int getId() {
@@ -214,6 +297,14 @@ public class Task implements Serializable {
         this.taskNoticeList = taskNoticeList;
     }
 
+    public String getCustomParam() {
+        return customParam;
+    }
+
+    public void setCustomParam(String customParam) {
+        this.customParam = customParam;
+    }
+
     public List<TaskTag> getTaskTagList() {
         return taskTagList;
     }
@@ -284,6 +375,7 @@ public class Task implements Serializable {
                 ", conditionComposer=" + conditionComposer +
                 ", rewardList=" + rewardList +
                 ", taskNoticeList=" + taskNoticeList +
+                ", customParam='" + customParam + '\'' +
                 ", taskTagList=" + taskTagList +
                 ", adminMisList=" + adminMisList +
                 ", creatorMis='" + creatorMis + '\'' +

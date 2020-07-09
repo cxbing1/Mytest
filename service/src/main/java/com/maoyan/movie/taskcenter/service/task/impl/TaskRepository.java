@@ -271,6 +271,7 @@ public class TaskRepository implements ITaskRepository {
         task.setRepeatableCountInPeriod(taskPO.getRepeatableCountInPeriod());
         task.setRepeatableTotalCount(taskPO.getRepeatableTotalCount());
         task.setTaskNoticeList(transformNoticeFromPO(taskPO.getTaskNoticeList()));
+        task.setCustomParam(taskPO.getCustomParam());
         task.setAdminMisList(JSON.parseArray(taskPO.getAdminMisList(), String.class));
         task.setCreatorMis(taskPO.getCreatorMis());
         task.setLastUpdaterMis(taskPO.getLastUpdaterMis());
@@ -299,6 +300,7 @@ public class TaskRepository implements ITaskRepository {
         taskPO.setRepeatableCountInPeriod(task.getRepeatableCountInPeriod());
         taskPO.setRepeatableTotalCount(task.getRepeatableTotalCount());
         taskPO.setTaskNoticeList(transformNoticeToPO(task.getTaskNoticeList()));
+        taskPO.setCustomParam(task.getCustomParam());
         taskPO.setAdminMisList(JSON.toJSONString(task.getAdminMisList()));
         taskPO.setCreatorMis(task.getCreatorMis());
         taskPO.setLastUpdaterMis(task.getLastUpdaterMis());

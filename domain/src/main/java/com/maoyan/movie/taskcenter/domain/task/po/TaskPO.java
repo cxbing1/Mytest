@@ -44,6 +44,8 @@ public class TaskPO {
 
     private List<TaskNoticeWrapperPO> taskNoticeList; // 是否启用默认的MQ通知
 
+    private String customParam; // 业务自定义参数
+
     private String adminMisList; // 管理员mis列表
 
     private String creatorMis;
@@ -200,6 +202,14 @@ public class TaskPO {
         this.taskNoticeList = taskNoticeList;
     }
 
+    public String getCustomParam() {
+        return customParam;
+    }
+
+    public void setCustomParam(String customParam) {
+        this.customParam = customParam;
+    }
+
     public String getAdminMisList() {
         return adminMisList;
     }
@@ -269,6 +279,7 @@ public class TaskPO {
                 ", repeatableCountInPeriod=" + repeatableCountInPeriod +
                 ", repeatableTotalCount=" + repeatableTotalCount +
                 ", taskNoticeList=" + taskNoticeList +
+                ", customParam='" + customParam + '\'' +
                 ", adminMisList='" + adminMisList + '\'' +
                 ", creatorMis='" + creatorMis + '\'' +
                 ", lastUpdaterMis='" + lastUpdaterMis + '\'' +

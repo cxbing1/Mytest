@@ -126,6 +126,7 @@ class Transformer {
             tTask.setTaskTagList(tTagList);
         }
 
+        tTask.setCustomParam(task.getCustomParam());
         tTask.setAdminMisList(task.getAdminMisList());
         tTask.setCreated(task.getCreated().getTime());
         tTask.setUpdated(task.getUpdated().getTime());
