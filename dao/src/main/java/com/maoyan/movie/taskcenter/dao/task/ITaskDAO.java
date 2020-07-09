@@ -28,6 +28,7 @@ public interface ITaskDAO {
             "repeatable_count_in_period, ",
             "repeatable_total_count, ",
             "task_notice_list, ",
+            "custom_param, ",
             "admin_mis_list, ",
             "creator_mis, ",
             "last_updater_mis, ",
@@ -51,6 +52,7 @@ public interface ITaskDAO {
             "#{repeatableCountInPeriod}, ",
             "#{repeatableTotalCount}, ",
             "#{taskNoticeList, typeHandler=com.maoyan.movie.taskcenter.dao.fieldhandler.TaskNoticeWrapperHandler}, ",
+            "#{customParam}, ",
             "#{adminMisList}, ",
             "#{creatorMis}, ",
             "#{lastUpdaterMis}, ",
@@ -78,6 +80,7 @@ public interface ITaskDAO {
             "repeatable_count_in_period = #{repeatableCountInPeriod}, ",
             "repeatable_total_count = #{repeatableTotalCount}, ",
             "task_notice_list = #{taskNoticeList, typeHandler=com.maoyan.movie.taskcenter.dao.fieldhandler.TaskNoticeWrapperHandler}, ",
+            "custom_param = #{customParam}, ",
             "admin_mis_list = #{adminMisList}, ",
             "last_updater_mis = #{lastUpdaterMis} ",
             "WHERE id = #{id}"})

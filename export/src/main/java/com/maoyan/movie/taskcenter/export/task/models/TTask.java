@@ -58,6 +58,8 @@ public class TTask {
 
     private long updated;
 
+    private String customParam; // 业务自定义参数
+
     @ThriftField(1)
     public int getId() {
         return id;
@@ -278,6 +280,16 @@ public class TTask {
         this.updated = updated;
     }
 
+    @ThriftField(23)
+    public String getCustomParam() {
+        return customParam;
+    }
+
+    @ThriftField
+    public void setCustomParam(String customParam) {
+        this.customParam = customParam;
+    }
+
     @Override
     public String toString() {
         return "TTask{" +
@@ -303,6 +315,7 @@ public class TTask {
                 ", adminMisList=" + adminMisList +
                 ", created=" + created +
                 ", updated=" + updated +
+                ", customParam='" + customParam + '\'' +
                 '}';
     }
 }
