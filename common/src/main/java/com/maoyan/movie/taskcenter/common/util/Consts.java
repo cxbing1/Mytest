@@ -12,4 +12,8 @@ public class Consts {
     public static final String USER_EVENT_CONSUME_ERROR_TYPE = "UserEventConsumeError";
 
     public static final String ILLEGAL_ARGUMENT_NAME = "IllegalArgument";
+
+    public static final String LOCK_USER_CAT_LOG_EVENT_TYPE = "LockUser";
+
+    public static final String LOCK_USER_FAILED_CAT_LOG_EVENT_NAME = "LockUser.Failed";
 }

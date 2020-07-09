@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.biz.taskpool.impl;
 
+import com.dianping.cat.Cat;
 import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
@@ -8,13 +9,14 @@ import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
+import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import java.util.concurrent.TimeUnit;
-import joptsimple.internal.Strings;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -90,10 +92,11 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
 
     private void lock(long userId) {
         for (int i = 0; i < 10; i++) {
-            boolean locked = redisClient.setnx(new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("processuserevent:lock:%d", userId)), Strings.EMPTY, 60);
+            boolean locked = redisClient.setnx(new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("processuserevent:lock:%d", userId)), StringUtils.EMPTY, 60);
             if (locked) {
                 return;
             }
+            Cat.logEvent(Consts.LOCK_USER_CAT_LOG_EVENT_TYPE, Consts.LOCK_USER_FAILED_CAT_LOG_EVENT_NAME, "0", "userId=" + userId);
             Uninterruptibles.sleepUninterruptibly(100, TimeUnit.MILLISECONDS);
         }
         throw new RuntimeException("处理用户事件繁忙，稍后再试，userId: " + userId);
