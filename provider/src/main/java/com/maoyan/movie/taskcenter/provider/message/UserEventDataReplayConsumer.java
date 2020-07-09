@@ -99,7 +99,7 @@ public class UserEventDataReplayConsumer {
                                     BeanUtils.copyProperties(userEventMsg, addAccountAddressEventMsg);
                                     addAccountAddressEventMsg.setEventId(UserEventTypeEnum.ADD_ACCOUNT_ADD_ADDRESS.getCode());
                                     userEventAdapter.process(JSON.toJSONString(addAccountAddressEventMsg));
-                                    logger.info("replay : {}", JSON.toJSONString(userEventMsg));
+                                    logger.info("replay : {}", JSON.toJSONString(addAccountAddressEventMsg));
                                 }
                             } catch (Exception e) {
                                 logger.error("get user address failed: {}", userEventMsg, e);
