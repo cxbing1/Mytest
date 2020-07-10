@@ -52,9 +52,8 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
     public void mergeTaskProgress(long srcUserId, long destUserId) {
         List<TaskUserProgress> allSrcUserProgress = taskProgressRepository.getAllUserProgress(srcUserId);
         List<TaskUserProgress> allDestUserProgress = taskProgressRepository.getAllUserProgress(destUserId);
-        Map<Integer, Task> taskMap = new HashMap<>(allDestUserProgress.size());
-        Map<Date, Long> progressCountInPeriodMap = new HashMap<>();
 
+        // 老用户数据更新userId
         for (TaskUserProgress srcUserProgress : allSrcUserProgress) {
             taskProgressRepository.updateUser(srcUserProgress, destUserId);
             TaskProgressMergeNoticeMsg updateNoticeMsg = new TaskProgressMergeNoticeMsg();
@@ -69,6 +68,21 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
             mergeAssetProducer.send(updateNoticeMsg);
         }
 
+        dealDestUserTaskProgress(srcUserId, destUserId, allSrcUserProgress, allDestUserProgress);
+
+    }
+
+    /**
+     * 将已存在的目标用户任务数据判断是否满足任务配置的次数上限，没超过的保留，超过了的删除掉
+     *
+     * @param srcUserId 源用户ID
+     * @param destUserId 目标用户ID
+     * @param allSrcUserProgress 源用户的数据
+     * @param allDestUserProgress 目标用户的数据
+     */
+    private void dealDestUserTaskProgress(long srcUserId, long destUserId, List<TaskUserProgress> allSrcUserProgress, List<TaskUserProgress> allDestUserProgress) {
+        Map<Integer, Task> taskMap = new HashMap<>(allDestUserProgress.size());
+        Map<Date, Long> progressCountInPeriodMap = new HashMap<>();
         for (TaskUserProgress destUserProgress : allDestUserProgress) {
             int taskId = destUserProgress.getTaskId();
             Task task = taskMap.get(taskId);
