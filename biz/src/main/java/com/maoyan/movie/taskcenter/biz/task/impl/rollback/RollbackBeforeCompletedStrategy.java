@@ -10,7 +10,7 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserPro
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 
 /**
- * 任务进度未完成不能回滚
+ * 任务进度已完成不能回滚
  *
  * @Author wuwenliang
  * @Date 2020/6/18 下午12:57
@@ -38,9 +38,13 @@ public class RollbackBeforeCompletedStrategy extends AbstractRollbackStrategy {
 
     @Override
     public boolean checkProgress(TaskProgressContext context, Task task, TaskUserProgress targetTaskUserProgress, TaskCondition condition, TaskConditionUserProgress progress) {
+        if (!super.checkProgress(context, task, targetTaskUserProgress, condition, progress)) {
+            return false;
+        }
         if (!targetTaskUserProgress.isFinished()) {
             return true;
         }
+
         return false;
     }
 }

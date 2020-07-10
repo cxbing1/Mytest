@@ -2,7 +2,7 @@ package com.maoyan.movie.taskcenter.export.task.models;
 
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
-
+import com.maoyan.movie.taskcenter.export.task.enums.TUserEventStatusEnum;
 import java.util.Map;
 
 /**
@@ -18,7 +18,7 @@ public class TUserEvent {
     private long valueCount = 1; // 事件包含的数量，不填则默认1
     private long timestamp; // 事件发生的时间戳
     private boolean isRollbackMsg = false; // 是否为回滚事件
-    private int status; // 事件状态
+    private TUserEventStatusEnum status; // 事件状态，0：正常；1：取消；2：风控
     private Map<String, String> extInfo; // 事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套
 
     @ThriftField(1)
@@ -92,12 +92,12 @@ public class TUserEvent {
     }
 
     @ThriftField(8)
-    public int getStatus() {
+    public TUserEventStatusEnum getStatus() {
         return status;
     }
 
     @ThriftField
-    public void setStatus(int status) {
+    public void setStatus(TUserEventStatusEnum status) {
         this.status = status;
     }
 

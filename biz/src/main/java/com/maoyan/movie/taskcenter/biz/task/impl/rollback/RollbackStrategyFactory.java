@@ -17,19 +17,18 @@ public class RollbackStrategyFactory {
 
     private RollbackStrategyFactory() {
         strategyMap = new HashMap<>(TaskRollbackTypeEnum.values().length);
+
         RollbackDisableStrategy rollbackDisableStrategy = new RollbackDisableStrategy();
+        strategyMap.put(rollbackDisableStrategy.getTaskRollbackType(), rollbackDisableStrategy);
+
         RollbackBeforeCompletedStrategy rollbackBeforeCompletedStrategy = new RollbackBeforeCompletedStrategy();
-        RollbackOnceConditionAndOnceTargetStrategy rollbackOnceConditionAndOnceTargetStrategy = new RollbackOnceConditionAndOnceTargetStrategy();
-        strategyMap.put(rollbackDisableStrategy.getTaskRollbackType(), rollbackBeforeCompletedStrategy);
         strategyMap.put(rollbackBeforeCompletedStrategy.getTaskRollbackType(), rollbackBeforeCompletedStrategy);
-        strategyMap.put(rollbackOnceConditionAndOnceTargetStrategy.getTaskRollbackType(), rollbackOnceConditionAndOnceTargetStrategy);
+
+        RollbackSingleStepTaskStrategy rollbackSingleStepTaskStrategy = new RollbackSingleStepTaskStrategy();
+        strategyMap.put(rollbackSingleStepTaskStrategy.getTaskRollbackType(), rollbackSingleStepTaskStrategy);
     }
 
-    public static RollbackStrategyFactory getInstance() {
-        return rollbackStrategyFactory;
-    }
-
-    public AbstractRollbackStrategy getStrategy(TaskRollbackTypeEnum rollbackType) {
-        return strategyMap.get(rollbackType);
+    public static AbstractRollbackStrategy getStrategy(TaskRollbackTypeEnum rollbackType) {
+        return rollbackStrategyFactory.strategyMap.get(rollbackType);
     }
 }

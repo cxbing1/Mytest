@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.domain.task.support;
 
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import java.util.Map;
@@ -25,7 +26,7 @@ public class TaskProgressContext {
     private String currentUserDataUniqueId;
     private long addConditionProgressCount;
     private boolean isRollback;
-    private int currentUserDataStatus;
+    private UserEventStatusEnum currentUserDataStatus;
     private final Map<String, String> sourceExtInfo; // 源事件的扩展参数
     private TaskProgressContext previousContext;
 
@@ -82,7 +83,7 @@ public class TaskProgressContext {
 
     private TaskProgressContext(Task currentTask, long userId, int channelId, long timestamp, TaskConditionTypeEnum currentUserDataType,
                                 Object currentUserData, int currentUserDataBizType, String currentUserDataUniqueId, long addConditionProgressCount,
-                                boolean isRollback, int currentUserDataStatus, final Map<String, String> sourceExtInfo, TaskProgressContext previousContext) {
+                                boolean isRollback, UserEventStatusEnum currentUserDataStatus, final Map<String, String> sourceExtInfo, TaskProgressContext previousContext) {
         this.currentTask = currentTask;
         this.userId = userId;
         this.channelId = channelId;
@@ -146,7 +147,7 @@ public class TaskProgressContext {
         return previousContext;
     }
 
-    public int getCurrentUserDataStatus() {
+    public UserEventStatusEnum getCurrentUserDataStatus() {
         return currentUserDataStatus;
     }
 }

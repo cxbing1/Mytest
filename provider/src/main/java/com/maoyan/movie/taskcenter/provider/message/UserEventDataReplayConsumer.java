@@ -1,8 +1,12 @@
 package com.maoyan.movie.taskcenter.provider.message;
 
 import com.alibaba.fastjson.JSON;
+import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.support.IUserEventAdapter;
+import com.maoyan.movie.taskcenter.common.util.Consts;
+import com.maoyan.movie.user.behavior.export.enums.UserEventTypeEnum;
+import com.maoyan.movie.user.behavior.export.model.UserEventMsg;
 import com.meituan.mafka.client.MafkaClient;
 import com.meituan.mafka.client.consumer.ConsumeStatus;
 import com.meituan.mafka.client.consumer.ConsumerConstants;
@@ -10,12 +14,18 @@ import com.meituan.mafka.client.consumer.IConsumerProcessor;
 import com.meituan.mafka.client.consumer.IMessageListener;
 import com.meituan.mafka.client.message.MafkaMessage;
 import com.meituan.mafka.client.message.MessagetContext;
+import com.meituan.service.mobile.movie.thrift.user.Address;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import javax.annotation.Resource;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -40,6 +50,9 @@ public class UserEventDataReplayConsumer {
 
     @Resource
     private IUserEventAdapter userEventAdapter;
+
+    @Resource
+    private com.meituan.service.mobile.movie.thrift.user.UserService.Iface userThriftService;
 
     @PostConstruct
     public void init() {
@@ -69,7 +82,33 @@ public class UserEventDataReplayConsumer {
                                                  MessagetContext messagetContext) {
                     try {
                         String messageBody = (String) mafkaMessage.getBody();
-                        userEventAdapter.process(messageBody);
+                        UserEventMsg userEventMsg = JSON.parseObject(messageBody, UserEventMsg.class);
+                        Map<String, String> extInfo = userEventMsg.getExtInfo();
+                        if (extInfo == null) {
+                            extInfo = new HashMap<>();
+                        }
+                        extInfo.put("selfEvent", "false");
+                        userEventAdapter.process(JSON.toJSONString(userEventMsg));
+                        logger.info("replay : {}", JSON.toJSONString(userEventMsg));
+
+                        if (userEventMsg.getEventId() == UserEventTypeEnum.ADD_ACCOUNT_NICKNAME.getCode()) {
+                            try {
+                                List<Address> addressListV1 = userThriftService.getAddressListV1(userEventMsg.getUserId());
+                                if (CollectionUtils.isNotEmpty(addressListV1)) {
+                                    UserEventMsg addAccountAddressEventMsg = new UserEventMsg();
+                                    BeanUtils.copyProperties(userEventMsg, addAccountAddressEventMsg);
+                                    addAccountAddressEventMsg.setEventId(UserEventTypeEnum.ADD_ACCOUNT_ADD_ADDRESS.getCode());
+                                    userEventAdapter.process(JSON.toJSONString(addAccountAddressEventMsg));
+                                    logger.info("replay : {}", JSON.toJSONString(addAccountAddressEventMsg));
+                                }
+                            } catch (Exception e) {
+                                logger.error("get user address failed: {}", userEventMsg, e);
+                            }
+                        }
+                    } catch (IllegalArgumentException e) {
+                        Cat.logEvent(Consts.USER_EVENT_CONSUME_ERROR_TYPE, Consts.ILLEGAL_ARGUMENT_NAME);
+                        logger.warn("recvMessage parsing failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
+                        return ConsumeStatus.CONSUME_SUCCESS;
                     } catch (Exception e) {
                         logger.error("recvMessage parsing failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                         throw e;

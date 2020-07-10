@@ -53,6 +53,8 @@ public class TaskVO {
 
     private List<TaskTagVO> taskTagList;
 
+    private String customParam; // 业务自定义参数
+
     private List<String> adminMisList; // 管理员mis列表
 
     private String creatorMis; // 创建人mis号
@@ -223,6 +225,14 @@ public class TaskVO {
         this.taskTagList = taskTagList;
     }
 
+    public String getCustomParam() {
+        return customParam;
+    }
+
+    public void setCustomParam(String customParam) {
+        this.customParam = customParam;
+    }
+
     public List<String> getAdminMisList() {
         return adminMisList;
     }
@@ -312,6 +322,7 @@ public class TaskVO {
             this.taskTagList = task.getTaskTagList().stream().map(t -> new TaskTagVO(t, isClone)).collect(Collectors.toList());
         }
 
+        this.customParam = task.getCustomParam();
         this.adminMisList = task.getAdminMisList();
         this.creatorMis = task.getCreatorMis();
         this.lastUpdaterMis = task.getLastUpdaterMis();
@@ -355,6 +366,7 @@ public class TaskVO {
             task.setTaskTagList(this.taskTagList.stream().map(TaskTagVO::toTaskTag).collect(Collectors.toList()));
         }
 
+        task.setCustomParam(this.customParam);
         task.setAdminMisList(this.adminMisList);
         task.setCreatorMis(this.creatorMis);
         task.setLastUpdaterMis(this.lastUpdaterMis);

@@ -1,15 +1,11 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
-import com.dianping.squirrel.client.StoreKey;
-import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
-import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.AbstractRollbackStrategy;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.RollbackStrategyFactory;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
-import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
@@ -30,9 +26,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
 import javax.annotation.Resource;
-import joptsimple.internal.Strings;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -54,9 +48,6 @@ class TaskProgressProcessor {
     private ITaskBiz taskBiz;
     @Resource
     private IUserProgressBiz userProgressBiz;
-
-    @Resource(name = "redisClient")
-    private RedisStoreClient redisClient;
 
     private static class TargetConditionProgressPair {
         private TaskCondition condition = null;
@@ -117,18 +108,11 @@ class TaskProgressProcessor {
             return null;
         }
 
-        // 用户进度加锁
-        lock(context.getUserId(), task.getId());
-
-        try {
-            // 回滚流程或一般流程
-            if (context.isRollback()) {
-                return tryDecreaseProgress(context, task);
-            } else {
-                return tryIncreaseProgress(context, task);
-            }
-        } finally {
-            unlock(context.getUserId(), task.getId());
+        // 回滚流程或一般流程
+        if (context.isRollback()) {
+            return tryDecreaseProgress(context, task);
+        } else {
+            return tryIncreaseProgress(context, task);
         }
     }
 
@@ -247,7 +231,7 @@ class TaskProgressProcessor {
      3以后再迭代(业务上也很少会硬性需要)，也可以考虑替代的延迟发放或完成
      */
     private UserTaskProcessResult tryDecreaseProgress(TaskProgressContext context, Task task) {
-        AbstractRollbackStrategy rollbackStrategy = RollbackStrategyFactory.getInstance().getStrategy(task.getRollbackType());
+        AbstractRollbackStrategy rollbackStrategy = RollbackStrategyFactory.getStrategy(task.getRollbackType());
         // 检查任务配置与事件参数
         if (!check(context, task, rollbackStrategy)) {
             return null;
@@ -331,24 +315,6 @@ class TaskProgressProcessor {
             return false;
         }
         if (!rollbackStrategy.checkProgress(context, task, targetTaskUserProgress, targetConditionPair.getCondition(), targetConditionPair.getProgress())) {
-            return false;
-        }
-
-        TaskConditionUserProgress targetConditionProgress = targetConditionPair.getProgress();
-
-        // 条件进度还未开始，返回
-        if (targetConditionProgress == null || targetConditionProgress.getCurrentValue() == 0) {
-            return false;
-        }
-        // 检查条件进度是否已包含该事件，不包含则返回，认为是不对应的条件，或者已经回滚过了
-        TaskConditionUserProgressRecord record = null;
-
-        // 无bizId的，无处理回滚问题
-        if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
-            record = targetConditionProgress.getRelatedBizRecordMap().get(context.getCurrentUserDataUniqueId());
-        }
-        if (record == null) {
-            // 已回滚过
             return false;
         }
         return true;
@@ -485,21 +451,6 @@ class TaskProgressProcessor {
             }
         }
         return true;
-    }
-
-    private void lock(long userId, int taskId) {
-        for (int i = 0; i < 10; i++) {
-            boolean locked = redisClient.setnx(new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("usertask:lock:%d:%d", userId, taskId)), Strings.EMPTY, 60);
-            if (locked) {
-                return;
-            }
-            Uninterruptibles.sleepUninterruptibly(100, TimeUnit.MILLISECONDS);
-        }
-        throw new RuntimeException("用户的任务进度繁忙，稍后再试，userId: " + userId + " taskId: " + taskId);
-    }
-
-    private void unlock(long userId, int taskId) {
-        redisClient.delete(new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("usertask:lock:%d:%d", userId, taskId)));
     }
 
     private Date calcTaskPeriodStartTime(Task task, long eventTime) {

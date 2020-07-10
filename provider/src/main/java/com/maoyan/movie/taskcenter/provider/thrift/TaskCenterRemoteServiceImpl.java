@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
 import com.maoyan.movie.taskcenter.common.executor.BizExecutor;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
@@ -36,7 +37,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.stream.Collectors;
@@ -81,17 +81,17 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             return response;
         }
         List<TTask> taskList = new ArrayList<>(request.getTaskIdList().size());
-        List<Callable<Task>> getTaskTaskList = buildGetTaskTaskList(request.getTaskIdList());
         try {
-            List<Future<Task>> getTaskFutureList = BizExecutor.getThreadPool().invokeAll(getTaskTaskList);
-
+            List<Future<Task>> getTaskFutureList = request.getTaskIdList().stream()
+                    .map(taskId -> BizExecutor.getThreadPool().submit(() -> taskCenterApp.getTask(taskId)))
+                    .collect(Collectors.toList());
             for (Future<Task> future : getTaskFutureList) {
                 taskList.add(Transformer.buildTTask(future.get()));
             }
             response.setData(taskList);
             response.setSuccess(true);
         } catch (InterruptedException | ExecutionException e) {
-            LOGGER.error("execute getTask task failed message is : {}", e.getMessage(), e);
+            LOGGER.error("getTaskList failed, request : {}", request, e);
             response.setError(new Error(ErrorCodeEnum.SERVER_ERROR, e.getMessage()));
         }
         return response;
@@ -190,15 +190,29 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             Preconditions.checkArgument(request.getTaskIdList().stream().allMatch(id -> id > 0), "请求参数无效: " + request);
 
             Map<Integer, List<TUserTaskProgress>> taskProgressMap = new HashMap<>(request.getTaskIdList().size());
-            Map<Integer, Task> taskMap = request.getTaskIdList().stream().map(taskId -> taskCenterApp.getTask(taskId)).collect(Collectors.toMap(Task::getId, t -> t));
-            List<Callable<List<TaskUserProgress>>> getTaskProgressCallableList = buildGetTaskProgressCallableList(request, taskMap);
+            Map<Integer, Task> taskMap = request.getTaskIdList().stream()
+                    .map(taskId -> taskCenterApp.getTask(taskId))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toMap(Task::getId, t -> t));
 
-            List<Future<List<TaskUserProgress>>> getTaskProgressFutureList = BizExecutor.getThreadPool().invokeAll(getTaskProgressCallableList);
+            List<Future<List<TaskUserProgress>>> getTaskProgressFutureList = request.getTaskIdList().stream()
+                    .map(taskId -> {
+                        Task task = taskMap.get(taskId);
+                        if (task == null) {
+                            return null;
+                        }
+                        return BizExecutor.getThreadPool().submit(() -> taskCenterApp.getProgressList(
+                                request.getUserId(), task,
+                                request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis()));
+                    })
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
             for (Future<List<TaskUserProgress>> future : getTaskProgressFutureList) {
                 List<TaskUserProgress> progressList = future.get();
                 if (CollectionUtils.isNotEmpty(progressList)) {
                     int taskId = progressList.get(0).getTaskId();
                     Task task = taskMap.get(taskId);
+                    Preconditions.checkNotNull(task, "task cannot be null");
                     List<TUserTaskProgress> tProgressList = progressList.stream().
                             map(progress -> Transformer.buildTaskProgress(task, progress)).
                             collect(Collectors.toList());
@@ -211,7 +225,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             LOGGER.warn("getUserTaskProgressList failed, request: {}", request, e);
             response.setError(new Error(ErrorCodeEnum.INVALID_PARAM, e.getMessage()));
         } catch (InterruptedException | ExecutionException e) {
-            LOGGER.error("execute getTask task failed message is : {}", e.getMessage(), e);
+            LOGGER.error("getUserTaskProgressList failed, request : {}", request, e);
             response.setError(new Error(ErrorCodeEnum.SERVER_ERROR, e.getMessage()));
         } catch (Exception e) {
             LOGGER.error("getUserTaskProgressList failed, request: {}", request, e);
@@ -238,7 +252,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
                     tUserEvent.getValueCount(),
                     tUserEvent.getTimestamp() > 0 ? tUserEvent.getTimestamp(): System.currentTimeMillis(),
                     tUserEvent.isRollbackMsg(),
-                    tUserEvent.getStatus(),
+                    UserEventStatusEnum.getByCode(tUserEvent.getStatus().getCode()),
                     ClientInfoUtil.getClientAppKey(),
                     tUserEvent.getExtInfo());
             List<UserTaskProcessResult> userTaskProcessResults = taskCenterApp.processUserEvent(userEvent);
@@ -300,25 +314,5 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
                 fillResultMap(processResult.getParentUserTaskProcessResultList(), allResultMap);
             }
         });
-    }
-
-    private List<Callable<Task>> buildGetTaskTaskList(List<Integer> taskIdList) {
-        if (CollectionUtils.isEmpty(taskIdList)) {
-            return Collections.emptyList();
-        }
-        return taskIdList.stream().parallel().map(taskId -> (Callable<Task>) () -> taskCenterApp.getTask(taskId)).collect(Collectors.toList());
-    }
-
-    private List<Callable<List<TaskUserProgress>>> buildGetTaskProgressCallableList(TGetUserTaskProgressListRequest request, Map<Integer, Task> taskMap) {
-        List<Callable<List<TaskUserProgress>>> getTaskProgressCallableList = new ArrayList<>(request.getTaskIdList().size());
-        for (Integer taskId : request.getTaskIdList()) {
-            Task task = taskMap.get(taskId);
-            taskMap.put(taskId, task);
-            Callable<List<TaskUserProgress>> callable = () -> taskCenterApp.getProgressList(
-                    request.getUserId(), task,
-                    request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis());
-            getTaskProgressCallableList.add(callable);
-        }
-        return getTaskProgressCallableList;
     }
 }

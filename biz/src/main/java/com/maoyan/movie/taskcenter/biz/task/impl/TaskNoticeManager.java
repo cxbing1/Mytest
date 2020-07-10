@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
+import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
@@ -11,7 +12,6 @@ import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskProgressSt
 import com.maoyan.movie.taskcenter.service.support.notice.ICustomMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IDefaultMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IOctoThriftService;
-import com.maoyan.movie.user.behavior.export.enums.UserEventStatusEnum;
 import java.util.List;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
@@ -100,9 +100,9 @@ class TaskNoticeManager {
             status = UserTaskProgressStatusEnum.COMPLETED.getCode();
             userTaskProgressNotice.setTimestamp(processResult.getTaskProgressCompletedTime() != null ? processResult.getTaskProgressCompletedTime().getTime() : 0);
         } else if (processContext.isRollback()) {
-            if (processContext.getCurrentUserDataStatus() == UserEventStatusEnum.CANCELLED.getCode()) {
+            if (processContext.getCurrentUserDataStatus() == UserEventStatusEnum.CANCELLED) {
                 status = UserTaskProgressStatusEnum.ROLLBACK_CANCELLED.getCode();
-            } else if (processContext.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM.getCode()) {
+            } else if (processContext.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM) {
                 status = UserTaskProgressStatusEnum.ROLLBACK_SPAM.getCode();
             }
             userTaskProgressNotice.setTimestamp(processResult.getTaskProgressCompletedRollbackTime() != null ? processResult.getTaskProgressCompletedRollbackTime().getTime() : 0);
