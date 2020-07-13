@@ -1,11 +1,16 @@
 package com.maoyan.movie.taskcenter.export.task.enums;
 
+import com.facebook.swift.codec.ThriftEnum;
 import com.maoyan.thrift.generator.utils.Comments;
 
 @Comments("任务奖励的类型")
+@ThriftEnum
 public enum TTaskRewardTypeEnum {
 
+    @Comments("未知奖励")
     UNKNOWN(0, "未知奖励"),
+
+    @Comments("优惠券")
     COUPON(1, "优惠券");
 
     private int code;

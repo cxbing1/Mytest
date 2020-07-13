@@ -1,46 +1,46 @@
 namespace java com.maoyan.movie.taskcenter.export.task.services.ITaskCenterRemoteService.thrift
 //用户事件状态
 enum TUserEventStatusEnum {
-  NORMAL = 0,
-  CANCEL = 1,
-  SPAM = 2
+  NORMAL = 0, //正常
+  CANCEL = 1, //取消
+  SPAM = 2 //风控
 }
 //任务状态
 enum TTaskStatusEnum {
-  NEW = 0,
-  ONLINE = 1,
-  OFFLINE = 2
+  NEW = 0, //新建未上线
+  ONLINE = 1, //已上线
+  OFFLINE = 2 //已下线
 }
 //任务的回滚类型
 enum TTaskRollbackTypeEnum {
-  DISABLE = 0,
-  ROLLBACK_BEFORE_COMPLETED = 1,
-  SINGLE_STEP_TASK_CAN_ROLLBACK = 2
+  DISABLE = 0, //禁用
+  ROLLBACK_BEFORE_COMPLETED = 1, //任务完成前可回滚
+  SINGLE_STEP_TASK_CAN_ROLLBACK = 2 //单步任务回滚
 }
 //任务周期类型
 enum TTaskPeriodTypeEnum {
-  ONCE = 0,
-  DAY = 1,
-  WEEK = 2,
-  MONTH = 3,
-  YEAR = 4,
-  CUSTOM = 5
+  ONCE = 0, //仅一次
+  DAY = 1, //自然日
+  WEEK = 2, //自然周
+  MONTH = 3, //自然月
+  YEAR = 4, //自然年
+  CUSTOM = 5 //自定义
 }
 //任务条件组合的类型
 enum TTaskConditionComposeTypeEnum {
-  NON_ORDER = 0,
-  ORDER = 1,
-  ANY = 2
+  NON_ORDER = 0, //全部无序
+  ORDER = 1, //全部有序
+  ANY = 2 //任一
 }
 //任务条件的类型
 enum TTaskConditionTypeEnum {
-  EVENT = 0,
-  SUB_TASK = 1
+  EVENT = 0, //事件类
+  SUB_TASK = 1 //子任务类
 }
 //任务奖励的类型
 enum TTaskRewardTypeEnum {
-  UNKNOWN = 0,
-  COUPON = 1
+  UNKNOWN = 0, //未知奖励
+  COUPON = 1 //优惠券
 }
 
 

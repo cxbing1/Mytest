@@ -1,8 +1,10 @@
 package com.maoyan.movie.taskcenter.export.notice.enums;
 
+import com.facebook.swift.codec.ThriftEnum;
 import com.maoyan.thrift.generator.utils.Comments;
 
 @Comments("用户的任务进度状态")
+@ThriftEnum
 public enum TUserTaskProgressStatusEnum {
 
     NOT_START(0, "未领取"), // 暂不支持

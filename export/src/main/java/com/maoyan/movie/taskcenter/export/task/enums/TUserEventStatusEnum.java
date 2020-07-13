@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.export.task.enums;
 
+import com.facebook.swift.codec.ThriftEnum;
 import com.maoyan.thrift.generator.utils.Comments;
 
 /**
@@ -10,9 +11,16 @@ import com.maoyan.thrift.generator.utils.Comments;
  * @Email wuwenliang02@maoyan.com
  */
 @Comments("用户事件状态")
+@ThriftEnum
 public enum TUserEventStatusEnum {
+
+    @Comments("正常")
     NORMAL(0, "正常"),
+
+    @Comments("取消")
     CANCEL(1, "取消"),
+
+    @Comments("风控")
     SPAM(2, "风控");
 
     private int code;
