@@ -5,60 +5,82 @@ import com.facebook.swift.codec.ThriftStruct;
 import com.maoyan.movie.taskcenter.export.task.enums.TTaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.export.task.enums.TTaskRollbackTypeEnum;
 import com.maoyan.movie.taskcenter.export.task.enums.TTaskStatusEnum;
+import com.maoyan.thrift.generator.utils.Comments;
 
 import java.util.List;
 
-/**
- * 任务，包含任务的主要信息
- */
+@Comments("任务，包含任务的主要信息")
 @ThriftStruct
 public class TTask {
 
-    private int id; // 任务ID
+    @Comments("任务ID")
+    private int id;
 
-    private String name; // 任务名称
+    @Comments("任务名称")
+    private String name;
 
-    private TTaskStatusEnum onlineStatus; // 上线运营状态
+    @Comments("上线运营状态")
+    private TTaskStatusEnum onlineStatus;
 
-    private long startTime; // 任务开始时间
+    @Comments("任务开始时间")
+    private long startTime;
 
-    private long endTime; // 任务结束时间
+    @Comments("任务结束时间")
+    private long endTime;
 
-    private boolean autoStart; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
+    @Comments("用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取")
+    private boolean autoStart;
 
-    private TTaskRollbackTypeEnum rollbackType; // 用户进度的回滚类型
+    @Comments("用户进度的回滚类型")
+    private TTaskRollbackTypeEnum rollbackType;
 
-    private String title; // 标题
+    @Comments("标题")
+    private String title;
 
-    private String subTitle; // 副标题
+    @Comments("副标题")
+    private String subTitle;
 
-    private String imageUrl; // 图片链接
+    @Comments("图片链接")
+    private String imageUrl;
 
-    private String redirectDesc; // 跳转文案
+    @Comments("跳转文案")
+    private String redirectDesc;
 
-    private String redirectUrl; // 跳转链接
+    @Comments("跳转链接")
+    private String redirectUrl;
 
-    private TTaskPeriodTypeEnum repeatablePeriodType; // 重复完成周期类型
+    @Comments("重复完成周期类型")
+    private TTaskPeriodTypeEnum repeatablePeriodType;
 
-    private long repeatablePeriod; // 自定义重复周期长度，毫秒，仅repeatablePeriodType=CUSTOM
+    @Comments("自定义重复周期长度，毫秒，仅repeatablePeriodType=CUSTOM")
+    private long repeatablePeriod;
 
-    private int repeatableCountInPeriod; // 单周期内可重复完成的次数
+    @Comments("单周期内可重复完成的次数")
+    private int repeatableCountInPeriod;
 
-    private int repeatableTotalCount; // 可重复完成的总次数，0：不限制，正数：限制所有周期的次数总和上限
+    @Comments("可重复完成的总次数，0：不限制，正数：限制所有周期的次数总和上限")
+    private int repeatableTotalCount;
 
-    private TTaskConditionComposer conditionComposer; // 条件的组合器
+    @Comments("条件的组合器")
+    private TTaskConditionComposer conditionComposer;
 
-    private List<TTaskReward> rewardList; // 奖励配置列表
+    @Comments("奖励配置列表")
+    private List<TTaskReward> rewardList;
 
-    private List<TTaskTag> taskTagList; // 标签列表
+    @Comments("标签列表")
+    private List<TTaskTag> taskTagList;
 
-    private List<String> adminMisList; // 管理员mis列表
+    @Comments("管理员mis列表")
+    private List<String> adminMisList;
 
+    @Comments("创建时间")
     private long created;
 
+    @Comments("更新时间")
     private long updated;
 
-    private String customParam; // 业务自定义参数
+    @Comments("业务自定义参数")
+    private String customParam;
 
     @ThriftField(1)
     public int getId() {

@@ -2,30 +2,21 @@ package com.maoyan.movie.taskcenter.export.task.params;
 
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
+import com.maoyan.thrift.generator.utils.Comments;
 
 @ThriftStruct
 public class TGetUserTaskProgressRequest {
 
-    /**
-     * 任务ID
-     */
+    @Comments("任务ID")
     private int taskId;
 
-    /**
-     * 用户ID
-     */
+    @Comments("用户ID")
     private long userId;
 
-    /**
-     * 用户的渠道ID
-     */
+    @Comments("用户的渠道ID")
     private int channelId;
 
-    /**
-     * 进度对应的时间(毫秒)
-     * 0：查询服务器的当前时间
-     * 大于0：仅查询对应时间的进度
-     */
+    @Comments("进度对应的时间(毫秒); 0：查询服务器的当前时间 大于0：仅查询对应时间的进度")
     private long progressAtTime;
 
     public TGetUserTaskProgressRequest() {

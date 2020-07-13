@@ -1,12 +1,12 @@
 package com.maoyan.movie.taskcenter.export.notice.enums;
 
-/**
- * 用户的任务进度状态
- */
+import com.maoyan.thrift.generator.utils.Comments;
+
+@Comments("用户的任务进度状态")
 public enum TUserTaskProgressStatusEnum {
 
     NOT_START(0, "未领取"), // 暂不支持
-    WORKING(1, "进行中"), // 暂不支持
+    WORKING(1, "进行中"),
     COMPLETED(2, "已完成"),
     ROLLBACK_CANCELLED(3, "已回滚-被取消"),
     ROLLBACK_SPAM(4, "已回滚-被风控");

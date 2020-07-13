@@ -1,8 +1,8 @@
 package com.maoyan.movie.taskcenter.export.task.enums;
 
-/**
- * 任务状态
- */
+import com.maoyan.thrift.generator.utils.Comments;
+
+@Comments("任务状态")
 public enum TTaskStatusEnum {
 
     NEW(0, "新建未上线"),

@@ -1,8 +1,8 @@
 package com.maoyan.movie.taskcenter.export.task.enums;
 
-/**
- * 任务的回滚类型
- */
+import com.maoyan.thrift.generator.utils.Comments;
+
+@Comments("任务的回滚类型")
 public enum TTaskRollbackTypeEnum {
 
     DISABLE(0, "禁用"),

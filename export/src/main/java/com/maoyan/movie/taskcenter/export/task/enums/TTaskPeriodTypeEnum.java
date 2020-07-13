@@ -1,8 +1,8 @@
 package com.maoyan.movie.taskcenter.export.task.enums;
 
-/**
- * 任务周期类型
- */
+import com.maoyan.thrift.generator.utils.Comments;
+
+@Comments("任务周期类型")
 public enum TTaskPeriodTypeEnum {
 
     ONCE(0, "仅一次"),

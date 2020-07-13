@@ -1,8 +1,8 @@
 package com.maoyan.movie.taskcenter.export.task.enums;
 
-/**
- * 任务条件组合的类型
- */
+import com.maoyan.thrift.generator.utils.Comments;
+
+@Comments("任务条件组合的类型")
 public enum TTaskConditionComposeTypeEnum {
 
     NON_ORDER(0, "全部无序"),

@@ -1,8 +1,8 @@
 package com.maoyan.movie.taskcenter.export.task.enums;
 
-/**
- * 任务条件的类型
- */
+import com.maoyan.thrift.generator.utils.Comments;
+
+@Comments("任务条件的类型")
 public enum TTaskConditionTypeEnum {
 
     EVENT(0, "事件类"),

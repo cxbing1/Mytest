@@ -1,8 +1,8 @@
 package com.maoyan.movie.taskcenter.export.task.enums;
 
-/**
- * 任务奖励的类型
- */
+import com.maoyan.thrift.generator.utils.Comments;
+
+@Comments("任务奖励的类型")
 public enum TTaskRewardTypeEnum {
 
     UNKNOWN(0, "未知奖励"),

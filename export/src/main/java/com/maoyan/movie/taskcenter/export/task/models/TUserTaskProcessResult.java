@@ -2,30 +2,49 @@ package com.maoyan.movie.taskcenter.export.task.models;
 
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
+import com.maoyan.thrift.generator.utils.Comments;
 
 import java.util.List;
 
-/**
- * 任务处理的结果
- */
+@Comments("任务处理的结果")
 @ThriftStruct
 public class TUserTaskProcessResult {
 
-    private int taskId; // 任务ID
+    @Comments("任务ID")
+    private int taskId;
 
-    private long taskProgressId; // 用户的任务进度的ID，任务可重复完成时，用户会有多个进度ID
-    private boolean taskProgressCompletedNewStatus; // 用户事件后的任务完成状态
-    private boolean taskProgressCompletedOldStatus; // 用户事件前的任务完成状态
-    private long taskProgressCompletedTime; // 任务完成的事件，仅用在本次用户事件完成了任务进度时
+    @Comments("用户的任务进度的ID，任务可重复完成时，用户会有多个进度ID")
+    private long taskProgressId;
 
-    private int taskConditionId; // 用户事件关联的任务条件ID
-    private boolean taskConditionProgressNewFinishedStatus; // 用户事件关联的任务条件的新进度完成状态
-    private boolean taskConditionProgressOldFinishedStatus; // 用户事件关联的任务条件的旧进度完成状态
-    private long taskConditionProgressNewValue; // 用户事件关联的任务条件的新进度值
-    private long taskConditionProgressOldValue; // 用户事件关联的任务条件的旧进度值
-    private long taskConditionProgressTargetValue; // 用户事件关联的任务条件的目标值
+    @Comments("用户事件后的任务完成状态")
+    private boolean taskProgressCompletedNewStatus;
 
-    private List<Integer> parentTaskIdList; // 用户事件导致本任务完成时，包含更新了用户进度的父任务信息
+    @Comments("用户事件前的任务完成状态")
+    private boolean taskProgressCompletedOldStatus;
+
+    @Comments("任务完成的事件，仅用在本次用户事件完成了任务进度时")
+    private long taskProgressCompletedTime;
+
+    @Comments("用户事件关联的任务条件ID")
+    private int taskConditionId;
+
+    @Comments("用户事件关联的任务条件的新进度完成状态")
+    private boolean taskConditionProgressNewFinishedStatus;
+
+    @Comments("用户事件关联的任务条件的旧进度完成状态")
+    private boolean taskConditionProgressOldFinishedStatus;
+
+    @Comments("用户事件关联的任务条件的新进度值")
+    private long taskConditionProgressNewValue;
+
+    @Comments("用户事件关联的任务条件的旧进度值")
+    private long taskConditionProgressOldValue;
+
+    @Comments("用户事件关联的任务条件的目标值")
+    private long taskConditionProgressTargetValue;
+
+    @Comments("用户事件导致本任务完成时，包含更新了用户进度的父任务信息")
+    private List<Integer> parentTaskIdList;
 
     @ThriftField(1)
     public int getTaskId() {
