@@ -145,6 +145,12 @@ public class UserAssetMergeProcessor {
         setMergeRecord(mergeRecord, date);
     }
 
+    /**
+     * 上报融合轨迹
+     *
+     * @param mergeRecord
+     * @param keywordEnum
+     */
     private void trace(MergeRecord mergeRecord, KeywordEnum keywordEnum) {
         MergeCenterTraceMsg mergeCenterTraceMsg = new MergeCenterTraceMsg();
         mergeCenterTraceMsg.setSourceUserId(mergeRecord.getSrcUserId());

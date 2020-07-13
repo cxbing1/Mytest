@@ -53,7 +53,18 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
         List<TaskUserProgress> allSrcUserProgress = taskProgressRepository.getAllUserProgress(srcUserId);
         List<TaskUserProgress> allDestUserProgress = taskProgressRepository.getAllUserProgress(destUserId);
 
-        // 老用户数据更新userId
+        dealSrcUserTaskProgress(srcUserId, destUserId, allSrcUserProgress);
+        dealDestUserTaskProgress(srcUserId, destUserId, allSrcUserProgress, allDestUserProgress);
+    }
+
+    /**
+     * 老用户数据更新userId
+     *
+     * @param srcUserId
+     * @param destUserId
+     * @param allSrcUserProgress
+     */
+    private void dealSrcUserTaskProgress(long srcUserId, long destUserId, List<TaskUserProgress> allSrcUserProgress) {
         for (TaskUserProgress srcUserProgress : allSrcUserProgress) {
             taskProgressRepository.updateUser(srcUserProgress, destUserId);
             TaskProgressMergeNoticeMsg updateNoticeMsg = new TaskProgressMergeNoticeMsg();
@@ -67,13 +78,10 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
             updateNoticeMsg.setOperation(0);
             mergeAssetProducer.send(updateNoticeMsg);
         }
-
-        dealDestUserTaskProgress(srcUserId, destUserId, allSrcUserProgress, allDestUserProgress);
-
     }
 
     /**
-     * 将已存在的目标用户任务数据判断是否满足任务配置的次数上限，没超过的保留，超过了的删除掉
+     * 判断已存在的目标用户任务数据是否满足任务配置的次数上限，没超过的保留，超过了的删除掉
      *
      * @param srcUserId 源用户ID
      * @param destUserId 目标用户ID
