@@ -53,6 +53,8 @@ public class TaskProgressMergeNoticeMsg implements Serializable {
      * 融合操作
      * 0：更新
      * 1：删除
+     * 2：融合开始
+     * 3：融合完成
      */
     private int operation;
 
