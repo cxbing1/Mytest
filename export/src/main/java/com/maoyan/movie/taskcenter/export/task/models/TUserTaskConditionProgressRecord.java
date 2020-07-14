@@ -2,15 +2,17 @@ package com.maoyan.movie.taskcenter.export.task.models;
 
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
+import com.maoyan.thrift.generator.utils.Comments;
 
-/**
- * 用户的任务条件的每个事件记录
- */
+@Comments("用户的任务条件的每个事件记录")
 @ThriftStruct
 public class TUserTaskConditionProgressRecord {
 
-    private String bizId; // 在条件进度中生效的事件的业务方ID
-    private long count; // 事件中生效的进度数
+    @Comments("在条件进度中生效的事件的业务方ID")
+    private String bizId;
+
+    @Comments("事件中生效的进度数")
+    private long count;
 
     @ThriftField(1)
     public String getBizId() {

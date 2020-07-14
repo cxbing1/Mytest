@@ -2,14 +2,14 @@ package com.maoyan.movie.taskcenter.export.task.models;
 
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
+import com.maoyan.thrift.generator.utils.Comments;
 
-/**
- * 子任务类型的条件内容
- */
+@Comments("子任务类型的条件内容")
 @ThriftStruct
 public class TTaskConditionSubTaskDetail {
 
-    private int subTaskId; // 子任务的任务ID
+    @Comments("子任务的任务ID")
+    private int subTaskId;
 
     @ThriftField(1)
     public int getSubTaskId() {

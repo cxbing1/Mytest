@@ -3,26 +3,32 @@ package com.maoyan.movie.taskcenter.export.task.models;
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
 import com.maoyan.movie.taskcenter.export.task.enums.TTaskRewardTypeEnum;
+import com.maoyan.thrift.generator.utils.Comments;
 
-/**
- * 任务奖励
- */
+@Comments("任务奖励")
 @ThriftStruct
 public class TTaskReward {
 
-    private String title; // 奖励标题
+    @Comments("奖励标题")
+    private String title;
 
-    private String subTitle; // 奖励副标题
+    @Comments("奖励副标题")
+    private String subTitle;
 
-    private String imageUrl; // 图片链接
+    @Comments("图片链接")
+    private String imageUrl;
 
-    private String redirectDesc; // 跳转文案
+    @Comments("跳转文案")
+    private String redirectDesc;
 
-    private String redirectUrl; // 跳转链接
+    @Comments("跳转链接")
+    private String redirectUrl;
 
-    private TTaskRewardTypeEnum type; // 类型
+    @Comments("类型")
+    private TTaskRewardTypeEnum type;
 
-    private TTaskRewardCouponDetail couponDetail; // 优惠券奖励的内容
+    @Comments("优惠券奖励的内容")
+    private TTaskRewardCouponDetail couponDetail;
 
     @ThriftField(1)
     public String getTitle() {

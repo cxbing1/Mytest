@@ -2,19 +2,27 @@ package com.maoyan.movie.taskcenter.export.task.models;
 
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
+import com.maoyan.thrift.generator.utils.Comments;
 
 import java.util.Map;
 
-/**
- * 用户的任务进度
- */
+@Comments("用户的任务进度")
 @ThriftStruct
 public class TUserTaskProgress {
 
-    private long taskProgressId; // 用户一次任务进度的ID
-    private long createdTime; // 进度的开始时间
-    private Map<Integer, TUserTaskConditionProgress> conditionProgressMap; // 条件的进度，key是任务条件ID，value是具体进度
-    private boolean finished; // 是否已完成
+    @Comments("用户一次任务进度的ID")
+    private long taskProgressId;
+
+    @Comments("进度的开始时间")
+    private long createdTime;
+
+    @Comments("条件的进度，key是任务条件ID，value是具体进度")
+    private Map<Integer, TUserTaskConditionProgress> conditionProgressMap;
+
+    @Comments("是否已完成")
+    private boolean finished;
+
+    @Comments("进度完成的时间，仅用于finished等于true时")
     private long finishedTime;
 
     @ThriftField(1)

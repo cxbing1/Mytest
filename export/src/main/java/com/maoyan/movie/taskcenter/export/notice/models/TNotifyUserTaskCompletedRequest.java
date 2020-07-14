@@ -3,27 +3,33 @@ package com.maoyan.movie.taskcenter.export.notice.models;
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
 import com.maoyan.movie.taskcenter.export.notice.enums.TUserTaskProgressStatusEnum;
+import com.maoyan.thrift.generator.utils.Comments;
 
 import java.util.Map;
 
-/**
- * 通知用户完成任务的请求
- */
+@Comments("通知用户完成任务的请求")
 @ThriftStruct
 public class TNotifyUserTaskCompletedRequest {
 
+    @Comments("用户ID")
     private long userId;
 
+    @Comments("渠道ID，最近一次用户事件的渠道")
     private int channelId;
 
+    @Comments("任务ID")
     private int taskId;
 
+    @Comments("进度ID")
     private long progressId;
 
+    @Comments("进度状态")
     private TUserTaskProgressStatusEnum status;
 
+    @Comments("进度更新时间")
     private long timestamp;
 
+    @Comments("通知的附加参数")
     private Map<String, String> customParams;
 
     @ThriftField(1)

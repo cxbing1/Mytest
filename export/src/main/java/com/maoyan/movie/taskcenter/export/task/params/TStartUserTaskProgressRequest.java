@@ -2,18 +2,20 @@ package com.maoyan.movie.taskcenter.export.task.params;
 
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
+import com.maoyan.thrift.generator.utils.Comments;
 
-/**
- * 用户领取任务的请求
- */
+@Comments("用户领取任务的请求")
 @ThriftStruct
 public class TStartUserTaskProgressRequest {
 
-    private int taskId; // 任务ID
+    @Comments("任务ID")
+    private int taskId;
 
-    private long userId; // 用户ID
+    @Comments("用户ID")
+    private long userId;
 
-    private int channelId; // 用户的渠道ID
+    @Comments("用户的渠道ID")
+    private int channelId;
 
     public TStartUserTaskProgressRequest() {
     }

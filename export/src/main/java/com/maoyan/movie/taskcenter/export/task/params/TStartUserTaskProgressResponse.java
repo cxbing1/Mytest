@@ -3,10 +3,9 @@ package com.maoyan.movie.taskcenter.export.task.params;
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
+import com.maoyan.thrift.generator.utils.Comments;
 
-/**
- * 用户领取任务的结果
- */
+@Comments("用户领取任务的结果")
 @ThriftStruct
 public class TStartUserTaskProgressResponse {
 
@@ -14,7 +13,8 @@ public class TStartUserTaskProgressResponse {
 
     private Error error;
 
-    private TUserTaskProgress data; // 用户领取任务后的新进度信息
+    @Comments("用户领取任务后的新进度信息")
+    private TUserTaskProgress data;
 
     @ThriftField(1)
     public boolean isSuccess() {

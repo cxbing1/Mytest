@@ -63,10 +63,10 @@ public class UserEventConsumer {
                         userEventAdapter.process((String) mafkaMessage.getBody());
                     } catch (IllegalArgumentException e) {
                         Cat.logEvent(Consts.USER_EVENT_CONSUME_ERROR_TYPE, Consts.ILLEGAL_ARGUMENT_NAME);
-                        logger.warn("recvMessage parsing failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
+                        logger.warn("process msg failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                         return ConsumeStatus.CONSUME_SUCCESS;
                     } catch (Exception e) {
-                        logger.error("recvMessage parsing failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
+                        logger.error("process msg failed, msg: {} context: {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                         throw e;
                     }
                     return ConsumeStatus.CONSUME_SUCCESS;
