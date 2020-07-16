@@ -1,9 +1,12 @@
 package com.maoyan.movie.taskcenter.dao.user.taskprogress;
 
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressPO;
-import org.apache.ibatis.annotations.*;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 public interface ITaskConditionUserProgressDAO {
 
@@ -14,7 +17,7 @@ public interface ITaskConditionUserProgressDAO {
             ")"
     })
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
-    int add(TaskConditionUserProgressPO taskUserProgressPO);
+    int add(TaskConditionUserProgressPO conditionProgressPO);
 
     @Update({"UPDATE user_task_condition_progress SET ",
             "task_id = #{taskId}, ",
@@ -26,11 +29,26 @@ public interface ITaskConditionUserProgressDAO {
             "finished = #{finished}, ",
             "finished_time = #{finishedTime} ",
             "WHERE task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId}"})
-    int update(TaskConditionUserProgressPO taskUserProgressPO);
+    int update(TaskConditionUserProgressPO conditionProgressPO);
+
+    @Update({"UPDATE user_task_condition_progress SET ",
+            "task_id = #{conditionProgress.taskId}, ",
+            "task_progress_id = #{conditionProgress.taskProgressId}, ",
+            "user_id = #{conditionProgress.userId}, ",
+            "channel_id = #{conditionProgress.channelId}, ",
+            "task_condition_id = #{conditionProgress.taskConditionId}, ",
+            "current = #{conditionProgress.current}, ",
+            "finished = #{conditionProgress.finished}, ",
+            "finished_time = #{conditionProgress.finishedTime} ",
+            "WHERE task_condition_progress_id = #{conditionProgress.taskConditionProgressId} AND user_id = #{srcUserId}"})
+    int updateIncludeUser(@Param("conditionProgress") TaskConditionUserProgressPO conditionProgressPO, @Param("srcUserId") long srcUserId);
 
     @Update("UPDATE user_task_condition_progress SET deleted = 1 WHERE task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId}")
-    void delete(TaskConditionUserProgressPO taskUserProgressPO);
+    void delete(TaskConditionUserProgressPO conditionProgressPO);
 
     @Select("SELECT * FROM user_task_condition_progress WHERE user_id = #{userId} AND task_progress_id = #{taskProgressId} AND deleted = 0")
     List<TaskConditionUserProgressPO> getByProgressId(@Param("userId") long userId, @Param("taskProgressId") long taskProgressId);
+
+    @Select("SELECT * FROM user_task_progress WHERE deleted = 0 AND task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId} limit 1")
+    TaskConditionUserProgressPO getUserConditionProgressById(@Param("taskConditionProgressId") long taskConditionProgressId, @Param("userId") long userId);
 }

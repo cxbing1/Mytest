@@ -68,6 +68,12 @@
             <version>1.0.0-SNAPSHOT</version>
         </dependency>
 
+        <dependency>
+            <groupId>com.maoyan.media</groupId>
+            <artifactId>media-common-tools</artifactId>
+            <version>0.0.11</version>
+        </dependency>
+
     </dependencies>
 
     <build>

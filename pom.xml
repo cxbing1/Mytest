@@ -93,7 +93,7 @@
             <dependency>
                 <groupId>com.maoyan</groupId>
                 <artifactId>movie-taskcenter-export</artifactId>
-                <version>1.0.0-SNAPSHOT</version>
+                <version>1.0.0-merge-SNAPSHOT</version>
             </dependency>
 
             <dependency>

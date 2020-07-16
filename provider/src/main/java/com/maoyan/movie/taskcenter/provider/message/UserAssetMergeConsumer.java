@@ -3,7 +3,10 @@ package com.maoyan.movie.taskcenter.provider.message;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.base.Preconditions;
+import com.maoyan.media.tools.xmpub.XmPubUtils;
 import com.maoyan.movie.taskcenter.biz.user.impl.merge.UserAssetMergeProcessor;
+import com.maoyan.movie.taskcenter.domain.user.merge.MergeFailedRecord;
+import com.maoyan.movie.taskcenter.service.user.IMergeFailedRecordService;
 import com.meituan.mafka.client.MafkaClient;
 import com.meituan.mafka.client.consumer.ConsumeStatus;
 import com.meituan.mafka.client.consumer.ConsumerConstants;
@@ -43,6 +46,9 @@ public class UserAssetMergeConsumer {
     @Resource
     private UserAssetMergeProcessor userAssetMergeProcessor;
 
+    @Resource
+    private IMergeFailedRecordService mergeFailedRecordService;
+
     @PostConstruct
     public void init() {
         LOGGER.info("UserAssetMergeConsumer start...");
@@ -56,6 +62,10 @@ public class UserAssetMergeConsumer {
             properties.setProperty(ConsumerConstants.MafkaClientAppkey, CLIENT_APP_KEY);
             // 设置订阅组group
             properties.setProperty(ConsumerConstants.SubscribeGroup, SUBSCRIBE_GROUP);
+            // 重试策略配置
+            properties.setProperty(ConsumerConstants.CONSUME_MAX_RETRY_COUNT, "3");//返回RECONSUME_LATER之后最大重试次数，默认重试三次，共四次
+            properties.setProperty(ConsumerConstants.CONSUME_RETRY_MIN_BACKOFF_MS,"1000");//重发消息最小等待时间，默认20ms（与上一次重试的最小间隔时间）
+            properties.setProperty(ConsumerConstants.CONSUME_RETRY_MAX_BACKOFF_MS, "20000");//重发消息最大等待时间，默认1000ms
 
             // 创建topic对应的consumer对象（注意每次build调用会产生一个新的实例）
             this.consumerProcessor = MafkaClient.buildConsumerFactory(properties, topic);
@@ -65,18 +75,41 @@ public class UserAssetMergeConsumer {
                 @Override
                 public ConsumeStatus recvMessage(MafkaMessage mafkaMessage,
                                                  MessagetContext messagetContext) {
+                    Long sourceUserId;
+                    Long targetUserId;
                     try {
                         String messageBody = (String) mafkaMessage.getBody();
                         JSONObject jsonObject = JSON.parseObject(messageBody);
-                        Long sourceUserId = (Long) jsonObject.get("sourceUserId");
-                        Long targetUserId = (Long) jsonObject.get("targetUserId");
-                        userAssetMergeProcessor.mergeAsset(sourceUserId, targetUserId);
-                    } catch (ClassCastException e) {
-                        LOGGER.error("recvMessage failed: {} {}", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
+                        sourceUserId = (Long) jsonObject.get("sourceUserId");
+                        targetUserId = (Long) jsonObject.get("targetUserId");
+                        Preconditions.checkArgument(sourceUserId > 0, "sourceUserId must be positive");
+                        Preconditions.checkArgument(targetUserId > 0, "targetUserId must be positive");
                     } catch (Exception e) {
-                        LOGGER.error("recvMessage failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
-                        throw e;
+                        LOGGER.error("recvMessage failed, message invalid: {} {}", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
+                        return ConsumeStatus.CONSUME_SUCCESS;
                     }
+
+                    try {
+                        userAssetMergeProcessor.mergeAsset(sourceUserId, targetUserId);
+                    } catch (Exception e) {
+                        MergeFailedRecord mergeFailedRecord = new MergeFailedRecord();
+                        mergeFailedRecord.setSourceUserId(sourceUserId);
+                        mergeFailedRecord.setTargetUserId(targetUserId);
+                        mergeFailedRecord.setFailedTimes(1);
+                        mergeFailedRecordService.recordFailed(mergeFailedRecord);
+
+                        if (mafkaMessage.getRetryCount() == 3) {
+                            XmPubUtils.getGroupPusher().pushToRoom("测试", 64047593932L);
+                        }
+                        LOGGER.error("recvMessage failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
+                        return ConsumeStatus.RECONSUME_LATER;
+                    }
+
+                    MergeFailedRecord mergeFailedRecord = mergeFailedRecordService.getBySourceUser(sourceUserId);
+                    if (mergeFailedRecord != null) {
+                        mergeFailedRecordService.deleteRecord(mergeFailedRecord);
+                    }
+
                     return ConsumeStatus.CONSUME_SUCCESS;
                 }
             });

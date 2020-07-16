@@ -18,7 +18,6 @@ import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 进度融合服务
@@ -47,7 +46,6 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
     @Resource
     private MergeAssetProducer mergeAssetProducer;
 
-    @Transactional(rollbackFor = Exception.class)
     @Override
     public void mergeTaskProgress(long srcUserId, long destUserId) {
         List<TaskUserProgress> allSrcUserProgress = taskProgressRepository.getAllUserProgress(srcUserId);
@@ -67,16 +65,16 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
     private void dealSrcUserTaskProgress(long srcUserId, long destUserId, List<TaskUserProgress> allSrcUserProgress) {
         for (TaskUserProgress srcUserProgress : allSrcUserProgress) {
             taskProgressRepository.updateUser(srcUserProgress, destUserId);
-            TaskProgressMergeNoticeMsg updateNoticeMsg = new TaskProgressMergeNoticeMsg();
-            updateNoticeMsg.setSrcUserId(srcUserId);
-            updateNoticeMsg.setDestUserId(destUserId);
-            updateNoticeMsg.setChannelId(srcUserProgress.getChannelId());
-            updateNoticeMsg.setTaskId(srcUserProgress.getTaskId());
-            updateNoticeMsg.setProgressId(srcUserProgress.getTaskProgressId());
-            updateNoticeMsg.setFinished(srcUserProgress.isFinished());
-            updateNoticeMsg.setFinishedTime(srcUserProgress.getFinishedTime());
-            updateNoticeMsg.setOperation(0);
-            mergeAssetProducer.send(updateNoticeMsg);
+            TaskProgressMergeNoticeMsg mergeNoticeMsg = new TaskProgressMergeNoticeMsg();
+            mergeNoticeMsg.setSrcUserId(srcUserId);
+            mergeNoticeMsg.setDestUserId(destUserId);
+            mergeNoticeMsg.setChannelId(srcUserProgress.getChannelId());
+            mergeNoticeMsg.setTaskId(srcUserProgress.getTaskId());
+            mergeNoticeMsg.setProgressId(srcUserProgress.getTaskProgressId());
+            mergeNoticeMsg.setFinished(srcUserProgress.isFinished());
+            mergeNoticeMsg.setFinishedTime(srcUserProgress.getFinishedTime());
+            mergeNoticeMsg.setOperation(0);
+            mergeAssetProducer.send(mergeNoticeMsg);
         }
     }
 
