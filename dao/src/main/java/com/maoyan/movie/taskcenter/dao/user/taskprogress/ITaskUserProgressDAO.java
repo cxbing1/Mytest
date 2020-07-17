@@ -43,6 +43,9 @@ public interface ITaskUserProgressDAO {
     @Update("UPDATE user_task_progress SET deleted = 1 WHERE task_progress_id = #{taskProgressId} AND user_id = #{userId}")
     void delete(TaskUserProgressPO taskUserProgressPO);
 
+    @Delete("DELETE FROM user_task_progress WHERE task_progress_id = #{taskProgressId} AND user_id = #{userId}")
+    void deletePhysical(TaskUserProgressPO taskUserProgressPO);
+
     @Select("SELECT * FROM user_task_progress WHERE deleted = 0 AND task_progress_id = #{taskProgressId} AND user_id = #{userId}")
     TaskUserProgressPO getUserTaskProgressById(@Param("taskProgressId") long taskProgressId, @Param("userId") long userId);
 
@@ -68,6 +71,6 @@ public interface ITaskUserProgressDAO {
     int getProgressCountInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId,
                                      @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
 
-    @Select("SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND deleted = 0")
+    @Select("SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND deleted = 0 order by id asc")
     List<Long> getAllUserProgressId(long userId);
 }

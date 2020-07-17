@@ -221,6 +221,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                     TaskConditionUserProgressRecordPO recordPO = transformConditionProgressRecordToPO(conditionProgressPO, taskConditionUserProgressRecord);
                     TaskConditionUserProgressRecordPO userRecordByBizId = taskConditionUserProgressRecordDAO.getUserRecordByBizId(destUserId, recordPO.getTaskId(), recordPO.getBizType(), recordPO.getBizId(), recordPO.getBizIdCrc32());
                     if (userRecordByBizId == null) {
+                        recordPO.setUserId(destUserId);
                         taskConditionUserProgressRecordDAO.add(recordPO);
                     }
 
@@ -236,7 +237,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                     taskConditionUserProgressDAO.add(conditionProgressPO);
                 }
                 conditionProgressPO.setUserId(srcUserId);
-                taskConditionUserProgressDAO.delete(conditionProgressPO);
+                taskConditionUserProgressDAO.deletePhysical(conditionProgressPO);
             });
 
             TaskUserProgressPO taskProgressPO = transformTaskProgressToPO(taskUserProgress);
@@ -246,7 +247,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                 taskUserProgressDAO.add(taskProgressPO);
             }
             taskProgressPO.setUserId(srcUserId);
-            taskUserProgressDAO.delete(taskProgressPO);
+            taskUserProgressDAO.deletePhysical(taskProgressPO);
         }
 
         squirrelTransactionBindingCacheService.evict(Pair.of(taskUserProgress.getTaskProgressId(), taskUserProgress.getUserId()), progressCacheFn);

@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.dao.user.taskprogress;
 
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressPO;
 import java.util.List;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
@@ -46,9 +47,12 @@ public interface ITaskConditionUserProgressDAO {
     @Update("UPDATE user_task_condition_progress SET deleted = 1 WHERE task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId}")
     void delete(TaskConditionUserProgressPO conditionProgressPO);
 
+    @Delete("DELETE FROM user_task_condition_progress WHERE task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId}")
+    void deletePhysical(TaskConditionUserProgressPO conditionProgressPO);
+
     @Select("SELECT * FROM user_task_condition_progress WHERE user_id = #{userId} AND task_progress_id = #{taskProgressId} AND deleted = 0")
     List<TaskConditionUserProgressPO> getByProgressId(@Param("userId") long userId, @Param("taskProgressId") long taskProgressId);
 
-    @Select("SELECT * FROM user_task_progress WHERE deleted = 0 AND task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId} limit 1")
+    @Select("SELECT * FROM user_task_condition_progress WHERE deleted = 0 AND task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId} limit 1")
     TaskConditionUserProgressPO getUserConditionProgressById(@Param("taskConditionProgressId") long taskConditionProgressId, @Param("userId") long userId);
 }
