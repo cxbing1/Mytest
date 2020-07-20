@@ -939,7 +939,9 @@ public class TaskCenterRemoteServiceTest {
 
         Date start, end;
 
-        t.setRepeatablePeriodType(TaskPeriodTypeEnum.ONCE);
+        t.setRepeatablePeriodType(TaskPeriodTypeEnum.NONE);
+        t.setRepeatableCountInPeriod(1);
+        t.setRepeatableTotalCount(1);
         start = taskBiz.calculateTaskThisPeriodStartTime(t, now.getTimeInMillis());
         end = taskBiz.calculateTaskThisPeriodEndTime(t, now.getTimeInMillis());
         Assert.assertEquals("开始时间 ONCE", startTime.getTime(), start);

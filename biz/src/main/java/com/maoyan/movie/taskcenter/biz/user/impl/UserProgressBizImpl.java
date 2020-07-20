@@ -78,12 +78,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         Preconditions.checkArgument(taskBiz.isTaskRunning(task, time), "任务不在运行中");
 
         // 检查所有周期的总次数
-        int totalCount = 0;
-        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
-            totalCount = 1;
-        } else if (task.getRepeatableTotalCount() > 0) {
-            totalCount = task.getRepeatableTotalCount();
-        }
+        int totalCount = task.getRepeatableTotalCount();
         if (totalCount > 0) {
             int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, task.getId());
             if (currentFinishedCount >= totalCount) {
@@ -142,14 +137,10 @@ public class UserProgressBizImpl implements IUserProgressBiz {
 
         if (taskUserProgressList != null) {
             int maxProgressCount = 0;
-            if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
+            if (task.getRepeatableCountInPeriod() <= 1) {
                 maxProgressCount = 1;
             } else {
-                if (task.getRepeatableCountInPeriod() <= 1) {
-                    maxProgressCount = 1;
-                } else {
-                    maxProgressCount = task.getRepeatableCountInPeriod();
-                }
+                maxProgressCount = task.getRepeatableCountInPeriod();
             }
 
             if (maxProgressCount > 0 && taskUserProgressList.size() > maxProgressCount) {
@@ -194,12 +185,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         Preconditions.checkArgument(taskBiz.isTaskRunning(task, startProgressTime), "任务不在运行中");
 
         // 检查总次数
-        int totalCount = 0;
-        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
-            totalCount = 1;
-        } else if (task.getRepeatableTotalCount() > 0) {
-            totalCount = task.getRepeatableTotalCount();
-        }
+        int totalCount = task.getRepeatableTotalCount();
         if (totalCount > 0) {
             int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, task.getId());
             if (currentFinishedCount >= totalCount) {

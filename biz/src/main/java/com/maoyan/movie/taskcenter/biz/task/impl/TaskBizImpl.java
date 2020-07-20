@@ -297,7 +297,7 @@ public class TaskBizImpl implements ITaskBiz {
     @Override
     public Date calculateTaskThisPeriodStartTime(Task task, long eventTime) {
         long startTime = 0;
-        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
+        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.NONE) {
             startTime = task.getStartTime().getTime();
         } else if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.CUSTOM) {
             startTime = getStartTimeForCustomPeriodType(eventTime, task.getStartTime().getTime(), task.getRepeatablePeriod());
@@ -334,7 +334,7 @@ public class TaskBizImpl implements ITaskBiz {
     @Override
     public Date calculateTaskThisPeriodEndTime(Task task, long eventTime) {
         long endTime = 0;
-        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
+        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.NONE) {
             // 任务可能没有截止时间
             if (task.getEndTime() != null && task.getEndTime().getTime() > 0 ) {
                 endTime = task.getEndTime().getTime();

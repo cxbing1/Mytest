@@ -60,7 +60,7 @@ public class TaskRepository implements ITaskRepository {
 
         @Override
         public String key(Integer taskId) {
-            return "task:"+taskId;
+            return "task:v2:"+taskId;
         }
 
         @Override
