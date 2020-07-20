@@ -93,13 +93,13 @@
             <dependency>
                 <groupId>com.maoyan</groupId>
                 <artifactId>movie-taskcenter-export</artifactId>
-                <version>1.0.2-SNAPSHOT</version>
+                <version>1.0.3-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>com.maoyan</groupId>
                 <artifactId>movie-user-behavior-export</artifactId>
-                <version>1.0.3-SNAPSHOT</version>
+                <version>1.0.1</version>
             </dependency>
 
             <dependency>

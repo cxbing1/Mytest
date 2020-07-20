@@ -19,7 +19,7 @@ enum TTaskRollbackTypeEnum {
 }
 //任务周期类型
 enum TTaskPeriodTypeEnum {
-  ONCE = 0, //仅一次
+  NONE = 0, //无固定周期
   DAY = 1, //自然日
   WEEK = 2, //自然周
   MONTH = 3, //自然月
