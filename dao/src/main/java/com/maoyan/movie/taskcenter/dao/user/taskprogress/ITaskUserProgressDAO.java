@@ -72,5 +72,5 @@ public interface ITaskUserProgressDAO {
                                      @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
 
     @Select("SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND deleted = 0 order by id asc")
-    List<Long> getAllUserProgressId(long userId);
+    List<Long> getAllUserProgressId(@Param("userId") long userId);
 }

@@ -29,6 +29,19 @@ public interface ITaskConditionUserProgressRecordDAO {
             "WHERE id = #{id} AND user_id = #{userId}")
     int update(TaskConditionUserProgressRecordPO taskConditionUserProgressRecordPO);
 
+    @Update("UPDATE user_task_condition_progress_record SET " +
+            "user_id = #{record.userId}, " +
+            "channel_id = #{record.channelId}, " +
+            "task_id = #{record.taskId}, " +
+            "task_progress_id = #{record.taskProgressId}, " +
+            "task_condition_progress_id = #{record.taskConditionProgressId}, " +
+            "biz_type = #{record.bizType}, " +
+            "biz_id = #{record.bizId}, " +
+            "biz_id_crc32 = #{record.bizIdCrc32}, " +
+            "progress_count = #{record.progressCount} " +
+            "WHERE id = #{record.id} AND user_id = #{srcUserId}")
+    int updateIncludeUser(@Param("record") TaskConditionUserProgressRecordPO taskConditionUserProgressRecordPO, @Param("srcUserId") long srcUserId);
+
     @Delete("DELETE FROM user_task_condition_progress_record WHERE id = #{id} AND user_id = #{userId}")
     void delete(TaskConditionUserProgressRecordPO taskUserProgressRecordPO);
 

@@ -203,7 +203,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                     TaskConditionUserProgressRecordPO userRecordByBizId = taskConditionUserProgressRecordDAO.getUserRecordByBizId(srcUserId, recordPO.getTaskId(), recordPO.getBizType(), recordPO.getBizId(), recordPO.getBizIdCrc32());
                     if (userRecordByBizId != null) {
                         userRecordByBizId.setUserId(destUserId);
-                        taskConditionUserProgressRecordDAO.update(userRecordByBizId);
+                        taskConditionUserProgressRecordDAO.updateIncludeUser(userRecordByBizId, srcUserId);
                     }
                 });
 
