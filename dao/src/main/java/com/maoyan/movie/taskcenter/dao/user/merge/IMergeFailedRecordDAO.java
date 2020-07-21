@@ -26,7 +26,7 @@ public interface IMergeFailedRecordDAO {
     @Update({"UPDATE merge_failed_record SET ",
             "source_user_id = #{sourceUserId}, ",
             "target_user_id = #{targetUserId}, ",
-            "failed_times = #{failedTimes}, ",
+            "failed_times = #{failedTimes} ",
             "WHERE id = #{id}"})
     int update(MergeFailedRecord mergeFailedRecord);
 
