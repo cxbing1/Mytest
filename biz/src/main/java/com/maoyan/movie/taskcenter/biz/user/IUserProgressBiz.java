@@ -70,11 +70,18 @@ public interface IUserProgressBiz {
     /**
      * 是否可以开启新的进度
      * @param userId 用户ID
-     * @param channelId 用户渠道号
      * @param task 任务
      * @return 是否可开启
      */
-    boolean canStartNewProgress(long userId, int channelId, Task task);
+    boolean canStartNewProgress(long userId, Task task);
+
+    /**
+     * 是否可以继续处理任务进度；任务结束或全部做完时，当作任务不能继续处理
+     * @param userId 用户ID
+     * @param task 任务
+     * @return 是否可处理
+     */
+    boolean canProcessProgress(long userId, Task task);
 
     /**
      * 用户领取任务并开始，创建一个初始进度并保存

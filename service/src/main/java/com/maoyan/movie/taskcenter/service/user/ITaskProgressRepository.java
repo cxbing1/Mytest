@@ -34,16 +34,6 @@ public interface ITaskProgressRepository {
 
     /**
      * 获取一个指定时间段内的用户任务进度
-     * @param userId 用户ID
-     * @param taskId 任务ID
-     * @param beginTime 时间段的开始时间，包含与beginTime相等的时
-     * @param endTime 时间段的结束时间，不包含与endTime相等的时间
-     * @return
-     */
-    TaskUserProgress getProgressInTimeRange(long userId, int taskId, Date beginTime, Date endTime);
-
-    /**
-     * 获取一个指定时间段内的用户任务进度
      * @param userId
      * @param taskId
      * @param beginTime
@@ -61,6 +51,28 @@ public interface ITaskProgressRepository {
      * @return
      */
     int getProgressCountInTimeRange(long userId, int taskId, Date beginTime, Date endTime);
+
+    /**
+     * 获取一个指定时间段内的用户任务进度
+     * @param userId
+     * @param taskId
+     * @param isFinished 进度的完成条件
+     * @param beginTime
+     * @param endTime
+     * @return
+     */
+    List<TaskUserProgress> getProgressListInTimeRange(long userId, int taskId, boolean isFinished, Date beginTime, Date endTime);
+
+    /**
+     * 获取一个指定时间段内的用户任务进度的总数，包括已完成的和进行中的
+     * @param userId 用户ID
+     * @param taskId 任务ID
+     * @param isFinished 进度的完成条件
+     * @param beginTime 时间段的开始时间，包含与beginTime相等的时
+     * @param endTime 时间段的结束时间，不包含与endTime相等的时间
+     * @return
+     */
+    int getProgressCountInTimeRange(long userId, int taskId, boolean isFinished, Date beginTime, Date endTime);
 
     /**
      * 查到用户进度记录对应的任务进度

@@ -7,6 +7,7 @@ import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.export.task.enums.TTaskStatusEnum;
+import com.maoyan.movie.taskcenter.export.task.enums.TUserEventStatusEnum;
 import com.maoyan.movie.taskcenter.export.task.models.*;
 import com.maoyan.movie.taskcenter.export.task.params.*;
 import com.maoyan.movie.taskcenter.export.task.services.ITaskCenterRemoteService;
@@ -82,7 +83,7 @@ public class TaskCenterRemoteServiceTest {
         }
 
         Assert.assertTrue("task.getTaskTagList cannot be empty", CollectionUtils.isNotEmpty(task.getTaskTagList()));
-        Assert.assertTrue("task.getTaskTagList.size should be 1", task.getTaskTagList().size() == 1);
+        Assert.assertTrue("task.getTaskTagList.size should be 1", task.getTaskTagList().size() > 1);
         for (int i = 0; i < task.getTaskTagList().size(); i++) {
             if (i == 0) {
                 TTaskTag tag = task.getTaskTagList().get(i);
@@ -869,6 +870,11 @@ public class TaskCenterRemoteServiceTest {
         ue.setTimestamp(System.currentTimeMillis());
         ue.setRollbackMsg(rollback);
         ue.setExtInfo(extInfo);
+        if (rollback) {
+            ue.setStatus(TUserEventStatusEnum.CANCEL);
+        } else {
+            ue.setStatus(TUserEventStatusEnum.NORMAL);
+        }
         TAddUserEventResponse addResp = taskCenterRemoteService.addUserEvent(new TAddUserEventRequest(ue));
         if (expectOk) {
             Assert.assertTrue("addUserEvent resp wrong, expect not null, resp: " + addResp,

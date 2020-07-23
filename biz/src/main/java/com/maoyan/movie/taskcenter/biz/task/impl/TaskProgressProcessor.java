@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.AbstractRollbackStrategy;
@@ -10,25 +11,21 @@ import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.Map;
-import java.util.Set;
+
+import java.util.*;
+import java.util.stream.Collectors;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.joda.time.DateTime;
+import org.joda.time.Period;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -112,11 +109,247 @@ class TaskProgressProcessor {
         if (context.isRollback()) {
             return tryDecreaseProgress(context, task);
         } else {
-            return tryIncreaseProgress(context, task);
+            // TODO 可以在一个tryIncrease中融合连续和其他类型的条件，也可以把连续的单独写计算流程，最好是可以融合在一起
+            return tryIncreaseStaticProgress(context, task);
         }
     }
 
-    private UserTaskProcessResult tryIncreaseProgress(TaskProgressContext context, Task task) {
+    /**
+     * 连续条件步骤：
+     *
+     * 搜索：初步筛选对应条件；内存检查，不涉及IO，所以最先检查
+     * 检查：检查是否匹配
+     *
+     * 检查：静态检查任务，前面通用检查之外的、本类型计算流程要求的特殊限制
+     *
+     * 检查：事件是否已在该任务中处理过 TODO 未来做幂等性规则时，也需要检查幂等规则
+     * 检查：任务是否已达到完成的上限
+     *
+     * 存储：事件记录 TODO 如果后面不会丢弃该事件，才能存储
+     *
+     * 计算：事件记录的范围
+     * 读取：范围内的全部可用事件记录，
+     *      可用记录：1、任务固定周期内的；2、未用于其他进度的记录
+     *
+     * 计算：当前事件的对应条件进度值，是否达成
+     *
+     * if (条件达成）{
+     * 计算：任务是否达成；非连续条件的，要按照有进度的类型检查，连续条件的，按照无进度的类型检查；如果有
+     * 分支：是，存储新任务进度和条件进度，并修改事件对应的条件进度ID
+     * }
+     *
+     * 返回
+     *
+     */
+    private UserTaskProcessResult tryIncreaseDynamicProgress(TaskProgressContext context, Task task) {
+
+        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, null);
+        if (targetConditionPair == null || targetConditionPair.getCondition() == null) {
+            // 没有可用的条件
+            return null;
+        }
+        TaskCondition condition = targetConditionPair.getCondition();
+        Preconditions.checkArgument(condition.getContinuousRecordType() != ContinuousRecordType.DISABLED,
+                "continuousRecordType cannot be disabled, condition: %s", condition);
+
+        // 检查，事件是否已处理过
+        TaskUserProgress usedInProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(),
+                task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
+        if (usedInProgress != null) {
+            return null;
+        }
+
+        boolean canProcessProgress = userProgressBiz.canProcessProgress(context.getUserId(), task);
+        if (!canProcessProgress) {
+            return null;
+        }
+
+        TaskConditionUserProgressRecord record = new TaskConditionUserProgressRecord(context.getCurrentUserDataBizType(),
+                context.getCurrentUserDataUniqueId(), context.getAddConditionProgressCount());
+
+        // TODO
+        //userProgressBiz.saveTaskRecord(record);
+
+        // 查找事件时间对应的周期
+        // TODO 优化时间范围，通过连续的单位定义，加入目标数量，只查周期前后需要的最大记录数，缩小查找范围，否则面对单周期大数据量时，可能会查到非常多的数据
+        int currentProgressValue = calcContinuousProgressCurrentValue(context, task, condition);
+
+        // 事件对应的条件当前连续数;
+        System.out.println(currentProgressValue);
+
+        // TODO 如果事件时历史时间，通知任务达成时，对应的时间，可能不是当前时间了
+
+        return null;
+    }
+
+    private int calcContinuousProgressCurrentValue(TaskProgressContext context, Task task, TaskCondition condition) {
+        DateTime eventDateTime = new DateTime(context.getTimestamp());
+        DateTime continuousEarliestTime, continuousLatestTime, thisPeriodBeginTime, thisPeriodEndTime;
+        Period singlePeriod;
+        // 计算单周期长度、当前单周期起始时间、向前连续的最早时间
+        switch (condition.getContinuousRecordType()) {
+            case YEAR:
+                thisPeriodBeginTime = new DateTime(eventDateTime.getYear(), 0, 0, 0, 0);
+                singlePeriod = Period.years(1);
+                continuousEarliestTime = thisPeriodBeginTime.minusYears(condition.getTargetNum() - 1);
+                break;
+            case MONTH:
+                thisPeriodBeginTime = new DateTime(eventDateTime.getYear(), eventDateTime.getMonthOfYear(), 0, 0, 0);
+                singlePeriod = Period.months(1);
+                continuousEarliestTime = thisPeriodBeginTime.minusMonths(condition.getTargetNum() - 1);
+                break;
+            case WEEK:
+                thisPeriodBeginTime = new DateTime(eventDateTime.getYear(), eventDateTime.getMonthOfYear(), eventDateTime.getDayOfMonth(), 0, 0);
+                thisPeriodBeginTime = thisPeriodBeginTime.minusDays(eventDateTime.getDayOfWeek() - 1); // 减到周一
+                singlePeriod = Period.days(7);
+                continuousEarliestTime = thisPeriodBeginTime.minusDays(condition.getTargetNum() - 1);
+                break;
+            case DAY:
+                thisPeriodBeginTime = new DateTime(eventDateTime.getYear(), eventDateTime.getMonthOfYear(), eventDateTime.getDayOfMonth(), 0, 0);
+                singlePeriod = Period.days(1);
+                continuousEarliestTime = thisPeriodBeginTime.minusDays(condition.getTargetNum() - 1);
+                break;
+            case HOUR:
+                thisPeriodBeginTime = new DateTime(eventDateTime.getYear(), eventDateTime.getMonthOfYear(), eventDateTime.getDayOfMonth(), eventDateTime.getHourOfDay(), 0);
+                singlePeriod = Period.hours(1);
+                continuousEarliestTime = thisPeriodBeginTime.minusHours(condition.getTargetNum() - 1);
+                break;
+            case MINUTE:
+                thisPeriodBeginTime = new DateTime(eventDateTime.getYear(), eventDateTime.getMonthOfYear(), eventDateTime.getDayOfMonth(), eventDateTime.getHourOfDay(), eventDateTime.getMinuteOfHour());
+                singlePeriod = Period.minutes(1);
+                continuousEarliestTime = thisPeriodBeginTime.minusMinutes(condition.getTargetNum() - 1);
+                break;
+            default:
+                throw new RuntimeException("not supported condition continuousRecordType: " + condition.getContinuousRecordType());
+        }
+        // 计算
+        thisPeriodEndTime = thisPeriodBeginTime.withPeriodAdded(singlePeriod, 1);
+        continuousLatestTime = thisPeriodEndTime.withPeriodAdded(singlePeriod, condition.getTargetNum() - 1);
+
+        Date taskPeriodBeginTimeForEvent = taskBiz.calculateTaskThisPeriodStartTime(task, context.getTimestamp());
+        Date taskPeriodEndTimeForEvent = taskBiz.calculateTaskThisPeriodEndTime(task, context.getTimestamp());
+        // 用任务整体时间，包括住前后连续的最大时间范围
+        if (continuousEarliestTime.isBefore(taskPeriodBeginTimeForEvent.getTime())) {
+            continuousEarliestTime = new DateTime(taskPeriodBeginTimeForEvent);
+        }
+        if (taskPeriodEndTimeForEvent != null && continuousLatestTime.isAfter(taskPeriodEndTimeForEvent.getTime())) {
+            continuousLatestTime = new DateTime(taskPeriodEndTimeForEvent);
+        }
+        // 用任务整体时间，包括住当前单个周期的最大时间范围
+        if (thisPeriodBeginTime.isBefore(taskPeriodBeginTimeForEvent.getTime())) {
+            thisPeriodBeginTime = new DateTime(taskPeriodBeginTimeForEvent);
+        }
+        if (taskPeriodEndTimeForEvent != null && continuousLatestTime.isAfter(taskPeriodEndTimeForEvent.getTime())) {
+            thisPeriodEndTime = new DateTime(taskPeriodEndTimeForEvent);
+        }
+
+        // TODO 查找范围内的所有记录
+        // TODO 修改记录表，增加事件时间
+        List<TaskConditionUserProgressRecord> conditionRecords = Lists.newArrayList();// userProgressBiz.loadTaskRecordList(context.getUserId(), task.getId(), continuousEarliestTime.toDate(), continuousLatestTime.toDate());
+        int currentProgressValue = 0;
+        if (CollectionUtils.isNotEmpty(conditionRecords)) {
+            conditionRecords = conditionRecords.stream().filter(Objects::nonNull).collect(Collectors.toList());
+            conditionRecords.sort(Comparator.comparing(TaskConditionUserProgressRecord::getEventTime));
+
+            // 3段计数：当前，较早的，较晚的
+
+            // 当前：
+            final TaskConditionUserProgressRecord[] recordArray = (TaskConditionUserProgressRecord[])conditionRecords.toArray();
+            int currentIndex = Arrays.binarySearch(recordArray, null, (r, ignoreNull) -> {
+                long begin = thisPeriodBeginTime.getMillis();
+                long end = thisPeriodBeginTime.plus(singlePeriod).getMillis();
+                long eventTime = r.getEventTime().getTime();
+                if (begin <= eventTime && eventTime < end) {
+                    return 0;
+                } else if (eventTime < begin) {
+                    return 1;
+                } else {
+                    return -1;
+                }
+            });
+            int currentPeriodValue = currentIndex >= 0 ? 1 : 0;
+
+            boolean calcPreValue;
+            if (thisPeriodBeginTime.isBeforeNow() && thisPeriodEndTime.isAfterNow()) {
+                // 当前事件的单周期，也是当前时间的单周期，无论当前单周期是否有数据，都计算前面的
+                // 注：当前时间，主要用于C端查询，计算过程中用不到，因为当前事件总会导致当前单周期有数据，所以可以用now()，begin应该有个等于now，单误差影响不大，可忽略
+                calcPreValue = true;
+            } else {
+                calcPreValue = currentPeriodValue > 0;
+            }
+            // 仅当前事件对应的单周期有数据，才计算后面的
+            boolean calcPostValue = currentPeriodValue > 0;
+
+            int preContinuousValue = 0; // 前面的连续数
+            int postContinuousValue = 0; // 后面的连续数
+
+            if (calcPreValue) {
+                DateTime periodBegin = thisPeriodBeginTime;
+                DateTime periodEnd = thisPeriodEndTime;
+                for (int i = currentIndex - 1; i >= 0; i--) {
+                    long eventTime = recordArray[i].getEventTime().getTime();
+                    periodBegin = periodBegin.minus(singlePeriod);
+                    periodEnd = periodEnd.minus(singlePeriod);
+                    long begin = Math.max(continuousEarliestTime.getMillis(), periodBegin.getMillis());
+                    long end = Math.max(continuousEarliestTime.getMillis(), periodEnd.getMillis());
+                    if (end <= continuousEarliestTime.getMillis() || begin >= end) {
+                        break;
+                    }
+                    if (begin <= eventTime && eventTime < end) {
+                        preContinuousValue++;
+                    } else {
+                        break;
+                    }
+                }
+            }
+            if (calcPostValue) {
+                DateTime periodBegin = thisPeriodBeginTime;
+                DateTime periodEnd = thisPeriodEndTime;
+                for (int i = currentIndex + 1; i < recordArray.length; i++) {
+                    long eventTime = recordArray[i].getEventTime().getTime();
+                    periodBegin = periodBegin.plus(singlePeriod);
+                    periodEnd = periodEnd.plus(singlePeriod);
+                    long begin = Math.min(continuousLatestTime.getMillis(), periodBegin.getMillis());
+                    long end = Math.min(continuousLatestTime.getMillis(), periodEnd.getMillis());
+                    if (begin >= continuousEarliestTime.getMillis() || begin >= end) {
+                        break;
+                    }
+                    if (begin <= eventTime && eventTime < end) {
+                        postContinuousValue++;
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            // TODO 查询时的逻辑不同：
+            //  查询当前时间进度时，当前单位周期无数据的，可以单独用前面的连续值；
+            //  查询非当前时间进度时，必须当前单位周期有数据，才能加上前后的连续值
+            currentProgressValue = preContinuousValue + currentPeriodValue + postContinuousValue;
+        }
+        return currentProgressValue;
+    }
+
+    /**
+     *  处理逻辑目录
+     *
+     *  检查!!：事件是否已被处理过
+     *
+     *  搜索##：当前进度
+     *  检查!!：当前进度是否已达成
+     *
+     *  搜索##：条件、条件进度
+     *  检查!!：条件进度 1)是否已达成 2)未初始化 3)事件能否匹配
+     *
+     *  计算##：条件进度的新值
+     *  计算##：条件进度的其他状态
+     *  计算##：任务进度的新状态
+     *
+     *  存储
+     *
+     *  返回
+     */
+    private UserTaskProcessResult tryIncreaseStaticProgress(TaskProgressContext context, Task task) {
         // userId+channelId+eventId+bizId找到事件对应的条件进度和任务进度
         TaskUserProgress targetTaskUserProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(),
                 task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
@@ -128,6 +361,7 @@ class TaskProgressProcessor {
                 context.getUserId(), context.getChannelId(), task, context.getTimestamp());
         if (taskUserProgress == null || taskUserProgress.isFinished()) {
             // 没有可用的进度，或者进度已经是完成了的，都不能继续执行
+            // 实际上，不会返回已完成的任务进度，这里是多余的检查
             return null;
         }
         Preconditions.checkArgument(taskUserProgress.getConditionProgressMap() != null, "taskUserProgress conditionProgressMap cannot be null");
@@ -162,34 +396,15 @@ class TaskProgressProcessor {
         }
 
         // 2、检测该条件是否能达成：是否已包含该事件
+        // TODO 抽取到规则中，变为幂等性规则
         if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
             if (targetConditionProgress.getRelatedBizRecordMap().containsKey(context.getCurrentUserDataUniqueId())) {
                 return null;
             }
         }
 
-        // 3、递增进度
-        long addValue = context.getAddConditionProgressCount() <= 0 ? 1 : context.getAddConditionProgressCount();
-        if (targetConditionProgress.getCurrentValue() + addValue > targetCondition.getTargetNum()) {
-            // 防止过大溢出
-            addValue = targetCondition.getTargetNum() - targetConditionProgress.getCurrentValue();
-        }
-        long newValue = targetConditionProgress.getCurrentValue() + addValue;
-        targetConditionProgress.setCurrentValue(newValue);
-        targetConditionProgress.setFinished(newValue >= targetCondition.getTargetNum());
-        if (targetConditionProgress.isFinished()) {
-            targetConditionProgress.setFinishedTime(new Date(context.getTimestamp()));
-        } else {
-            targetConditionProgress.setFinishedTime(null);
-        }
-        if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
-            TaskConditionUserProgressRecord record = new TaskConditionUserProgressRecord(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId(), addValue);
-            targetConditionProgress.getRelatedBizRecordMap().put(context.getCurrentUserDataUniqueId(), record);
-        }
-        taskUserProgress.getConditionProgressMap().put(targetCondition.getId(), targetConditionProgress);
-
-        processResult.setTaskConditionProgressNewValue(targetConditionProgress.getCurrentValue());
-        processResult.setTaskConditionProgressNewFinishedStatus(targetConditionProgress.isFinished());
+        // 3、计算新的进度值
+        recalcConditionProgress(context, taskUserProgress, targetCondition, targetConditionProgress);
 
         // 如果对应的条件已完成，整个任务是否会完成
         boolean isTaskCompleted = checkProgressCompletedStatus(task, taskUserProgress);
@@ -197,15 +412,98 @@ class TaskProgressProcessor {
             taskUserProgress.setFinished(true);
             taskUserProgress.setFinishedTime(new Date(context.getTimestamp()));
         }
-        processResult.setProgressCompletedNewStatus(taskUserProgress.isFinished()); // 新状态
-        processResult.setTaskProgressCompletedTime(taskUserProgress.getFinishedTime());
 
         // 存储变更的用户进度
         userProgressBiz.save(taskUserProgress);
         Preconditions.checkArgument(taskUserProgress.getTaskProgressId() > 0, "taskUserProgress id should not be 0 after saving");
+
+        processResult.setTaskConditionProgressNewValue(targetConditionProgress.getCurrentValue());
+        processResult.setTaskConditionProgressNewFinishedStatus(targetConditionProgress.isFinished());
+        processResult.setProgressCompletedNewStatus(taskUserProgress.isFinished()); // 新状态
+        processResult.setTaskProgressCompletedTime(taskUserProgress.getFinishedTime());
         processResult.setTaskProgressId(taskUserProgress.getTaskProgressId());
 
         return processResult;
+    }
+
+    private boolean recalcConditionProgress(TaskProgressContext context,
+                                            TaskUserProgress taskUserProgress,
+                                            TaskCondition targetCondition,
+                                            TaskConditionUserProgress targetConditionProgress) {
+        long newValue = -1;
+        long eventValue = 0;
+        if (targetCondition.getType() == TaskConditionTypeEnum.EVENT) {
+            if (targetCondition.getProgressType() == ConditionProgressTypeEnum.COUNTER) {
+                eventValue = context.getAddConditionProgressCount();
+                if (eventValue <= 0) {
+                    eventValue = 1;
+                }
+
+                if (targetConditionProgress.getCurrentValue() + eventValue > targetCondition.getTargetNum()) {
+                    eventValue = targetCondition.getTargetNum() - targetConditionProgress.getCurrentValue();
+                }
+                newValue = targetConditionProgress.getCurrentValue() + eventValue;
+
+            } else if (targetCondition.getProgressType() == ConditionProgressTypeEnum.EVENT_OVERWRITE) {
+                //UserEvent event = (UserEvent)context.getCurrentUserData();
+                // TODO 参数名应该是配置的：currentValue
+                String currentValueStr = context.getSourceExtInfo().get("currentValue");
+                Preconditions.checkArgument(StringUtils.isNotBlank(currentValueStr) && StringUtils.isNumeric(currentValueStr),
+                        "currentValue in event extInfo must be number format");
+                Long currentValue = Long.valueOf(currentValueStr);
+                Preconditions.checkArgument(currentValue >= 0, "currentValue must not be negative");
+
+                newValue = eventValue;
+
+            } else if (targetCondition.getProgressType() == ConditionProgressTypeEnum.CONTINUOUS) {
+                // TODO 小喵打卡需求的重点功能：
+                //  ·连续N天都打卡
+                //  ·连续方式的类型
+                //  ·允许补卡
+                Preconditions.checkArgument(targetCondition.getContinuousRecordType() != ContinuousRecordType.DISABLED,
+                        "condition's continuousRecordType cannot be disabled");
+
+                /*
+                 * 问题：任务进度和条件进度，可能都不存在，无法得到进度对象
+                 *
+                 * 切分连续的单位
+                 * 向前向后查范围内的相关记录
+                 * 检查当前事件的前后的连续记录数量
+                 * 得到进度值v
+                 * 后续：与目标数量比较，是否已达成，发送任务达成通知
+                 *
+                 */
+
+            }
+
+        } else if (targetCondition.getType() == TaskConditionTypeEnum.SUB_TASK) {
+            // 写入事件，大多时候子任务类型的，count只会是1，进度也是从0到1，但以后可能允许周期内多次完成子任务
+            long expectAddValue = context.getAddConditionProgressCount();
+            if (expectAddValue <= 0) {
+                expectAddValue = 1;
+            }
+            if (targetConditionProgress.getCurrentValue() + expectAddValue > targetCondition.getTargetNum()) {
+                expectAddValue = targetCondition.getTargetNum() - targetConditionProgress.getCurrentValue();
+            }
+            eventValue = expectAddValue;
+            newValue = targetConditionProgress.getCurrentValue() + eventValue;
+
+        }
+        // 前面检查过非空白了context.getCurrentUserDataUniqueId()
+        TaskConditionUserProgressRecord record = new TaskConditionUserProgressRecord(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId(), eventValue);
+        targetConditionProgress.getRelatedBizRecordMap().put(context.getCurrentUserDataUniqueId(), record);
+
+        long oldCurrentValue = targetConditionProgress.getCurrentValue();
+        targetConditionProgress.setCurrentValue(newValue);
+        targetConditionProgress.setFinished(newValue >= targetCondition.getTargetNum());
+        if (targetConditionProgress.isFinished()) {
+            targetConditionProgress.setFinishedTime(new Date(context.getTimestamp()));
+        } else {
+            targetConditionProgress.setFinishedTime(null);
+        }
+        taskUserProgress.getConditionProgressMap().put(targetCondition.getId(), targetConditionProgress);
+
+        return newValue != oldCurrentValue;
     }
 
     /*
@@ -362,10 +660,11 @@ class TaskProgressProcessor {
     }
 
     /**
-     * 查找出用户事件在任务中，对应了哪个条件
+     * 查找出用户事件在任务中，对应了哪个条件；
+     * 如果传入非空任务进度，则按条件组合的类型要求，查找匹配的任务条件和条件进度；如果传入空进度，则仅静态查找匹配的条件，而不检查进度
      *
      * @param context          当前上下文
-     * @param taskUserProgress 用户的任务进度
+     * @param taskUserProgress 用户的任务进度，传入null时，不会返回匹配的条件进度
      * @return
      */
     private TargetConditionProgressPair searchTargetConditionWithProgress(TaskProgressContext context, TaskUserProgress taskUserProgress) {
@@ -378,25 +677,36 @@ class TaskProgressProcessor {
                 if (!foundCondition) {
                     continue;
                 }
-                TaskConditionUserProgress p = taskUserProgress.getConditionProgressMap().get(c.getId());
+                TaskConditionUserProgress p = null;
+                if (taskUserProgress != null) {
+                    taskUserProgress.getConditionProgressMap().get(c.getId());
+                }
                 target = new TargetConditionProgressPair(c, p);
                 break;
             }
         } else if (composer.getComposeType() == TaskConditionComposeTypeEnum.ORDER) {
+            // 是否必须检查前面的条件已达成
+            final boolean checkProgress = taskUserProgress != null;
+
             for (TaskCondition c : composer.getTaskConditionList()) {
                 boolean conditionMatch = isTargetCondition(c, context);
 
+                TaskConditionUserProgress p = null;
                 boolean progressFinished = false;
-                TaskConditionUserProgress p = taskUserProgress.getConditionProgressMap().get(c.getId());
-                if (p != null && p.isFinished()) {
-                    progressFinished = true;
+
+                if (checkProgress) {
+                    p = taskUserProgress.getConditionProgressMap().get(c.getId());
+                    if (p != null && p.isFinished()) {
+                        progressFinished = true;
+                    }
                 }
 
                 if (conditionMatch) {
                     // 条件匹配，返回
                     target = new TargetConditionProgressPair(c, p);
                     break;
-                } else {
+                }
+                if (checkProgress) {
                     // 条件不匹配，检查该条件是否已达成：达成了，继续查后续条件；未达成则在此停止检查并退出
                     if (!progressFinished) {
                         break;
@@ -453,6 +763,7 @@ class TaskProgressProcessor {
         return true;
     }
 
+    // TODO 没用处
     private Date calcTaskPeriodStartTime(Task task, long eventTime) {
         long startTime = 0;
         if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.CUSTOM) {

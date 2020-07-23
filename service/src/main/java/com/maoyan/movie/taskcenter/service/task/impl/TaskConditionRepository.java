@@ -271,6 +271,14 @@ class TaskConditionRepository {
         condition.setDetail(detail);
         condition.setTargetNum(taskConditionPO.getTargetNum());
 
+        // TODO 测试中的兼容，稍后要添加表字段，并增加默认值
+        if (condition.getProgressType() == null) {
+            condition.setProgressType(ConditionProgressTypeEnum.COUNTER);
+        }
+        if (condition.getEventTargetNumSumType() == null) {
+            condition.setEventTargetNumSumType(ConditionTargetNumTypeEnum.RECORDS_WITH_COUNT);
+        }
+
         return condition;
     }
 

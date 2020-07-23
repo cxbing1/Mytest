@@ -150,4 +150,23 @@ public class TaskProgressContext {
     public UserEventStatusEnum getCurrentUserDataStatus() {
         return currentUserDataStatus;
     }
+
+    @Override
+    public String toString() {
+        return "TaskProgressContext{" +
+                "currentTask=" + currentTask +
+                ", userId=" + userId +
+                ", channelId=" + channelId +
+                ", timestamp=" + timestamp +
+                ", currentUserDataType=" + currentUserDataType +
+                ", currentUserData=" + currentUserData +
+                ", currentUserDataBizType=" + currentUserDataBizType +
+                ", currentUserDataUniqueId='" + currentUserDataUniqueId + '\'' +
+                ", addConditionProgressCount=" + addConditionProgressCount +
+                ", isRollback=" + isRollback +
+                ", currentUserDataStatus=" + currentUserDataStatus +
+                ", sourceExtInfo=" + sourceExtInfo +
+                ", previousContext=" + previousContext +
+                '}';
+    }
 }

@@ -17,11 +17,23 @@ public class ProgressSQLProvider {
         sql.WHERE("deleted = 0");
         sql.WHERE("user_id = #{userId}");
         sql.WHERE("task_id = #{taskId}");
+
+        if (params.containsKey("isFinished") && params.get("isFinished") instanceof Boolean) {
+            Boolean isFinished = (Boolean)params.get("isFinished");
+            if (isFinished) {
+                sql.WHERE("finished = 1");
+            } else {
+                sql.WHERE("finished = 0");
+            }
+        }
+
         sql.WHERE("#{beginTime} <= created_time");
 
-        Date endTime = (Date)params.get("endTime");
-        if (endTime != null) {
-            sql.WHERE("created_time < #{endTime}");
+        if (params.containsKey("endTime") && params.get("endTime") instanceof Date) {
+            Date endTime = (Date) params.get("endTime");
+            if (endTime != null) {
+                sql.WHERE("created_time < #{endTime}");
+            }
         }
         return sql.toString();
     }
@@ -34,11 +46,23 @@ public class ProgressSQLProvider {
         sql.WHERE("deleted = 0");
         sql.WHERE("user_id = #{userId}");
         sql.WHERE("task_id = #{taskId}");
+
+        if (params.containsKey("isFinished") && params.get("isFinished") instanceof Boolean) {
+            Boolean isFinished = (Boolean)params.get("isFinished");
+            if (isFinished) {
+                sql.WHERE("finished = 1");
+            } else {
+                sql.WHERE("finished = 0");
+            }
+        }
+
         sql.WHERE("#{beginTime} <= created_time");
 
-        Date endTime = (Date)params.get("endTime");
-        if (endTime != null) {
-            sql.WHERE("created_time < #{endTime}");
+        if (params.containsKey("endTime") && params.get("endTime") instanceof Date) {
+            Date endTime = (Date) params.get("endTime");
+            if (endTime != null) {
+                sql.WHERE("created_time < #{endTime}");
+            }
         }
         return sql.toString();
     }
@@ -50,13 +74,14 @@ public class ProgressSQLProvider {
 
         sql.WHERE("deleted = 0");
         sql.WHERE("user_id = #{userId}");
-        sql.WHERE("channel_id = #{channelId}");
         sql.WHERE("task_id = #{taskId}");
         sql.WHERE("#{beginTime} <= created_time");
 
-        Date endTime = (Date)params.get("endTime");
-        if (endTime != null) {
-            sql.WHERE("created_time < #{endTime}");
+        if (params.containsKey("endTime") && params.get("endTime") instanceof Date) {
+            Date endTime = (Date) params.get("endTime");
+            if (endTime != null) {
+                sql.WHERE("created_time < #{endTime}");
+            }
         }
         sql.WHERE("finished = 0");
         sql.WHERE("LIMIT 1");

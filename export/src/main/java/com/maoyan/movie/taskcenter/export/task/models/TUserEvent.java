@@ -24,7 +24,7 @@ public class TUserEvent {
     private String bizId;
 
     @Comments("事件包含的数量，不填则默认1")
-    private long valueCount;
+    private long valueCount = 1;
 
     @Comments("事件发生的时间戳")
     private long timestamp;

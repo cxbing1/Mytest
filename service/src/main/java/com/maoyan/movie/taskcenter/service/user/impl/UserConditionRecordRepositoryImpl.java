@@ -1,0 +1,178 @@
+package com.maoyan.movie.taskcenter.service.event.impl;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.TypeReference;
+import com.google.common.base.Preconditions;
+import com.maoyan.movie.taskcenter.common.util.CacheConsts;
+import com.maoyan.movie.taskcenter.dao.user.taskprogress.IUserRecordDAO;
+import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.UserRecordPO;
+import com.maoyan.movie.taskcenter.service.event.IUserConditionRecordRepository;
+import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * @author yangying14
+ * @since 2020-07-23
+ */
+@Service("userConditionRecordRepository")
+public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRepository {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserConditionRecordRepositoryImpl.class);
+
+    private static final TypeReference<Map<String, String>> MAP_STRING_STRING_TYPE = new TypeReference<Map<String, String>>() {};
+
+    @Resource
+    private IUserRecordDAO userEventDAO;
+
+    @Resource
+    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+
+    // 用户记录ID+用户ID -> 用户记录
+    private ISquirrelTransactionBindingCacheService.Fn<Pair<Integer, Long>, UserRecord> userRecordCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Pair<Integer, Long>, UserRecord>() {
+        @Override
+        public String category() {
+            return CacheConsts.CATEGORY_TASKCENTER;
+        }
+
+        @Override
+        public String key(Pair<Integer, Long> idUserId) {
+            return String.format("user:record:%d_%d", idUserId.getLeft(), idUserId.getRight());
+        }
+
+        @Override
+        public UserRecord get(Pair<Integer, Long> idUserId) {
+            return getFromDB(idUserId.getLeft(), idUserId.getRight());
+        }
+
+        @Override
+        public int timeOut() {
+            return 15 * MinuteUnit;
+        }
+    };
+
+    @Override
+    public void add(UserRecord userRecord) {
+        validate(userRecord);
+        UserRecordPO po = transformToPO(userRecord);
+        userEventDAO.add(po);
+        userRecord.setId(po.getId());
+    }
+
+    @Override
+    @Transactional
+    public void remove(List<UserRecord> userEventList) {
+        if (userEventList == null) {
+            return;
+        }
+        userEventList.forEach(e -> {
+            userEventDAO.delete(e.getId(), e.getUserId());
+            squirrelTransactionBindingCacheService.evict(Pair.of(e.getId(), e.getUserId()), userRecordCacheFn);
+        });
+    }
+
+    @Override
+    public List<UserRecord> getUserRecordListInTimeRange(long userId, int taskId, int conditionId, Date beginTime, Date endTime) {
+        List<UserRecordPO> poList = userEventDAO.getUserRecordListInTimeRange(userId, taskId, beginTime, endTime);
+        if (poList == null) {
+            return null;
+        }
+        return poList.stream().map(this::transformFromPO).filter(Objects::nonNull).collect(Collectors.toList());
+    }
+
+    private void validate(UserRecord userRecord) {
+        Preconditions.checkArgument(userRecord != null, "userRecord cannot be null");
+        Preconditions.checkArgument(userRecord.getUserId() > 0, "userRecord userId must be positive");
+        Preconditions.checkArgument(userRecord.getTaskId() > 0, "userRecord taskId must be positive: " + userRecord.getTaskId());
+        Preconditions.checkArgument(userRecord.getConditionId() > 0, "userRecord conditionId must be positive: " + userRecord.getConditionId());
+
+        if (userRecord.getRecordType() == TaskConditionTypeEnum.EVENT) {
+            Preconditions.checkArgument(userRecord.getEventDetail() != null, "userRecord eventDetail cannot be null");
+        } else if (userRecord.getRecordType() == TaskConditionTypeEnum.SUB_TASK) {
+            Preconditions.checkArgument(userRecord.getSubTaskId() > 0 && userRecord.getSubTaskProgressId() > 0,
+                    "userRecord subTaskId %d and subTaskProgressId %d must be positive", userRecord.getSubTaskId(), userRecord.getSubTaskProgressId());
+        } else {
+            Preconditions.checkArgument(false, "invalid recordType: " + userRecord.getRecordType());
+        }
+
+        Preconditions.checkArgument(userRecord.getValueCount() > 0, "userRecord valueCount must be positive");
+        Preconditions.checkArgument(userRecord.getTimestamp() > 0, "userRecord timestamp must be positive");
+        Preconditions.checkArgument(userRecord.getEventTime() > 0, "userRecord eventTime must be positive");
+    }
+
+    private UserRecord getFromDB(int id, long userId) {
+        UserRecordPO po = userEventDAO.getById(id, userId);
+        if (po == null) {
+            return null;
+        }
+        return transformFromPO(po);
+    }
+    private UserRecord transformFromPO(UserRecordPO po) {
+        if (po == null) {
+            return null;
+        }
+        UserRecord userRecord = new UserRecord();
+        userRecord.setId(po.getId());
+        userRecord.setUserId(po.getUserId());
+        userRecord.setChannelId(po.getChannelId());
+        userRecord.setTaskId(po.getTaskId());
+        userRecord.setConditionId(po.getConditionId());
+        userRecord.setRecordType(TaskConditionTypeEnum.getByCode(po.getRecordType()));
+        if (userRecord.getRecordType() == TaskConditionTypeEnum.EVENT) {
+            userRecord.setEventDetail(JSON.parseObject(po.getEventDetail(), UserEvent.class));
+            userRecord.setSourceExtInfo(userRecord.getEventDetail().getExtInfo());
+        } else if (userRecord.getRecordType() == TaskConditionTypeEnum.SUB_TASK) {
+            userRecord.setSubTaskId(po.getSubTaskId());
+            userRecord.setSubTaskProgressId(po.getSubTaskProgressId());
+            if (StringUtils.isNotBlank(po.getSourceExtInfo())) {
+                userRecord.setSourceExtInfo(JSON.parseObject(po.getSourceExtInfo(), MAP_STRING_STRING_TYPE));
+            } else {
+                userRecord.setSourceExtInfo(Collections.emptyMap());
+            }
+        }
+        userRecord.setValueCount(po.getValueCount());
+        userRecord.setTimestamp(po.getTimestamp());
+        userRecord.setEventTime(po.getEventTime());
+        return userRecord;
+    }
+
+    private UserRecordPO transformToPO(UserRecord userRecord) {
+        if (userRecord == null) {
+            return null;
+        }
+        UserRecordPO po = new UserRecordPO();
+        po.setId(userRecord.getId());
+        po.setUserId(userRecord.getUserId());
+        po.setChannelId(userRecord.getChannelId());
+        po.setTaskId(userRecord.getTaskId());
+        po.setConditionId(userRecord.getConditionId());
+        po.setRecordType(userRecord.getRecordType().getCode());
+        if (userRecord.getRecordType() == TaskConditionTypeEnum.EVENT) {
+            po.setEventDetail(JSON.toJSONString(userRecord.getEventDetail()));
+            po.setSourceExtInfo(StringUtils.EMPTY);
+        } else if (userRecord.getRecordType() == TaskConditionTypeEnum.SUB_TASK) {
+            po.setSubTaskId(userRecord.getSubTaskId());
+            po.setSubTaskProgressId(userRecord.getSubTaskProgressId());
+            if (userRecord.getSourceExtInfo() != null && !userRecord.getSourceExtInfo().isEmpty()) {
+                po.setSourceExtInfo(JSON.toJSONString(userRecord.getSourceExtInfo()));
+            } else {
+                po.setSourceExtInfo(StringUtils.EMPTY);
+            }
+        }
+        po.setValueCount(userRecord.getValueCount());
+        po.setTimestamp(userRecord.getTimestamp());
+        po.setEventTime(userRecord.getEventTime());
+        return po;
+    }
+}

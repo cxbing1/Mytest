@@ -4,7 +4,6 @@ import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.CanStartNewStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
@@ -15,6 +14,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import javax.annotation.Resource;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -77,31 +77,24 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         Date time = new Date(progressAtTime);
         Preconditions.checkArgument(taskBiz.isTaskRunning(task, time), "任务不在运行中");
 
-        // 检查所有周期的总次数
-        int totalCount = task.getRepeatableTotalCount();
-        if (totalCount > 0) {
-            int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, task.getId());
-            if (currentFinishedCount >= totalCount) {
-                // 已达到总次数上限，不能再继续完成了
-                return null;
-            }
+        if (calculateCanProcessNewProgress(userId, task, time) != CanStartNewStatusEnum.CAN) {
+            return null;
         }
 
-        // 从已完成或已开始的进度中，找到一个已开始的且未完成的
-        List<TaskUserProgress> progressList = getProgressListAtTimeForRunningTask(userId, task, progressAtTime);
-        if (progressList != null) {
-            for (TaskUserProgress progress : progressList) {
+        Date periodBeginTimeForEvent = taskBiz.calculateTaskThisPeriodStartTime(task, progressAtTime);
+        Date periodEndTimeForEvent = taskBiz.calculateTaskThisPeriodEndTime(task, progressAtTime);
+
+        // 找到第一个未开始的并返回，找不到则准备开一个新的；
+        // 前面保证了已完成的没有超过进度总数，所以肯定能找到一个未开始的或开启新的，除非任务运行期间，有人改小了进度内可完成总次数
+        List<TaskUserProgress> notFinishedProgressList = taskProgressRepository.getProgressListInTimeRange(userId, task.getId(), false,
+                periodBeginTimeForEvent, periodEndTimeForEvent);
+        if (notFinishedProgressList != null) {
+            for (TaskUserProgress progress : notFinishedProgressList) {
                 if (progress == null || progress.isFinished()) {
                     continue;
                 }
                 return progress;
             }
-        }
-
-        // 没有已开始且未完成的，检查已完成的是否超过本周期最大数
-        if (progressList != null && progressList.size() >= task.getRepeatableCountInPeriod()) {
-            // 防止配置错成0，这种也检查
-            return null;
         }
 
         // 检查任务是否为自动开始的 TODO 待测试
@@ -137,7 +130,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
 
         if (taskUserProgressList != null) {
             int maxProgressCount = 0;
-            if (task.getRepeatableCountInPeriod() <= 1) {
+            if (task.getRepeatableCountInPeriod() < 0) {
                 maxProgressCount = 1;
             } else {
                 maxProgressCount = task.getRepeatableCountInPeriod();
@@ -157,8 +150,13 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     }
 
     @Override
-    public boolean canStartNewProgress(long userId, int channelId, Task task) {
-        return calcStartNewProgress(userId, channelId, task, new Date()) == CanStartNewStatusEnum.CAN;
+    public boolean canStartNewProgress(long userId, Task task) {
+        return calculateCanStartNewProgress(userId, task, new Date()) == CanStartNewStatusEnum.CAN;
+    }
+
+    @Override
+    public boolean canProcessProgress(long userId, Task task) {
+        return calculateCanProcessNewProgress(userId, task, new Date()) == CanStartNewStatusEnum.CAN;
     }
 
     @Override
@@ -168,7 +166,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         TaskRunningStatusEnum runningStatus = taskBiz.getTaskRunningStatus(task);
         Preconditions.checkArgument(runningStatus == TaskRunningStatusEnum.RUNNING, "任务" + runningStatus.getName());
 
-        CanStartNewStatusEnum canStartNewStatusEnum = calcStartNewProgress(userId, channelId, task, new Date());
+        CanStartNewStatusEnum canStartNewStatusEnum = calculateCanStartNewProgress(userId, task, new Date());
         Preconditions.checkArgument(canStartNewStatusEnum == CanStartNewStatusEnum.CAN, "不能开启任务，" + canStartNewStatusEnum.getName());
 
         TaskUserProgress progress = newTaskProgress(userId, channelId, task.getId(), new Date());
@@ -181,8 +179,17 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         return taskProgressRepository.getProgressByRelatedRecord(userId, taskId, bizType, bizId);
     }
 
-    private CanStartNewStatusEnum calcStartNewProgress(long userId, int channelId, Task task, Date startProgressTime) {
-        Preconditions.checkArgument(taskBiz.isTaskRunning(task, startProgressTime), "任务不在运行中");
+    /**
+     * 能否为用户开启该任务的新进度
+     * @param userId
+     * @param task
+     * @param startProgressTime
+     * @return TASK_NOT_RUNNING, OVER_COUNT_IN_TOTAL, OVER_COUNT_IN_PERIOD, OVER_COUNT_IN_PERIOD, CAN
+     */
+    private CanStartNewStatusEnum calculateCanStartNewProgress(long userId, Task task, Date startProgressTime) {
+        if (!taskBiz.isTaskRunning(task, startProgressTime)) {
+            return CanStartNewStatusEnum.TASK_NOT_RUNNING;
+        }
 
         // 检查总次数
         int totalCount = task.getRepeatableTotalCount();
@@ -202,7 +209,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
             for (TaskUserProgress progress : progressList) {
                 if (progress == null) {
                     // 应该不会出现
-                    LOGGER.error("null progress must not exist, userId: {}, channelId: {}, taskId: {}", userId, channelId, task.getId());
+                    LOGGER.error("null progress must not exist, userId: {}, taskId: {}", userId, task.getId());
                     continue;
                 }
                 if (progress.isFinished()) {
@@ -220,6 +227,45 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         }
 
         // 没有已开始且未完成的，检查已完成的是否超过本周期最大数
+        return CanStartNewStatusEnum.CAN;
+    }
+
+    /**
+     * 能否继续处理用户对该任务的进度
+     * @param userId
+     * @param task
+     * @param startProgressTime
+     * @return TASK_NOT_RUNNING, OVER_COUNT_IN_TOTAL, OVER_COUNT_IN_PERIOD, CAN
+     */
+    private CanStartNewStatusEnum calculateCanProcessNewProgress(long userId, Task task, Date startProgressTime) {
+        if (!taskBiz.isTaskRunning(task, startProgressTime)) {
+            return CanStartNewStatusEnum.TASK_NOT_RUNNING;
+        }
+
+        // 检查所有周期的总次数
+        int totalCount = task.getRepeatableTotalCount();
+        if (totalCount > 0) {
+            int currentFinishedCount = taskProgressRepository.getFinishedProgressCount(userId, task.getId());
+            if (currentFinishedCount >= totalCount) {
+                // 已达到总次数上限，不能再继续完成了
+                return CanStartNewStatusEnum.OVER_COUNT_IN_TOTAL;
+            }
+        }
+
+        // 从已完成或已开始的进度中，找到一个已开始的且未完成的
+        // 单个周期可完成无限次时，行数量可能非常大，这里会查出很多数据，应该优化，只查最需要的
+        Date periodBeginTimeForEvent = taskBiz.calculateTaskThisPeriodStartTime(task, startProgressTime.getTime());
+        Date periodEndTimeForEvent = taskBiz.calculateTaskThisPeriodEndTime(task, startProgressTime.getTime());
+
+        // 检查已完成的是否超过本周期最大数
+        if (task.getRepeatableCountInPeriod() > 0) {
+            int finishedProgressCount = taskProgressRepository.getProgressCountInTimeRange(userId,
+                    task.getId(), true, periodBeginTimeForEvent, periodEndTimeForEvent);
+            if (finishedProgressCount >= task.getRepeatableCountInPeriod()) {
+                return CanStartNewStatusEnum.OVER_COUNT_IN_PERIOD;
+            }
+        }
+
         return CanStartNewStatusEnum.CAN;
     }
 }
