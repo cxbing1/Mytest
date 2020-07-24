@@ -34,10 +34,11 @@ public interface IUserConditionRecordRepository {
      * @param eventTime 子任务记录的业务时间
      * @param sourceExtInfo 子任务的源扩展参数
      */
-    UserRecord newUserRecord(int taskId, int conditionId, long userId, int channelId,
-                             int subTaskId, long subTaskProgressId, long valueCount,
-                             long timestamp, long eventTime,
-                             Map<String, String> sourceExtInfo);
+    UserRecord newUserRecord(int taskId, int conditionId,
+                             long userId, int channelId,
+                             int subTaskId, long subTaskProgressId,
+                             Date timestamp, Date eventTime,
+                             long valueCount, Map<String, String> sourceExtInfo);
 
     /**
      * 新增用户事件

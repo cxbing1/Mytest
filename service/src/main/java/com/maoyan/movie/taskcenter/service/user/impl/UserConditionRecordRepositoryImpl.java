@@ -70,14 +70,14 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
                 TaskConditionTypeEnum.EVENT,
                 userEvent,
                 0, 0,
-                userEvent.getValueCount(), userEvent.getTimestamp(), userEvent.getEventTime(), null);
+                userEvent.getValueCount(), new Date(userEvent.getTimestamp()), new Date(userEvent.getEventTime()), null);
     }
 
     @Override
     public UserRecord newUserRecord(int taskId, int conditionId,
                                     long userId, int channelId,
                                     int subTaskId, long subTaskProgressId,
-                                    long timestamp, long eventTime,
+                                    Date timestamp, Date eventTime,
                                     long valueCount, Map<String, String> sourceExtInfo) {
         return new UserRecord(userId, channelId, taskId, conditionId,
                 TaskConditionTypeEnum.SUB_TASK,
@@ -108,7 +108,7 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
 
     @Override
     public List<UserRecord> getUserRecordListInTimeRange(long userId, int taskId, int conditionId, Date beginTime, Date endTime) {
-        List<UserRecordPO> poList = userEventDAO.getUserRecordListInTimeRange(userId, taskId, beginTime, endTime);
+        List<UserRecordPO> poList = userEventDAO.getUserRecordListInTimeRange(userId, taskId, conditionId, beginTime, endTime);
         if (poList == null) {
             return null;
         }
@@ -131,8 +131,8 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
         }
 
         Preconditions.checkArgument(userRecord.getValueCount() > 0, "userRecord valueCount must be positive");
-        Preconditions.checkArgument(userRecord.getTimestamp() > 0, "userRecord timestamp must be positive");
-        Preconditions.checkArgument(userRecord.getEventTime() > 0, "userRecord eventTime must be positive");
+        Preconditions.checkArgument(userRecord.getTimestamp() != null && userRecord.getTimestamp().getTime() > 0, "userRecord timestamp must be positive");
+        Preconditions.checkArgument(userRecord.getEventTime() != null && userRecord.getEventTime().getTime() > 0, "userRecord eventTime must be positive");
     }
 
     private UserRecord getFromDB(int id, long userId) {

@@ -207,8 +207,8 @@ class TaskProgressProcessor {
             UserRecord userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(),
                     context.getUserId(), context.getChannelId(),
                     ((Task)context.getCurrentUserData()).getId(), Long.valueOf(context.getCurrentUserDataUniqueId()),
-                    context.getAddConditionProgressCount(), context.getTimestamp(), context.getEventTime(),
-                    context.getSourceExtInfo());
+                    new Date(context.getTimestamp()), new Date(context.getEventTime()),
+                    context.getAddConditionProgressCount(), context.getSourceExtInfo());
             userConditionRecordRepository.add(userRecord);
         }
 
@@ -366,7 +366,7 @@ class TaskProgressProcessor {
         int currentIndex = Arrays.binarySearch(recordArray, null, (r, ignoreNull) -> {
             long begin = cpt.thisPeriodBeginTime.getMillis();
             long end = cpt.thisPeriodBeginTime.plus(cpt.singlePeriod).getMillis();
-            long thisEventTime = r.getEventTime();
+            long thisEventTime = r.getEventTime().getTime();
             if (begin <= thisEventTime && thisEventTime < end) {
                 return 0;
             } else if (thisEventTime < begin) {
@@ -414,7 +414,7 @@ class TaskProgressProcessor {
             DateTime periodBegin = cpt.thisPeriodBeginTime;
             DateTime periodEnd = cpt.thisPeriodEndTime;
             for (int i = currentIndex - 1; i >= 0; i--) {
-                long thisEventTime = recordArray[i].getEventTime();
+                long thisEventTime = recordArray[i].getEventTime().getTime();
                 periodBegin = periodBegin.minus(cpt.singlePeriod);
                 periodEnd = periodEnd.minus(cpt.singlePeriod);
                 long begin = Math.max(cpt.continuousEarliestTime.getMillis(), periodBegin.getMillis());
@@ -446,7 +446,7 @@ class TaskProgressProcessor {
             DateTime periodBegin = cpt.thisPeriodBeginTime;
             DateTime periodEnd = cpt.thisPeriodEndTime;
             for (int i = currentIndex + 1; i < recordArray.length && needMoreNum > 0; i++, needMoreNum--) {
-                long thisEventTime = recordArray[i].getEventTime();
+                long thisEventTime = recordArray[i].getEventTime().getTime();
                 periodBegin = periodBegin.plus(cpt.singlePeriod);
                 periodEnd = periodEnd.plus(cpt.singlePeriod);
                 long begin = Math.min(cpt.continuousLatestTime.getMillis(), periodBegin.getMillis());

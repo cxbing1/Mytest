@@ -87,7 +87,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
                     userRecord.getUserId(), userRecord.getChannelId(), userRecord.getTaskId(),
                     0, 0,
                     0, String.valueOf(userRecord.getSubTaskProgressId()), userRecord.getValueCount(),
-                    new Date(userRecord.getEventTime()));
+                    userRecord.getEventTime());
         }
         Preconditions.checkArgument(false, "invalid recordType, record: %s", userRecord);
         return null;

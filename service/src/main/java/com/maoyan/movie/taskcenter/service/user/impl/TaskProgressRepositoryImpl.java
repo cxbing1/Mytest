@@ -47,6 +47,8 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     @Resource
     private ILeafService leafService;
 
+    private static final Date INIT_EVENT_TIME = new Date(2000, 1, 1); // 数据库新增的eventTime列，默认值1970-1-1
+
     /**
      * 进度ID+用户ID->进度
      */
@@ -430,7 +432,10 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         record.setEventTime(recordPO.getEventTime());
         record.setCreated(recordPO.getCreated());
         record.setUpdated(recordPO.getUpdated());
-
+        if (record.getEventTime() == null || record.getEventTime().before(INIT_EVENT_TIME)) {
+            // 新增的列，历史数据没有有效值，在这里以老的业务逻辑，兼容为入库事件；但没有业务逻辑会读取历史数据的该值
+            record.setEventTime(record.getCreated());
+        }
         return record;
     }
 

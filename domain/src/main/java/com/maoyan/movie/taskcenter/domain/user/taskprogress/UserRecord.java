@@ -25,8 +25,8 @@ public class UserRecord {
     private int subTaskId; // 子任务ID
     private long subTaskProgressId; // 子任务的进度ID
     private long valueCount; // 事件包含的数量，不填则默认1
-    private long timestamp; // 事件发生的时间戳
-    private long eventTime; // 事件的业务，与timestamp相同时可不填，不同时需要填入，任务计算将以eventTime为准
+    private Date timestamp; // 事件发生的时间戳
+    private Date eventTime; // 事件的业务，与timestamp相同时可不填，不同时需要填入，任务计算将以eventTime为准
     private Map<String, String> sourceExtInfo; // 事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套
     private Date created;
     private Date updated;
@@ -38,7 +38,7 @@ public class UserRecord {
                       TaskConditionTypeEnum recordType,
                       UserEvent eventDetail,
                       int subTaskId, long subTaskProgressId,
-                      long valueCount, long timestamp, long eventTime, Map<String, String> sourceExtInfo) {
+                      long valueCount, Date timestamp, Date eventTime, Map<String, String> sourceExtInfo) {
         this.userId = userId;
         this.channelId = channelId;
         this.taskId = taskId;
@@ -133,19 +133,19 @@ public class UserRecord {
         this.valueCount = valueCount;
     }
 
-    public long getTimestamp() {
+    public Date getTimestamp() {
         return timestamp;
     }
 
-    public void setTimestamp(long timestamp) {
+    public void setTimestamp(Date timestamp) {
         this.timestamp = timestamp;
     }
 
-    public long getEventTime() {
+    public Date getEventTime() {
         return eventTime;
     }
 
-    public void setEventTime(long eventTime) {
+    public void setEventTime(Date eventTime) {
         this.eventTime = eventTime;
     }
 
