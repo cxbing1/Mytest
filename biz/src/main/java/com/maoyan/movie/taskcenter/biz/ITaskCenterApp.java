@@ -57,7 +57,7 @@ public interface ITaskCenterApp {
      * @param progressAtTime 查询该时间对应任务周期的用户进度
      * @return
      */
-    List<TaskUserProgress> getProgressList(long userId, Task task, long progressAtTime);
+    List<TaskUserProgress> getProgressList(long userId, int channelId, Task task, long progressAtTime);
 
 //    // 获取用户的简要任务进度
 //    void getUserTaskBriefProgress();

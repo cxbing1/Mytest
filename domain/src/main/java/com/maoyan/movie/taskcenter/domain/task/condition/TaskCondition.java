@@ -30,13 +30,9 @@ public class TaskCondition implements Serializable {
 
     // TODO 修改数据库表，增加新列
 
-    private ConditionProgressTypeEnum progressType; // 进度值类型
-
     // 仅progressType=EVENT_OVERWRITE
     private String eventProgressParamName; // 事件中的进度参数名，位于UserEvent中的extInfo
 
-    // 仅progressType=CONTINUOUS
-    private ContinuousRecordType continuousRecordType; // 连续记录类型
 
     private List<EventConditionMatchRule> eventConditionMatchRules; // 匹配事件的规则
 
@@ -144,22 +140,6 @@ public class TaskCondition implements Serializable {
         this.eventTargetNumSumType = eventTargetNumSumType;
     }
 
-    public ConditionProgressTypeEnum getProgressType() {
-        return progressType;
-    }
-
-    public void setProgressType(ConditionProgressTypeEnum progressType) {
-        this.progressType = progressType;
-    }
-
-    public ContinuousRecordType getContinuousRecordType() {
-        return continuousRecordType;
-    }
-
-    public void setContinuousRecordType(ContinuousRecordType continuousRecordType) {
-        this.continuousRecordType = continuousRecordType;
-    }
-
     public String getEventProgressParamName() {
         return eventProgressParamName;
     }
@@ -192,9 +172,7 @@ public class TaskCondition implements Serializable {
                 ", detail=" + detail +
                 ", targetNum=" + targetNum +
                 ", eventTargetNumSumType=" + eventTargetNumSumType +
-                ", progressType=" + progressType +
                 ", eventProgressParamName='" + eventProgressParamName + '\'' +
-                ", continuousRecordType=" + continuousRecordType +
                 ", eventConditionMatchRules=" + eventConditionMatchRules +
                 '}';
     }

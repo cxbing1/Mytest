@@ -11,12 +11,7 @@ import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardCouponDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-import com.maoyan.movie.taskcenter.export.task.enums.TTaskConditionComposeTypeEnum;
-import com.maoyan.movie.taskcenter.export.task.enums.TTaskConditionTypeEnum;
-import com.maoyan.movie.taskcenter.export.task.enums.TTaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.export.task.enums.TTaskRewardTypeEnum;
-import com.maoyan.movie.taskcenter.export.task.enums.TTaskRollbackTypeEnum;
-import com.maoyan.movie.taskcenter.export.task.enums.TTaskStatusEnum;
+import com.maoyan.movie.taskcenter.export.task.enums.*;
 import com.maoyan.movie.taskcenter.export.task.models.TTask;
 import com.maoyan.movie.taskcenter.export.task.models.TTaskCondition;
 import com.maoyan.movie.taskcenter.export.task.models.TTaskConditionComposer;
@@ -63,6 +58,8 @@ class Transformer {
             TTaskConditionComposer tComposer = new TTaskConditionComposer();
 
             tComposer.setComposeType(TTaskConditionComposeTypeEnum.getByCode(composer.getComposeType().getCode()));
+            tComposer.setProgressType(TConditionProgressTypeEnum.getByCode(composer.getProgressType().getCode()));
+            tComposer.setContinuousRecordType(TContinuousRecordType.getByCode(composer.getContinuousRecordType().getCode()));
             if (CollectionUtils.isNotEmpty(composer.getTaskConditionList())) {
                 List<TTaskCondition> tTaskConditions = Lists.newArrayListWithCapacity(composer.getTaskConditionList().size());
 

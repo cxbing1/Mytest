@@ -72,8 +72,6 @@ public class TaskConditionUserProgressRecord implements Serializable {
     }
 
     public TaskConditionUserProgressRecord(long userId, int channelId, int taskId, long taskProgressId, long taskConditionProgressId, int bizType, String bizId, long count, Date eventTime) {
-        Preconditions.checkArgument(bizType >= 0, "bizType cannot be negative");
-        Preconditions.checkArgument(StringUtils.isNotBlank(bizId), "bizId cannot be blank");
         this.userId = userId;
         this.channelId = channelId;
         this.taskId = taskId;

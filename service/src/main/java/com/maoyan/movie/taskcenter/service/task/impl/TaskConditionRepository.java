@@ -3,6 +3,8 @@ package com.maoyan.movie.taskcenter.service.task.impl;
 import com.alibaba.fastjson.JSON;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
+import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.dao.task.ITaskConditionComposerDAO;
 import com.maoyan.movie.taskcenter.dao.task.ITaskConditionDAO;
@@ -66,6 +68,10 @@ class TaskConditionRepository {
     void validate(TaskConditionComposer composer) {
         Preconditions.checkArgument(composer != null, "条件组合不能为空");
         Preconditions.checkArgument(composer.getComposeType() != null, "条件类型不能为空");
+        Preconditions.checkArgument(composer.getProgressType() != null, "条件进度类型不能为空");
+        if (composer.getProgressType() == ConditionProgressTypeEnum.CONTINUOUS) {
+            Preconditions.checkArgument(composer.getContinuousRecordType() != null, "连续进度类条件的连续类型不能为空");
+        }
 
         if (composer.getTaskConditionList() != null) {
             for (TaskCondition condition : composer.getTaskConditionList()) {
@@ -225,6 +231,8 @@ class TaskConditionRepository {
         composer.setId(composerPO.getId());
         composer.setTaskId(composerPO.getTaskId());
         composer.setComposeType(TaskConditionComposeTypeEnum.getByCode(composerPO.getComposeType()));
+        composer.setProgressType(ConditionProgressTypeEnum.getByCode(composerPO.getProgressType()));
+        composer.setContinuousRecordType(ContinuousRecordType.getByCode(composerPO.getContinuousRecordType()));
     }
 
     private TaskConditionComposerPO transformComposerToPO(TaskConditionComposer composer) {
@@ -232,6 +240,8 @@ class TaskConditionRepository {
         composerPO.setId(composer.getId());
         composerPO.setTaskId(composer.getTaskId());
         composerPO.setComposeType(composer.getComposeType().getCode());
+        composerPO.setProgressType(composer.getProgressType().getCode());
+        composerPO.setContinuousRecordType(composer.getContinuousRecordType().getCode());
         return composerPO;
     }
 
@@ -271,10 +281,6 @@ class TaskConditionRepository {
         condition.setDetail(detail);
         condition.setTargetNum(taskConditionPO.getTargetNum());
 
-        // TODO 测试中的兼容，稍后要添加表字段，并增加默认值
-        if (condition.getProgressType() == null) {
-            condition.setProgressType(ConditionProgressTypeEnum.COUNTER);
-        }
         if (condition.getEventTargetNumSumType() == null) {
             condition.setEventTargetNumSumType(ConditionTargetNumTypeEnum.RECORDS_WITH_COUNT);
         }

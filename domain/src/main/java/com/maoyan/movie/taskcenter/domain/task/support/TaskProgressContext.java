@@ -16,6 +16,7 @@ public class TaskProgressContext {
     private long userId;
     private int channelId;
     private long timestamp;
+    private long eventTime;
     private TaskConditionTypeEnum currentUserDataType;
     private Object currentUserData;
     /**
@@ -42,6 +43,7 @@ public class TaskProgressContext {
                 userEvent.getUserId(),
                 userEvent.getChannelId(),
                 userEvent.getTimestamp(),
+                userEvent.getEventTime(),
                 TaskConditionTypeEnum.EVENT,
                 userEvent,
                 userEvent.getEventId(),
@@ -58,10 +60,12 @@ public class TaskProgressContext {
      * @param currentTask 当前任务
      * @param subTask 当前子任务
      * @param timestamp 当前子任务产生影响的时间
+     * @param eventTime 当前子任务的业务时间
      * @param previousContext 前一个上下文，子任务计算流程都是由某个刚刚完成的任务进度产生的
      * @return
      */
-    public static TaskProgressContext createFromSubTaskPreviousContext(Task currentTask, Task subTask, long timestamp,
+    public static TaskProgressContext createFromSubTaskPreviousContext(Task currentTask, Task subTask,
+                                                                       long timestamp, long eventTime,
                                                                        TaskProgressContext previousContext,
                                                                        UserTaskProcessResult subTaskProcessResult) {
         Preconditions.checkArgument(previousContext != null, "previousContext cannot be null");
@@ -70,6 +74,7 @@ public class TaskProgressContext {
                 previousContext.getUserId(),
                 previousContext.getChannelId(),
                 timestamp,
+                eventTime,
                 TaskConditionTypeEnum.SUB_TASK,
                 subTask,
                 0,
@@ -81,13 +86,25 @@ public class TaskProgressContext {
                 previousContext);
     }
 
-    private TaskProgressContext(Task currentTask, long userId, int channelId, long timestamp, TaskConditionTypeEnum currentUserDataType,
-                                Object currentUserData, int currentUserDataBizType, String currentUserDataUniqueId, long addConditionProgressCount,
-                                boolean isRollback, UserEventStatusEnum currentUserDataStatus, final Map<String, String> sourceExtInfo, TaskProgressContext previousContext) {
+    private TaskProgressContext(Task currentTask,
+                                long userId,
+                                int channelId,
+                                long timestamp,
+                                long eventTime,
+                                TaskConditionTypeEnum currentUserDataType,
+                                Object currentUserData,
+                                int currentUserDataBizType,
+                                String currentUserDataUniqueId,
+                                long addConditionProgressCount,
+                                boolean isRollback,
+                                UserEventStatusEnum currentUserDataStatus,
+                                final Map<String, String> sourceExtInfo,
+                                TaskProgressContext previousContext) {
         this.currentTask = currentTask;
         this.userId = userId;
         this.channelId = channelId;
         this.timestamp = timestamp;
+        this.eventTime = eventTime;
         this.currentUserDataType = currentUserDataType;
         this.currentUserData = currentUserData;
         this.currentUserDataBizType = currentUserDataBizType;
@@ -113,6 +130,10 @@ public class TaskProgressContext {
 
     public long getTimestamp() {
         return timestamp;
+    }
+
+    public long getEventTime() {
+        return eventTime;
     }
 
     public TaskConditionTypeEnum getCurrentUserDataType() {
@@ -158,6 +179,7 @@ public class TaskProgressContext {
                 ", userId=" + userId +
                 ", channelId=" + channelId +
                 ", timestamp=" + timestamp +
+                ", eventTime=" + eventTime +
                 ", currentUserDataType=" + currentUserDataType +
                 ", currentUserData=" + currentUserData +
                 ", currentUserDataBizType=" + currentUserDataBizType +

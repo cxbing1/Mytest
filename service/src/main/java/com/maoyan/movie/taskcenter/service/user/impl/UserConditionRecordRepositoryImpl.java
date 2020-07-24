@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.service.event.impl;
+package com.maoyan.movie.taskcenter.service.user.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.TypeReference;
@@ -7,9 +7,11 @@ import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.IUserRecordDAO;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.UserRecordPO;
-import com.maoyan.movie.taskcenter.service.event.IUserConditionRecordRepository;
+import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
+import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
@@ -61,6 +63,28 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
             return 15 * MinuteUnit;
         }
     };
+
+    @Override
+    public UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent) {
+        return new UserRecord(userEvent.getUserId(), userEvent.getChannelId(), taskId, conditionId,
+                TaskConditionTypeEnum.EVENT,
+                userEvent,
+                0, 0,
+                userEvent.getValueCount(), userEvent.getTimestamp(), userEvent.getEventTime(), null);
+    }
+
+    @Override
+    public UserRecord newUserRecord(int taskId, int conditionId,
+                                    long userId, int channelId,
+                                    int subTaskId, long subTaskProgressId,
+                                    long timestamp, long eventTime,
+                                    long valueCount, Map<String, String> sourceExtInfo) {
+        return new UserRecord(userId, channelId, taskId, conditionId,
+                TaskConditionTypeEnum.SUB_TASK,
+                null,
+                subTaskId, subTaskProgressId,
+                valueCount, timestamp, eventTime, sourceExtInfo);
+    }
 
     @Override
     public void add(UserRecord userRecord) {
@@ -132,6 +156,7 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
         if (userRecord.getRecordType() == TaskConditionTypeEnum.EVENT) {
             userRecord.setEventDetail(JSON.parseObject(po.getEventDetail(), UserEvent.class));
             userRecord.setSourceExtInfo(userRecord.getEventDetail().getExtInfo());
+            userRecord.setValueCount(userRecord.getValueCount());
         } else if (userRecord.getRecordType() == TaskConditionTypeEnum.SUB_TASK) {
             userRecord.setSubTaskId(po.getSubTaskId());
             userRecord.setSubTaskProgressId(po.getSubTaskProgressId());
@@ -140,8 +165,8 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
             } else {
                 userRecord.setSourceExtInfo(Collections.emptyMap());
             }
+            userRecord.setValueCount(po.getValueCount());
         }
-        userRecord.setValueCount(po.getValueCount());
         userRecord.setTimestamp(po.getTimestamp());
         userRecord.setEventTime(po.getEventTime());
         return userRecord;

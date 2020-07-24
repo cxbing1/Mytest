@@ -87,6 +87,20 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         }
     };
 
+    // 比较器：条件记录ID
+    private static final Equator<TaskConditionUserProgressRecordPO> EQUATOR_CONDITION_PROGRESS_RECORD_ID = new Equator<TaskConditionUserProgressRecordPO>() {
+        @Override
+        public boolean equate(TaskConditionUserProgressRecordPO o1, TaskConditionUserProgressRecordPO o2) {
+            if (o1 == o2) return true;
+            return o1.getId() == o2.getId();
+        }
+
+        @Override
+        public int hash(TaskConditionUserProgressRecordPO o) {
+            return Objects.hash(o.getId(), o.getUserId());
+        }
+    };
+
     // 进度顺序，不依赖于任务进度完成的先后顺序；进度时间优先，相同时再看ID顺序
     private static final Comparator<TaskUserProgress> SAME_PERIOD_PROGRESS_COMPARATOR = Comparator
             .comparing(TaskUserProgress::getCreatedTime)
@@ -299,16 +313,16 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         Map<Long, TaskConditionUserProgress> progressIdMap = new HashMap<>();
         List<TaskConditionUserProgressPO> newList = Lists.newArrayList();
         if (taskUserProgress.getConditionProgressMap() != null) {
-            taskUserProgress.getConditionProgressMap().forEach((conditionId, progress) -> {
-                TaskConditionUserProgressPO progressPO = transformConditionProgressToPO(taskUserProgress, progress);
-                if (progress.getTaskConditionProgressId() == 0) {
-                    progressPO.setTaskConditionProgressId(leafService.genConditionProgressId());
-                    taskConditionUserProgressDAO.add(progressPO);
-                    progress.setTaskConditionProgressId(progressPO.getTaskConditionProgressId());
-                    saveConditionProgressRecordList(progressPO, Lists.newArrayList(progress.getRelatedBizRecordMap().values()));
+            taskUserProgress.getConditionProgressMap().forEach((conditionId, conditionProgress) -> {
+                TaskConditionUserProgressPO conditionProgressPO = transformConditionProgressToPO(taskUserProgress, conditionProgress);
+                if (conditionProgress.getTaskConditionProgressId() == 0) {
+                    conditionProgressPO.setTaskConditionProgressId(leafService.genConditionProgressId());
+                    taskConditionUserProgressDAO.add(conditionProgressPO);
+                    conditionProgress.setTaskConditionProgressId(conditionProgressPO.getTaskConditionProgressId());
+                    saveConditionProgressRecordList(conditionProgressPO, Lists.newArrayList(conditionProgress.getRelatedBizRecordMap().values()));
                 }
-                newList.add(progressPO);
-                progressIdMap.put(progress.getTaskConditionProgressId(), progress);
+                newList.add(conditionProgressPO);
+                progressIdMap.put(conditionProgress.getTaskConditionProgressId(), conditionProgress);
             });
         }
 
@@ -338,9 +352,13 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             recordList = Lists.newArrayList();
         }
 
-        List<TaskConditionUserProgressRecordPO> newList = recordList.stream().
-                map(r -> transformConditionProgressRecordToPO(conditionProgressPO, r)).
-                collect(Collectors.toList());
+        Map<TaskConditionUserProgressRecordPO, TaskConditionUserProgressRecord> poToEntityMap = new HashMap<>();
+        List<TaskConditionUserProgressRecordPO> newList = Lists.newArrayListWithCapacity(recordList.size());
+        recordList.forEach(r -> {
+            TaskConditionUserProgressRecordPO po = transformConditionProgressRecordToPO(conditionProgressPO, r);
+            newList.add(po);
+            poToEntityMap.put(po, r);
+        });
 
         List<TaskConditionUserProgressRecordPO> oldList = taskConditionUserProgressRecordDAO.getUserRecordInConditionProgress(conditionProgressPO.getTaskConditionProgressId(), conditionProgressPO.getUserId());
         if (oldList == null) {
@@ -351,11 +369,18 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         List<TaskConditionUserProgressRecordPO> addList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.removeAll(newList, oldList);
         addList.forEach(t -> {
             taskConditionUserProgressRecordDAO.add(t);
+            TaskConditionUserProgressRecord entity = poToEntityMap.get(t);
+            entity.setId(t.getId());
         });
 
         // 删
         List<TaskConditionUserProgressRecordPO> deleteList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.removeAll(oldList, newList);
         deleteList.forEach(t -> taskConditionUserProgressRecordDAO.delete(t));
+
+        List<TaskConditionUserProgressRecordPO> updateList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.retainAll(newList, oldList, EQUATOR_CONDITION_PROGRESS_RECORD_ID);
+        updateList.forEach(t -> {
+            taskConditionUserProgressRecordDAO.update(t);
+        });
     }
 
     private TaskConditionUserProgressPO transformConditionProgressToPO(TaskUserProgress taskUserProgress, TaskConditionUserProgress progress) {
@@ -414,9 +439,15 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         recordPO.setId(record.getId());
         recordPO.setUserId(record.getUserId());
         recordPO.setChannelId(record.getChannelId());
-        recordPO.setTaskId(record.getTaskId());
-        recordPO.setTaskProgressId(record.getTaskProgressId());
-        recordPO.setTaskConditionProgressId(record.getTaskConditionProgressId());
+        if (t != null) {
+            recordPO.setTaskId(t.getTaskId());
+            recordPO.setTaskProgressId(t.getTaskProgressId());
+            recordPO.setTaskConditionProgressId(t.getTaskConditionProgressId());
+        } else {
+            recordPO.setTaskId(record.getTaskId());
+            recordPO.setTaskProgressId(record.getTaskProgressId());
+            recordPO.setTaskConditionProgressId(record.getTaskConditionProgressId());
+        }
         recordPO.setBizType(record.getBizType());
         recordPO.setBizId(StringUtils.defaultIfEmpty(record.getBizId(), ""));
         recordPO.setBizIdCrc32(EncodeUtils.getCrc32(recordPO.getBizId()));

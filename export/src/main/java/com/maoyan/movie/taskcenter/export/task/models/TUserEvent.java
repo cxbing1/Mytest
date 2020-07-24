@@ -38,6 +38,9 @@ public class TUserEvent {
     @Comments("事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套")
     private Map<String, String> extInfo;
 
+    @Comments("事件的业务事件，0：与timestamp相同；大于0：与timestamp不同，任务计算以eventTime为准")
+    private long eventTime;
+
     @ThriftField(1)
     public int getEventId() {
         return eventId;
@@ -128,6 +131,16 @@ public class TUserEvent {
         this.extInfo = extInfo;
     }
 
+    @ThriftField(10)
+    public long getEventTime() {
+        return eventTime;
+    }
+
+    @ThriftField
+    public void setEventTime(long eventTime) {
+        this.eventTime = eventTime;
+    }
+
     @Override
     public String toString() {
         return "TUserEvent{" +
@@ -140,6 +153,7 @@ public class TUserEvent {
                 ", isRollbackMsg=" + isRollbackMsg +
                 ", status=" + status +
                 ", extInfo=" + extInfo +
+                ", eventTime=" + eventTime +
                 '}';
     }
 }

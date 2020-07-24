@@ -47,12 +47,16 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
             // 短时间内的兼容，长期应该要求上游传入count
             count = userEventMsg.isRollback() ? -1 : 1;
         }
+        if (userEventMsg.getTimestamp() <= 0) {
+            userEventMsg.setTimestamp(System.currentTimeMillis());
+        }
         UserEvent userEvent = new UserEvent(event.getId(),
                 userEventMsg.getUserId(),
                 userEventMsg.getChannelId(),
                 userEventMsg.getBizId(),
                 count,
                 userEventMsg.getTimestamp(),
+                0,// TODO 稍后升级包，加入该字段 userEventMsg.getEventTime() > 0 ? userEventMsg.getEventTime() : userEventMsg.getTimestamp(),
                 userEventMsg.isRollback(),
                 UserEventStatusEnum.getByCode(userEventMsg.getStatus()),
                 userEventMsg.getClientAppKey(),

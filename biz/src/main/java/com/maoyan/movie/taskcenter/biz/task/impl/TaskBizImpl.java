@@ -5,19 +5,14 @@ import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
-import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.*;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
-import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
-import com.maoyan.movie.taskcenter.domain.task.TaskTag;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -87,6 +82,12 @@ public class TaskBizImpl implements ITaskBiz {
             // 检查条件
             Preconditions.checkArgument(oldTask.getConditionComposer().getComposeType() == task.getConditionComposer().getComposeType(),
                     "任务已上线，不能修改条件组合的类型");
+            Preconditions.checkArgument(oldTask.getConditionComposer().getProgressType() == task.getConditionComposer().getProgressType(),
+                    "任务已上线，不能修改条件进度的类型");
+            if (oldTask.getConditionComposer().getProgressType() == ConditionProgressTypeEnum.CONTINUOUS) {
+                Preconditions.checkArgument(oldTask.getConditionComposer().getContinuousRecordType() == task.getConditionComposer().getContinuousRecordType(),
+                        "任务已上线，不能修改连续进度的连续类型");
+            }
             final Map<Integer, TaskCondition> oldConditionMap =
                     CollectionUtils.isNotEmpty(oldTask.getConditionComposer().getTaskConditionList()) ?
                             oldTask.getConditionComposer().getTaskConditionList().stream().collect(Collectors.toMap(TaskCondition::getId, Function.identity())) :
@@ -252,6 +253,11 @@ public class TaskBizImpl implements ITaskBiz {
         return processTaskProgress(task, TaskProgressContext.createFromUserEvent(task, userEvent));
     }
 
+    @Override
+    public TaskUserProgress calculateDynamicProgress(long userId, int channelId, Task task, long progressAtTime) {
+        return taskProgressProcessor.calculateDynamicProgress(userId, channelId, task, progressAtTime);
+    }
+
     private UserTaskProcessResult processTaskProgress(Task task, TaskProgressContext currentProgressContext) {
         // 处理事件对任务的影响
         UserTaskProcessResult currentProcessResult = taskProgressProcessor.process(currentProgressContext);
@@ -284,7 +290,7 @@ public class TaskBizImpl implements ITaskBiz {
                                                              TaskProgressContext preProcessContext,
                                                              UserTaskProcessResult subTaskProcessResult) {
         TaskProgressContext currentProgressContext = TaskProgressContext.createFromSubTaskPreviousContext(task, subTask,
-                preProcessContext.getTimestamp(), preProcessContext, subTaskProcessResult);
+                preProcessContext.getTimestamp(), preProcessContext.getEventTime(), preProcessContext, subTaskProcessResult);
         return processTaskProgress(task, currentProgressContext);
     }
 

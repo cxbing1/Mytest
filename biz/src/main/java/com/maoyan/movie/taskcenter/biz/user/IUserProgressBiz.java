@@ -2,7 +2,10 @@ package com.maoyan.movie.taskcenter.biz.user;
 
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
+
 import java.util.Date;
 import java.util.List;
 
@@ -32,6 +35,26 @@ public interface IUserProgressBiz {
      * @return
      */
     TaskConditionUserProgress newTaskConditionProgress(int conditionId);
+
+    /**
+     * 创建一个用户任务条件进度
+     * @param userId
+     * @param channelId
+     * @param taskId
+     * @param bizType
+     * @param bizId
+     * @param count
+     * @param eventTime
+     * @return
+     */
+    TaskConditionUserProgressRecord newTaskConditionProgressRecord(long userId, int channelId, int taskId, int bizType, String bizId, long count, Date eventTime);
+
+    /**
+     * 创建一个用户任务条件进度
+     * @param userRecord
+     * @return
+     */
+    TaskConditionUserProgressRecord newTaskConditionProgressRecord(UserRecord userRecord);
 
     /**
      * 在一个正在运行的任务中，获取用户在对应周期的一个未开始或运行中的可用进度
@@ -82,6 +105,15 @@ public interface IUserProgressBiz {
      * @return 是否可处理
      */
     boolean canProcessProgress(long userId, Task task);
+
+    /**
+     * 是否可以继续处理任务进度；任务结束或全部做完时，当作任务不能继续处理
+     * @param userId 用户ID
+     * @param task 任务
+     * @param progressAtTime 进度对应的时间
+     * @return 是否可处理
+     */
+    boolean canProcessProgress(long userId, Task task, Date progressAtTime);
 
     /**
      * 用户领取任务并开始，创建一个初始进度并保存

@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.domain.task;
+package com.maoyan.movie.taskcenter.domain.task.condition;
 
 /**
  * 条件的进度类型，用于区分进度的计算类型

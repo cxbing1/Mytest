@@ -3,11 +3,15 @@ package com.maoyan.movie.taskcenter.biz.user.impl;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
+import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.CanStartNewStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import java.util.Comparator;
 import java.util.Date;
@@ -15,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import javax.annotation.Resource;
 
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -57,6 +62,35 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         p.setFinished(false);
         p.setFinishedTime(null);
         return p;
+    }
+
+    @Override
+    public TaskConditionUserProgressRecord newTaskConditionProgressRecord(long userId, int channelId, int taskId, int bizType, String bizId, long count, Date eventTime) {
+        Preconditions.checkArgument(bizType >= 0, "bizType cannot be negative");
+        Preconditions.checkArgument(StringUtils.isNotBlank(bizId), "bizId cannot be blank");
+        return new TaskConditionUserProgressRecord(
+                userId, channelId, taskId, 0, 0, bizType, bizId, count, eventTime);
+    }
+
+    // 这个转换有点乱，UserRecord的组成，同时在UserRecord的仓库中，也在这个UserProgressBizImpl中，后面最好调整下
+    @Override
+    public TaskConditionUserProgressRecord newTaskConditionProgressRecord(UserRecord userRecord) {
+        if (userRecord.getRecordType() == TaskConditionTypeEnum.EVENT) {
+            UserEvent userEvent = (UserEvent)userRecord.getEventDetail();
+            return new TaskConditionUserProgressRecord(
+                    userRecord.getUserId(), userRecord.getChannelId(), userRecord.getTaskId(),
+                    0, 0,
+                    userEvent.getEventId(), userEvent.getBizId(), userEvent.getValueCount(),
+                    new Date(userEvent.getEventTime()));
+        } else if (userRecord.getRecordType() == TaskConditionTypeEnum.SUB_TASK) {
+            return new TaskConditionUserProgressRecord(
+                    userRecord.getUserId(), userRecord.getChannelId(), userRecord.getTaskId(),
+                    0, 0,
+                    0, String.valueOf(userRecord.getSubTaskProgressId()), userRecord.getValueCount(),
+                    new Date(userRecord.getEventTime()));
+        }
+        Preconditions.checkArgument(false, "invalid recordType, record: %s", userRecord);
+        return null;
     }
 
     @Override
@@ -157,6 +191,11 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     @Override
     public boolean canProcessProgress(long userId, Task task) {
         return calculateCanProcessNewProgress(userId, task, new Date()) == CanStartNewStatusEnum.CAN;
+    }
+
+    @Override
+    public boolean canProcessProgress(long userId, Task task, Date progressAtTime) {
+        return calculateCanProcessNewProgress(userId, task, progressAtTime) == CanStartNewStatusEnum.CAN;
     }
 
     @Override

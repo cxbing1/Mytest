@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.domain.task;
+package com.maoyan.movie.taskcenter.domain.task.condition;
 
 /**
  * 条件记录的连续类型，将条件对应的记录分组时，分组的类型

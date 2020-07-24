@@ -153,7 +153,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
 
             final Task task = taskCenterApp.getTask(request.getTaskId());
             List<TaskUserProgress> progressList = taskCenterApp.getProgressList(
-                    request.getUserId(), task,
+                    request.getUserId(), request.getChannelId(), task,
                     request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis());
             if (progressList == null) {
                 progressList = Collections.emptyList();
@@ -202,7 +202,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
                             return null;
                         }
                         return BizExecutor.getThreadPool().submit(() -> taskCenterApp.getProgressList(
-                                request.getUserId(), task,
+                                request.getUserId(), request.getChannelId(), task,
                                 request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis()));
                     })
                     .filter(Objects::nonNull)
@@ -245,12 +245,14 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             Preconditions.checkArgument(tUserEvent.getChannelId() >= 0, "invalid channelId: " + tUserEvent.getChannelId());
             Preconditions.checkArgument(tUserEvent.getValueCount() > 0, "invalid valueCount: " + tUserEvent.getValueCount());
 
+            long timestamp = tUserEvent.getTimestamp() > 0 ? tUserEvent.getTimestamp(): System.currentTimeMillis();
             UserEvent userEvent = new UserEvent(tUserEvent.getEventId(),
                     tUserEvent.getUserId(),
                     tUserEvent.getChannelId(),
                     tUserEvent.getBizId(),
                     tUserEvent.getValueCount(),
-                    tUserEvent.getTimestamp() > 0 ? tUserEvent.getTimestamp(): System.currentTimeMillis(),
+                    timestamp,
+                    tUserEvent.getEventTime() > 0 ? tUserEvent.getEventTime() : timestamp,
                     tUserEvent.isRollbackMsg(),
                     UserEventStatusEnum.getByCode(tUserEvent.getStatus().getCode()),
                     ClientInfoUtil.getClientAppKey(),
