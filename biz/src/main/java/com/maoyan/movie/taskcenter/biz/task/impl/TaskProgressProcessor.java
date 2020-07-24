@@ -629,7 +629,10 @@ class TaskProgressProcessor {
 
         }
         // 前面检查过非空白了context.getCurrentUserDataUniqueId()
-        TaskConditionUserProgressRecord record = new TaskConditionUserProgressRecord(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId(), eventValue);
+        TaskConditionUserProgressRecord record = userProgressBiz.newTaskConditionProgressRecord(
+                context.getUserId(), context.getChannelId(), task.getId(),
+                context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId(),
+                eventValue, new Date(context.getEventTime()));
         targetConditionProgress.getRelatedBizRecordMap().put(context.getCurrentUserDataUniqueId(), record);
 
         long oldCurrentValue = targetConditionProgress.getCurrentValue();
@@ -822,7 +825,7 @@ class TaskProgressProcessor {
                 }
                 TaskConditionUserProgress p = null;
                 if (taskUserProgress != null) {
-                    taskUserProgress.getConditionProgressMap().get(c.getId());
+                    p = taskUserProgress.getConditionProgressMap().get(c.getId());
                 }
                 target = new TargetConditionProgressPair(c, p);
                 break;
