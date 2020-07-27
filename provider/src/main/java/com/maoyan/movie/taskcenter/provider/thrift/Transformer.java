@@ -27,6 +27,7 @@ import com.maoyan.movie.taskcenter.export.task.models.TTaskRewardCouponDetail;
 import com.maoyan.movie.taskcenter.export.task.models.TTaskTag;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgress;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgressRecord;
+import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgressRecordKey;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
 import java.util.HashMap;
 import java.util.List;
@@ -158,12 +159,18 @@ class Transformer {
                 }
                 tConditionProgress.setCurrentValue(conditionProgress.getCurrentValue());
                 if (conditionProgress.getRelatedBizRecordMap() != null) {
-                    Map<String, TUserTaskConditionProgressRecord> relatedBizRecordMap = new HashMap<>();
+                    Map<TUserTaskConditionProgressRecordKey, TUserTaskConditionProgressRecord> relatedBizRecordMap = new HashMap<>();
                     conditionProgress.getRelatedBizRecordMap().forEach((bizId, record) -> {
                         TUserTaskConditionProgressRecord rRecord = new TUserTaskConditionProgressRecord();
+                        rRecord.setBizType(record.getBizType());
                         rRecord.setBizId(record.getBizId());
                         rRecord.setCount(record.getCount());
-                        relatedBizRecordMap.put(bizId, rRecord);
+
+                        TUserTaskConditionProgressRecordKey key = new TUserTaskConditionProgressRecordKey();
+                        key.setBizType(rRecord.getBizType());
+                        key.setBizId(rRecord.getBizId());
+
+                        relatedBizRecordMap.put(key, rRecord);
                     });
                     tConditionProgress.setRelatedBizRecordMap(relatedBizRecordMap);
                 }

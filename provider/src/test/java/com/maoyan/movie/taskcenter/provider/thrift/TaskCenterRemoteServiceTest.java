@@ -7,6 +7,7 @@ import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.export.task.enums.TTaskStatusEnum;
+import com.maoyan.movie.taskcenter.export.task.enums.TUserEventStatusEnum;
 import com.maoyan.movie.taskcenter.export.task.models.*;
 import com.maoyan.movie.taskcenter.export.task.params.*;
 import com.maoyan.movie.taskcenter.export.task.services.ITaskCenterRemoteService;
@@ -206,7 +207,7 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress1, initProgress.getTaskProgressId(), 1, false);
         validateConditionProgress(getProgress1, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
 
         // 第二步写入
         TAddUserEventResponse addResp = addUserEvent(userId, channelId, event2, bizId2, false, null, true);
@@ -223,9 +224,9 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress2, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgress2, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
         validateConditionProgress(getProgress2, conditionId2, 1, 1,
-                true, bizId2);
+                true, event2, bizId2);
 
         // 完成读取
         TGetUserTaskProgressRequest getReq3 = new TGetUserTaskProgressRequest(TASK_ID, userId, channelId, progressTime);
@@ -238,9 +239,9 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress3, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgress3, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
         validateConditionProgress(getProgress3, conditionId2, 1, 1,
-                true, bizId2);
+                true, event2, bizId2);
     }
 
     @Test
@@ -283,7 +284,7 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress1, initProgress.getTaskProgressId(), 1, false);
         validateConditionProgress(getProgress1, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
 
         // 第二步写入
         TAddUserEventResponse addResp = addUserEvent(userId, channelId, event2, bizId2, false, null, true);
@@ -300,9 +301,9 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress2, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress2, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
         validateConditionProgress(getProgress2, conditionId2, 1, 2,
-                false, bizId2);
+                false, event2, bizId2);
 
         // 第三步写入
         TAddUserEventResponse addResp3 = addUserEvent(userId, channelId, event2, bizId3, false, null, true);
@@ -319,9 +320,9 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress3, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgress3, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
         validateConditionProgress(getProgress3, conditionId2, 2, 2,
-                true, bizId3);
+                true, event2, bizId3);
 
         // 完成读取
         TGetUserTaskProgressRequest getReqFinal = new TGetUserTaskProgressRequest(taskId, userId, channelId, progressTime);
@@ -334,9 +335,9 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgressFinal, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgressFinal, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
         validateConditionProgress(getProgressFinal, conditionId2, 2, 2,
-                true, bizId2);
+                true, event2, bizId2);
     }
 
     @Test
@@ -381,7 +382,7 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress1, initProgress.getTaskProgressId(), 1, false);
         validateConditionProgress(getProgress1, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
 
         // 第一步回滚
         TAddUserEventResponse addResp1r = addUserEvent(userId, channelId, event1, bizId1, true, ImmutableMap.<String, String>builder().put("type", "21").build(), true);
@@ -397,7 +398,7 @@ public class TaskCenterRemoteServiceTest {
         TUserTaskProgress getProgress1r = getResp1r.getData().get(getResp1r.getData().size() - 1);
         validateProgress(getProgress1r, initProgress.getTaskProgressId(), 1, false);
         validateConditionProgress(getProgress1r, conditionId1, 0, 1,
-                false, null);
+                false, 0, null);
 
         // 第二步写入
         TAddUserEventResponse addResp = addUserEvent(userId, channelId, event2, bizId2, false, null, true);
@@ -414,9 +415,9 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress2, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress2, conditionId1, 0, 1,
-                true, bizId1);
+                true, event1, bizId1);
         validateConditionProgress(getProgress2, conditionId2, 1, 2,
-                false, bizId2);
+                false, event2, bizId2);
 
         // 第二步写入回滚
         TAddUserEventResponse addRespr = addUserEvent(userId, channelId, event2, bizId2, true, null, true);
@@ -431,9 +432,9 @@ public class TaskCenterRemoteServiceTest {
         TUserTaskProgress getProgress2r = getResp2r.getData().get(getResp2r.getData().size() - 1);
         validateProgress(getProgress2r, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress2r, conditionId1, 0, 1,
-                false, null);
+                false, 0, null);
         validateConditionProgress(getProgress2r, conditionId2, 0, 2,
-                false, null);
+                false, 0, null);
 
         // 第三步写入
         TAddUserEventResponse addResp3 = addUserEvent(userId, channelId, event2, bizId3, false, null, true);
@@ -448,9 +449,9 @@ public class TaskCenterRemoteServiceTest {
         TUserTaskProgress getProgress3 = getResp3.getData().get(getResp3.getData().size() - 1);
         validateProgress(getProgress3, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress3, conditionId1, 0, 1,
-                false, bizId1);
+                false, event1, bizId1);
         validateConditionProgress(getProgress3, conditionId2, 1, 2,
-                false, bizId3);
+                false, event2, bizId3);
 
         // 第四步写入
         TAddUserEventResponse addResp4 = addUserEvent(userId, channelId, event2, bizId4, false, null, true);
@@ -465,9 +466,9 @@ public class TaskCenterRemoteServiceTest {
         TUserTaskProgress getProgress4 = getResp4.getData().get(getResp4.getData().size() - 1);
         validateProgress(getProgress4, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress4, conditionId1, 0, 1,
-                true, bizId1);
+                true, event1, bizId1);
         validateConditionProgress(getProgress4, conditionId2, 2, 2,
-                true, bizId4);
+                true, event2, bizId4);
 
         // 第四步写入回滚
         TAddUserEventResponse addResp4r = addUserEvent(userId, channelId, event2, bizId4, true, null, true);
@@ -482,9 +483,9 @@ public class TaskCenterRemoteServiceTest {
         TUserTaskProgress getProgress4r = getResp4r.getData().get(getResp4r.getData().size() - 1);
         validateProgress(getProgress4r, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress4r, conditionId1, 0, 1,
-                false, bizId1);
+                false, event1, bizId1);
         validateConditionProgress(getProgress4r, conditionId2, 1, 2,
-                false, null);
+                false, 0, null);
 
 
         // 第五步写入
@@ -501,7 +502,7 @@ public class TaskCenterRemoteServiceTest {
         TUserTaskProgress getProgress5 = getResp5.getData().get(getResp5.getData().size() - 1);
         validateProgress(getProgress5, initProgress.getTaskProgressId(), 2, false);
         validateConditionProgress(getProgress5, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
 
         // 第六步写入
         TAddUserEventResponse addResp6 = addUserEvent(userId, channelId, event2, bizId4, false, null, true);
@@ -516,9 +517,9 @@ public class TaskCenterRemoteServiceTest {
         TUserTaskProgress getProgress6 = getResp6.getData().get(getResp6.getData().size() - 1);
         validateProgress(getProgress6, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgress6, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
         validateConditionProgress(getProgress6, conditionId2, 2, 2,
-                true, bizId4);
+                true, event2, bizId4);
 
 
         // 完成读取
@@ -532,11 +533,11 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgressFinal, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgressFinal, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
         validateConditionProgress(getProgressFinal, conditionId2, 2, 2,
-                true, bizId3);
+                true, event2, bizId3);
         validateConditionProgress(getProgressFinal, conditionId2, 2, 2,
-                true, bizId4);
+                true, event2, bizId4);
     }
 
     @Test
@@ -578,7 +579,7 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress1, initProgress.getTaskProgressId(), 1, false);
         validateConditionProgress(getProgress1, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
 
         // 第二步写入
         TAddUserEventResponse addResp = addUserEvent(userId, channelId, event2, bizId2, false, null, true);
@@ -595,9 +596,9 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress2, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgress2, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
         validateConditionProgress(getProgress2, conditionId2, 1, 1,
-                true, bizId2);
+                true, event2, bizId2);
 
         // 完成读取
         TGetUserTaskProgressRequest getReq3 = new TGetUserTaskProgressRequest(taskId, userId, channelId, progressTime);
@@ -610,9 +611,9 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress3, initProgress.getTaskProgressId(), 2, true);
         validateConditionProgress(getProgress3, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
         validateConditionProgress(getProgress3, conditionId2, 1, 1,
-                true, bizId2);
+                true, event2, bizId2);
     }
 
     @Test
@@ -673,7 +674,7 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress1, initProgress.getTaskProgressId(), 1, true);
         validateConditionProgress(getProgress1, conditionId1, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
     }
 
     @Test
@@ -715,9 +716,9 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress2, initProgress.getTaskProgressId(), 1, true);
         validateConditionProgress(getProgress2, conditionId1, 0, 1,
-                true, bizId1);
+                true, event1, bizId1);
         validateConditionProgress(getProgress2, conditionId2, 1, 1,
-                true, bizId2);
+                true, event2, bizId2);
 
         // 完成读取
         TGetUserTaskProgressRequest getReq3 = new TGetUserTaskProgressRequest(taskId, userId, channelId, progressTime);
@@ -730,9 +731,9 @@ public class TaskCenterRemoteServiceTest {
 
         validateProgress(getProgress3, initProgress.getTaskProgressId(), 1, true);
         validateConditionProgress(getProgress3, conditionId1, 0, 1,
-                false, bizId1);
+                false, event1, bizId1);
         validateConditionProgress(getProgress3, conditionId2, 1, 1,
-                true, bizId2);
+                true, event2, bizId2);
     }
 
     @Test
@@ -773,7 +774,7 @@ public class TaskCenterRemoteServiceTest {
         TUserTaskProgress getProgress1 = getResp1.getData().get(getResp1.getData().size() - 1);
         validateProgress(getProgress1, 0, 1, true);
         validateConditionProgress(getProgress1, 26, 1, 1,
-                true, bizId1);
+                true, event1, bizId1);
 
         // 读取子任务2
         TGetUserTaskProgressRequest getReq2 = new TGetUserTaskProgressRequest(subTask2, userId, channelId, progressTime);
@@ -784,7 +785,7 @@ public class TaskCenterRemoteServiceTest {
         TUserTaskProgress getProgress2 = getResp2.getData().get(getResp2.getData().size() - 1);
         validateProgress(getProgress2, 0, 1, true);
         validateConditionProgress(getProgress2, 27, 1, 1,
-                true, bizId2);
+                true, event2, bizId2);
 
         // 读取父任务
         TGetUserTaskProgressRequest getReq3 = new TGetUserTaskProgressRequest(parentTask, userId, channelId, progressTime);
@@ -795,9 +796,9 @@ public class TaskCenterRemoteServiceTest {
         TUserTaskProgress getProgress3 = getResp3.getData().get(getResp3.getData().size() - 1);
         validateProgress(getProgress3, 0, 2, true);
         validateConditionProgress(getProgress3, 28, 1, 1,
-                true, null);
+                true, 0, null);
         validateConditionProgress(getProgress3, 29, 1, 1,
-                true, null);
+                true, 0, null);
 
         // 读取爷爷任务
         TGetUserTaskProgressRequest getReq4 = new TGetUserTaskProgressRequest(grandParentTask, userId, channelId, progressTime);
@@ -808,7 +809,7 @@ public class TaskCenterRemoteServiceTest {
         TUserTaskProgress getProgress4 = getResp4.getData().get(getResp4.getData().size() - 1);
         validateProgress(getProgress4, 0, 1, true);
         validateConditionProgress(getProgress4, 30, 1, 1,
-                true, null);
+                true, 0, null);
     }
 
     private void testAddUserEventTaskResult(TAddUserEventResponse addResp, int taskId, int conditionId,
@@ -866,8 +867,10 @@ public class TaskCenterRemoteServiceTest {
         ue.setChannelId(channelId);
         ue.setEventId(eventId);
         ue.setBizId(bizId);
+        ue.setValueCount(1);
         ue.setTimestamp(System.currentTimeMillis());
         ue.setRollbackMsg(rollback);
+        ue.setStatus(TUserEventStatusEnum.NORMAL);
         ue.setExtInfo(extInfo);
         TAddUserEventResponse addResp = taskCenterRemoteService.addUserEvent(new TAddUserEventRequest(ue));
         if (expectOk) {
@@ -879,7 +882,7 @@ public class TaskCenterRemoteServiceTest {
 
     private void validateConditionProgress(TUserTaskProgress getProgress, int conditionId,
                                            int expectConditionProgressValue, int expectConditionProgressTargetValue,
-                                           boolean expectedConditionProgressFinished, String expectedConditionProgressBizId) {
+                                           boolean expectedConditionProgressFinished, int eventId, String expectedConditionProgressBizId) {
         Assert.assertNotNull("conditionProgressMap wrong: not null", getProgress);
         TUserTaskConditionProgress cp1 = getProgress.getConditionProgressMap().get(conditionId);
         if (expectConditionProgressValue == 0) {
@@ -890,7 +893,10 @@ public class TaskCenterRemoteServiceTest {
             Assert.assertEquals("conditionProgress wrong: targetValue", expectConditionProgressTargetValue, cp1.getTargetValue());
             Assert.assertEquals("conditionProgress wrong: isFinished", expectedConditionProgressFinished, cp1.isFinished());
             if (expectedConditionProgressBizId != null) {
-                Assert.assertTrue("conditionProgress wrong: contain bizId", cp1.getRelatedBizRecordMap() != null && cp1.getRelatedBizRecordMap().containsKey(expectedConditionProgressBizId));
+                TUserTaskConditionProgressRecordKey key = new TUserTaskConditionProgressRecordKey();
+                key.setBizType(eventId);
+                key.setBizId(expectedConditionProgressBizId);
+                Assert.assertTrue("conditionProgress wrong: contain bizId", cp1.getRelatedBizRecordMap() != null && cp1.getRelatedBizRecordMap().containsKey(key));
             }
         }
     }

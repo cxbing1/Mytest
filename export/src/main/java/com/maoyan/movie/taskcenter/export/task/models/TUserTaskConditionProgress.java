@@ -29,7 +29,7 @@ public class TUserTaskConditionProgress {
     private long finishedTime;
 
     @Comments("进度中生效的事件记录")
-    private Map<String, TUserTaskConditionProgressRecord> relatedBizRecordMap;
+    private Map<TUserTaskConditionProgressRecordKey, TUserTaskConditionProgressRecord> relatedBizRecordMap;
 
     @ThriftField(1)
     public long getTaskConditionProgressId() {
@@ -92,12 +92,12 @@ public class TUserTaskConditionProgress {
     }
 
     @ThriftField(7)
-    public Map<String, TUserTaskConditionProgressRecord> getRelatedBizRecordMap() {
+    public Map<TUserTaskConditionProgressRecordKey, TUserTaskConditionProgressRecord> getRelatedBizRecordMap() {
         return relatedBizRecordMap;
     }
 
     @ThriftField
-    public void setRelatedBizRecordMap(Map<String, TUserTaskConditionProgressRecord> relatedBizRecordMap) {
+    public void setRelatedBizRecordMap(Map<TUserTaskConditionProgressRecordKey, TUserTaskConditionProgressRecord> relatedBizRecordMap) {
         this.relatedBizRecordMap = relatedBizRecordMap;
     }
 

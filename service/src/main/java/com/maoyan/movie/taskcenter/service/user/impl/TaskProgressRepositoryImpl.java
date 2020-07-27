@@ -9,11 +9,12 @@ import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskConditionUserProgr
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskUserProgressDAO;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecordKey;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressPO;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressRecordPO;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressPO;
-import com.maoyan.movie.taskcenter.service.leaf.ILeafService;
+import com.maoyan.movie.taskcenter.service.support.ILeafService;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import java.util.Collections;
@@ -219,9 +220,10 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                 }
 
                 if (conditionUserProgress.getRelatedBizRecordMap() != null) {
-                    conditionUserProgress.getRelatedBizRecordMap().forEach((bizId, record) -> {
-                        Preconditions.checkArgument(StringUtils.isNotBlank(bizId), "条件记录的bizId不能为空");
-                        Preconditions.checkArgument(bizId.equals(record.getBizId()), "条件记录的bizId与记录内的不一致：%s != %s", bizId, record.getBizId());
+                    conditionUserProgress.getRelatedBizRecordMap().forEach((recordKey, record) -> {
+                        Preconditions.checkNotNull(recordKey, "条件记录的key不能为空");
+                        Preconditions.checkArgument(StringUtils.isNotBlank(recordKey.getBizId()), "条件记录的bizId不能为空");
+                        Preconditions.checkArgument(recordKey.getBizId().equals(record.getBizId()), "条件记录的bizId与记录内的不一致：%s != %s", recordKey.getBizId(), record.getBizId());
                         Preconditions.checkArgument(record.getCount() > 0, "条件记录的进度数量必须大于0");
                     });
                 }
@@ -366,9 +368,9 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         progress.setFinishedTime(progressPO.getFinishedTime());
 
         if (recordList != null) {
-            Map<String, TaskConditionUserProgressRecord> recordMap = recordList.stream().
+            Map<TaskConditionUserProgressRecordKey, TaskConditionUserProgressRecord> recordMap = recordList.stream().
                     map(this::transformConditionProgressRecordFromPO).
-                    collect(Collectors.toMap(TaskConditionUserProgressRecord::getBizId, Function.identity()));
+                    collect(Collectors.toMap(r -> new TaskConditionUserProgressRecordKey(r.getBizType(), r.getBizId()), Function.identity()));
             progress.setRelatedBizRecordMap(recordMap);
         }
 

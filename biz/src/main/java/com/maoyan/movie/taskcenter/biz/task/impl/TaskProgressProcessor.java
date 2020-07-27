@@ -21,6 +21,7 @@ import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecordKey;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import java.util.Calendar;
 import java.util.Date;
@@ -184,7 +185,7 @@ class TaskProgressProcessor {
         }
         if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
             TaskConditionUserProgressRecord record = new TaskConditionUserProgressRecord(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId(), addValue);
-            targetConditionProgress.getRelatedBizRecordMap().put(context.getCurrentUserDataUniqueId(), record);
+            targetConditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId()), record);
         }
         taskUserProgress.getConditionProgressMap().put(targetCondition.getId(), targetConditionProgress);
 

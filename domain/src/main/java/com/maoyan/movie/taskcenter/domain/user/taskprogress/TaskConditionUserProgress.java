@@ -16,7 +16,7 @@ public class TaskConditionUserProgress implements Serializable {
     private long currentValue; // 当前进度值
     private boolean finished; // 是否已完成
     private Date finishedTime; // 完成时间
-    private Map<String, TaskConditionUserProgressRecord> relatedBizRecordMap; // 进度相关的业务事件bizId
+    private Map<TaskConditionUserProgressRecordKey, TaskConditionUserProgressRecord> relatedBizRecordMap; // 进度相关的业务事件bizId
 
     public long getTaskConditionProgressId() {
         return taskConditionProgressId;
@@ -58,11 +58,11 @@ public class TaskConditionUserProgress implements Serializable {
         this.finishedTime = finishedTime;
     }
 
-    public Map<String, TaskConditionUserProgressRecord> getRelatedBizRecordMap() {
+    public Map<TaskConditionUserProgressRecordKey, TaskConditionUserProgressRecord> getRelatedBizRecordMap() {
         return relatedBizRecordMap;
     }
 
-    public void setRelatedBizRecordMap(Map<String, TaskConditionUserProgressRecord> relatedBizRecordMap) {
+    public void setRelatedBizRecordMap(Map<TaskConditionUserProgressRecordKey, TaskConditionUserProgressRecord> relatedBizRecordMap) {
         this.relatedBizRecordMap = relatedBizRecordMap;
     }
 
