@@ -24,6 +24,14 @@ public class UserTaskProcessResult {
 
     private List<UserTaskProcessResult> parentUserTaskProcessResultList; // 本任务刚刚完成时，包含父任务的完成状态
 
+    public boolean taskProgressCompletedStatusChanged() {
+        return progressCompletedOldStatus != progressCompletedNewStatus;
+    }
+
+    public boolean conditionProgressValueChanged() {
+        return taskConditionProgressOldValue != taskConditionProgressNewValue;
+    }
+
     public int getTaskId() {
         return taskId;
     }

@@ -8,9 +8,22 @@ import java.util.Map;
 public abstract class TaskNotice {
 
     /**
+     * 是否包含条件的通知
+     */
+    private boolean includeCondition;
+
+    /**
      * 可自定义的参数，会随着任务通知消息发送到业务端
      */
     private Map<String, String> customParams;
+
+    public boolean getIncludeCondition() {
+        return includeCondition;
+    }
+
+    public void setIncludeCondition(boolean includeCondition) {
+        this.includeCondition = includeCondition;
+    }
 
     public Map<String, String> getCustomParams() {
         return customParams;

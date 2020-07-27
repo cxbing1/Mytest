@@ -39,9 +39,10 @@ class TaskPostCompleteProcessor {
         }
 
         // 2、通知
-        if (processResult.isProgressCompletedOldStatus() != processResult.isProgressCompletedNewStatus()) {
+        if (processResult.taskProgressCompletedStatusChanged() ||
+                processResult.conditionProgressValueChanged()) {
             // 通知，TODO 可能需要回滚参数
-            taskNoticeManager.notifyCompletedTask(processContext,  processResult);
+            taskNoticeManager.notifyTaskChange(processContext,  processResult);
         }
     }
 }
