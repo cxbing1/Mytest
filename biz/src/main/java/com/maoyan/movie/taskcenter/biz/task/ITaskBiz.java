@@ -83,7 +83,7 @@ public interface ITaskBiz {
      * @param progressAtTime 未完成的动态进度对应的时间点
      * @return
      */
-    TaskUserProgress calculateDynamicProgress(long userId, int channelId, Task task, long progressAtTime);
+    TaskUserProgress getCurrentDynamicProgress(long userId, int channelId, Task task, long progressAtTime);
 
     Date calculateTaskThisPeriodStartTime(Task task, long eventTime);
 

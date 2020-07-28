@@ -179,6 +179,32 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     }
 
     @Override
+    public List<TaskUserProgress> getFinishedProgressListAtTimeForRunningTask(long userId, Task task, long progressAtTime, int limit) {
+        Preconditions.checkArgument(taskBiz.isTaskRunning(task, new Date(progressAtTime)), "参数错误，只能查找运行中的任务");
+
+        Date periodBeginTimeForEvent = taskBiz.calculateTaskThisPeriodStartTime(task, progressAtTime);
+        Date periodEndTimeForEvent = taskBiz.calculateTaskThisPeriodEndTime(task, progressAtTime);
+
+        List<TaskUserProgress> taskUserProgressList = taskProgressRepository.getFinishedProgressListInTimeRange(userId,
+                task.getId(), periodBeginTimeForEvent, periodEndTimeForEvent, 1);
+
+        if (taskUserProgressList != null) {
+            int maxProgressCount = 0;
+            if (task.getRepeatableCountInPeriod() < 0) {
+                maxProgressCount = 1;
+            } else {
+                maxProgressCount = task.getRepeatableCountInPeriod();
+            }
+
+            if (maxProgressCount > 0 && taskUserProgressList.size() > maxProgressCount) {
+                // 容错：这种情况通常不应该出现，除非有一些任务动态的修改，导致周期内最大次数变少了，但用户已经完成的次数已经超过了更新后的最大次数
+                taskUserProgressList = taskUserProgressList.subList(0, maxProgressCount);
+            }
+        }
+        return taskUserProgressList;
+    }
+
+    @Override
     public void save(TaskUserProgress taskUserProgress) {
         taskProgressRepository.addOrUpdate(taskUserProgress);
     }

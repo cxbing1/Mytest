@@ -46,7 +46,7 @@ public interface IUserRecordDAO {
     @Select("SELECT * FROM user_record WHERE id=#{id} AND user_id = #{userId} LIMIT 1")
     UserRecordPO getById(@Param("id") int id, @Param("userId") long userId);
 
-    @Select("SELECT * FROM user_record WHERE user_id = #{userId} AND taskId = #{taskId} AND condition_id = #{conditionId} AND event_time >= #{beginTime} AND event_time < #{endTime}")
+    @Select("SELECT * FROM user_record WHERE user_id = #{userId} AND task_id = #{taskId} AND condition_id = #{conditionId} AND event_time >= #{beginTime} AND event_time < #{endTime}")
     List<UserRecordPO> getUserRecordListInTimeRange(@Param("userId") long userId,
                                                     @Param("taskId") int taskId,
                                                     @Param("conditionId") int conditionId,

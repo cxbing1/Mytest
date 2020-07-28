@@ -50,7 +50,12 @@ public interface ITaskUserProgressDAO {
 
     @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressIdListInTimeRange")
     List<Long> getFinishedProgressIdListInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId, @Param("isFinished") Boolean isFinished,
-                                            @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
+                                                    @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
+
+    @SelectProvider(type = ProgressSQLProvider.class, method = "getLimitFinishedProgressIdListInTimeRange")
+    List<Long> getLimitFinishedProgressIdListInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId,
+                                                         @Param("finishedBeginTime") Date finishedBeginTime, @Param("finishedEndTime") Date finishedEndTime,
+                                                         @Param("limit") Integer limit);
 
     @Select({"SELECT COUNT(*) FROM user_task_progress WHERE user_id = #{userId} AND task_id = #{taskId} ",
             "AND deleted = 0 AND finished = 1"

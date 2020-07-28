@@ -254,8 +254,8 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
-    public TaskUserProgress calculateDynamicProgress(long userId, int channelId, Task task, long progressAtTime) {
-        return taskProgressProcessor.calculateDynamicProgress(userId, channelId, task, progressAtTime);
+    public TaskUserProgress getCurrentDynamicProgress(long userId, int channelId, Task task, long progressAtTime) {
+        return taskProgressProcessor.calculateCurrentDynamicProgress(userId, channelId, task, progressAtTime);
     }
 
     private UserTaskProcessResult processTaskProgress(Task task, TaskProgressContext currentProgressContext) {

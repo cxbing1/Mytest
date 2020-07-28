@@ -103,9 +103,14 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         }
     };
 
-    // 进度顺序，不依赖于任务进度完成的先后顺序；进度时间优先，相同时再看ID顺序
-    private static final Comparator<TaskUserProgress> SAME_PERIOD_PROGRESS_COMPARATOR = Comparator
+    // 进度开始顺序，不依赖于任务进度完成的先后顺序；进度时间优先，相同时再看ID顺序
+    private static final Comparator<TaskUserProgress> SAME_PERIOD_PROGRESS_COMPARATOR_CREATED = Comparator
             .comparing(TaskUserProgress::getCreatedTime)
+            .thenComparing(TaskUserProgress::getTaskProgressId);
+
+    // 进度完成顺序；进度时间优先，相同时再看ID顺序
+    private static final Comparator<TaskUserProgress> SAME_PERIOD_PROGRESS_COMPARATOR_FINISHED_TIME = Comparator
+            .comparing(TaskUserProgress::getFinishedTime)
             .thenComparing(TaskUserProgress::getTaskProgressId);
 
     @Override
@@ -162,7 +167,25 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         return progressIdList.stream().
                 map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
                 filter(Objects::nonNull).
-                sorted(SAME_PERIOD_PROGRESS_COMPARATOR).
+                sorted(SAME_PERIOD_PROGRESS_COMPARATOR_CREATED).
+                collect(Collectors.toList());
+    }
+
+    @Override
+    public List<TaskUserProgress> getFinishedProgressListInTimeRange(long userId, int taskId, Date beginTime, Date endTime, int limit) {
+        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
+        Preconditions.checkArgument(endTime == null || endTime.after(beginTime), "endTime must be null or after beginTime");
+
+        List<Long> progressIdList = taskUserProgressDAO.getLimitFinishedProgressIdListInTimeRange(userId, taskId, beginTime, endTime, limit);
+        if (CollectionUtils.isEmpty(progressIdList)) {
+            return null;
+        }
+        return progressIdList.stream().
+                map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
+                filter(Objects::nonNull).
+                sorted(SAME_PERIOD_PROGRESS_COMPARATOR_FINISHED_TIME).
                 collect(Collectors.toList());
     }
 
@@ -190,7 +213,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         return progressIdList.stream().
                 map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
                 filter(Objects::nonNull).
-                sorted(SAME_PERIOD_PROGRESS_COMPARATOR).
+                sorted(SAME_PERIOD_PROGRESS_COMPARATOR_CREATED).
                 collect(Collectors.toList());
     }
 

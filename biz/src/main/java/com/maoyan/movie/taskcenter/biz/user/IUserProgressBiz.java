@@ -85,6 +85,16 @@ public interface IUserProgressBiz {
     List<TaskUserProgress> getProgressListAtTimeForRunningTask(long userId, Task task, long progressAtTime);
 
     /**
+     * 在一个正在运行的任务中，获取用户在对应周期的进度列表，仅包含已完成
+     * @param userId 用户ID
+     * @param task 任务
+     * @param progressAtTime 进度对应的时间
+     * @param limit 按照完成时间，查询最多limit数量的进度
+     * @return 已完成的和进行中的进度，不包含未开始的
+     */
+    List<TaskUserProgress> getFinishedProgressListAtTimeForRunningTask(long userId, Task task, long progressAtTime, int limit);
+
+    /**
      * 新增或更新一个用户任务进度
      * @param taskUserProgress 新建的或之前从repository中取出的进度
      */

@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.biz.impl;
 
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
 import com.maoyan.movie.taskcenter.biz.event.IEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
@@ -16,7 +17,6 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -75,19 +75,18 @@ public class TaskCenterAppImpl implements ITaskCenterApp {
 
     @Override
     public List<TaskUserProgress> getProgressList(long userId, int channelId, Task task, long progressAtTime) {
-        // 已完成或一开始的静态进度
-        List<TaskUserProgress> progressList = userProgressBiz.getProgressListAtTimeForRunningTask(
-                userId, task, progressAtTime);
+        // 已完成或已开始的静态进度
+        List<TaskUserProgress> progressList = null;
 
         // 未存储过的动态进度
         if (task.getConditionComposer().getProgressType() == ConditionProgressTypeEnum.CONTINUOUS) {
-            TaskUserProgress dynamicProgress = taskBiz.calculateDynamicProgress(userId, channelId, task, progressAtTime);
+            TaskUserProgress dynamicProgress = taskBiz.getCurrentDynamicProgress(userId, channelId, task, progressAtTime);
             if (dynamicProgress != null) {
-                progressList.add(dynamicProgress);
-                progressList.sort(Comparator
-                        .comparing(TaskUserProgress::getCreatedTime)
-                        .thenComparing(TaskUserProgress::getTaskProgressId));
+                progressList = Lists.newArrayList(dynamicProgress);
             }
+        } else {
+            progressList = userProgressBiz.getProgressListAtTimeForRunningTask(
+                    userId, task, progressAtTime);
         }
 
         if (progressList == null) {
