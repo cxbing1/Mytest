@@ -10,7 +10,6 @@ import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeCenterTraceMsg;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeRecord;
-import com.maoyan.movie.taskcenter.export.notice.models.TaskProgressMergeNoticeMsg;
 import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeAssetProducer;
 import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeCenterTraceProducer;
 import java.util.Map;
@@ -59,23 +58,16 @@ public class UserAssetMergeProcessor {
         Preconditions.checkArgument(targetUserId > 0, "destUserId must be positive");
         // 源用户加锁
         lock(sourceUserId);
+        LOGGER.info(sourceUserId + "用户加锁");
         try {
             trace(sourceUserId, targetUserId, KeywordEnum.START);
-
-            TaskProgressMergeNoticeMsg updateNoticeMsg = new TaskProgressMergeNoticeMsg();
-            updateNoticeMsg.setSrcUserId(sourceUserId);
-            updateNoticeMsg.setDestUserId(targetUserId);
-            updateNoticeMsg.setOperation(2);
-            mergeAssetProducer.send(updateNoticeMsg);
 
             userProgressMergeBiz.mergeTaskProgress(sourceUserId, targetUserId);
 
             trace(sourceUserId, targetUserId, KeywordEnum.SUCCESS);
-
-            updateNoticeMsg.setOperation(3);
-            mergeAssetProducer.send(updateNoticeMsg);
         } finally {
             unlock(sourceUserId);
+            LOGGER.info(sourceUserId + "用户解锁");
         }
 
     }

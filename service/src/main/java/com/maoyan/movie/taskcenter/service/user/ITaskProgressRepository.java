@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.service.user;
 
+import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 
 import java.util.Date;
@@ -84,7 +85,7 @@ public interface ITaskProgressRepository {
      * @param userProgress
      * @param destUserId
      */
-    void updateUser(TaskUserProgress userProgress, long destUserId);
+    MergeResult updateUser(TaskUserProgress userProgress, long destUserId);
 
     /**
      * 删除进度

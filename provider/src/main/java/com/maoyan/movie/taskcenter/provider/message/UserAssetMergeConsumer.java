@@ -99,9 +99,13 @@ public class UserAssetMergeConsumer {
                         mergeFailedRecordService.recordFailed(mergeFailedRecord);
 
                         if (mafkaMessage.getRetryCount() == 3) {
-                            XmPubUtils.getGroupPusher().pushToRoom("测试", 64047593932L);
+                            String alertMsg = "taskcenter融合失败。\n"
+                                    + "sourceUserId:" + sourceUserId + "targetUserId:" + targetUserId + "\n"
+                                    + "请搜索关键词'mergeAsset failed:'日志查看原因";
+                            XmPubUtils.getGroupPusher().pushToRoom(alertMsg, 64360801862L);
                         }
-                        LOGGER.error("recvMessage failed: {} {} ", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
+                        LOGGER.error("mergeAsset failed: sourceUserId:{}, targetUserId:{}, times:{}, {} {} ", sourceUserId, targetUserId,
+                                mafkaMessage.getRetryCount(), JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                         return ConsumeStatus.RECONSUME_LATER;
                     }
 

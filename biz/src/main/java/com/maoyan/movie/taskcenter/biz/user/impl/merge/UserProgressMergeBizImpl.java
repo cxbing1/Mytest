@@ -6,6 +6,7 @@ import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.export.notice.models.TaskProgressMergeNoticeMsg;
 import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeAssetProducer;
@@ -63,19 +64,32 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
      * @param allSrcUserProgress
      */
     private void dealSrcUserTaskProgress(long srcUserId, long destUserId, List<TaskUserProgress> allSrcUserProgress) {
+        MergeResult allMergeResult = new MergeResult();
+        int updateCompletedCount = 0;
+        int updateUnCompletedCount = 0;
         for (TaskUserProgress srcUserProgress : allSrcUserProgress) {
-            taskProgressRepository.updateUser(srcUserProgress, destUserId);
-            TaskProgressMergeNoticeMsg mergeNoticeMsg = new TaskProgressMergeNoticeMsg();
-            mergeNoticeMsg.setSrcUserId(srcUserId);
-            mergeNoticeMsg.setDestUserId(destUserId);
-            mergeNoticeMsg.setChannelId(srcUserProgress.getChannelId());
-            mergeNoticeMsg.setTaskId(srcUserProgress.getTaskId());
-            mergeNoticeMsg.setProgressId(srcUserProgress.getTaskProgressId());
-            mergeNoticeMsg.setFinished(srcUserProgress.isFinished());
-            mergeNoticeMsg.setFinishedTime(srcUserProgress.getFinishedTime());
-            mergeNoticeMsg.setOperation(0);
-            mergeAssetProducer.send(mergeNoticeMsg);
+            try {
+                MergeResult mergeResult = taskProgressRepository.updateUser(srcUserProgress, destUserId);
+                allMergeResult.mergeResult(mergeResult);
+                updateCompletedCount++;
+
+                // 通知会员积分系统
+                TaskProgressMergeNoticeMsg mergeNoticeMsg = new TaskProgressMergeNoticeMsg();
+                mergeNoticeMsg.setSrcUserId(srcUserId);
+                mergeNoticeMsg.setDestUserId(destUserId);
+                mergeNoticeMsg.setChannelId(srcUserProgress.getChannelId());
+                mergeNoticeMsg.setTaskId(srcUserProgress.getTaskId());
+                mergeNoticeMsg.setProgressId(srcUserProgress.getTaskProgressId());
+                mergeNoticeMsg.setFinished(srcUserProgress.isFinished());
+                mergeNoticeMsg.setFinishedTime(srcUserProgress.getFinishedTime());
+                mergeNoticeMsg.setOperation(0);
+                mergeAssetProducer.send(mergeNoticeMsg);
+            } catch (Exception e) {
+                updateUnCompletedCount++;
+                LOGGER.error("{}用户迁移{}任务进度时出现异常:", srcUserId, srcUserProgress.getTaskProgressId(), e);
+            }
         }
+        LOGGER.info("{}用户预计迁移{}条任务进度，成功{}条，未完成{}条", srcUserId, allSrcUserProgress.size(), updateCompletedCount, updateUnCompletedCount);
     }
 
     /**
