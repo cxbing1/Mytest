@@ -85,7 +85,7 @@ public class UserAssetMergeConsumer {
                         Preconditions.checkArgument(sourceUserId > 0, "sourceUserId must be positive");
                         Preconditions.checkArgument(targetUserId > 0, "targetUserId must be positive");
                     } catch (Exception e) {
-                        LOGGER.error("recvMessage failed, message invalid: {} {}", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
+                        LOGGER.error("mergeAsset-- " + "recvMessage failed, message invalid: {} {}", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                         return ConsumeStatus.CONSUME_SUCCESS;
                     }
 
@@ -104,7 +104,7 @@ public class UserAssetMergeConsumer {
                                     + "请搜索关键词'mergeAsset failed:'日志查看原因";
                             XmPubUtils.getGroupPusher().pushToRoom(alertMsg, 64360801862L);
                         }
-                        LOGGER.error("mergeAsset failed: sourceUserId:{}, targetUserId:{}, times:{}, {} {} ", sourceUserId, targetUserId,
+                        LOGGER.error("mergeAsset-- " + "mergeAsset failed: sourceUserId:{}, targetUserId:{}, times:{}, {} {} ", sourceUserId, targetUserId,
                                 mafkaMessage.getRetryCount(), JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                         return ConsumeStatus.RECONSUME_LATER;
                     }

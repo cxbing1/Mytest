@@ -58,7 +58,7 @@ public class UserAssetMergeProcessor {
         Preconditions.checkArgument(targetUserId > 0, "destUserId must be positive");
         // 源用户加锁
         lock(sourceUserId);
-        LOGGER.info(sourceUserId + "用户加锁");
+        LOGGER.info("mergeAsset-- " + sourceUserId + "用户加锁");
         try {
             trace(sourceUserId, targetUserId, KeywordEnum.START);
 
@@ -67,7 +67,7 @@ public class UserAssetMergeProcessor {
             trace(sourceUserId, targetUserId, KeywordEnum.SUCCESS);
         } finally {
             unlock(sourceUserId);
-            LOGGER.info(sourceUserId + "用户解锁");
+            LOGGER.info("mergeAsset-- " + sourceUserId + "用户解锁");
         }
 
     }

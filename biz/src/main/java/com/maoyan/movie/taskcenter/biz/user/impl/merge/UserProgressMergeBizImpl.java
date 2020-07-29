@@ -86,10 +86,15 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
                 mergeAssetProducer.send(mergeNoticeMsg);
             } catch (Exception e) {
                 updateUnCompletedCount++;
-                LOGGER.error("{}用户迁移{}任务进度时出现异常:", srcUserId, srcUserProgress.getTaskProgressId(), e);
+                LOGGER.error("mergeAsset-- " + "{}用户迁移{}任务进度时出现异常:", srcUserId, srcUserProgress.getTaskProgressId(), e);
             }
         }
-        LOGGER.info("{}用户预计迁移{}条任务进度，成功{}条，未完成{}条", srcUserId, allSrcUserProgress.size(), updateCompletedCount, updateUnCompletedCount);
+        LOGGER.info("mergeAsset-- " + "{}用户预计迁移{}条任务进度，成功{}条，未完成{}条。详细信息：taskProgress更新{}条，新增{}条，删除{}条；" +
+                        "conditionProgress更新{}条，新增{}条，删除{}条；record更新{}条，新增{}条，删除{}条",
+                srcUserId, allSrcUserProgress.size(), updateCompletedCount, updateUnCompletedCount,
+                allMergeResult.getUpdateTaskProgressCount(), allMergeResult.getAddTaskProgressCount(), allMergeResult.getDeleteTaskProgressCount(),
+                allMergeResult.getUpdateConditionProgressCount(), allMergeResult.getAddConditionProgressCount(), allMergeResult.getDeleteConditionProgressCount(),
+                allMergeResult.getUpdateConditionProgressRecordCount(), allMergeResult.getAddConditionProgressRecordCount(), allMergeResult.getDeleteConditionProgressRecordCount());
     }
 
     /**
