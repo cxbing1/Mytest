@@ -1,7 +1,7 @@
 package com.maoyan.movie.taskcenter.domain.user.taskprogress;
 
 import java.io.Serializable;
-import org.apache.commons.lang3.StringUtils;
+import java.util.Objects;
 
 /**
  * 任务条件用户进度记录key
@@ -43,27 +43,20 @@ public class TaskConditionUserProgressRecordKey implements Serializable {
     }
 
     @Override
-    public int hashCode() {
-        int result = 0;
-        result = 31 * result + bizType;
-        result = 31 * result + (bizId == null ? 0 : bizId.hashCode());
-        return result;
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        TaskConditionUserProgressRecordKey that = (TaskConditionUserProgressRecordKey) o;
+        return bizType == that.bizType &&
+                Objects.equals(bizId, that.bizId);
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (obj == null) {
-            return false;
-        }
-        if (this == obj){
-            return true;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-
-        TaskConditionUserProgressRecordKey otherKey = (TaskConditionUserProgressRecordKey) obj;
-
-        return this.bizType == otherKey.bizType && StringUtils.equals(this.bizId, otherKey.bizId);
+    public int hashCode() {
+        return Objects.hash(bizType, bizId);
     }
 }

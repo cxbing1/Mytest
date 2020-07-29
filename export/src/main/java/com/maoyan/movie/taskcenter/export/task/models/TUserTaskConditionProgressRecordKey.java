@@ -3,7 +3,7 @@ package com.maoyan.movie.taskcenter.export.task.models;
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
 import com.maoyan.thrift.generator.utils.Comments;
-import org.apache.commons.lang.StringUtils;
+import java.util.Objects;
 
 @Comments("用户的任务条件的每个事件记录的key")
 @ThriftStruct
@@ -36,28 +36,21 @@ public class TUserTaskConditionProgressRecordKey {
     }
 
     @Override
-    public int hashCode() {
-        if (bizId == null) {
-            return bizType;
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
         }
-        return bizType + bizId.hashCode();
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        TUserTaskConditionProgressRecordKey that = (TUserTaskConditionProgressRecordKey) o;
+        return bizType == that.bizType &&
+                Objects.equals(bizId, that.bizId);
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (obj == null) {
-            return false;
-        }
-        if (this == obj){
-            return true;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-
-        TUserTaskConditionProgressRecordKey otherKey = (TUserTaskConditionProgressRecordKey) obj;
-
-        return this.bizType == otherKey.bizType && StringUtils.equals(this.bizId, otherKey.bizId);
+    public int hashCode() {
+        return Objects.hash(bizType, bizId);
     }
 
     @Override
