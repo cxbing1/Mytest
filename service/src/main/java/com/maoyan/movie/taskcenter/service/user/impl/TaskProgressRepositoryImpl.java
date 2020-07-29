@@ -299,7 +299,10 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             taskConditionUserProgressDAO.delete(conditionProgressPO);
             conditionProgress.getRelatedBizRecordMap().values().forEach(taskConditionUserProgressRecord -> {
                 TaskConditionUserProgressRecordPO recordPO = transformConditionProgressRecordToPO(conditionProgressPO, taskConditionUserProgressRecord);
-                taskConditionUserProgressRecordDAO.delete(recordPO);
+                TaskConditionUserProgressRecordPO userRecordByBizId = taskConditionUserProgressRecordDAO.getUserRecordByBizId(recordPO.getUserId(), recordPO.getTaskId(), recordPO.getBizType(), recordPO.getBizId(), recordPO.getBizIdCrc32());
+                if (userRecordByBizId != null) {
+                    taskConditionUserProgressRecordDAO.delete(userRecordByBizId);
+                }
             });
         });
     }
