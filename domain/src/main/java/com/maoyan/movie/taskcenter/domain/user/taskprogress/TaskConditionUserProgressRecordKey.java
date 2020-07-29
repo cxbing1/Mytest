@@ -44,10 +44,10 @@ public class TaskConditionUserProgressRecordKey implements Serializable {
 
     @Override
     public int hashCode() {
-        if (bizId == null) {
-            return bizType;
-        }
-        return bizType + bizId.hashCode();
+        int result = 0;
+        result = 31 * result + bizType;
+        result = 31 * result + (bizId == null ? 0 : bizId.hashCode());
+        return result;
     }
 
     @Override

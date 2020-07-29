@@ -1,6 +1,8 @@
 package com.maoyan.movie.taskcenter.domain.task.support.notice;
 
 /**
+ * 条件进度状态
+ *
  * @Author wuwenliang
  * @Date 2020/7/27 下午2:13
  * @Email wuwenliang02@maoyan.com
