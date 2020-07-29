@@ -258,7 +258,7 @@ public class TaskBizImpl implements ITaskBiz {
         if (currentProcessResult != null) {
 
             // 任务完成后的后续处理
-            taskPostCompleteProcessor.postProcessCompletedTask(currentProgressContext, currentProcessResult);
+            taskPostCompleteProcessor.postProcessTaskProgress(currentProgressContext, currentProcessResult);
 
             // 仅在任务刚刚完成时，处理父任务
             if (!currentProcessResult.isProgressCompletedOldStatus() && currentProcessResult.isProgressCompletedNewStatus()) {

@@ -222,6 +222,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                 if (conditionUserProgress.getRelatedBizRecordMap() != null) {
                     conditionUserProgress.getRelatedBizRecordMap().forEach((recordKey, record) -> {
                         Preconditions.checkNotNull(recordKey, "条件记录的key不能为空");
+                        Preconditions.checkArgument(recordKey.getBizType() >= 0, "条件记录的业务类型必须大于等于0");
                         Preconditions.checkArgument(StringUtils.isNotBlank(recordKey.getBizId()), "条件记录的bizId不能为空");
                         Preconditions.checkArgument(recordKey.getBizId().equals(record.getBizId()), "条件记录的bizId与记录内的不一致：%s != %s", recordKey.getBizId(), record.getBizId());
                         Preconditions.checkArgument(record.getCount() > 0, "条件记录的进度数量必须大于0");

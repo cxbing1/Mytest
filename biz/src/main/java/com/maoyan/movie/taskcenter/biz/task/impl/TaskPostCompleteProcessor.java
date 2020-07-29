@@ -31,7 +31,7 @@ class TaskPostCompleteProcessor {
      * @param processContext
      * @param processResult
      */
-    void postProcessCompletedTask(TaskProgressContext processContext, UserTaskProcessResult processResult) {
+    void postProcessTaskProgress(TaskProgressContext processContext, UserTaskProcessResult processResult) {
         Preconditions.checkArgument(processResult != null, "processResult cannot be null");
         // 1、完成后同步发放奖励
         if (!processResult.isProgressCompletedOldStatus() && processResult.isProgressCompletedNewStatus()) {

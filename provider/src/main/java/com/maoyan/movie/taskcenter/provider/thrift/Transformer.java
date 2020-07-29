@@ -166,11 +166,7 @@ class Transformer {
                         rRecord.setBizId(record.getBizId());
                         rRecord.setCount(record.getCount());
 
-                        TUserTaskConditionProgressRecordKey key = new TUserTaskConditionProgressRecordKey();
-                        key.setBizType(rRecord.getBizType());
-                        key.setBizId(rRecord.getBizId());
-
-                        relatedBizRecordMap.put(key, rRecord);
+                        relatedBizRecordMap.put(new TUserTaskConditionProgressRecordKey(rRecord.getBizType(), rRecord.getBizId()), rRecord);
                     });
                     tConditionProgress.setRelatedBizRecordMap(relatedBizRecordMap);
                 }

@@ -8,7 +8,7 @@ import com.maoyan.thrift.generator.utils.Comments;
 @ThriftStruct
 public class TUserTaskConditionProgressRecord {
 
-    @Comments("在条件进度中生效的事件的业务方类型")
+    @Comments("在条件进度中生效的事件的业务类型")
     private int bizType;
 
     @Comments("在条件进度中生效的事件的业务方ID")

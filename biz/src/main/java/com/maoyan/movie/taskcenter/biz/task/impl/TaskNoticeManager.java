@@ -112,51 +112,18 @@ class TaskNoticeManager {
     }
 
     private void doNoticeDefaultMQ(TaskProgressContext processContext, UserTaskProcessResult processResult, DefaultMQNotice defaultMQNotice) {
-        // 通知条件进度变更
-        if (defaultMQNotice.getIncludeCondition()) {
-            if (processResult.conditionProgressValueChanged()) {
-                TaskProgressNotice userConditionProgressNotice = createConditionProgressNotice(processContext, processResult, defaultMQNotice);
-                defaultMQService.send(userConditionProgressNotice);
-            }
-        }
-
-        // 通知任务进度完成状态变更
-        if (processResult.taskProgressCompletedStatusChanged()) {
-            TaskProgressNotice userTaskProgressNotice = createTaskProgressNotice(processContext, processResult, defaultMQNotice);
-            defaultMQService.send(userTaskProgressNotice);
-        }
+        TaskProgressNotice userTaskProgressNotice = createTaskProgressNotice(processContext, processResult, defaultMQNotice);
+        defaultMQService.send(userTaskProgressNotice);
     }
 
     private void doNoticeOctoThrift(TaskProgressContext processContext, UserTaskProcessResult processResult, OctoThriftNotice octoThriftNotice) {
-        // 通知条件进度变更
-        if (octoThriftNotice.getIncludeCondition()) {
-            if (processResult.conditionProgressValueChanged()) {
-                TaskProgressNotice userConditionProgressNotice = createConditionProgressNotice(processContext, processResult, octoThriftNotice);
-                octoThriftService.send(userConditionProgressNotice, octoThriftNotice);
-            }
-        }
-
-        // 通知任务进度完成状态变更
-        if (processResult.taskProgressCompletedStatusChanged()) {
-            TaskProgressNotice userTaskProgressNotice = createTaskProgressNotice(processContext, processResult, octoThriftNotice);
-            octoThriftService.send(userTaskProgressNotice, octoThriftNotice);
-        }
+        TaskProgressNotice userTaskProgressNotice = createTaskProgressNotice(processContext, processResult, octoThriftNotice);
+        octoThriftService.send(userTaskProgressNotice, octoThriftNotice);
     }
 
     private void doNoticeCustomMQ(TaskProgressContext processContext, UserTaskProcessResult processResult, CustomMQNotice customMQNotice) {
-        // 通知条件进度变更
-        if (customMQNotice.getIncludeCondition()) {
-            if (processResult.conditionProgressValueChanged()) {
-                TaskProgressNotice userConditionProgressNotice = createConditionProgressNotice(processContext, processResult, customMQNotice);
-                customMQService.send(userConditionProgressNotice, customMQNotice);
-            }
-        }
-
-        // 通知任务进度完成状态变更
-        if (processResult.taskProgressCompletedStatusChanged()) {
-            TaskProgressNotice userTaskProgressNotice = createTaskProgressNotice(processContext, processResult, customMQNotice);
-            customMQService.send(userTaskProgressNotice, customMQNotice);
-        }
+        TaskProgressNotice userTaskProgressNotice = createTaskProgressNotice(processContext, processResult, customMQNotice);
+        customMQService.send(userTaskProgressNotice, customMQNotice);
     }
 
 
@@ -181,18 +148,13 @@ class TaskNoticeManager {
             status = UserTaskProgressStatusEnum.WORKING.getCode();
         }
         userTaskProgressNotice.setProgressStatus(status);
+        userTaskProgressNotice.setConditionId(processResult.getTaskConditionId());
+        if (processResult.isTaskConditionProgressNewFinishedStatus()) {
+            userTaskProgressNotice.setConditionProgressStatus(UserConditionProgressStatusEnum.COMPLETED.getCode());
+        } else {
+            userTaskProgressNotice.setConditionProgressStatus(UserConditionProgressStatusEnum.WORKING.getCode());
+        }
         userTaskProgressNotice.setCustomParams(taskNotice.getCustomParams());
         return userTaskProgressNotice;
-    }
-
-    private TaskProgressNotice createConditionProgressNotice(TaskProgressContext progressContext, UserTaskProcessResult processResult, TaskNotice taskNotice) {
-        TaskProgressNotice taskProgressNotice = createTaskProgressNotice(progressContext, processResult, taskNotice);
-        taskProgressNotice.setConditionId(processResult.getTaskConditionId());
-        UserConditionProgressStatusEnum status = UserConditionProgressStatusEnum.WORKING;
-        if (processResult.isTaskConditionProgressNewFinishedStatus()) {
-            status = UserConditionProgressStatusEnum.COMPLETED;
-        }
-        taskProgressNotice.setConditionProgressStatus(status.getCode());
-        return taskProgressNotice;
     }
 }

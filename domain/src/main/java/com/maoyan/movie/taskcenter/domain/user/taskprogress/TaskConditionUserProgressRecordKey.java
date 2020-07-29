@@ -21,6 +21,9 @@ public class TaskConditionUserProgressRecordKey implements Serializable {
 
     private String bizId;
 
+    public TaskConditionUserProgressRecordKey() {
+    }
+
     public TaskConditionUserProgressRecordKey(int bizType, String bizId) {
         this.bizType = bizType;
         this.bizId = bizId;

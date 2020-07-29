@@ -9,11 +9,19 @@ import java.util.Objects;
 @ThriftStruct
 public class TUserTaskConditionProgressRecordKey {
 
-    @Comments("在条件进度中生效的事件的业务方类型")
+    @Comments("在条件进度中生效的事件的业务类型")
     private int bizType;
 
     @Comments("在条件进度中生效的事件的业务方ID")
     private String bizId;
+
+    public TUserTaskConditionProgressRecordKey() {
+    }
+
+    public TUserTaskConditionProgressRecordKey(int bizType, String bizId) {
+        this.bizType = bizType;
+        this.bizId = bizId;
+    }
 
     @ThriftField(1)
     public int getBizType() {

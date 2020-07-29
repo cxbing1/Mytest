@@ -893,10 +893,9 @@ public class TaskCenterRemoteServiceTest {
             Assert.assertEquals("conditionProgress wrong: targetValue", expectConditionProgressTargetValue, cp1.getTargetValue());
             Assert.assertEquals("conditionProgress wrong: isFinished", expectedConditionProgressFinished, cp1.isFinished());
             if (expectedConditionProgressBizId != null) {
-                TUserTaskConditionProgressRecordKey key = new TUserTaskConditionProgressRecordKey();
-                key.setBizType(eventId);
-                key.setBizId(expectedConditionProgressBizId);
-                Assert.assertTrue("conditionProgress wrong: contain bizId", cp1.getRelatedBizRecordMap() != null && cp1.getRelatedBizRecordMap().containsKey(key));
+                Assert.assertTrue("conditionProgress wrong: contain bizId",
+                        cp1.getRelatedBizRecordMap() != null &&
+                                cp1.getRelatedBizRecordMap().containsKey(new TUserTaskConditionProgressRecordKey(eventId, expectedConditionProgressBizId)));
             }
         }
     }
