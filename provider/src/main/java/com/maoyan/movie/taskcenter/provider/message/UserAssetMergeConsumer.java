@@ -80,10 +80,10 @@ public class UserAssetMergeConsumer {
                     try {
                         String messageBody = (String) mafkaMessage.getBody();
                         JSONObject jsonObject = JSON.parseObject(messageBody);
-                        sourceUserId = (Long) jsonObject.get("sourceUserId");
-                        targetUserId = (Long) jsonObject.get("targetUserId");
-                        Preconditions.checkArgument(sourceUserId > 0, "sourceUserId must be positive");
-                        Preconditions.checkArgument(targetUserId > 0, "targetUserId must be positive");
+                        sourceUserId = jsonObject.getLong("sourceUserId");
+                        targetUserId = jsonObject.getLong("targetUserId");
+                        Preconditions.checkArgument(sourceUserId != null && sourceUserId > 0, "sourceUserId must be positive");
+                        Preconditions.checkArgument(targetUserId != null && targetUserId > 0, "targetUserId must be positive");
                     } catch (Exception e) {
                         LOGGER.error("mergeAsset-- " + "recvMessage failed, message invalid: {} {}", JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                         return ConsumeStatus.CONSUME_SUCCESS;
