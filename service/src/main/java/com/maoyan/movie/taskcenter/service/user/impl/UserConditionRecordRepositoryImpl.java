@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.TypeReference;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
+import com.maoyan.movie.taskcenter.common.util.EncodeUtils;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.IUserRecordDAO;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
@@ -67,7 +68,7 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
     @Override
     public UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent) {
         return new UserRecord(userEvent.getUserId(), userEvent.getChannelId(), taskId, conditionId,
-                TaskConditionTypeEnum.EVENT,
+                TaskConditionTypeEnum.EVENT, generateEventRecordUniqueKey(userEvent),
                 userEvent,
                 0, 0,
                 userEvent.getValueCount(), new Date(userEvent.getTimestamp()), new Date(userEvent.getEventTime()), null);
@@ -80,10 +81,18 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
                                     Date timestamp, Date eventTime,
                                     long valueCount, Map<String, String> sourceExtInfo) {
         return new UserRecord(userId, channelId, taskId, conditionId,
-                TaskConditionTypeEnum.SUB_TASK,
+                TaskConditionTypeEnum.SUB_TASK, generateSubTaskRecordUniqueKey(subTaskProgressId),
                 null,
                 subTaskId, subTaskProgressId,
                 valueCount, timestamp, eventTime, sourceExtInfo);
+    }
+
+    private String generateEventRecordUniqueKey(UserEvent userEvent) {
+        return String.format("%d:%s", userEvent.getEventId(), userEvent.getBizId());
+    }
+
+    private String generateSubTaskRecordUniqueKey(long subTaskProgressId) {
+        return String.format("0:%d", subTaskProgressId);
     }
 
     @Override
@@ -113,6 +122,16 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
             return null;
         }
         return poList.stream().map(this::transformFromPO).filter(Objects::nonNull).collect(Collectors.toList());
+    }
+
+    @Override
+    public UserRecord getUserRecord(long userId, int taskId, int conditionId, String uniqueKey) {
+        int uniqueKeyCrc32 = EncodeUtils.getCrc32(uniqueKey);
+        UserRecordPO po = userEventDAO.getUserRecord(userId, taskId, conditionId, uniqueKey, uniqueKeyCrc32);
+        if (po == null) {
+            return null;
+        }
+        return transformFromPO(po);
     }
 
     private void validate(UserRecord userRecord) {
@@ -153,6 +172,7 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
         userRecord.setTaskId(po.getTaskId());
         userRecord.setConditionId(po.getConditionId());
         userRecord.setRecordType(TaskConditionTypeEnum.getByCode(po.getRecordType()));
+        userRecord.setUniqueKey(po.getUniqueKey());
         if (userRecord.getRecordType() == TaskConditionTypeEnum.EVENT) {
             userRecord.setEventDetail(JSON.parseObject(po.getEventDetail(), UserEvent.class));
             userRecord.setSourceExtInfo(userRecord.getEventDetail().getExtInfo());
@@ -183,6 +203,8 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
         po.setTaskId(userRecord.getTaskId());
         po.setConditionId(userRecord.getConditionId());
         po.setRecordType(userRecord.getRecordType().getCode());
+        po.setUniqueKey(userRecord.getUniqueKey());
+        po.setUniqueKeyCrc32(EncodeUtils.getCrc32(userRecord.getUniqueKey()));
         if (userRecord.getRecordType() == TaskConditionTypeEnum.EVENT) {
             po.setEventDetail(JSON.toJSONString(userRecord.getEventDetail()));
             po.setSourceExtInfo(StringUtils.EMPTY);

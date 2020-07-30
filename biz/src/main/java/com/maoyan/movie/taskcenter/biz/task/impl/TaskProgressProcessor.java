@@ -63,22 +63,19 @@ class TaskProgressProcessor {
 
         // 先检查当前时间所在的单个连续周期内，有没有已达成的任务进度，有则说明当前单周期是完成过任务的，直接使用这个已完成的，否则当前
         // 周期是可以尝试计算出一个未完成的周期的
+
+        // 检查当前事件所在的单周期，是否被某个已完成的进度覆盖到了
         final ContinuousPeriodTime cpt = initContinuousPeriodTime(task, 1, new DateTime(progressDate));
-        List<TaskUserProgress> progressList = userProgressBiz.getFinishedProgressListAtTimeForRunningTask(userId, task, progressAtTime, 1);
-        if (CollectionUtils.isNotEmpty(progressList)) {
-            TaskUserProgress finishedProgress = progressList.get(progressList.size() - 1);
-            if (finishedProgress != null && finishedProgress.isFinished() && finishedProgress.getFinishedTime() != null) {
-                if (cpt.thisPeriodBeginTime.getMillis() <= finishedProgress.getFinishedTime().getTime() &&
-                        finishedProgress.getFinishedTime().getTime() < cpt.thisPeriodEndTime.getMillis()) {
-                    progress = finishedProgress;
-                }
-            }
+        // TODO 任务进度表要增加索引，finished_time
+        TaskUserProgress finishedProgress = userProgressBiz.getFinishedProgressListOverPeriod(userId, task, cpt.thisPeriodBeginTime.toDate(), cpt.thisPeriodEndTime.toDate());
+        if (finishedProgress != null && finishedProgress.isFinished() && finishedProgress.getFinishedTime() != null) {
+            progress = finishedProgress;
         }
         if (progress == null) {
             TaskUserProgress taskUserProgress = accquireNewDynamicProgress(userId, channelId, task, progressDate);
             if (taskUserProgress != null) {
-                boolean isTaskProgressFinished = doCalculateDynamicTaskProgress(userId, progressAtTime, task, null,
-                        taskUserProgress, false, null, false);
+                boolean isTaskProgressFinished = doCalculateDynamicTaskProgress(userId, progressAtTime, task,
+                        taskUserProgress, null);
                 if (isTaskProgressFinished) {
                     LOGGER.error("should not get a finished task progress, it must be done when UserEvent was processing, " +
                                     "userId: {}, channelId: {}, taskId: {}, progressAtTime: {}",
@@ -218,43 +215,51 @@ class TaskProgressProcessor {
         }
 
         // 保存记录
+        UserRecord userRecord = null;
         if (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT) {
-            UserRecord userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(), (UserEvent) context.getCurrentUserData());
-            userConditionRecordRepository.add(userRecord);
+            userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(), (UserEvent) context.getCurrentUserData());
         } else if (context.getCurrentUserDataType() == TaskConditionTypeEnum.SUB_TASK) {
-            UserRecord userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(),
+            userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(),
                     context.getUserId(), context.getChannelId(),
                     ((Task)context.getCurrentUserData()).getId(), Long.valueOf(context.getCurrentUserDataUniqueId()),
                     new Date(context.getTimestamp()), new Date(context.getEventTime()),
                     context.getAddConditionProgressCount(), context.getSourceExtInfo());
-            userConditionRecordRepository.add(userRecord);
         }
+        if (userRecord == null) {
+            return null;
+        }
+        if (isRecordExist(context, task, condition, userRecord)) {
+            return null;
+        }
+        // 查重复
+        userConditionRecordRepository.add(userRecord);
 
         // 收集计算过程中会被占用的用户记录，如果任务达成导致这些记录被使用，就需要删除掉
         List<UserRecord> justUsedRecordList = Lists.newArrayList();
-
-        // 事件对应的条件当前连续数;
-        int currentProgressValue = calcContinuousProgressCurrentValue(context.getUserId(), context.getEventTime(), task, condition, taskUserProgress, justUsedRecordList);
-        final boolean isCurrentConditionFinished = currentProgressValue >= condition.getTargetNum();
 
         UserTaskProcessResult processResult = initUserTaskProcessResult(task, taskUserProgress, condition, null);
 
         // 检查任务的进度是否达成；这里隐含着一种特殊情况，一个任务同时包含了连续类型的无进度条件，也包含了其他的有进度条件，下面初步处理了
         // 这种情况，但业务上的应该不会包含这种情况，如果真的包含，需要考虑业务合理性和下面的实现合理性
-        if (isCurrentConditionFinished) {
+        // TODO 一个潜在的优化，当计算过程中发现任务无法满足了，可能就不需要计算其他条件了
+        boolean isTaskProgressFinished = doCalculateDynamicTaskProgress(context.getUserId(), context.getEventTime(),
+                task, taskUserProgress, justUsedRecordList);
+        if (isTaskProgressFinished) {
+            taskUserProgress.setFinished(true);
+            taskUserProgress.setFinishedTime(eventTime);
+            userProgressBiz.save(taskUserProgress);
 
-            boolean isTaskProgressFinished = doCalculateDynamicTaskProgress(context.getUserId(), context.getEventTime(),
-                    task, condition, taskUserProgress, isCurrentConditionFinished, justUsedRecordList, true);
-            if (isTaskProgressFinished) {
-                taskUserProgress.setFinished(true);
-                taskUserProgress.setFinishedTime(eventTime);
-                userProgressBiz.save(taskUserProgress);
-
-                userConditionRecordRepository.remove(justUsedRecordList);
-            }
+            userConditionRecordRepository.remove(justUsedRecordList);
+        }
+        long currentProgressValue = 0;
+        boolean isCurrentConditionFinished = false;
+        TaskConditionUserProgress currentConditionProgress = taskUserProgress.getConditionProgressMap().get(condition.getId());
+        if (currentConditionProgress != null) {
+            currentProgressValue = currentConditionProgress.getCurrentValue();
+            isCurrentConditionFinished = currentConditionProgress.isFinished();
         }
 
-        // TODO 如果事件时历史时间，通知任务达成时，对应的时间，可能不是当前时间了
+        // TODO 如果事件时间是历史时间，则通知任务达成时，对应的时间，可能不是当前时间了
 
         // TODO 这里没有输出旧的进度，直接算作未完成和0进度，暂时没有地方需要，后面可以优化，增加出旧进度
         processResult.setTaskConditionProgressOldFinishedStatus(false);
@@ -267,6 +272,13 @@ class TaskProgressProcessor {
         processResult.setTaskProgressId(taskUserProgress.getTaskProgressId());
 
         return processResult;
+    }
+
+    // 检查是否处理过该事件 TODO 有BUG，去重时，未能查到该任务的所有记录，仅查询了当前单个周期
+    // 注：回滚事件不会走到这里；
+    private boolean isRecordExist(TaskProgressContext context, Task task, TaskCondition condition, final UserRecord userRecord) {
+        UserRecord existRecord = userConditionRecordRepository.getUserRecord(context.getUserId(), task.getId(), condition.getId(), userRecord.getUniqueKey());
+        return existRecord != null;
     }
 
     // 获取一个已有的进度或者新建一个允许生成的新进度
@@ -291,11 +303,9 @@ class TaskProgressProcessor {
     }
 
     private boolean doCalculateDynamicTaskProgress(long userId, long eventTime,
-                                                   Task task, TaskCondition currentCondition,
+                                                   Task task,
                                                    TaskUserProgress taskUserProgress,
-                                                   boolean isCurrentConditionFinished,
-                                                   List<UserRecord> justUsedRecordList,
-                                                   boolean stopWhenTaskNotFinished) {
+                                                   List<UserRecord> justUsedRecordList) {
         // 不同的类型，有不同的默认值
         boolean isTaskProgressFinished = false;
         if (task.getConditionComposer().getComposeType() == TaskConditionComposeTypeEnum.ANY) {
@@ -307,16 +317,11 @@ class TaskProgressProcessor {
 
         Date earliestEventTime = null;
 
+        // 计算任务条件的进度，并且计算一些中间数据
         for (TaskCondition taskCondition : task.getConditionComposer().getTaskConditionList()) {
             boolean isConditionFinished;
-            if (currentCondition != null && taskCondition.getId() == currentCondition.getId()) {
-                // 使用提供的、已算好的，避免重复计算
-                isConditionFinished = isCurrentConditionFinished;
-            } else {
-                // 重算
-                int progressValue = calcContinuousProgressCurrentValue(userId, eventTime, task, taskCondition, taskUserProgress, justUsedRecordList);
-                isConditionFinished = progressValue >= taskCondition.getTargetNum();
-            }
+            int progressValue = calcContinuousProgressCurrentValue(userId, eventTime, task, taskCondition, taskUserProgress, justUsedRecordList);
+            isConditionFinished = progressValue >= taskCondition.getTargetNum();
 
             // 进度未入库时，计算最早的事件时间，作为进度的时间
             if (taskUserProgress.getTaskProgressId() == 0) {
@@ -336,25 +341,21 @@ class TaskProgressProcessor {
             if (task.getConditionComposer().getComposeType() == TaskConditionComposeTypeEnum.ANY) {
                 if (isConditionFinished) {
                     isTaskProgressFinished = true;
-                    break;
                 }
             } else if (task.getConditionComposer().getComposeType() == TaskConditionComposeTypeEnum.ORDER) {
                 if (!isConditionFinished) {
                     isTaskProgressFinished = false;
-                    if (stopWhenTaskNotFinished) {
-                        break;
-                    }
+                    break;
                 }
             } else if (task.getConditionComposer().getComposeType() == TaskConditionComposeTypeEnum.NON_ORDER) {
                 if (!isConditionFinished) {
                     isTaskProgressFinished = false;
-                    break;
                 }
             }
-            // 动态进度的，使用算出来的开始时间
-            if (taskUserProgress.getTaskProgressId() == 0) {
-                taskUserProgress.setCreatedTime(earliestEventTime);
-            }
+        }
+        // 动态进度的，使用算出来的开始时间
+        if (taskUserProgress.getTaskProgressId() == 0) {
+            taskUserProgress.setCreatedTime(earliestEventTime);
         }
         return isTaskProgressFinished;
     }

@@ -172,21 +172,17 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     }
 
     @Override
-    public List<TaskUserProgress> getFinishedProgressListInTimeRange(long userId, int taskId, Date beginTime, Date endTime, int limit) {
-        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
-        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
-        Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
-        Preconditions.checkArgument(endTime == null || endTime.after(beginTime), "endTime must be null or after beginTime");
+    public TaskUserProgress getFinishedProgressListOverPeriod(long userId, int taskId, Date progressPeriodBegin, Date progressPeriodEnd) {
+        Preconditions.checkArgument(taskId > 0, "参数错误，任务不存在或任务已下线");
+        Preconditions.checkArgument(progressPeriodBegin != null && progressPeriodBegin.getTime() > 0, "参数错误，无效的周期开始时间");
+        Preconditions.checkArgument(progressPeriodEnd != null && progressPeriodEnd.getTime() > 0, "参数错误，无效的周期结束时间");
+        Preconditions.checkArgument(progressPeriodBegin.before(progressPeriodEnd), "参数错误，无效的周期时间");
 
-        List<Long> progressIdList = taskUserProgressDAO.getLimitFinishedProgressIdListInTimeRange(userId, taskId, beginTime, endTime, limit);
-        if (CollectionUtils.isEmpty(progressIdList)) {
+        Long progressId = taskUserProgressDAO.getFinishedProgressListOverPeriod(userId, taskId, progressPeriodBegin, progressPeriodEnd);
+        if (progressId == null || progressId <= 0) {
             return null;
         }
-        return progressIdList.stream().
-                map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
-                filter(Objects::nonNull).
-                sorted(SAME_PERIOD_PROGRESS_COMPARATOR_FINISHED_TIME).
-                collect(Collectors.toList());
+        return squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn);
     }
 
     @Override

@@ -56,7 +56,7 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
                 userEventMsg.getBizId(),
                 count,
                 userEventMsg.getTimestamp(),
-                0,// TODO 稍后升级包，加入该字段 userEventMsg.getEventTime() > 0 ? userEventMsg.getEventTime() : userEventMsg.getTimestamp(),
+                userEventMsg.getEventTime() > 0 ? userEventMsg.getEventTime() : userEventMsg.getTimestamp(),
                 userEventMsg.isRollback(),
                 UserEventStatusEnum.getByCode(userEventMsg.getStatus()),
                 userEventMsg.getClientAppKey(),

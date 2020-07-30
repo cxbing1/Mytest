@@ -141,7 +141,9 @@ class Transformer {
         if (progress.getFinishedTime() != null) {
             tProgress.setFinishedTime(progress.getFinishedTime().getTime());
         }
-        tProgress.setCreatedTime(progress.getCreatedTime().getTime());
+        if (progress.getCreatedTime() != null) {
+            tProgress.setCreatedTime(progress.getCreatedTime().getTime());
+        }
 
         if (progress.getConditionProgressMap() != null && !progress.getConditionProgressMap().isEmpty()) {
             Map<Integer, TUserTaskConditionProgress> tConditionProgressMap = new HashMap<>();

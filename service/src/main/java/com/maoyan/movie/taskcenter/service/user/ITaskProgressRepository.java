@@ -48,10 +48,9 @@ public interface ITaskProgressRepository {
      * @param taskId
      * @param beginTime
      * @param endTime
-     * @param limit
      * @return
      */
-    List<TaskUserProgress> getFinishedProgressListInTimeRange(long userId, int taskId, Date beginTime, Date endTime, int limit);
+    TaskUserProgress getFinishedProgressListOverPeriod(long userId, int taskId, Date beginTime, Date endTime);
 
     /**
      * 获取一个指定时间段内的用户任务进度的总数，包括已完成的和进行中的

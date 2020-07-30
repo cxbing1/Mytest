@@ -14,6 +14,8 @@ public class UserRecordPO {
     private int taskId; // 任务ID
     private int conditionId; // 任务条件ID
     private int recordType; // 记录类型
+    private String uniqueKey; // 唯一键
+    private int uniqueKeyCrc32; // 唯一键的crc32码
     private String eventDetail; // 用户事件的详情
     private int subTaskId; // 子任务ID
     private long subTaskProgressId; // 子任务进度ID
@@ -70,6 +72,22 @@ public class UserRecordPO {
 
     public void setRecordType(int recordType) {
         this.recordType = recordType;
+    }
+
+    public String getUniqueKey() {
+        return uniqueKey;
+    }
+
+    public void setUniqueKey(String uniqueKey) {
+        this.uniqueKey = uniqueKey;
+    }
+
+    public int getUniqueKeyCrc32() {
+        return uniqueKeyCrc32;
+    }
+
+    public void setUniqueKeyCrc32(int uniqueKeyCrc32) {
+        this.uniqueKeyCrc32 = uniqueKeyCrc32;
     }
 
     public String getEventDetail() {

@@ -60,4 +60,14 @@ public interface IUserConditionRecordRepository {
      * @return
      */
     List<UserRecord> getUserRecordListInTimeRange(long userId, int taskId, int conditionId, Date beginTime, Date endTime);
+
+    /**
+     * 获取一个用户记录
+     * @param userId 用户ID
+     * @param taskId 任务ID
+     * @param conditionId 条件ID
+     * @param uniqueKey 记录的唯一键
+     * @return
+     */
+    UserRecord getUserRecord(long userId, int taskId, int conditionId, String uniqueKey);
 }

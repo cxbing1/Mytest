@@ -52,10 +52,13 @@ public interface ITaskUserProgressDAO {
     List<Long> getFinishedProgressIdListInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId, @Param("isFinished") Boolean isFinished,
                                                     @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
 
-    @SelectProvider(type = ProgressSQLProvider.class, method = "getLimitFinishedProgressIdListInTimeRange")
-    List<Long> getLimitFinishedProgressIdListInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId,
-                                                         @Param("finishedBeginTime") Date finishedBeginTime, @Param("finishedEndTime") Date finishedEndTime,
-                                                         @Param("limit") Integer limit);
+    @Select({"SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND task_id = #{taskId} ",
+            "AND deleted = 0 AND finished = 1 ",
+            "AND created_time < #{progressPeriodEnd} ",
+            "AND finished_time >= #{progressPeriodBegin} LIMIT 1"
+    })
+    Long getFinishedProgressListOverPeriod(@Param("userId") long userId, @Param("taskId") int taskId,
+                                                 @Param("progressPeriodBegin") Date progressPeriodBegin, @Param("progressPeriodEnd") Date progressPeriodEnd);
 
     @Select({"SELECT COUNT(*) FROM user_task_progress WHERE user_id = #{userId} AND task_id = #{taskId} ",
             "AND deleted = 0 AND finished = 1"

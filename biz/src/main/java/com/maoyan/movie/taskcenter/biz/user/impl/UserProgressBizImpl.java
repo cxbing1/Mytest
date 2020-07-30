@@ -5,6 +5,7 @@ import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.CanStartNewStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
@@ -179,29 +180,14 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     }
 
     @Override
-    public List<TaskUserProgress> getFinishedProgressListAtTimeForRunningTask(long userId, Task task, long progressAtTime, int limit) {
-        Preconditions.checkArgument(taskBiz.isTaskRunning(task, new Date(progressAtTime)), "参数错误，只能查找运行中的任务");
+    public TaskUserProgress getFinishedProgressListOverPeriod(long userId, Task task, Date progressPeriodBegin, Date progressPeriodEnd) {
+        Preconditions.checkArgument(task.getId() > 0 && task.getOnlineStatus() == TaskStatusEnum.ONLINE, "参数错误，任务不存在或任务已下线");
+        Preconditions.checkArgument(progressPeriodBegin != null && progressPeriodBegin.getTime() > 0, "参数错误，无效的周期开始时间");
+        Preconditions.checkArgument(progressPeriodEnd != null && progressPeriodEnd.getTime() > 0, "参数错误，无效的周期结束时间");
+        Preconditions.checkArgument(progressPeriodBegin.before(progressPeriodEnd), "参数错误，无效的周期时间");
 
-        Date periodBeginTimeForEvent = taskBiz.calculateTaskThisPeriodStartTime(task, progressAtTime);
-        Date periodEndTimeForEvent = taskBiz.calculateTaskThisPeriodEndTime(task, progressAtTime);
-
-        List<TaskUserProgress> taskUserProgressList = taskProgressRepository.getFinishedProgressListInTimeRange(userId,
-                task.getId(), periodBeginTimeForEvent, periodEndTimeForEvent, 1);
-
-        if (taskUserProgressList != null) {
-            int maxProgressCount = 0;
-            if (task.getRepeatableCountInPeriod() < 0) {
-                maxProgressCount = 1;
-            } else {
-                maxProgressCount = task.getRepeatableCountInPeriod();
-            }
-
-            if (maxProgressCount > 0 && taskUserProgressList.size() > maxProgressCount) {
-                // 容错：这种情况通常不应该出现，除非有一些任务动态的修改，导致周期内最大次数变少了，但用户已经完成的次数已经超过了更新后的最大次数
-                taskUserProgressList = taskUserProgressList.subList(0, maxProgressCount);
-            }
-        }
-        return taskUserProgressList;
+        return taskProgressRepository.getFinishedProgressListOverPeriod(userId,
+                task.getId(), progressPeriodBegin, progressPeriodEnd);
     }
 
     @Override

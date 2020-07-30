@@ -21,6 +21,7 @@ public class UserRecord {
     private int taskId; // 任务ID
     private int conditionId; // 任务条件ID
     private TaskConditionTypeEnum recordType; // 记录类型
+    private String uniqueKey;
     private UserEvent eventDetail; // 用户时间的详情
     private int subTaskId; // 子任务ID
     private long subTaskProgressId; // 子任务的进度ID
@@ -35,7 +36,7 @@ public class UserRecord {
     }
 
     public UserRecord(long userId, int channelId, int taskId, int conditionId,
-                      TaskConditionTypeEnum recordType,
+                      TaskConditionTypeEnum recordType, String uniqueKey,
                       UserEvent eventDetail,
                       int subTaskId, long subTaskProgressId,
                       long valueCount, Date timestamp, Date eventTime, Map<String, String> sourceExtInfo) {
@@ -44,6 +45,7 @@ public class UserRecord {
         this.taskId = taskId;
         this.conditionId = conditionId;
         this.recordType = recordType;
+        this.uniqueKey = uniqueKey;
         this.eventDetail = eventDetail;
         this.subTaskId = subTaskId;
         this.subTaskProgressId = subTaskProgressId;
@@ -99,6 +101,14 @@ public class UserRecord {
 
     public void setRecordType(TaskConditionTypeEnum recordType) {
         this.recordType = recordType;
+    }
+
+    public String getUniqueKey() {
+        return uniqueKey;
+    }
+
+    public void setUniqueKey(String uniqueKey) {
+        this.uniqueKey = uniqueKey;
     }
 
     public UserEvent getEventDetail() {
@@ -182,6 +192,7 @@ public class UserRecord {
                 ", taskId=" + taskId +
                 ", conditionId=" + conditionId +
                 ", recordType=" + recordType +
+                ", uniqueKey='" + uniqueKey + '\'' +
                 ", eventDetail=" + eventDetail +
                 ", subTaskId=" + subTaskId +
                 ", subTaskProgressId=" + subTaskProgressId +

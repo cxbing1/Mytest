@@ -14,6 +14,8 @@ public interface IUserRecordDAO {
             "task_id, ",
             "condition_id, ",
             "record_type, ",
+            "unique_key, ",
+            "unique_key_crc32, ",
             "event_detail, ",
             "sub_task_id, ",
             "sub_task_progress_id, ",
@@ -28,6 +30,8 @@ public interface IUserRecordDAO {
             "#{taskId}, ",
             "#{conditionId}, ",
             "#{recordType}, ",
+            "#{uniqueKey}, ",
+            "#{uniqueKeyCrc32}, ",
             "#{eventDetail}, ",
             "#{subTaskId}, ",
             "#{subTaskProgressId}, ",
@@ -52,4 +56,11 @@ public interface IUserRecordDAO {
                                                     @Param("conditionId") int conditionId,
                                                     @Param("beginTime") Date beginTime,
                                                     @Param("endTime") Date endTime);
+
+    @Select("SELECT * FROM user_record WHERE user_id = #{userId} AND task_id = #{taskId} AND condition_id = #{conditionId} AND unique_key = #{uniqueKey} AND unique_key_crc32 = #{uniqueKeyCrc32}")
+    UserRecordPO getUserRecord(@Param("userId") long userId,
+                               @Param("taskId") int taskId,
+                               @Param("conditionId") int conditionId,
+                               @Param("uniqueKey") String uniqueKey,
+                               @Param("uniqueKeyCrc32") int uniqueKeyCrc32);
 }
