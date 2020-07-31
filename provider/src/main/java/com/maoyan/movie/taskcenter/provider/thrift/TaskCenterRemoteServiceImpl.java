@@ -127,7 +127,6 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
                     "请求参数无效: " + request);
 
             Task task = taskCenterApp.getTask(request.getTaskId());
-            Preconditions.checkArgument(!task.isAutoStart(), "任务会为用户自动开始，不需要手动领取");
 
             TaskUserProgress taskUserProgress = taskCenterApp.startTaskProgress(request.getUserId(), request.getChannelId(), task);
             response.setData(Transformer.buildTaskProgress(task, taskUserProgress));

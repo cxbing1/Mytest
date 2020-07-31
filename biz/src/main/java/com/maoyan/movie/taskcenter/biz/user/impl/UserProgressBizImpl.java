@@ -216,6 +216,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         Preconditions.checkArgument(task != null, "任务不存在");
         TaskRunningStatusEnum runningStatus = taskBiz.getTaskRunningStatus(task);
         Preconditions.checkArgument(runningStatus == TaskRunningStatusEnum.RUNNING, "任务" + runningStatus.getName());
+        Preconditions.checkArgument(!task.isAutoStart(), "任务会为用户自动开始，不需要手动领取");
 
         CanStartNewStatusEnum canStartNewStatusEnum = calculateCanStartNewProgress(userId, task, new Date());
         Preconditions.checkArgument(canStartNewStatusEnum == CanStartNewStatusEnum.CAN, "不能开启任务，" + canStartNewStatusEnum.getName());
