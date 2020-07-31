@@ -115,9 +115,9 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     public void test_start_fail_1_2_3() {
         final long userId = System.currentTimeMillis();
         System.out.println("[---test---] userId: " + userId);
-        testTaskStep(testTaskParam51, userId, "biz1", 1, false, 0, false);
-        testTaskStep(testTaskParam51, userId, "biz2", 2, false, 0, false);
-        testTaskStep(testTaskParam51, userId, "biz3", 3, false, 0, false);
+        testTaskStep(testTaskParam51, userId, "biz1", 1, false, false, 0, false);
+        testTaskStep(testTaskParam51, userId, "biz2", 2, false, false, 0, false);
+        testTaskStep(testTaskParam51, userId, "biz3", 3, false, false, 0, false);
     }
 
     @Test
@@ -460,33 +460,52 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
         testTaskStep(testTaskParam48, userId, "biz7", 7, true, 3, true);
     }
 
-    private void testTaskStep(final ContinuousTaskParam continuousTaskParam, long userId, String bizId,
-                              int step,
+
+    private void testTaskStep(final ContinuousTaskParam continuousTaskParam, long userId,
+                              String bizId, int step,
                               boolean expectAddOk,
+                              int expectConditionValue, boolean expectFinished) {
+        testTaskStep(continuousTaskParam, userId,
+                bizId, step,
+                expectAddOk, true,
+                expectConditionValue, expectFinished);
+    }
+
+    private void testTaskStep(final ContinuousTaskParam continuousTaskParam, long userId,
+                              String bizId, int step,
+                              boolean expectAddOk, boolean expectProgressExist,
                               int expectConditionValue, boolean expectFinished) {
         long eventTime = continuousTaskParam.getEventTime() + (step - 1) * continuousTaskParam.getSinglePeriod();
         TAddUserEventResponse addResp1 = addUserEvent(userId, continuousTaskParam.getChannelId(), 
                 continuousTaskParam.getEvent1(), bizId, false,
                 eventTime, continuousTaskParam.getExtInfo(), expectAddOk);
-        if (expectAddOk) {
-            testAddUserEventTaskResult(addResp1, continuousTaskParam.getTaskId(), continuousTaskParam.getConditionId1(),
-                    false, expectFinished,
-                    false, expectFinished,
-                    0, expectConditionValue, 3);
-        }
+        testAddUserEventTaskResult(addResp1,
+                expectAddOk,
+                continuousTaskParam.getTaskId(),
+                continuousTaskParam.getConditionId1(),
+                false,
+                expectFinished,
+                false,
+                expectFinished,
+                0,
+                expectConditionValue,
+                3);
 
         TGetUserTaskProgressRequest getReq1 = new TGetUserTaskProgressRequest(continuousTaskParam.getTaskId(), userId, 
                 continuousTaskParam.getChannelId(), eventTime);
         TGetUserTaskProgressResponse getResp1 = taskCenterRemoteService.getUserTaskProgress(getReq1);
         Assert.assertTrue("getUserTaskProgress failed, should be successful, req: " + getReq1 + " resp: " + getResp1,
-                getResp1 != null && getResp1.isSuccess() &&
-                        getResp1.getData() != null && getResp1.getData().size() > 0);
+                getResp1 != null && getResp1.isSuccess());
+        if (expectProgressExist) {
+            Assert.assertTrue("getUserTaskProgress failed, should be successful, req: " + getReq1 + " resp: " + getResp1,
+                    getResp1.getData() != null && getResp1.getData().size() > 0);
 
-        TUserTaskProgress getProgress1 = getResp1.getData().get(getResp1.getData().size() - 1);
+            TUserTaskProgress getProgress1 = getResp1.getData().get(getResp1.getData().size() - 1);
 
-        validateProgress(getProgress1, 0, 1, expectFinished);
-        validateConditionProgress(getProgress1, continuousTaskParam.getConditionId1(), expectConditionValue, 3,
-                expectFinished, bizId);
+            validateProgress(getProgress1, 0, 1, expectFinished);
+            validateConditionProgress(getProgress1, continuousTaskParam.getConditionId1(), expectConditionValue, 3,
+                    expectFinished, bizId);
+        }
     }
 
     private void testStartProgress(long userId, int taskId, int channelId) {
