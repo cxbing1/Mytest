@@ -17,3 +17,5 @@
 /dao/target/
 /export/target/
 /maoyan-user-exp/target/*
+/ITaskCenterRemoteService.thrift
+/ITaskNoticeRemoteService.thrift
