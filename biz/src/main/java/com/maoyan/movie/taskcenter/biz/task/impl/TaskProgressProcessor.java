@@ -18,6 +18,7 @@ import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecordKey;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 
 import java.util.*;
@@ -408,7 +409,7 @@ class TaskProgressProcessor {
             TaskConditionUserProgressRecord r = userProgressBiz.newTaskConditionProgressRecord(userRecord);
             if (r != null) {
                 currentPeriodValue = 1;
-                conditionProgress.getRelatedBizRecordMap().put(r.getBizId(), r);
+                conditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(r.getBizType(), r.getBizId()), r);
                 thisConditionUsedRecordList.add(userRecord);
             }
         }
@@ -454,7 +455,7 @@ class TaskProgressProcessor {
                         break;
                     }
                     preContinuousValue++;
-                    conditionProgress.getRelatedBizRecordMap().put(r.getBizId(), r);
+                    conditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(r.getBizType(), r.getBizId()), r);
                     thisConditionUsedRecordList.add(userRecord);
                 } else {
                     break;
@@ -486,7 +487,7 @@ class TaskProgressProcessor {
                         break;
                     }
                     postContinuousValue++;
-                    conditionProgress.getRelatedBizRecordMap().put(r.getBizId(), r);
+                    conditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(r.getBizType(), r.getBizId()), r);
                     thisConditionUsedRecordList.add(userRecord);
                 } else {
                     break;
@@ -581,7 +582,7 @@ class TaskProgressProcessor {
         // 2、检测该条件是否能达成：是否已包含该事件
         // TODO 抽取到规则中，变为幂等性规则
         if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
-            if (targetConditionProgress.getRelatedBizRecordMap().containsKey(context.getCurrentUserDataUniqueId())) {
+            if (targetConditionProgress.getRelatedBizRecordMap().containsKey(new TaskConditionUserProgressRecordKey(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId()))) {
                 return null;
             }
         }
@@ -658,7 +659,7 @@ class TaskProgressProcessor {
                 context.getUserId(), context.getChannelId(), task.getId(),
                 context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId(),
                 eventValue, new Date(context.getEventTime()));
-        targetConditionProgress.getRelatedBizRecordMap().put(context.getCurrentUserDataUniqueId(), record);
+        targetConditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId()), record);
 
         long oldCurrentValue = targetConditionProgress.getCurrentValue();
         targetConditionProgress.setCurrentValue(newValue);
@@ -716,7 +717,7 @@ class TaskProgressProcessor {
 
         TaskCondition targetCondition = targetConditionPair.getCondition();
         TaskConditionUserProgress targetConditionProgress = targetConditionPair.getProgress();
-        TaskConditionUserProgressRecord record = targetConditionProgress.getRelatedBizRecordMap().get(context.getCurrentUserDataUniqueId());
+        TaskConditionUserProgressRecord record = targetConditionProgress.getRelatedBizRecordMap().get(new TaskConditionUserProgressRecordKey(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId()));
 
         UserTaskProcessResult processResult = initUserTaskProcessResult(task, targetTaskUserProgress, targetCondition, targetConditionProgress);
 
@@ -732,7 +733,7 @@ class TaskProgressProcessor {
         } else {
             targetConditionProgress.setFinishedTime(null);
         }
-        targetConditionProgress.getRelatedBizRecordMap().remove(record.getBizId());
+        targetConditionProgress.getRelatedBizRecordMap().remove(new TaskConditionUserProgressRecordKey(record.getBizType(), record.getBizId()));
         targetTaskUserProgress.getConditionProgressMap().put(targetCondition.getId(), targetConditionProgress);
 
         processResult.setTaskConditionProgressNewValue(targetConditionProgress.getCurrentValue());

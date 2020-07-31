@@ -37,6 +37,22 @@ enum TTaskConditionTypeEnum {
   EVENT = 0, //事件类
   SUB_TASK = 1 //子任务类
 }
+//任务条件组合的条件进度类型，用于区分进度的计算类型
+enum TConditionProgressTypeEnum {
+  COUNTER = 0, //事件累加
+  EVENT_OVERWRITE = 1, //事件输入进度值
+  CONTINUOUS = 2 //连续
+}
+//任务条件组合的连续类型，在连续进度类的条件进度中，定义连续的单位
+enum TContinuousRecordType {
+  DISABLED = 0, //禁用
+  MINUTE = 1, //整分钟
+  HOUR = 2, //整小时
+  DAY = 3, //自然日
+  WEEK = 4, //自然周
+  MONTH = 5, //自然月
+  YEAR = 6 //自然年
+}
 //任务奖励的类型
 enum TTaskRewardTypeEnum {
   UNKNOWN = 0, //未知奖励
@@ -84,7 +100,8 @@ struct TUserEvent {
   5:  i64 valueCount, //事件包含的数量，不填则默认1
   6:  i64 timestamp, //事件发生的时间戳
   8:  TUserEventStatusEnum status, //事件状态，0：正常；1：取消；2：风控
-  9:  map<string, string> extInfo //事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套
+  9:  map<string, string> extInfo, //事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套
+  10:  i64 eventTime //事件的业务事件，0：与timestamp相同；大于0：与timestamp不同，任务计算以eventTime为准
 }
 
 struct TAddUserEventRequest {
@@ -114,7 +131,9 @@ struct TTaskCondition {
 //条件组合容器
 struct TTaskConditionComposer {
   1:  TTaskConditionComposeTypeEnum composeType, //组合类型
-  2:  list<TTaskCondition> taskConditionList //条件列表，组合形式由composeType确定
+  2:  list<TTaskCondition> taskConditionList, //条件列表，组合形式由composeType确定
+  3:  TConditionProgressTypeEnum progressType, //进度类型
+  4:  TContinuousRecordType continuousRecordType //连续进度的连续类型，仅用于progressType=CONTINUOUS
 }
 //任务奖励-优惠券
 struct TTaskRewardCouponDetail {
@@ -193,10 +212,16 @@ struct TGetTaskListResponse {
 struct TGetTaskListRequest {
   1:  list<i32> taskIdList
 }
+//用户的任务条件的每个事件记录的key
+struct TUserTaskConditionProgressRecordKey {
+  1:  i32 bizType, //在条件进度中生效的事件的业务类型
+  2:  string bizId //在条件进度中生效的事件的业务方ID
+}
 //用户的任务条件的每个事件记录
 struct TUserTaskConditionProgressRecord {
   1:  string bizId, //在条件进度中生效的事件的业务方ID
-  2:  i64 count //事件中生效的进度数
+  2:  i64 count, //事件中生效的进度数
+  3:  i32 bizType //在条件进度中生效的事件的业务类型
 }
 //用户的任务条件的进度
 struct TUserTaskConditionProgress {
@@ -206,7 +231,7 @@ struct TUserTaskConditionProgress {
   4:  i64 targetValue, //进度的目标值
   5:  bool finished, //是否已完成
   6:  i64 finishedTime, //完成时间
-  7:  map<string, TUserTaskConditionProgressRecord> relatedBizRecordMap //进度中生效的事件记录
+  7:  map<TUserTaskConditionProgressRecordKey, TUserTaskConditionProgressRecord> relatedBizRecordMap //进度中生效的事件记录
 }
 //用户的任务进度
 struct TUserTaskProgress {

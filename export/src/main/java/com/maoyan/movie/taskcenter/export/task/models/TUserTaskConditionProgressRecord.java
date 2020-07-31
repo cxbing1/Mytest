@@ -8,6 +8,9 @@ import com.maoyan.thrift.generator.utils.Comments;
 @ThriftStruct
 public class TUserTaskConditionProgressRecord {
 
+    @Comments("在条件进度中生效的事件的业务类型")
+    private int bizType;
+
     @Comments("在条件进度中生效的事件的业务方ID")
     private String bizId;
 
@@ -34,10 +37,21 @@ public class TUserTaskConditionProgressRecord {
         this.count = count;
     }
 
+    @ThriftField(3)
+    public int getBizType() {
+        return bizType;
+    }
+
+    @ThriftField
+    public void setBizType(int bizType) {
+        this.bizType = bizType;
+    }
+
     @Override
     public String toString() {
         return "TUserTaskConditionProgressRecord{" +
-                "bizId='" + bizId + '\'' +
+                "bizType=" + bizType +
+                ", bizId='" + bizId + '\'' +
                 ", count=" + count +
                 '}';
     }

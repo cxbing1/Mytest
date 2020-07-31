@@ -504,7 +504,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
 
             validateProgress(getProgress1, 0, 1, expectFinished);
             validateConditionProgress(getProgress1, continuousTaskParam.getConditionId1(), expectConditionValue, 3,
-                    expectFinished, bizId);
+                    expectFinished, continuousTaskParam.event1, bizId);
         }
     }
 

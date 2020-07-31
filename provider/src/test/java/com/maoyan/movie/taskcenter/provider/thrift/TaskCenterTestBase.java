@@ -2,10 +2,7 @@ package com.maoyan.movie.taskcenter.provider.thrift;
 
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.export.task.enums.TUserEventStatusEnum;
-import com.maoyan.movie.taskcenter.export.task.models.TUserEvent;
-import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgress;
-import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProcessResult;
-import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
+import com.maoyan.movie.taskcenter.export.task.models.*;
 import com.maoyan.movie.taskcenter.export.task.params.TAddUserEventRequest;
 import com.maoyan.movie.taskcenter.export.task.params.TAddUserEventResponse;
 import com.maoyan.movie.taskcenter.export.task.services.ITaskCenterRemoteService;
@@ -107,7 +104,7 @@ public class TaskCenterTestBase {
 
     protected void validateConditionProgress(TUserTaskProgress getProgress, int conditionId,
                                              int expectConditionProgressValue, int expectConditionProgressTargetValue,
-                                             boolean expectedConditionProgressFinished, String expectedConditionProgressBizId) {
+                                             boolean expectedConditionProgressFinished, int bizType, String expectedConditionProgressBizId) {
         Assert.assertNotNull("conditionProgressMap wrong: not null", getProgress);
         TUserTaskConditionProgress cp1 = getProgress.getConditionProgressMap().get(conditionId);
         if (expectConditionProgressValue == 0) {
@@ -118,7 +115,8 @@ public class TaskCenterTestBase {
             Assert.assertEquals("conditionProgress wrong: targetValue", expectConditionProgressTargetValue, cp1.getTargetValue());
             Assert.assertEquals("conditionProgress wrong: isFinished", expectedConditionProgressFinished, cp1.isFinished());
             if (expectedConditionProgressBizId != null) {
-                Assert.assertTrue("conditionProgress wrong: contain bizId", cp1.getRelatedBizRecordMap() != null && cp1.getRelatedBizRecordMap().containsKey(expectedConditionProgressBizId));
+                Assert.assertTrue("conditionProgress wrong: contain bizId",
+                        cp1.getRelatedBizRecordMap() != null && cp1.getRelatedBizRecordMap().containsKey(new TUserTaskConditionProgressRecordKey(bizType, expectedConditionProgressBizId)));
             }
         }
     }

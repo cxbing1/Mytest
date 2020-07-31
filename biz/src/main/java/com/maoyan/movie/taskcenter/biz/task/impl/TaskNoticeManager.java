@@ -8,6 +8,7 @@ import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.task.support.notice.TaskProgressNotice;
+import com.maoyan.movie.taskcenter.domain.task.support.notice.UserConditionProgressStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.notice.UserTaskProgressStatusEnum;
 import com.maoyan.movie.taskcenter.service.support.notice.ICustomMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IDefaultMQService;
@@ -35,14 +36,51 @@ class TaskNoticeManager {
     private ICustomMQService customMQService;
 
     /**
-     * 通知任务完成的消息
+     * 通知任务完成的消息以及条件进度更新的消息
      *
      * @param processContext
      * @param processResult
      */
-    void notifyCompletedTask(TaskProgressContext processContext, UserTaskProcessResult processResult) {
+    void notifyTaskChange(TaskProgressContext processContext, UserTaskProcessResult processResult) {
         // 要考虑失败情况，通知失败要内部消化
         // 读取任务的通知配置
+        List<TaskNotice> taskNoticeList = processContext.getCurrentTask().getTaskNoticeList();
+        if (CollectionUtils.isEmpty(taskNoticeList)) {
+            return;
+        }
+
+        for (TaskNotice taskNotice : taskNoticeList) {
+            if (taskNotice == null) {
+                continue;
+            }
+            try {
+                switch (taskNotice.getType()) {
+                    case DEFAULT_MQ:
+                        doNoticeDefaultMQ(processContext, processResult, (DefaultMQNotice)taskNotice);
+                        break;
+                    case OCTO_THRIFT:
+                        doNoticeOctoThrift(processContext, processResult, (OctoThriftNotice)taskNotice);
+                        break;
+                    case CUSTOM_MQ:
+                        doNoticeCustomMQ(processContext, processResult, (CustomMQNotice)taskNotice);
+                        break;
+                    default:
+                        LOGGER.error("notifyCompletedTask not support type, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice);
+                        break;
+                }
+            } catch (Exception e) {
+                LOGGER.error("notifyCompletedTask failed, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice, e);
+            }
+        }
+    }
+
+    /**
+     * 通知条件进度更新的通知
+     *
+     * @param processContext
+     * @param processResult
+     */
+    void notifyConditionProgressChange(TaskProgressContext processContext, UserTaskProcessResult processResult) {
         List<TaskNotice> taskNoticeList = processContext.getCurrentTask().getTaskNoticeList();
         if (CollectionUtils.isEmpty(taskNoticeList)) {
             return;
@@ -110,6 +148,12 @@ class TaskNoticeManager {
             status = UserTaskProgressStatusEnum.WORKING.getCode();
         }
         userTaskProgressNotice.setProgressStatus(status);
+        userTaskProgressNotice.setConditionId(processResult.getTaskConditionId());
+        if (processResult.isTaskConditionProgressNewFinishedStatus()) {
+            userTaskProgressNotice.setConditionProgressStatus(UserConditionProgressStatusEnum.COMPLETED.getCode());
+        } else {
+            userTaskProgressNotice.setConditionProgressStatus(UserConditionProgressStatusEnum.WORKING.getCode());
+        }
         userTaskProgressNotice.setCustomParams(taskNotice.getCustomParams());
         return userTaskProgressNotice;
     }
