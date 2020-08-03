@@ -121,7 +121,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_1_2_3() {
+    public void test_single_1_2_3() {
         final long userId = System.currentTimeMillis();
         System.out.println("[---test---] userId: " + userId);
         testTaskStep(testTaskParam48, userId, "biz1", 1, true, 1, false);
@@ -130,7 +130,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_1_3_2() {
+    public void test_single_1_3_2() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -141,7 +141,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_3_2_1() {
+    public void test_single_3_2_1() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -152,7 +152,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_3_1_2() {
+    public void test_single_3_1_2() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -163,7 +163,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_2_1_3() {
+    public void test_single_2_1_3() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -174,7 +174,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_2_3_1() {
+    public void test_single_2_3_1() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -185,7 +185,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_repeat_in_period_1_1_2_3() {
+    public void test_repeat_in_period_1_1_2_3() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -197,7 +197,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_repeat_in_period_1_2_2_3() {
+    public void test_repeat_in_period_1_2_2_3() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -209,7 +209,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_repeat_in_period_1_2_3_3() {
+    public void test_repeat_in_period_1_2_3_3() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -221,7 +221,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
     
     @Test
-    public void test_ok_repeat_in_period_1_2_3_1() {
+    public void test_repeat_in_period_1_2_3_1() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -233,7 +233,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_repeat_in_period_1_2_3_2() {
+    public void test_repeat_in_period_1_2_3_2() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -245,7 +245,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_repeat_out_period_before_1_2_3_1() {
+    public void test_repeat_out_period_before_1_2_3_1() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -257,7 +257,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_repeat_out_period_before_1_2_3_2() {
+    public void test_repeat_out_period_before_1_2_3_2() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -269,7 +269,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_repeat_out_period_before_1_2_3_3() {
+    public void test_repeat_out_period_before_1_2_3_3() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -281,7 +281,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_repeat_out_period_after_1_2_3_1() {
+    public void test_repeat_out_period_after_1_2_3_1() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -293,7 +293,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_repeat_out_period_after_1_2_3_2() {
+    public void test_repeat_out_period_after_1_2_3_2() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -305,7 +305,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_repeat_out_period_after_1_2_3_3() {
+    public void test_repeat_out_period_after_1_2_3_3() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -318,7 +318,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
 
 
     @Test
-    public void test_ok_extra_1_2_3_4before() {
+    public void test_extra_1_2_3_4before() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -330,7 +330,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_extra_1_2_3_4after() {
+    public void test_extra_1_2_3_4after() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
@@ -342,7 +342,31 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_double_1_2_3_4_5_6() {
+    public void test_one_half_1_3_5_2_4() {
+        final long userId = System.currentTimeMillis();
+        System.out.println("[---test---] userId: " + userId);
+
+        testTaskStep(testTaskParam48, userId, "biz1", 1, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz3", 3, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz5", 5, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz2", 2, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz4", 4, true, 2, false);
+    }
+
+    @Test
+    public void test_one_half_1_3_5_4_2() {
+        final long userId = System.currentTimeMillis();
+        System.out.println("[---test---] userId: " + userId);
+
+        testTaskStep(testTaskParam48, userId, "biz1", 1, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz3", 3, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz5", 5, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz4", 4, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz2", 2, true, 2, false);
+    }
+
+    @Test
+    public void test_double_1_2_3_4_5_6() {
         final long userId = System.currentTimeMillis();
         System.out.println("[---test---] userId: " + userId);
 
@@ -355,7 +379,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_double_1_2_3_4_6_5() {
+    public void test_double_1_2_3_4_6_5() {
         final long userId = System.currentTimeMillis();
         System.out.println("[---test---] userId: " + userId);
 
@@ -368,7 +392,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_double_1_2_3_6_4_5() {
+    public void test_double_1_2_3_6_4_5() {
         final long userId = System.currentTimeMillis();
         System.out.println("[---test---] userId: " + userId);
 
@@ -381,7 +405,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_double_1_2_3_6_5_4() {
+    public void test_double_1_2_3_6_5_4() {
         final long userId = System.currentTimeMillis();
         System.out.println("[---test---] userId: " + userId);
 
@@ -394,7 +418,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_double_1_2_3_5_4_6() {
+    public void test_double_1_2_3_5_4_6() {
         final long userId = System.currentTimeMillis();
         System.out.println("[---test---] userId: " + userId);
 
@@ -407,7 +431,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_double_1_2_3_5_6_4() {
+    public void test_double_1_2_3_5_6_4() {
         final long userId = System.currentTimeMillis();
         System.out.println("[---test---] userId: " + userId);
 
@@ -420,7 +444,109 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_cross_1_2_4_5_3_6() {
+    public void test_triple_1_2_4_5_7_8_3_6_9() {
+        final long userId = System.currentTimeMillis();
+        System.out.println("[---test---] userId: " + userId);
+
+        testTaskStep(testTaskParam48, userId, "biz1", 1, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz2", 2, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz4", 4, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz5", 5, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz7", 7, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz8", 8, true, 2, false);
+
+        testTaskStep(testTaskParam48, userId, "biz3", 3, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz6", 6, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz9", 9, true, 3, true);
+    }
+
+    @Test
+    public void test_triple_1_2_4_5_7_8_3_9_6() {
+        final long userId = System.currentTimeMillis();
+        System.out.println("[---test---] userId: " + userId);
+
+        testTaskStep(testTaskParam48, userId, "biz1", 1, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz2", 2, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz4", 4, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz5", 5, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz7", 7, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz8", 8, true, 2, false);
+
+        testTaskStep(testTaskParam48, userId, "biz3", 3, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz9", 9, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz6", 6, true, 3, true);
+    }
+
+    @Test
+    public void test_triple_1_2_4_5_7_8_9_6_3() {
+        final long userId = System.currentTimeMillis();
+        System.out.println("[---test---] userId: " + userId);
+
+        testTaskStep(testTaskParam48, userId, "biz1", 1, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz2", 2, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz4", 4, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz5", 5, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz7", 7, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz8", 8, true, 2, false);
+
+        testTaskStep(testTaskParam48, userId, "biz9", 9, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz6", 6, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz3", 3, true, 3, true);
+    }
+
+    @Test
+    public void test_triple_1_2_4_5_7_8_9_3_6() {
+        final long userId = System.currentTimeMillis();
+        System.out.println("[---test---] userId: " + userId);
+
+        testTaskStep(testTaskParam48, userId, "biz1", 1, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz2", 2, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz4", 4, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz5", 5, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz7", 7, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz8", 8, true, 2, false);
+
+        testTaskStep(testTaskParam48, userId, "biz9", 9, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz3", 3, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz6", 6, true, 3, true);
+    }
+
+    @Test
+    public void test_triple_1_2_4_5_7_8_6_3_9() {
+        final long userId = System.currentTimeMillis();
+        System.out.println("[---test---] userId: " + userId);
+
+        testTaskStep(testTaskParam48, userId, "biz1", 1, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz2", 2, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz4", 4, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz5", 5, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz7", 7, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz8", 8, true, 2, false);
+
+        testTaskStep(testTaskParam48, userId, "biz6", 6, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz3", 3, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz9", 9, true, 3, true);
+    }
+
+    @Test
+    public void test_triple_1_2_4_5_7_8_6_9_3() {
+        final long userId = System.currentTimeMillis();
+        System.out.println("[---test---] userId: " + userId);
+
+        testTaskStep(testTaskParam48, userId, "biz1", 1, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz2", 2, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz4", 4, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz5", 5, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz7", 7, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz8", 8, true, 2, false);
+
+        testTaskStep(testTaskParam48, userId, "biz6", 6, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz9", 9, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz3", 3, true, 3, true);
+    }
+
+    @Test
+    public void test_cross_1_2_4_5_3_6() {
         final long userId = System.currentTimeMillis();
         System.out.println("[---test---] userId: " + userId);
 
@@ -433,7 +559,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_cross_2_3_5_6_1_4() {
+    public void test_cross_2_3_5_6_1_4() {
         final long userId = System.currentTimeMillis();
         System.out.println("[---test---] userId: " + userId);
 
@@ -447,7 +573,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_ok_cross_2_3_5_6_4_1_7() {
+    public void test_cross_2_3_5_6_4_1_7() {
         final long userId = System.currentTimeMillis();
         System.out.println("[---test---] userId: " + userId);
 
