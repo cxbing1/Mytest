@@ -113,6 +113,9 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
             Task task = taskMap.get(taskId);
             if (task == null) {
                 task = taskBiz.getTaskDetail(taskId);
+                if (task == null) {
+                    continue;
+                }
                 taskMap.put(taskId, task);
             }
             int maxProgressCount = 0;
