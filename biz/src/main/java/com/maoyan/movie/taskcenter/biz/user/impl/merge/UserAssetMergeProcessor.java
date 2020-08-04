@@ -102,7 +102,7 @@ public class UserAssetMergeProcessor {
         MergeCenterTraceMsg mergeCenterTraceMsg = new MergeCenterTraceMsg();
         mergeCenterTraceMsg.setSourceUserId(sourceUserId);
         mergeCenterTraceMsg.setTargetUserId(targetUserId);
-        mergeCenterTraceMsg.setBusiness("媒体-用户成长值");
+        mergeCenterTraceMsg.setBusiness("媒体-用户成长");
         mergeCenterTraceMsg.setKeyword(keywordEnum.getDesc());
         mergeCenterTraceMsg.setAssetsCode(AssetsCodeEnum.MEDIA_USER_GROWTH.getCode());
         mergeCenterTraceMsg.setAppkey("com.sankuai.movie.taskcenter");
