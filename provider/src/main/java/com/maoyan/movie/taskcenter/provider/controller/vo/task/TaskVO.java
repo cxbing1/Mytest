@@ -245,6 +245,14 @@ public class TaskVO {
         this.adminMisList = adminMisList;
     }
 
+    public EnvSettingVO getEnvSetting() {
+        return envSetting;
+    }
+
+    public void setEnvSetting(EnvSettingVO envSetting) {
+        this.envSetting = envSetting;
+    }
+
     public String getCreatorMis() {
         return creatorMis;
     }
