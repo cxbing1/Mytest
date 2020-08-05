@@ -17,6 +17,9 @@ public class EnvSettingVO {
     // 线上环境是否只计算
     private List<Long> prodWhiteList;
 
+    public EnvSettingVO() {
+    }
+
     public EnvSettingVO(EnvSetting envSetting, boolean isClone) {
         this.prodDisable = envSetting.getProdDisable();
         this.prodWhiteList = envSetting.getProdWhiteList();
