@@ -12,29 +12,29 @@ import java.util.List;
 public class EnvSettingVO {
 
     // 线上环境是否启用
-    private boolean prodEnable;
+    private boolean prodDisable;
 
     // 线上环境是否只计算
     private List<Long> prodWhiteList;
 
     public EnvSettingVO(EnvSetting envSetting, boolean isClone) {
-        this.prodEnable = envSetting.getProdDisable();
+        this.prodDisable = envSetting.getProdDisable();
         this.prodWhiteList = envSetting.getProdWhiteList();
     }
 
     public EnvSetting toEnvSetting() {
         EnvSetting envSetting = new EnvSetting();
-        envSetting.setProdDisable(this.prodEnable);
+        envSetting.setProdDisable(this.prodDisable);
         envSetting.setProdWhiteList(this.prodWhiteList);
         return envSetting;
     }
 
-    public boolean getProdEnable() {
-        return prodEnable;
+    public boolean getProdDisable() {
+        return prodDisable;
     }
 
-    public void setProdEnable(boolean prodEnable) {
-        this.prodEnable = prodEnable;
+    public void setProdDisable(boolean prodDisable) {
+        this.prodDisable = prodDisable;
     }
 
     public List<Long> getProdWhiteList() {
@@ -48,7 +48,7 @@ public class EnvSettingVO {
     @Override
     public String toString() {
         return "EnvSetting{" +
-                "prodEnable=" + prodEnable +
+                "prodDisable=" + prodDisable +
                 ", prodWhiteList=" + prodWhiteList +
                 '}';
     }
