@@ -48,6 +48,8 @@ public class TaskPO {
 
     private String adminMisList; // 管理员mis列表
 
+    private String envSetting; // 环境设置
+
     private String creatorMis;
 
     private String lastUpdaterMis;
@@ -218,6 +220,14 @@ public class TaskPO {
         this.adminMisList = adminMisList;
     }
 
+    public String getEnvSetting() {
+        return envSetting;
+    }
+
+    public void setEnvSetting(String envSetting) {
+        this.envSetting = envSetting;
+    }
+
     public String getCreatorMis() {
         return creatorMis;
     }
@@ -281,6 +291,7 @@ public class TaskPO {
                 ", taskNoticeList=" + taskNoticeList +
                 ", customParam='" + customParam + '\'' +
                 ", adminMisList='" + adminMisList + '\'' +
+                ", envSetting='" + envSetting + '\'' +
                 ", creatorMis='" + creatorMis + '\'' +
                 ", lastUpdaterMis='" + lastUpdaterMis + '\'' +
                 ", deleted=" + deleted +

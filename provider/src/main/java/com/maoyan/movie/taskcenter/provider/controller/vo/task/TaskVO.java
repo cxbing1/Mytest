@@ -4,6 +4,8 @@ import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
+import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.util.Collections;
@@ -56,6 +58,8 @@ public class TaskVO {
     private String customParam; // 业务自定义参数
 
     private List<String> adminMisList; // 管理员mis列表
+
+    private EnvSettingVO envSetting; // 环境设置
 
     private String creatorMis; // 创建人mis号
 
@@ -324,6 +328,9 @@ public class TaskVO {
 
         this.customParam = task.getCustomParam();
         this.adminMisList = task.getAdminMisList();
+        if (task.getEnvSetting() != null) {
+            this.envSetting = new EnvSettingVO(task.getEnvSetting(), isClone);
+        }
         this.creatorMis = task.getCreatorMis();
         this.lastUpdaterMis = task.getLastUpdaterMis();
         this.created = task.getCreated();
@@ -368,6 +375,9 @@ public class TaskVO {
 
         task.setCustomParam(this.customParam);
         task.setAdminMisList(this.adminMisList);
+        if (this.envSetting != null) {
+            task.setEnvSetting(this.envSetting.toEnvSetting());
+        }
         task.setCreatorMis(this.creatorMis);
         task.setLastUpdaterMis(this.lastUpdaterMis);
         task.setCreated(this.created);

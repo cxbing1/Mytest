@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.biz.task;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
+import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 
@@ -24,6 +25,11 @@ public interface ITaskBiz {
     void onlineTask(int taskId, String mis);
 
     void offlineTask(int taskId, String mis);
+
+    /**
+     * 是否在线上环境跳过该用户的任务处理
+     */
+    boolean isSkippingProdEnv(Task task, long userId);
 
     Task getTaskDetail(int taskId);
 
