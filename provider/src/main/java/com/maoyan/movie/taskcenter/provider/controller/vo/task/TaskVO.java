@@ -338,6 +338,8 @@ public class TaskVO {
         this.adminMisList = task.getAdminMisList();
         if (task.getEnvSetting() != null) {
             this.envSetting = new EnvSettingVO(task.getEnvSetting(), isClone);
+        } else {
+            this.envSetting = new EnvSettingVO();
         }
         this.creatorMis = task.getCreatorMis();
         this.lastUpdaterMis = task.getLastUpdaterMis();
