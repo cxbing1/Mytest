@@ -13,6 +13,10 @@ public class Producer {
 
     private IProducerProcessor<String, String> producerProcessor;
 
+    protected void buildProcessor(final String topic, final String producerClientKey) throws Exception {
+        buildProcessor(topic, producerClientKey, true);
+    }
+
     protected void buildProcessor(final String topic, final String producerClientKey, boolean isOpenHook) throws Exception {
         Properties properties = new Properties();
         // 设置业务所在BG的namespace
