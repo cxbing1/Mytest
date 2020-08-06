@@ -60,6 +60,7 @@ public class UserEventConsumer {
                 public ConsumeStatus recvMessage(MafkaMessage mafkaMessage,
                                                  MessagetContext messagetContext) {
                     try {
+                        logger.info("[inputEvent] mq user event: {}", mafkaMessage.getBody());
                         userEventAdapter.process((String) mafkaMessage.getBody());
                     } catch (IllegalArgumentException e) {
                         Cat.logEvent(Consts.USER_EVENT_CONSUME_ERROR_TYPE, Consts.ILLEGAL_ARGUMENT_NAME);

@@ -36,4 +36,11 @@ public abstract class TaskNotice {
     public abstract void validate();
 
     public abstract TaskNoticeTypeEnum getType();
+
+    @Override
+    public String toString() {
+        return "TaskNotice{" +
+                "customParams=" + customParams +
+                '}';
+    }
 }

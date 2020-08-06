@@ -244,6 +244,8 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             Preconditions.checkArgument(tUserEvent.getChannelId() >= 0, "invalid channelId: " + tUserEvent.getChannelId());
             Preconditions.checkArgument(tUserEvent.getValueCount() > 0, "invalid valueCount: " + tUserEvent.getValueCount());
 
+            LOGGER.info("[inputEvent] thrift user event: {}", request.getUserEvent());
+
             long timestamp = tUserEvent.getTimestamp() > 0 ? tUserEvent.getTimestamp(): System.currentTimeMillis();
             UserEvent userEvent = new UserEvent(tUserEvent.getEventId(),
                     tUserEvent.getUserId(),
