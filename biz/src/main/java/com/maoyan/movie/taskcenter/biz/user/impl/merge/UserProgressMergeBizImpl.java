@@ -135,7 +135,7 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
             if (progressCountInPeriod == null) {
                 progressCountInPeriod = allSrcUserProgress.parallelStream().filter(taskUserProgress -> {
                     Date createdTime = taskUserProgress.getCreatedTime();
-                    return createdTime.after(periodBeginTimeForProgress) && createdTime.before(periodEndTimeForProgress);
+                    return createdTime.after(periodBeginTimeForProgress) && (periodEndTimeForProgress == null || createdTime.before(periodEndTimeForProgress));
                 }).count();
                 progressCountInPeriodMap.put(periodBeginTimeForProgress, progressCountInPeriod);
             }

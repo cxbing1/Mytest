@@ -2,6 +2,8 @@ package com.maoyan.movie.taskcenter.provider.message;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.dianping.cat.Cat;
+import com.dianping.cat.message.Transaction;
 import com.google.common.base.Preconditions;
 import com.maoyan.media.tools.xmpub.XmPubUtils;
 import com.maoyan.movie.taskcenter.biz.user.impl.merge.UserAssetMergeProcessor;
@@ -89,14 +91,18 @@ public class UserAssetMergeConsumer {
                         return ConsumeStatus.CONSUME_SUCCESS;
                     }
 
+                    Transaction transaction = Cat.newTransaction("MergeAsset", "UserAssetMergeProcessor.mergeAsset");
                     try {
                         userAssetMergeProcessor.mergeAsset(sourceUserId, targetUserId);
+                        transaction.setSuccessStatus();
                     } catch (Exception e) {
                         MergeFailedRecord mergeFailedRecord = new MergeFailedRecord();
                         mergeFailedRecord.setSourceUserId(sourceUserId);
                         mergeFailedRecord.setTargetUserId(targetUserId);
                         mergeFailedRecord.setFailedTimes(1);
                         mergeFailedRecordService.recordFailed(mergeFailedRecord);
+                        transaction.setStatus(e);
+                        Cat.logError(e);
 
                         if (mafkaMessage.getRetryCount() == 3) {
                             String alertMsg = "taskcenter融合失败。\n"
@@ -107,6 +113,8 @@ public class UserAssetMergeConsumer {
                         LOGGER.error("mergeAsset-- " + "mergeAsset failed: sourceUserId:{}, targetUserId:{}, times:{}, {} {} ", sourceUserId, targetUserId,
                                 mafkaMessage.getRetryCount(), JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);
                         return ConsumeStatus.RECONSUME_LATER;
+                    } finally {
+                        transaction.complete();
                     }
 
                     MergeFailedRecord mergeFailedRecord = mergeFailedRecordService.getBySourceUser(sourceUserId);

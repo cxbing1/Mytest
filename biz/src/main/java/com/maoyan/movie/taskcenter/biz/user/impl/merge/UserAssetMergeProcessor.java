@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.biz.user.impl.merge;
 
+import com.dianping.cat.util.MetricHelper;
 import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
@@ -108,6 +109,7 @@ public class UserAssetMergeProcessor {
         mergeCenterTraceMsg.setAppkey("com.sankuai.movie.taskcenter");
         mergeCenterTraceMsg.setTime(System.currentTimeMillis());
         mergeCenterTraceProducer.send(mergeCenterTraceMsg);
+        MetricHelper.build().name("资产融合上报").tag("keyword", keywordEnum.getDesc()).count();
     }
 
     private StoreKey getMergeRecordCacheKey(String date) {
