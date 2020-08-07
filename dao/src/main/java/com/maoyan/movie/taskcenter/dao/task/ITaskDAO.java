@@ -30,6 +30,7 @@ public interface ITaskDAO {
             "task_notice_list, ",
             "custom_param, ",
             "admin_mis_list, ",
+            "env_setting, ",
             "creator_mis, ",
             "last_updater_mis, ",
             "deleted",
@@ -54,6 +55,7 @@ public interface ITaskDAO {
             "#{taskNoticeList, typeHandler=com.maoyan.movie.taskcenter.dao.fieldhandler.TaskNoticeWrapperHandler}, ",
             "#{customParam}, ",
             "#{adminMisList}, ",
+            "#{envSetting}, ",
             "#{creatorMis}, ",
             "#{lastUpdaterMis}, ",
             "0",
@@ -82,6 +84,7 @@ public interface ITaskDAO {
             "task_notice_list = #{taskNoticeList, typeHandler=com.maoyan.movie.taskcenter.dao.fieldhandler.TaskNoticeWrapperHandler}, ",
             "custom_param = #{customParam}, ",
             "admin_mis_list = #{adminMisList}, ",
+            "env_setting = #{envSetting}, ",
             "last_updater_mis = #{lastUpdaterMis} ",
             "WHERE id = #{id}"})
     void update(TaskPO taskPO);

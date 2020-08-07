@@ -1,11 +1,11 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
+import com.dianping.cat.util.MetricHelper;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
-import com.maoyan.movie.taskcenter.domain.task.*;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
@@ -13,9 +13,22 @@ import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
+import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskTag;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.*;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +39,11 @@ import java.util.stream.Collectors;
 
 @Service("taskBiz")
 public class TaskBizImpl implements ITaskBiz {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(TaskBizImpl.class);
+
+    @Value("${is_prod}")
+    private String isProd;
 
     @Resource
     public ITaskPoolBiz taskPoolBiz;
@@ -273,9 +291,15 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     private UserTaskProcessResult processTaskProgress(Task task, TaskProgressContext currentProgressContext) {
+        if (isSkippingProdEnv(task, currentProgressContext.getUserId())) {
+            return null;
+        }
+
         // 处理事件对任务的影响
         UserTaskProcessResult currentProcessResult = taskProgressProcessor.process(currentProgressContext);
         if (currentProcessResult != null) {
+
+            onMetricTaskResult(task, currentProgressContext, currentProcessResult);
 
             // 任务完成后的后续处理
             taskPostCompleteProcessor.postProcessTaskProgress(currentProgressContext, currentProcessResult);
@@ -297,6 +321,45 @@ public class TaskBizImpl implements ITaskBiz {
             }
         }
         return currentProcessResult;
+    }
+
+    // 简单的记一下任务结果，后面要整理成系统化的监控
+    private void onMetricTaskResult(Task task, TaskProgressContext currentProgressContext, UserTaskProcessResult currentProcessResult) {
+        try {
+            String result = null;
+            if (!currentProcessResult.isProgressCompletedOldStatus() && currentProcessResult.isProgressCompletedNewStatus()) {
+                result = "completed";
+            } else if (currentProcessResult.isProgressCompletedOldStatus() && !currentProcessResult.isProgressCompletedNewStatus()) {
+                if (currentProgressContext.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM) {
+                    result = "rollbackSpam";
+                } else if (currentProgressContext.getCurrentUserDataStatus() == UserEventStatusEnum.CANCELLED) {
+                    result = "rollbackCancel";
+                } else {
+                    result = "rollback";
+                }
+            }
+            if (result != null) {
+                MetricHelper.build()
+                        .name("taskCompleted")
+                        .tag("taskId", String.valueOf(task.getId()))
+                        .tag("channelId", String.valueOf(currentProgressContext.getChannelId()))
+                        .tag("result", result)
+                        .count();
+            }
+        } catch (Exception e) {
+            LOGGER.error("onMetricTaskResult error, taskId: {}, context: {}, result: {}", task.getId(), currentProgressContext, currentProcessResult, e);
+        }
+    }
+
+    @Override
+    public boolean isSkippingProdEnv(Task task, long userId) {
+        EnvSetting envSetting = task.getEnvSetting();
+        if (envSetting != null && envSetting.getProdDisable() && StringUtils.equals(this.isProd, "true")) {
+            if (envSetting.getProdWhiteList() == null || !envSetting.getProdWhiteList().contains(userId)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // 子任务达成后，计算父任务的新进度状态
