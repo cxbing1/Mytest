@@ -145,7 +145,7 @@ class TaskProgressProcessor {
 
         final Task task = context.getCurrentTask();
 
-        if (!taskBiz.isTaskRunning(task)) {
+        if (!taskBiz.isTaskRunning(task, new Date(context.getEventTime()))) {
             return null;
         }
 

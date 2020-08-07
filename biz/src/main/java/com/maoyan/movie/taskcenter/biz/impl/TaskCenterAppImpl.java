@@ -49,7 +49,7 @@ public class TaskCenterAppImpl implements ITaskCenterApp {
 
     @Override
     public Task getTask(int taskId) {
-        return taskBiz.getTaskDetail(taskId);
+        return taskBiz.getTask(taskId);
     }
 
     @Override

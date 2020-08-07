@@ -188,6 +188,11 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
+    public Task getTask(int taskId) {
+        return taskRepository.getById(taskId);
+    }
+
+    @Override
     public Task getTaskDetail(int taskId) {
         return taskRepository.getById(taskId);
     }
@@ -242,6 +247,15 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
+    public Task getRunningTask(int taskId, Date atDate) {
+        Task task = taskRepository.getById(taskId);
+        if (task != null && isTaskRunning(task, atDate)) {
+            return task;
+        }
+        return null;
+    }
+
+    @Override
     public boolean checkTaskCustomRules(Task task, UserEvent userEvent) {
         // TODO 以后可以增加自定义的任务匹配规则，没有则认为需要
         return true;
@@ -270,7 +284,7 @@ public class TaskBizImpl implements ITaskBiz {
             if (!currentProcessResult.isProgressCompletedOldStatus() && currentProcessResult.isProgressCompletedNewStatus()) {
                 // 逐一检查父任务是否能够完成
                 List<UserTaskProcessResult> resultList = null;
-                List<Task> parentTaskList = taskPoolBiz.getRunningParentTaskList(task);
+                List<Task> parentTaskList = taskPoolBiz.getRunningParentTaskList(task, new Date(currentProgressContext.getEventTime()));
                 if (parentTaskList != null) {
                     resultList = parentTaskList.stream()
                             .map(parentTask -> processTaskByCompletedTask(parentTask, task, currentProgressContext, currentProcessResult))

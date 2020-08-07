@@ -26,6 +26,9 @@ public interface ITaskBiz {
 
     void offlineTask(int taskId, String mis);
 
+    Task getTask(int taskId);
+
+    @Deprecated
     Task getTaskDetail(int taskId);
 
     List<Task> searchTaskList(SearchTaskRequest searchTaskRequest);
@@ -62,6 +65,14 @@ public interface ITaskBiz {
      * @return
      */
     Task getRunningTask(int taskId);
+
+    /**
+     * 获取taskId对应的在某时刻进行中的任务
+     * @param taskId
+     * @param atDate
+     * @return
+     */
+    Task getRunningTask(int taskId, Date atDate);
 
     /**
      * 判断任务是否需要该用户事件
