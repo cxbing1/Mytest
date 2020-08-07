@@ -444,6 +444,20 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
     }
 
     @Test
+    public void test_double_1_2_3a_3b_4_5() {
+        final long userId = System.currentTimeMillis();
+        System.out.println("[---test---] userId: " + userId);
+
+        testTaskStep(testTaskParam48, userId, "biz1", 1, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz2", 2, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz3a", 3, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz3b", 3, false, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz4", 4, true, 1, false);
+        testTaskStep(testTaskParam48, userId, "biz5", 5, true, 2, false);
+        testTaskStep(testTaskParam48, userId, "biz6", 6, true, 3, true);
+    }
+
+    @Test
     public void test_triple_1_2_4_5_7_8_3_6_9() {
         final long userId = System.currentTimeMillis();
         System.out.println("[---test---] userId: " + userId);
@@ -630,7 +644,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
 
             validateProgress(getProgress1, 0, 1, expectFinished);
             validateConditionProgress(getProgress1, continuousTaskParam.getConditionId1(), expectConditionValue, 3,
-                    expectFinished, continuousTaskParam.event1, bizId);
+                    expectFinished, continuousTaskParam.event1, expectAddOk ? bizId : null);
         }
     }
 
