@@ -196,13 +196,19 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
 
             List<Future<List<TaskUserProgress>>> getTaskProgressFutureList = request.getTaskIdList().stream()
                     .map(taskId -> {
-                        Task task = taskMap.get(taskId);
-                        if (task == null) {
-                            return null;
+                        try {
+                            Task task = taskMap.get(taskId);
+                            if (task == null) {
+                                return null;
+                            }
+                            return BizExecutor.getThreadPool().submit(() -> taskCenterApp.getProgressList(
+                                    request.getUserId(), request.getChannelId(), task,
+                                    request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis()));
+                        } catch (Exception e) {
+                            LOGGER.error("getUserTaskProgressList.getProgressList failed, taskId: {}, userId: {}, time: {}",
+                                    taskId, request.getUserId(), request.getProgressAtTime(), e);
+                            throw e;
                         }
-                        return BizExecutor.getThreadPool().submit(() -> taskCenterApp.getProgressList(
-                                request.getUserId(), request.getChannelId(), task,
-                                request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis()));
                     })
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
