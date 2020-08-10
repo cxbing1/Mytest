@@ -420,6 +420,7 @@ class TaskProgressProcessor {
         // 周期和记录的列表
         List<PeriodWithRecord> periodRecordList = Lists.newArrayList();
         final int currentPeriodIndex = buildPeriodList(periodRecordList, condition, userRecordList, cpt);
+        Preconditions.checkArgument(currentPeriodIndex >= 0);
 
         // 查找第一个连续周期
         int firstContinuousPeriod = -1;
@@ -443,19 +444,21 @@ class TaskProgressProcessor {
          */
         // 从第一个周期开始构建连续记录
         List<UserRecord> thisConditionUsedRecordList = Lists.newArrayList();
-        for (int i = firstContinuousPeriod, j = 0; i < periodRecordList.size() && j < condition.getTargetNum(); i++, j++) {
-            PeriodWithRecord period = periodRecordList.get(i);
-            if (period.userRecord != null) {
-                UserRecord userRecord = period.userRecord;
-                TaskConditionUserProgressRecord r = userProgressBiz.newTaskConditionProgressRecord(userRecord);
-                if (r == null) {
-                    LOGGER.error("newTaskConditionProgressRecord must return null record, userRecord: {}", userRecord);
+        if (firstContinuousPeriod >= 0) {
+            for (int i = firstContinuousPeriod, j = 0; i < periodRecordList.size() && j < condition.getTargetNum(); i++, j++) {
+                PeriodWithRecord period = periodRecordList.get(i);
+                if (period.userRecord != null) {
+                    UserRecord userRecord = period.userRecord;
+                    TaskConditionUserProgressRecord r = userProgressBiz.newTaskConditionProgressRecord(userRecord);
+                    if (r == null) {
+                        LOGGER.error("newTaskConditionProgressRecord must return null record, userRecord: {}", userRecord);
+                    } else {
+                        conditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(r.getBizType(), r.getBizId()), r);
+                        thisConditionUsedRecordList.add(userRecord);
+                    }
                 } else {
-                    conditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(r.getBizType(), r.getBizId()), r);
-                    thisConditionUsedRecordList.add(userRecord);
+                    break;
                 }
-            } else {
-                break;
             }
         }
 
