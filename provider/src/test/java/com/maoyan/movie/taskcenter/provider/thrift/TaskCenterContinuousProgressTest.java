@@ -318,7 +318,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
 
 
     @Test
-    public void test_extra_1_2_3_4before() {
+    public void test_extra_1_2_3_0before() {
         final long userId = System.currentTimeMillis();
 
         System.out.println("[---test---] userId: " + userId);
