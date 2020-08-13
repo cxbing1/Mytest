@@ -894,8 +894,8 @@ public class TaskCenterRemoteServiceTest {
             Assert.assertEquals("conditionProgress wrong: isFinished", expectedConditionProgressFinished, cp1.isFinished());
             if (expectedConditionProgressBizId != null) {
                 Assert.assertTrue("conditionProgress wrong: contain bizId",
-                        cp1.getRelatedBizRecordMap() != null &&
-                                cp1.getRelatedBizRecordMap().containsKey(new TUserTaskConditionProgressRecordKey(eventId, expectedConditionProgressBizId)));
+                        cp1.getRelatedBizRecordList() != null &&
+                                cp1.getRelatedBizRecordList().stream().anyMatch(record -> record.getBizId().equals(expectedConditionProgressBizId)));
             }
         }
     }

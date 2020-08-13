@@ -3,7 +3,7 @@ package com.maoyan.movie.taskcenter.export.task.models;
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
 import com.maoyan.thrift.generator.utils.Comments;
-
+import java.util.List;
 import java.util.Map;
 
 @Comments("用户的任务条件的进度")
@@ -28,8 +28,12 @@ public class TUserTaskConditionProgress {
     @Comments("完成时间")
     private long finishedTime;
 
+    @Comments("进度中生效的事件记录（已弃用，会存在重复key的value被覆盖）")
+    @Deprecated
+    private Map<String, TUserTaskConditionProgressRecord> relatedBizRecordMap;
+
     @Comments("进度中生效的事件记录")
-    private Map<TUserTaskConditionProgressRecordKey, TUserTaskConditionProgressRecord> relatedBizRecordMap;
+    private List<TUserTaskConditionProgressRecord> relatedBizRecordList;
 
     @ThriftField(1)
     public long getTaskConditionProgressId() {
@@ -92,13 +96,23 @@ public class TUserTaskConditionProgress {
     }
 
     @ThriftField(7)
-    public Map<TUserTaskConditionProgressRecordKey, TUserTaskConditionProgressRecord> getRelatedBizRecordMap() {
+    public Map<String, TUserTaskConditionProgressRecord> getRelatedBizRecordMap() {
         return relatedBizRecordMap;
     }
 
     @ThriftField
-    public void setRelatedBizRecordMap(Map<TUserTaskConditionProgressRecordKey, TUserTaskConditionProgressRecord> relatedBizRecordMap) {
+    public void setRelatedBizRecordMap(Map<String, TUserTaskConditionProgressRecord> relatedBizRecordMap) {
         this.relatedBizRecordMap = relatedBizRecordMap;
+    }
+
+    @ThriftField(8)
+    public List<TUserTaskConditionProgressRecord> getRelatedBizRecordList() {
+        return relatedBizRecordList;
+    }
+
+    @ThriftField
+    public void setRelatedBizRecordList(List<TUserTaskConditionProgressRecord> relatedBizRecordList) {
+        this.relatedBizRecordList = relatedBizRecordList;
     }
 
     @Override
@@ -111,6 +125,7 @@ public class TUserTaskConditionProgress {
                 ", finished=" + finished +
                 ", finishedTime=" + finishedTime +
                 ", relatedBizRecordMap=" + relatedBizRecordMap +
+                ", relatedBizRecordList=" + relatedBizRecordList +
                 '}';
     }
 }

@@ -27,8 +27,8 @@ import com.maoyan.movie.taskcenter.export.task.models.TTaskRewardCouponDetail;
 import com.maoyan.movie.taskcenter.export.task.models.TTaskTag;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgress;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgressRecord;
-import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgressRecordKey;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -159,16 +159,18 @@ class Transformer {
                 }
                 tConditionProgress.setCurrentValue(conditionProgress.getCurrentValue());
                 if (conditionProgress.getRelatedBizRecordMap() != null) {
-                    Map<TUserTaskConditionProgressRecordKey, TUserTaskConditionProgressRecord> relatedBizRecordMap = new HashMap<>();
-                    conditionProgress.getRelatedBizRecordMap().forEach((bizId, record) -> {
+                    Map<String, TUserTaskConditionProgressRecord> relatedBizRecordMap = new HashMap<>();
+                    List<TUserTaskConditionProgressRecord> relatedBizRecordList = new ArrayList<>();
+                    conditionProgress.getRelatedBizRecordMap().forEach((key, record) -> {
                         TUserTaskConditionProgressRecord rRecord = new TUserTaskConditionProgressRecord();
-                        rRecord.setBizType(record.getBizType());
                         rRecord.setBizId(record.getBizId());
                         rRecord.setCount(record.getCount());
 
-                        relatedBizRecordMap.put(new TUserTaskConditionProgressRecordKey(rRecord.getBizType(), rRecord.getBizId()), rRecord);
+                        relatedBizRecordMap.put(key.getBizId(), rRecord);
+                        relatedBizRecordList.add(rRecord);
                     });
                     tConditionProgress.setRelatedBizRecordMap(relatedBizRecordMap);
+                    tConditionProgress.setRelatedBizRecordList(relatedBizRecordList);
                 }
 
                 // 不会为空，如果有，这里不处理这种意外的问题
