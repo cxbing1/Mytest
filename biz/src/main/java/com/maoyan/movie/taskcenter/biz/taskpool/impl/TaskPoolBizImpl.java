@@ -14,9 +14,13 @@ import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
+
+import java.util.Date;
 import java.util.concurrent.TimeUnit;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +29,8 @@ import java.util.List;
 
 @Service("taskPoolBiz")
 public class TaskPoolBizImpl implements ITaskPoolBiz {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(TaskPoolBizImpl.class);
 
     @Resource
     private ITaskBiz taskBiz;
@@ -52,9 +58,13 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
         try {
             List<UserTaskProcessResult> resultList = Lists.newArrayListWithCapacity(relatedTasks.size());
             for (Task task : relatedTasks) {
-                UserTaskProcessResult result = taskBiz.processTaskByEvent(task, event);
-                if (result != null) {
-                    resultList.add(result);
+                try {
+                    UserTaskProcessResult result = taskBiz.processTaskByEvent(task, event);
+                    if (result != null) {
+                        resultList.add(result);
+                    }
+                } catch (IllegalArgumentException e) {
+                    LOGGER.warn("processTaskByEvent failed, wrong argument, taskId: {}, event: {}", task.getId(), event, e);
                 }
             }
             return resultList.isEmpty() ? null : resultList;
@@ -64,8 +74,8 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
     }
 
     @Override
-    public List<Task> getRunningParentTaskList(Task task) {
-        return taskRelationManager.getRunningParentTaskList(task);
+    public List<Task> getRunningParentTaskList(Task task, Date atDate) {
+        return taskRelationManager.getRunningParentTaskList(task, atDate);
     }
 
     @Override

@@ -117,7 +117,7 @@ public class CustomMQServiceImpl implements ICustomMQService {
                            //添加自己写的partitioner
                            properties.put("partitioner.class", CustomizePartitioner.class.getName());
 
-                           return MafkaClient.buildProduceFactory(properties, customProducerKey.getTopic());
+                           return MafkaClient.buildProduceFactory(properties, customProducerKey.getTopic(), false);
                        }
                    }
             );

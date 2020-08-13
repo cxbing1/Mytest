@@ -19,7 +19,7 @@ public class DefaultMQNoticeServiceImpl extends Producer implements IDefaultMQSe
 
     @PostConstruct
     public void init() throws Exception {
-        buildProcessor(topic, appkey);
+        buildProcessor(topic, appkey, false);
     }
 
     @Override

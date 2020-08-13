@@ -145,7 +145,7 @@ class TaskProgressProcessor {
 
         final Task task = context.getCurrentTask();
 
-        if (!taskBiz.isTaskRunning(task)) {
+        if (!taskBiz.isTaskRunning(task, new Date(context.getEventTime()))) {
             return null;
         }
 
@@ -279,7 +279,21 @@ class TaskProgressProcessor {
     // 注：回滚事件不会走到这里；
     private boolean isRecordExist(TaskProgressContext context, Task task, TaskCondition condition, final UserRecord userRecord) {
         UserRecord existRecord = userConditionRecordRepository.getUserRecord(context.getUserId(), task.getId(), condition.getId(), userRecord.getUniqueKey());
-        return existRecord != null;
+        if (existRecord != null) {
+            return true;
+        }
+
+        DateTime eventDateTime = new DateTime(context.getEventTime());
+        final ContinuousPeriodTime cpt = initContinuousPeriodTime(task, condition.getTargetNum(), eventDateTime);
+
+        // 查找对应连续单元是否已经有记录了，是则不再增加
+        List<UserRecord> userRecordList = userConditionRecordRepository.getUserRecordListInTimeRange(context.getUserId(), task.getId(), condition.getId(),
+                cpt.thisPeriodBeginTime.toDate(), cpt.thisPeriodEndTime.toDate());
+        if (CollectionUtils.isNotEmpty(userRecordList)) {
+            return true;
+        }
+
+        return false;
     }
 
     // 获取一个已有的进度或者新建一个允许生成的新进度
@@ -292,6 +306,14 @@ class TaskProgressProcessor {
             if (!canProcessProgress) {
                 return null;
             }
+
+            // 查找时间的单周期，是否已经有完成过的任务了
+            final ContinuousPeriodTime cpt = initContinuousPeriodTime(task, 1, new DateTime(eventTime));
+            TaskUserProgress finishedProgress = userProgressBiz.getFinishedProgressListOverPeriod(userId, task, cpt.thisPeriodBeginTime.toDate(), cpt.thisPeriodEndTime.toDate());
+            if (finishedProgress != null && finishedProgress.isFinished()) {
+                return null;
+            }
+
             // 生成一个不会保存的虚拟进度，如果后面完成了，就直接保存或者合并到已有的进度，如果未完成，则丢弃即可不必保存
             taskUserProgress = userProgressBiz.newTaskProgress(userId, channelId, task.getId(), eventTime);
 
@@ -361,6 +383,18 @@ class TaskProgressProcessor {
         return isTaskProgressFinished;
     }
 
+    private static class PeriodWithRecord {
+        DateTime begin = null;
+        DateTime end = null;
+        UserRecord userRecord = null;
+
+        public PeriodWithRecord(DateTime begin, DateTime end, UserRecord userRecord) {
+            this.begin = begin;
+            this.end = end;
+            this.userRecord = userRecord;
+        }
+    }
+
     private int calcContinuousProgressCurrentValue(long userId,
                                                    long currentEventTime,
                                                    Task task,
@@ -383,112 +417,45 @@ class TaskProgressProcessor {
         userRecordList = userRecordList.stream().filter(Objects::nonNull).collect(Collectors.toList());
         userRecordList.sort(Comparator.comparing(UserRecord::getEventTime));
 
-        // 3段计数：当前，较早的，较晚的
+        // 周期和记录的列表
+        List<PeriodWithRecord> periodRecordList = Lists.newArrayList();
+        final int currentPeriodIndex = buildPeriodList(periodRecordList, condition, userRecordList, cpt);
+        Preconditions.checkArgument(currentPeriodIndex >= 0);
 
-        // 当前：
-        final UserRecord[] recordArray = userRecordList.toArray(new UserRecord[0]);
-        int currentIndex = Arrays.binarySearch(recordArray, null, (r, ignoreNull) -> {
-            long begin = cpt.thisPeriodBeginTime.getMillis();
-            long end = cpt.thisPeriodBeginTime.plus(cpt.singlePeriod).getMillis();
-            long thisEventTime = r.getEventTime().getTime();
-            if (begin <= thisEventTime && thisEventTime < end) {
-                return 0;
-            } else if (thisEventTime < begin) {
-                // r比较小，向前查
-                return -1;
+        // 查找第一个连续周期
+        int firstContinuousPeriod = -1;
+        for (int i = currentPeriodIndex; i >= 0; i--) {
+            PeriodWithRecord period = periodRecordList.get(i);
+            if (period.userRecord != null) {
+                firstContinuousPeriod = i;
             } else {
-                // r比较大，向后查
-                return 1;
-            }
-        });
-
-        List<UserRecord> thisConditionUsedRecordList = Lists.newArrayList();
-        int currentPeriodValue = 0;
-        if (currentIndex >= 0) {
-            UserRecord userRecord = recordArray[currentIndex];
-            TaskConditionUserProgressRecord r = userProgressBiz.newTaskConditionProgressRecord(userRecord);
-            if (r != null) {
-                currentPeriodValue = 1;
-                conditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(r.getBizType(), r.getBizId()), r);
-                thisConditionUsedRecordList.add(userRecord);
+                if (i < currentPeriodIndex) {
+                    break;
+                }
             }
         }
 
-        boolean calcPreValue;
-        if (cpt.thisPeriodBeginTime.isBeforeNow() && cpt.thisPeriodEndTime.isAfterNow()) {
-            // 当前事件的单周期，也是当前时间的单周期，无论当前单周期是否有数据，都计算前面的
-            // 注：当前时间，主要用于C端查询，计算过程中用不到，因为当前事件总会导致当前单周期有数据，所以可以用now()，begin应该有个等于now，单误差影响不大，可忽略
-            calcPreValue = true;
-        } else {
-            calcPreValue = currentPeriodValue > 0;
-        }
-        // 仅当前事件对应的单周期有数据，才计算后面的
-        boolean calcPostValue = currentPeriodValue > 0;
-
-        int preContinuousValue = 0; // 前面的连续数
-        int postContinuousValue = 0; // 后面的连续数
-
-        /* ⚠️ 重点注意：
+        /* 重点注意：
            下面处理了一个特殊逻辑：前置连续数+当前连续数+后置连续数，超过了目标数量时，只从前置连续的最开始位置，取目标数量的连续数。
 
            重要的数据依赖：
            当前事件进入时，前置连续数或后置连续数，都不能单独达到目标数量，因为它们内部的事件在进入处理时，就应该能正确算出数量达成，
            从而将达到数量的记录从UserRecord记录中移除掉，仅剩多余的或不足的
          */
-
-        if (calcPreValue) {
-            DateTime periodBegin = cpt.thisPeriodBeginTime;
-            DateTime periodEnd = cpt.thisPeriodEndTime;
-            for (int i = currentIndex - 1; i >= 0; i--) {
-                long thisEventTime = recordArray[i].getEventTime().getTime();
-                periodBegin = periodBegin.minus(cpt.singlePeriod);
-                periodEnd = periodEnd.minus(cpt.singlePeriod);
-                long begin = Math.max(cpt.continuousEarliestTime.getMillis(), periodBegin.getMillis());
-                long end = Math.max(cpt.continuousEarliestTime.getMillis(), periodEnd.getMillis());
-                if (end <= cpt.continuousEarliestTime.getMillis() || begin >= end) {
-                    break;
-                }
-                if (begin <= thisEventTime && thisEventTime < end) {
-                    UserRecord userRecord = recordArray[i];
+        // 从第一个周期开始构建连续记录
+        List<UserRecord> thisConditionUsedRecordList = Lists.newArrayList();
+        if (firstContinuousPeriod >= 0) {
+            for (int i = firstContinuousPeriod, j = 0; i < periodRecordList.size() && j < condition.getTargetNum(); i++, j++) {
+                PeriodWithRecord period = periodRecordList.get(i);
+                if (period.userRecord != null) {
+                    UserRecord userRecord = period.userRecord;
                     TaskConditionUserProgressRecord r = userProgressBiz.newTaskConditionProgressRecord(userRecord);
                     if (r == null) {
-                        break;
+                        LOGGER.error("newTaskConditionProgressRecord must return null record, userRecord: {}", userRecord);
+                    } else {
+                        conditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(r.getBizType(), r.getBizId()), r);
+                        thisConditionUsedRecordList.add(userRecord);
                     }
-                    preContinuousValue++;
-                    conditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(r.getBizType(), r.getBizId()), r);
-                    thisConditionUsedRecordList.add(userRecord);
-                } else {
-                    break;
-                }
-            }
-        }
-        if (!thisConditionUsedRecordList.isEmpty()) {
-            // 前面都是从当前事件开始以连续顺序的倒叙加入列表的，所以翻转后，就是连续上的正序了
-            Collections.reverse(thisConditionUsedRecordList);
-        }
-        if (calcPostValue) {
-            int needMoreNum = condition.getTargetNum() - preContinuousValue - currentPeriodValue;
-
-            DateTime periodBegin = cpt.thisPeriodBeginTime;
-            DateTime periodEnd = cpt.thisPeriodEndTime;
-            for (int i = currentIndex + 1; i < recordArray.length && needMoreNum > 0; i++, needMoreNum--) {
-                long thisEventTime = recordArray[i].getEventTime().getTime();
-                periodBegin = periodBegin.plus(cpt.singlePeriod);
-                periodEnd = periodEnd.plus(cpt.singlePeriod);
-                long begin = Math.min(cpt.continuousLatestTime.getMillis(), periodBegin.getMillis());
-                long end = Math.min(cpt.continuousLatestTime.getMillis(), periodEnd.getMillis());
-                if (begin >= cpt.continuousLatestTime.getMillis() || begin >= end) {
-                    break;
-                }
-                if (begin <= thisEventTime && thisEventTime < end) {
-                    UserRecord userRecord = recordArray[i];
-                    TaskConditionUserProgressRecord r = userProgressBiz.newTaskConditionProgressRecord(userRecord);
-                    if (r == null) {
-                        break;
-                    }
-                    postContinuousValue++;
-                    conditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(r.getBizType(), r.getBizId()), r);
-                    thisConditionUsedRecordList.add(userRecord);
                 } else {
                     break;
                 }
@@ -512,6 +479,62 @@ class TaskProgressProcessor {
             conditionProgress.setFinishedTime(eventDateTime.toDate());
         }
         return currentProgressValue;
+    }
+
+    private int buildPeriodList(List<PeriodWithRecord> periodRecordList, TaskCondition condition, List<UserRecord> userRecordList, ContinuousPeriodTime cpt) {
+        periodRecordList.add(new PeriodWithRecord(cpt.thisPeriodBeginTime, cpt.thisPeriodEndTime, null));
+
+        // 前面的周期，逆序添加
+        for (int i = 0; i < condition.getTargetNum() - 1; i++) {
+            DateTime begin = cpt.thisPeriodBeginTime.minus(cpt.singlePeriod.multipliedBy(i + 1));
+            DateTime end = cpt.thisPeriodEndTime.minus(cpt.singlePeriod.multipliedBy(i + 1));
+            if (begin.isBefore(cpt.continuousEarliestTime)) {
+                begin = cpt.continuousEarliestTime;
+            }
+            if (end.isBefore(cpt.continuousEarliestTime)) {
+                end = cpt.continuousEarliestTime;
+            }
+            if (end.getMillis() <= cpt.continuousEarliestTime.getMillis() || begin.getMillis() >= end.getMillis()) {
+                break;
+            }
+            periodRecordList.add(new PeriodWithRecord(begin, end, null));
+        }
+
+        // 当前+前面的，把逆序的翻转过来
+        Collections.reverse(periodRecordList);
+
+        final int currendPeriodIndex = periodRecordList.size() - 1;
+
+        // 后面的周期，正序添加
+        for (int i = 0; i < condition.getTargetNum() - 1; i++) {
+            DateTime begin = cpt.thisPeriodBeginTime.plus(cpt.singlePeriod.multipliedBy(i + 1));
+            DateTime end = cpt.thisPeriodEndTime.plus(cpt.singlePeriod.multipliedBy(i + 1));
+            if (begin.isAfter(cpt.continuousLatestTime)) {
+                begin = cpt.continuousLatestTime;
+            }
+            if (end.isAfter(cpt.continuousLatestTime)) {
+                end = cpt.continuousLatestTime;
+            }
+            if (begin.getMillis() >= cpt.continuousLatestTime.getMillis() || begin.getMillis() >= end.getMillis()) {
+                break;
+            }
+            periodRecordList.add(new PeriodWithRecord(begin, end, null));
+        }
+
+        int prePeriodIndex = -1;
+        for (UserRecord r : userRecordList) {
+            for (int i = prePeriodIndex + 1; i < periodRecordList.size(); i++) {
+                PeriodWithRecord period = periodRecordList.get(i);
+                DateTime begin = period.begin;
+                DateTime end = period.end;
+                if (begin.getMillis() <= r.getEventTime().getTime() && r.getEventTime().getTime() < end.getMillis()) {
+                    period.userRecord = r;
+                    prePeriodIndex = i;
+                    break;
+                }
+            }
+        }
+        return currendPeriodIndex;
     }
 
     /**
@@ -1024,47 +1047,47 @@ class TaskProgressProcessor {
         public Period singlePeriod;
     }
 
-    private ContinuousPeriodTime initContinuousPeriodTime(Task task, int coutinuousNum, DateTime eventDateTime) {
+    private ContinuousPeriodTime initContinuousPeriodTime(Task task, int continuousNum, DateTime eventDateTime) {
         ContinuousPeriodTime pt = new ContinuousPeriodTime();
         // 计算单周期长度、当前单周期起始时间、向前连续的最早时间
         switch (task.getConditionComposer().getContinuousRecordType()) {
             case YEAR:
                 pt.thisPeriodBeginTime = new DateTime(eventDateTime.getYear(), 0, 0, 0, 0);
                 pt.singlePeriod = Period.years(1);
-                pt.continuousEarliestTime = pt.thisPeriodBeginTime.minusYears(coutinuousNum - 1);
+                pt.continuousEarliestTime = pt.thisPeriodBeginTime.minusYears(continuousNum - 1);
                 break;
             case MONTH:
                 pt.thisPeriodBeginTime = new DateTime(eventDateTime.getYear(), eventDateTime.getMonthOfYear(), 0, 0, 0);
                 pt.singlePeriod = Period.months(1);
-                pt.continuousEarliestTime = pt.thisPeriodBeginTime.minusMonths(coutinuousNum - 1);
+                pt.continuousEarliestTime = pt.thisPeriodBeginTime.minusMonths(continuousNum - 1);
                 break;
             case WEEK:
                 pt.thisPeriodBeginTime = new DateTime(eventDateTime.getYear(), eventDateTime.getMonthOfYear(), eventDateTime.getDayOfMonth(), 0, 0);
                 pt.thisPeriodBeginTime = pt.thisPeriodBeginTime.minusDays(eventDateTime.getDayOfWeek() - 1); // 减到周一
                 pt.singlePeriod = Period.days(7);
-                pt.continuousEarliestTime = pt.thisPeriodBeginTime.minusDays(coutinuousNum - 1);
+                pt.continuousEarliestTime = pt.thisPeriodBeginTime.minusDays(continuousNum - 1);
                 break;
             case DAY:
                 pt.thisPeriodBeginTime = new DateTime(eventDateTime.getYear(), eventDateTime.getMonthOfYear(), eventDateTime.getDayOfMonth(), 0, 0);
                 pt.singlePeriod = Period.days(1);
-                pt.continuousEarliestTime = pt.thisPeriodBeginTime.minusDays(coutinuousNum - 1);
+                pt.continuousEarliestTime = pt.thisPeriodBeginTime.minusDays(continuousNum - 1);
                 break;
             case HOUR:
                 pt.thisPeriodBeginTime = new DateTime(eventDateTime.getYear(), eventDateTime.getMonthOfYear(), eventDateTime.getDayOfMonth(), eventDateTime.getHourOfDay(), 0);
                 pt.singlePeriod = Period.hours(1);
-                pt.continuousEarliestTime = pt.thisPeriodBeginTime.minusHours(coutinuousNum - 1);
+                pt.continuousEarliestTime = pt.thisPeriodBeginTime.minusHours(continuousNum - 1);
                 break;
             case MINUTE:
                 pt.thisPeriodBeginTime = new DateTime(eventDateTime.getYear(), eventDateTime.getMonthOfYear(), eventDateTime.getDayOfMonth(), eventDateTime.getHourOfDay(), eventDateTime.getMinuteOfHour());
                 pt.singlePeriod = Period.minutes(1);
-                pt.continuousEarliestTime = pt.thisPeriodBeginTime.minusMinutes(coutinuousNum - 1);
+                pt.continuousEarliestTime = pt.thisPeriodBeginTime.minusMinutes(continuousNum - 1);
                 break;
             default:
                 throw new RuntimeException("not supported condition continuousRecordType: " + task.getConditionComposer().getContinuousRecordType());
         }
         // 计算
         pt.thisPeriodEndTime = pt.thisPeriodBeginTime.withPeriodAdded(pt.singlePeriod, 1);
-        pt.continuousLatestTime = pt.thisPeriodEndTime.withPeriodAdded(pt.singlePeriod, coutinuousNum - 1);
+        pt.continuousLatestTime = pt.thisPeriodEndTime.withPeriodAdded(pt.singlePeriod, continuousNum - 1);
 
         Date taskPeriodBeginTimeForEvent = taskBiz.calculateTaskThisPeriodStartTime(task, eventDateTime.getMillis());
         Date taskPeriodEndTimeForEvent = taskBiz.calculateTaskThisPeriodEndTime(task, eventDateTime.getMillis());

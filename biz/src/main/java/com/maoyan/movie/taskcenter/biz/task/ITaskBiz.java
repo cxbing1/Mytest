@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.biz.task;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
+import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
@@ -26,6 +27,14 @@ public interface ITaskBiz {
 
     void offlineTask(int taskId, String mis);
 
+    Task getTask(int taskId);
+
+    /**
+     * 是否在线上环境跳过该用户的任务处理
+     */
+    boolean isSkippingProdEnv(Task task, long userId);
+
+    @Deprecated
     Task getTaskDetail(int taskId);
 
     List<Task> searchTaskList(SearchTaskRequest searchTaskRequest);
@@ -62,6 +71,14 @@ public interface ITaskBiz {
      * @return
      */
     Task getRunningTask(int taskId);
+
+    /**
+     * 获取taskId对应的在某时刻进行中的任务
+     * @param taskId
+     * @param atDate
+     * @return
+     */
+    Task getRunningTask(int taskId, Date atDate);
 
     /**
      * 判断任务是否需要该用户事件
