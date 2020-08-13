@@ -53,60 +53,28 @@ class TaskNoticeManager {
             if (taskNotice == null) {
                 continue;
             }
-            try {
-                switch (taskNotice.getType()) {
-                    case DEFAULT_MQ:
-                        doNoticeDefaultMQ(processContext, processResult, (DefaultMQNotice)taskNotice);
-                        break;
-                    case OCTO_THRIFT:
-                        doNoticeOctoThrift(processContext, processResult, (OctoThriftNotice)taskNotice);
-                        break;
-                    case CUSTOM_MQ:
-                        doNoticeCustomMQ(processContext, processResult, (CustomMQNotice)taskNotice);
-                        break;
-                    default:
-                        LOGGER.error("notifyCompletedTask not support type, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice);
-                        break;
-                }
-            } catch (Exception e) {
-                LOGGER.error("notifyCompletedTask failed, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice, e);
-            }
-        }
-    }
+            boolean taskProgressCompletedStatusChanged = processResult.taskProgressCompletedStatusChanged();
+            boolean conditionProgressValueChanged = taskNotice.getIncludeConditionChanging() && processResult.conditionProgressValueChanged();
 
-    /**
-     * 通知条件进度更新的通知
-     *
-     * @param processContext
-     * @param processResult
-     */
-    void notifyConditionProgressChange(TaskProgressContext processContext, UserTaskProcessResult processResult) {
-        List<TaskNotice> taskNoticeList = processContext.getCurrentTask().getTaskNoticeList();
-        if (CollectionUtils.isEmpty(taskNoticeList)) {
-            return;
-        }
-
-        for (TaskNotice taskNotice : taskNoticeList) {
-            if (taskNotice == null) {
-                continue;
-            }
-            try {
-                switch (taskNotice.getType()) {
-                    case DEFAULT_MQ:
-                        doNoticeDefaultMQ(processContext, processResult, (DefaultMQNotice)taskNotice);
-                        break;
-                    case OCTO_THRIFT:
-                        doNoticeOctoThrift(processContext, processResult, (OctoThriftNotice)taskNotice);
-                        break;
-                    case CUSTOM_MQ:
-                        doNoticeCustomMQ(processContext, processResult, (CustomMQNotice)taskNotice);
-                        break;
-                    default:
-                        LOGGER.error("notifyCompletedTask not support type, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice);
-                        break;
+            if (taskProgressCompletedStatusChanged || conditionProgressValueChanged) {
+                try {
+                    switch (taskNotice.getType()) {
+                        case DEFAULT_MQ:
+                            doNoticeDefaultMQ(processContext, processResult, (DefaultMQNotice)taskNotice);
+                            break;
+                        case OCTO_THRIFT:
+                            doNoticeOctoThrift(processContext, processResult, (OctoThriftNotice)taskNotice);
+                            break;
+                        case CUSTOM_MQ:
+                            doNoticeCustomMQ(processContext, processResult, (CustomMQNotice)taskNotice);
+                            break;
+                        default:
+                            LOGGER.error("notifyCompletedTask not support type, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice);
+                            break;
+                    }
+                } catch (Exception e) {
+                    LOGGER.error("notifyCompletedTask failed, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice, e);
                 }
-            } catch (Exception e) {
-                LOGGER.error("notifyCompletedTask failed, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice, e);
             }
         }
     }
