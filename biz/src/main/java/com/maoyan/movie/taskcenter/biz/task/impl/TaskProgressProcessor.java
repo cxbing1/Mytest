@@ -246,8 +246,6 @@ class TaskProgressProcessor {
         boolean isTaskProgressFinished = doCalculateDynamicTaskProgress(context.getUserId(), context.getEventTime(),
                 task, taskUserProgress, justUsedRecordList);
         if (isTaskProgressFinished) {
-            taskUserProgress.setFinished(true);
-            taskUserProgress.setFinishedTime(eventTime);
             userProgressBiz.save(taskUserProgress);
 
             userConditionRecordRepository.remove(justUsedRecordList);
@@ -339,6 +337,7 @@ class TaskProgressProcessor {
         }
 
         Date earliestEventTime = null;
+        Date latestEventTime = null;
 
         // 计算任务条件的进度，并且计算一些中间数据
         for (TaskCondition taskCondition : task.getConditionComposer().getTaskConditionList()) {
@@ -355,6 +354,11 @@ class TaskProgressProcessor {
                             earliestEventTime = new Date(record.getEventTime().getTime());
                         } else if (earliestEventTime.after(record.getEventTime())) {
                             earliestEventTime.setTime(record.getEventTime().getTime());
+                        }
+                        if (latestEventTime == null) {
+                            latestEventTime = new Date(record.getEventTime().getTime());
+                        } else if (latestEventTime.before(record.getEventTime())) {
+                            latestEventTime.setTime(record.getEventTime().getTime());
                         }
                     }
                 }
@@ -379,6 +383,11 @@ class TaskProgressProcessor {
         // 动态进度的，使用算出来的开始时间
         if (taskUserProgress.getTaskProgressId() == 0) {
             taskUserProgress.setCreatedTime(earliestEventTime);
+        }
+
+        if (isTaskProgressFinished) {
+            taskUserProgress.setFinished(isTaskProgressFinished);
+            taskUserProgress.setFinishedTime(latestEventTime);
         }
         return isTaskProgressFinished;
     }

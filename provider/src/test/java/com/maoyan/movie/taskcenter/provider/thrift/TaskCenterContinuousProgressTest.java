@@ -138,6 +138,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
         testTaskStep(testTaskParam48, userId, "biz1", 1, true, 1, false);
         testTaskStep(testTaskParam48, userId, "biz3", 3, true, 1, false);
         testTaskStep(testTaskParam48, userId, "biz2", 2, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz3", 3, false, 3, true);
     }
 
     @Test
@@ -149,6 +150,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
         testTaskStep(testTaskParam48, userId, "biz3", 3, true, 1, false);
         testTaskStep(testTaskParam48, userId, "biz2", 2, true, 2, false);
         testTaskStep(testTaskParam48, userId, "biz1", 1, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz3", 3, false, 3, true);
     }
 
     @Test
@@ -160,6 +162,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
         testTaskStep(testTaskParam48, userId, "biz3", 3, true, 1, false);
         testTaskStep(testTaskParam48, userId, "biz1", 1, true, 1, false);
         testTaskStep(testTaskParam48, userId, "biz2", 2, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz3", 3, false, 3, true);
     }
 
     @Test
@@ -171,6 +174,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
         testTaskStep(testTaskParam48, userId, "biz2", 2, true, 1, false);
         testTaskStep(testTaskParam48, userId, "biz1", 1, true, 2, false);
         testTaskStep(testTaskParam48, userId, "biz3", 3, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz3", 3, false, 3, true);
     }
 
     @Test
@@ -182,6 +186,7 @@ public class TaskCenterContinuousProgressTest extends TaskCenterTestBase {
         testTaskStep(testTaskParam48, userId, "biz2", 2, true, 1, false);
         testTaskStep(testTaskParam48, userId, "biz3", 3, true, 2, false);
         testTaskStep(testTaskParam48, userId, "biz1", 1, true, 3, true);
+        testTaskStep(testTaskParam48, userId, "biz3", 3, false, 3, true);
     }
 
     @Test
