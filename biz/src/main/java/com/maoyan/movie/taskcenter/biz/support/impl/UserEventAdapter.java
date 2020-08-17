@@ -3,13 +3,14 @@ package com.maoyan.movie.taskcenter.biz.support.impl;
 import com.alibaba.fastjson.JSONException;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
 import com.maoyan.movie.taskcenter.biz.support.IUserEventAdapter;
-import com.maoyan.movie.taskcenter.biz.support.impl.processor.AbstractUserEventProcessor;
-import com.maoyan.movie.taskcenter.biz.support.impl.processor.ProcessorContext;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.user.behavior.export.model.UserEventMsg;
 import javax.annotation.Resource;
+
+import com.maoyan.movie.user.behavior.export.util.AbstractUserEventProcessor;
+import com.maoyan.movie.user.behavior.export.util.ProcessorContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
