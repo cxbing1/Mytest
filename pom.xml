@@ -29,6 +29,7 @@
         <movie-number-sdk.version>1.0.1</movie-number-sdk.version>
         <movie-marketing-thrift.version>1.5.10-video-assign-SNAPSHOT</movie-marketing-thrift.version>
         <movie-oceanus-sdk.version>1.5.0</movie-oceanus-sdk.version>
+        <mafka-client.version>3.2.2</mafka-client.version>
     </properties>
 
     <dependencyManagement>
@@ -312,6 +313,12 @@
                 <groupId>commons-httpclient</groupId>
                 <artifactId>commons-httpclient</artifactId>
                 <version>3.1</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.meituan.mafka</groupId>
+                <artifactId>mafka-client_2.10</artifactId>
+                <version>${mafka-client.version}</version>
             </dependency>
 
         </dependencies>
