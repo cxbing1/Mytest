@@ -61,4 +61,13 @@ public class CustomMQNotice extends TaskNotice implements Serializable {
     public void setAppkey(String appkey) {
         this.appkey = appkey;
     }
+
+    @Override
+    public String toString() {
+        return "CustomMQNotice{" +
+                "topic='" + topic + '\'' +
+                ", namespace='" + namespace + '\'' +
+                ", appkey='" + appkey + '\'' +
+                "} " + super.toString();
+    }
 }

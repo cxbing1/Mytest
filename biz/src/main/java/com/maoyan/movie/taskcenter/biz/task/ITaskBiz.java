@@ -6,6 +6,7 @@ import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 
 import java.util.Date;
 import java.util.List;
@@ -26,11 +27,14 @@ public interface ITaskBiz {
 
     void offlineTask(int taskId, String mis);
 
+    Task getTask(int taskId);
+
     /**
      * 是否在线上环境跳过该用户的任务处理
      */
     boolean isSkippingProdEnv(Task task, long userId);
 
+    @Deprecated
     Task getTaskDetail(int taskId);
 
     List<Task> searchTaskList(SearchTaskRequest searchTaskRequest);
@@ -69,6 +73,14 @@ public interface ITaskBiz {
     Task getRunningTask(int taskId);
 
     /**
+     * 获取taskId对应的在某时刻进行中的任务
+     * @param taskId
+     * @param atDate
+     * @return
+     */
+    Task getRunningTask(int taskId, Date atDate);
+
+    /**
      * 判断任务是否需要该用户事件
      * @param task
      * @param userEvent
@@ -81,6 +93,14 @@ public interface ITaskBiz {
      */
     UserTaskProcessResult processTaskByEvent(Task task, UserEvent event);
 
+    /**
+     * 计算用户的未完成的动态任务进度，一个时间点仅存在一个
+     * @param userId
+     * @param task
+     * @param progressAtTime 未完成的动态进度对应的时间点
+     * @return
+     */
+    TaskUserProgress getCurrentDynamicProgress(long userId, int channelId, Task task, long progressAtTime);
 
     Date calculateTaskThisPeriodStartTime(Task task, long eventTime);
 

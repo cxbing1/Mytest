@@ -14,6 +14,7 @@ public class TaskConditionUserProgressRecordPO {
     private String bizId; // 用户事件业务ID
     private int bizIdCrc32; // 用户事件业务ID的CRC32码
     private long progressCount; // 用户事件的进度数量
+    private Date eventTime;
     private Date created;
     private Date updated;
 
@@ -95,6 +96,14 @@ public class TaskConditionUserProgressRecordPO {
 
     public void setProgressCount(long progressCount) {
         this.progressCount = progressCount;
+    }
+
+    public Date getEventTime() {
+        return eventTime;
+    }
+
+    public void setEventTime(Date eventTime) {
+        this.eventTime = eventTime;
     }
 
     public Date getCreated() {

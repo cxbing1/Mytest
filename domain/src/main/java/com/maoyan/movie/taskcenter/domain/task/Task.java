@@ -87,6 +87,11 @@ public class Task implements Serializable {
     private long repeatablePeriod;
 
     /**
+     * 自定义重复周期长度的单位 TODO 晚点实现
+     */
+    private long repeatablePeriodUnit;
+
+    /**
      * 单周期内可重复完成的次数
      */
     private int repeatableCountInPeriod;

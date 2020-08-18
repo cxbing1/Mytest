@@ -384,6 +384,11 @@ public class TaskVO {
         }
 
         task.setCustomParam(this.customParam);
+        if (this.adminMisList != null) {
+            for (int i = 0; i < this.adminMisList.size(); i++) {
+                this.adminMisList.set(i, this.adminMisList.get(i).trim());
+            }
+        }
         task.setAdminMisList(this.adminMisList);
         if (this.envSetting != null) {
             task.setEnvSetting(this.envSetting.toEnvSetting());

@@ -1,8 +1,8 @@
-package com.maoyan.movie.taskcenter.service.leaf.impl;
+package com.maoyan.movie.taskcenter.service.support.impl;
 
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.common.util.Consts;
-import com.maoyan.movie.taskcenter.service.leaf.ILeafService;
+import com.maoyan.movie.taskcenter.service.support.ILeafService;
 import com.sankuai.inf.leaf.thrift.IDGen;
 import com.sankuai.inf.leaf.thrift.Result;
 import com.sankuai.inf.leaf.thrift.Status;

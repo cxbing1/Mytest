@@ -6,9 +6,15 @@ import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
+import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.task.condition.*;
+import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
+import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
+import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskTag;
@@ -94,6 +100,12 @@ public class TaskBizImpl implements ITaskBiz {
             // 检查条件
             Preconditions.checkArgument(oldTask.getConditionComposer().getComposeType() == task.getConditionComposer().getComposeType(),
                     "任务已上线，不能修改条件组合的类型");
+            Preconditions.checkArgument(oldTask.getConditionComposer().getProgressType() == task.getConditionComposer().getProgressType(),
+                    "任务已上线，不能修改条件进度的类型");
+            if (oldTask.getConditionComposer().getProgressType() == ConditionProgressTypeEnum.CONTINUOUS) {
+                Preconditions.checkArgument(oldTask.getConditionComposer().getContinuousRecordType() == task.getConditionComposer().getContinuousRecordType(),
+                        "任务已上线，不能修改连续进度的连续类型");
+            }
             final Map<Integer, TaskCondition> oldConditionMap =
                     CollectionUtils.isNotEmpty(oldTask.getConditionComposer().getTaskConditionList()) ?
                             oldTask.getConditionComposer().getTaskConditionList().stream().collect(Collectors.toMap(TaskCondition::getId, Function.identity())) :
@@ -194,6 +206,11 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
+    public Task getTask(int taskId) {
+        return taskRepository.getById(taskId);
+    }
+
+    @Override
     public Task getTaskDetail(int taskId) {
         return taskRepository.getById(taskId);
     }
@@ -248,6 +265,15 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
+    public Task getRunningTask(int taskId, Date atDate) {
+        Task task = taskRepository.getById(taskId);
+        if (task != null && isTaskRunning(task, atDate)) {
+            return task;
+        }
+        return null;
+    }
+
+    @Override
     public boolean checkTaskCustomRules(Task task, UserEvent userEvent) {
         // TODO 以后可以增加自定义的任务匹配规则，没有则认为需要
         return true;
@@ -257,6 +283,11 @@ public class TaskBizImpl implements ITaskBiz {
     @Transactional(rollbackFor = Exception.class)
     public UserTaskProcessResult processTaskByEvent(Task task, UserEvent userEvent) {
         return processTaskProgress(task, TaskProgressContext.createFromUserEvent(task, userEvent));
+    }
+
+    @Override
+    public TaskUserProgress getCurrentDynamicProgress(long userId, int channelId, Task task, long progressAtTime) {
+        return taskProgressProcessor.calculateCurrentDynamicProgress(userId, channelId, task, progressAtTime);
     }
 
     private UserTaskProcessResult processTaskProgress(Task task, TaskProgressContext currentProgressContext) {
@@ -271,13 +302,13 @@ public class TaskBizImpl implements ITaskBiz {
             onMetricTaskResult(task, currentProgressContext, currentProcessResult);
 
             // 任务完成后的后续处理
-            taskPostCompleteProcessor.postProcessCompletedTask(currentProgressContext, currentProcessResult);
+            taskPostCompleteProcessor.postProcessTaskProgress(currentProgressContext, currentProcessResult);
 
             // 仅在任务刚刚完成时，处理父任务
             if (!currentProcessResult.isProgressCompletedOldStatus() && currentProcessResult.isProgressCompletedNewStatus()) {
                 // 逐一检查父任务是否能够完成
                 List<UserTaskProcessResult> resultList = null;
-                List<Task> parentTaskList = taskPoolBiz.getRunningParentTaskList(task);
+                List<Task> parentTaskList = taskPoolBiz.getRunningParentTaskList(task, new Date(currentProgressContext.getEventTime()));
                 if (parentTaskList != null) {
                     resultList = parentTaskList.stream()
                             .map(parentTask -> processTaskByCompletedTask(parentTask, task, currentProgressContext, currentProcessResult))
@@ -336,7 +367,7 @@ public class TaskBizImpl implements ITaskBiz {
                                                              TaskProgressContext preProcessContext,
                                                              UserTaskProcessResult subTaskProcessResult) {
         TaskProgressContext currentProgressContext = TaskProgressContext.createFromSubTaskPreviousContext(task, subTask,
-                preProcessContext.getTimestamp(), preProcessContext, subTaskProcessResult);
+                preProcessContext.getTimestamp(), preProcessContext.getEventTime(), preProcessContext, subTaskProcessResult);
         return processTaskProgress(task, currentProgressContext);
     }
 
@@ -349,7 +380,7 @@ public class TaskBizImpl implements ITaskBiz {
     @Override
     public Date calculateTaskThisPeriodStartTime(Task task, long eventTime) {
         long startTime = 0;
-        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
+        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.NONE) {
             startTime = task.getStartTime().getTime();
         } else if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.CUSTOM) {
             startTime = getStartTimeForCustomPeriodType(eventTime, task.getStartTime().getTime(), task.getRepeatablePeriod());
@@ -386,7 +417,7 @@ public class TaskBizImpl implements ITaskBiz {
     @Override
     public Date calculateTaskThisPeriodEndTime(Task task, long eventTime) {
         long endTime = 0;
-        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
+        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.NONE) {
             // 任务可能没有截止时间
             if (task.getEndTime() != null && task.getEndTime().getTime() > 0 ) {
                 endTime = task.getEndTime().getTime();

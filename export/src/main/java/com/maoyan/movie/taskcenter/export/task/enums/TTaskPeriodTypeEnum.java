@@ -7,8 +7,8 @@ import com.maoyan.thrift.generator.utils.Comments;
 @ThriftEnum
 public enum TTaskPeriodTypeEnum {
 
-    @Comments("仅一次")
-    ONCE(0, "仅一次"),
+    @Comments("无固定周期")
+    NONE(0, "无固定周期"),
 
     @Comments("自然日")
     DAY(1, "自然日"),
