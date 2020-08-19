@@ -394,12 +394,6 @@
         </dependency>
 
 
-        <dependency>
-            <groupId>com.sankuai.meituan</groupId>
-            <artifactId>scribe-log4j2</artifactId>
-        </dependency>
-
-
         <!-- mysql -->
         <dependency>
             <groupId>mysql</groupId>
