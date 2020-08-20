@@ -107,7 +107,7 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
      */
     private void dealDestUserTaskProgress(long srcUserId, long destUserId, List<TaskUserProgress> allSrcUserProgress, List<TaskUserProgress> allDestUserProgress) {
         Map<Integer, Task> taskMap = new HashMap<>(allDestUserProgress.size());
-        Map<Date, Long> progressCountInPeriodMap = new HashMap<>();
+        Map<Integer, Map<Date, Long>> taskProgressCountInPeriodMap = new HashMap<>();
         for (TaskUserProgress destUserProgress : allDestUserProgress) {
             int taskId = destUserProgress.getTaskId();
             Task task = taskMap.get(taskId);
@@ -131,6 +131,7 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
 
             Date periodBeginTimeForProgress = taskBiz.calculateTaskThisPeriodStartTime(task, destUserProgress.getCreatedTime().getTime());
             Date periodEndTimeForProgress = taskBiz.calculateTaskThisPeriodEndTime(task, destUserProgress.getCreatedTime().getTime());
+            Map<Date, Long> progressCountInPeriodMap = taskProgressCountInPeriodMap.computeIfAbsent(taskId, k -> new HashMap<>());
             Long progressCountInPeriod = progressCountInPeriodMap.get(periodBeginTimeForProgress);
             if (progressCountInPeriod == null) {
                 progressCountInPeriod = allSrcUserProgress.parallelStream().filter(taskUserProgress -> {
