@@ -212,16 +212,10 @@ struct TGetTaskListResponse {
 struct TGetTaskListRequest {
   1:  list<i32> taskIdList
 }
-//用户的任务条件的每个事件记录的key
-struct TUserTaskConditionProgressRecordKey {
-  1:  i32 bizType, //在条件进度中生效的事件的业务类型
-  2:  string bizId //在条件进度中生效的事件的业务方ID
-}
 //用户的任务条件的每个事件记录
 struct TUserTaskConditionProgressRecord {
   1:  string bizId, //在条件进度中生效的事件的业务方ID
-  2:  i64 count, //事件中生效的进度数
-  3:  i32 bizType //在条件进度中生效的事件的业务类型
+  2:  i64 count //事件中生效的进度数
 }
 //用户的任务条件的进度
 struct TUserTaskConditionProgress {
@@ -231,7 +225,8 @@ struct TUserTaskConditionProgress {
   4:  i64 targetValue, //进度的目标值
   5:  bool finished, //是否已完成
   6:  i64 finishedTime, //完成时间
-  7:  map<TUserTaskConditionProgressRecordKey, TUserTaskConditionProgressRecord> relatedBizRecordMap //进度中生效的事件记录
+  7:  map<string, TUserTaskConditionProgressRecord> relatedBizRecordMap, //进度中生效的事件记录（已弃用，会存在重复key的value被覆盖）
+  8:  list<TUserTaskConditionProgressRecord> relatedBizRecordList //进度中生效的事件记录
 }
 //用户的任务进度
 struct TUserTaskProgress {
