@@ -9,6 +9,7 @@
     <!--<import resource="classpath:mafka/mafka-producer-config.xml"/>-->
     <import resource="classpath:mcc/mcc.xml"/>
     <import resource="classpath:oceanus/oceanus-config.xml"/>
+    <import resource="classpath:mq/mq.xml"/>
     <import resource="classpath:thrift/thrift-client.xml"/>
     <import resource="classpath:thrift/thrift-server.xml"/>
     <import resource="classpath:leaf/leaf-config.xml"/>

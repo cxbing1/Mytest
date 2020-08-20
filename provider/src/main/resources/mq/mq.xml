@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans-3.0.xsd">
+
+    <bean id="consumerListener" class="com.maoyan.movie.taskcenter.provider.message.UserEventConsumer" destroy-method="close"/> <!--参考demo见下面-->
+
+    <bean id="userEventMafkaConsumer" class="com.meituan.mafka.client.bean.MafkaConsumer" init-method="start" destroy-method="close">
+        <property name="namespace" value="maoyan"/>
+        <property name="appkey" value="com.sankuai.movie.taskcenter"/>
+        <property name="topic" value="${mafka_task_user_event_topic}"/>
+        <property name="group" value="maoyan-behavior-notify-consumer-taskcenter"/>
+        <property name="listener" ref="consumerListener"/>
+        <!--与发送消息类型一致，用于解码-->
+        <property name="className" value="java.lang.String"/>
+    </bean>
+
+</beans>

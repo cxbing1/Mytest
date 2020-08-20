@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.service.support.notice.impl;
 import com.alibaba.fastjson.JSON;
 import com.google.common.base.Preconditions;
 import com.google.common.cache.*;
+import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.notice.TaskProgressNotice;
 import com.maoyan.movie.taskcenter.service.support.mafka.CustomizePartitioner;
@@ -33,9 +34,6 @@ public class CustomMQServiceImpl implements ICustomMQService {
 
     @Value("${oceanus_appkey}")
     private String localAppKey;
-
-    // 关闭标志，在停止进程时可能刚好丢失一些尚未发送出去的消息
-    private AtomicBoolean closed = new AtomicBoolean(false);
 
     private static class CustomProducerKey {
 
@@ -124,10 +122,6 @@ public class CustomMQServiceImpl implements ICustomMQService {
 
     @Override
     public void send(TaskProgressNotice taskProgressNotice, CustomMQNotice customMqNotice) {
-        if (closed.get()) {
-            LOGGER.error("send custom mq notice failed, server is closing, msg: {}, ", taskProgressNotice);
-            return;
-        }
         Preconditions.checkArgument(StringUtils.isNotBlank(customMqNotice.getNamespace()), "customMQNotice.namespace cannot be blank");
         Preconditions.checkArgument(StringUtils.isNotBlank(customMqNotice.getTopic()), "customMQNotice.getTopic cannot be blank");
 
@@ -146,8 +140,11 @@ public class CustomMQServiceImpl implements ICustomMQService {
 
     @PreDestroy
     public void close() {
+        LOGGER.info("customMQService.close waiting");
+        // 在服务关闭时，偶尔会有未处理完成的请求，在发送通知时遇到生产者被关闭，这里做少量的延迟，尽可能确保消息都发送成功了
+        Uninterruptibles.sleepUninterruptibly(3000, TimeUnit.MILLISECONDS);
+
         LOGGER.info("customMQService.close begin");
-        closed.set(true);
 
         customProducerLoadingCache.invalidateAll();
         customProducerLoadingCache.cleanUp();
