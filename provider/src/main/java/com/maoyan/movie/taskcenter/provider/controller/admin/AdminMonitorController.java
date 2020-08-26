@@ -205,7 +205,7 @@ public class AdminMonitorController {
 
         HttpEntity<Request> request = new HttpEntity<Request>(req, headers);
 
-        String response = restTemplate.postForObject(FALCON_URL, req, String.class);
+        String response = restTemplate.postForObject(FALCON_URL, request, String.class);
         if (StringUtils.isBlank(response)) {
             return ApiResponse.buildFailure("返回结果为空");
         }
