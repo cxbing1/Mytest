@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.provider.controller;
 
+import com.meituan.jmonitor.JMonitor;
 import com.meituan.mobile.movie.common.response.ApiResponse;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -13,6 +14,7 @@ public class HealthController {
 
     @RequestMapping(value = "/alive", method = {RequestMethod.HEAD,RequestMethod.GET})
     public ApiResponse healthCheck() throws IOException {
+        JMonitor.add("test.alive");
         return ApiResponse.buildSuccess();
     }
 
