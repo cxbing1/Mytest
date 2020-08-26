@@ -27,7 +27,7 @@ public class AdminMonitorController {
 
     private static final String FALCON_URL = "http://query.falcon.vip.sankuai.com:9966/graph/history";
 
-    class Endpoint {
+    public static class Endpoint {
         private String endpoint;
         private String counter;
 
@@ -56,7 +56,7 @@ public class AdminMonitorController {
         }
     }
 
-    class Request {
+    public static class Request {
         private List<Endpoint> endpoint_counters;
         private int start;
         private int end;
@@ -95,7 +95,7 @@ public class AdminMonitorController {
         }
     }
 
-    class EndpointValue {
+    public static class EndpointValue {
         private int timestamp;
         private float value;
 
@@ -115,7 +115,7 @@ public class AdminMonitorController {
             this.value = value;
         }
     }
-    class EndpointData {
+    public static class EndpointData {
         private String endpoint;
         private String counter;
         private String dstype;
