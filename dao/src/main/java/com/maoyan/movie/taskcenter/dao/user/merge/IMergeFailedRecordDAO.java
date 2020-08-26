@@ -33,6 +33,6 @@ public interface IMergeFailedRecordDAO {
     @Update("UPDATE merge_failed_record SET deleted = 1 WHERE id = #{id}")
     void delete(MergeFailedRecord mergeFailedRecord);
 
-    @Select("SELECT * FROM merge_failed_record WHERE source_user_id = #{userId} AND deleted = 0 limit 1")
-    MergeFailedRecord getBySourceUser(@Param("userId") long userId);
+    @Select("SELECT * FROM merge_failed_record WHERE source_user_id = #{sourceUserId} AND target_user_id = #{targetUserId} AND deleted = 0 limit 1")
+    MergeFailedRecord getByUser(@Param("sourceUserId") long sourceUserId, @Param("targetUserId") long targetUserId);
 }

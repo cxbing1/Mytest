@@ -19,7 +19,7 @@ public class MergeFailedRecordServiceImpl implements IMergeFailedRecordService {
 
     @Override
     public int recordFailed(MergeFailedRecord mergeFailedRecord) {
-        MergeFailedRecord existedRecord = getBySourceUser(mergeFailedRecord.getSourceUserId());
+        MergeFailedRecord existedRecord = getByUser(mergeFailedRecord.getSourceUserId(), mergeFailedRecord.getTargetUserId());
         if (existedRecord != null) {
             existedRecord.setFailedTimes(existedRecord.getFailedTimes() + 1);
             return mergeFailedRecordDAO.update(existedRecord);
@@ -28,8 +28,8 @@ public class MergeFailedRecordServiceImpl implements IMergeFailedRecordService {
     }
 
     @Override
-    public MergeFailedRecord getBySourceUser(long userId) {
-        return mergeFailedRecordDAO.getBySourceUser(userId);
+    public MergeFailedRecord getByUser(long sourceUserId, long targetUserId) {
+        return mergeFailedRecordDAO.getByUser(sourceUserId, targetUserId);
     }
 
     @Override

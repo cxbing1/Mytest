@@ -57,7 +57,7 @@ public class AssetMergeTest {
             return;
         }
 
-        MergeFailedRecord mergeFailedRecord = mergeFailedRecordService.getBySourceUser(sourceUserId);
+        MergeFailedRecord mergeFailedRecord = mergeFailedRecordService.getByUser(sourceUserId, targetUserId);
         if (mergeFailedRecord != null) {
             mergeFailedRecordService.deleteRecord(mergeFailedRecord);
         }

@@ -22,10 +22,11 @@ public interface IMergeFailedRecordService {
     /**
      * 查询用户的融合失败记录
      *
-     * @param userId
+     * @param sourceUserId
+     * @param targetUserId
      * @return
      */
-    MergeFailedRecord getBySourceUser(long userId);
+    MergeFailedRecord getByUser(long sourceUserId, long targetUserId);
 
     /**
      * 删除用户的融合失败记录
