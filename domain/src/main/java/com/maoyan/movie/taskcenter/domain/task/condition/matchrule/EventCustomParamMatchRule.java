@@ -4,13 +4,15 @@ import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamConfig;
+import com.maoyan.movie.taskcenter.domain.event.params.EventParamTypeEnum;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamValuePair;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
-
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Map;
 import java.util.Objects;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 
 /**
  * 事件自定义参数静态匹配，用于对条件的自定义参数进行相等匹配
@@ -20,6 +22,7 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
     private static final long serialVersionUID = 3893905264469597314L;
 
     private String key; // 自定义参数名
+    private ExpressionTypeEnum expressionType;
     private String value; // 自定义参数的值，不可为null，可以为空字符串
     private String desc; // 备注
 
@@ -29,6 +32,14 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
 
     public void setKey(String key) {
         this.key = key;
+    }
+
+    public ExpressionTypeEnum getExpressionType() {
+        return expressionType;
+    }
+
+    public void setExpressionType(ExpressionTypeEnum expressionType) {
+        this.expressionType = expressionType;
     }
 
     public String getValue() {
@@ -45,6 +56,280 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
 
     public void setDesc(String desc) {
         this.desc = desc;
+    }
+
+    enum ExpressionTypeEnum {
+        EQUAL(1, "等于") {
+            @Override
+            public boolean executor(EventParamTypeEnum type, String userValue, String configValue) {
+                if (userValue == null || configValue == null) {
+                    return false;
+                }
+                switch (type) {
+                    case STRING:
+                        return StringUtils.equals(userValue, configValue);
+                    case LONG:
+                        try {
+                            long userLongValue = Long.parseLong(userValue);
+                            long configLongValue = Long.parseLong(configValue);
+                            return userLongValue == configLongValue;
+                        } catch (NumberFormatException e) {
+                            return Objects.equals(userValue, configValue);
+                        }
+                    case DOUBLE:
+                        try {
+                            BigDecimal userBigDecimal = NumberUtils.createBigDecimal(userValue);
+                            BigDecimal configDecimal = NumberUtils.createBigDecimal(configValue);
+                            return userBigDecimal.equals(configDecimal);
+                        } catch (NumberFormatException e) {
+                            return Objects.equals(userValue, configValue);
+                        }
+                    case NOT_SUPPORTE:
+                    default:
+                        return false;
+                }
+            }
+        },
+        GREATER_THAN(2, "大于") {
+            @Override
+            public boolean executor(EventParamTypeEnum type, String userValue, String configValue) {
+                if (userValue == null || configValue == null) {
+                    return false;
+                }
+                userValue = userValue.trim();
+                configValue = configValue.trim();
+
+                switch (type) {
+                    case STRING:
+                        return userValue.compareTo(configValue) > 0;
+                    case LONG:
+                        try {
+                            return NumberUtils.createLong(userValue).compareTo(NumberUtils.createLong(configValue)) > 0;
+                        } catch (NumberFormatException e) {
+                            return userValue.compareTo(configValue) > 0;
+                        }
+                    case DOUBLE:
+                        try {
+                            return NumberUtils.createBigDecimal(userValue).compareTo(NumberUtils.createBigDecimal(configValue)) > 0;
+                        } catch (NumberFormatException e) {
+                            return userValue.compareTo(configValue) > 0;
+                        }
+                    case NOT_SUPPORTE:
+                    default:
+                        return false;
+                }
+            }
+        },
+        LESS_THAN(3, "小于") {
+            @Override
+            public boolean executor(EventParamTypeEnum type, String userValue, String configValue) {
+                if (userValue == null || configValue == null) {
+                    return false;
+                }
+                userValue = userValue.trim();
+                configValue = configValue.trim();
+
+                switch (type) {
+                    case STRING:
+                        return userValue.compareTo(configValue) < 0;
+                    case LONG:
+                        try {
+                            return NumberUtils.createLong(userValue).compareTo(NumberUtils.createLong(configValue)) < 0;
+                        } catch (NumberFormatException e) {
+                            return userValue.compareTo(configValue) < 0;
+                        }
+                    case DOUBLE:
+                        try {
+                            return NumberUtils.createBigDecimal(userValue).compareTo(NumberUtils.createBigDecimal(configValue)) < 0;
+                        } catch (NumberFormatException e) {
+                            return userValue.compareTo(configValue) < 0;
+                        }
+                    case NOT_SUPPORTE:
+                    default:
+                        return false;
+                }
+            }
+        },
+        GREATER_THAN_OR_EQUAL(4, "大于等于") {
+            @Override
+            public boolean executor(EventParamTypeEnum type, String userValue, String configValue) {
+                if (userValue == null || configValue == null) {
+                    return false;
+                }
+                userValue = userValue.trim();
+                configValue = configValue.trim();
+
+                switch (type) {
+                    case STRING:
+                        return userValue.compareTo(configValue) >= 0;
+                    case LONG:
+                        try {
+                            return NumberUtils.createLong(userValue).compareTo(NumberUtils.createLong(configValue)) >= 0;
+                        } catch (NumberFormatException e) {
+                            return userValue.compareTo(configValue) >= 0;
+                        }
+                    case DOUBLE:
+                        try {
+                            return NumberUtils.createBigDecimal(userValue).compareTo(NumberUtils.createBigDecimal(configValue)) >= 0;
+                        } catch (NumberFormatException e) {
+                            return userValue.compareTo(configValue) >= 0;
+                        }
+                    case NOT_SUPPORTE:
+                    default:
+                        return false;
+                }
+            }
+        },
+        LESS_THAN_OR_EQUAL(5, "小于等于") {
+            @Override
+            public boolean executor(EventParamTypeEnum type, String userValue, String configValue) {
+                if (userValue == null || configValue == null) {
+                    return false;
+                }
+                userValue = userValue.trim();
+                configValue = configValue.trim();
+                switch (type) {
+                    case STRING:
+                        return userValue.compareTo(configValue) <= 0;
+                    case LONG:
+                        try {
+                            return NumberUtils.createLong(userValue).compareTo(NumberUtils.createLong(configValue)) <= 0;
+                        } catch (NumberFormatException e) {
+                            return userValue.compareTo(configValue) <= 0;
+                        }
+                    case DOUBLE:
+                        try {
+                            return NumberUtils.createBigDecimal(userValue).compareTo(NumberUtils.createBigDecimal(configValue)) <= 0;
+                        } catch (NumberFormatException e) {
+                            return userValue.compareTo(configValue) <= 0;
+                        }
+                    case NOT_SUPPORTE:
+                    default:
+                        return false;
+                }
+            }
+        },
+        CONTAINS(6, "模糊匹配") {
+            @Override
+            public boolean executor(EventParamTypeEnum type, String userValue, String configValue) {
+                if (userValue == null || configValue == null) {
+                    return false;
+                }
+                userValue = userValue.trim();
+                configValue = configValue.trim();
+                switch (type) {
+                    case STRING:
+                        return userValue.contains(configValue);
+                    case LONG:
+                    case DOUBLE:
+                    case NOT_SUPPORTE:
+                    default:
+                        return false;
+                }
+            }
+        },
+        IN(7, "包含") {
+            @Override
+            public boolean executor(EventParamTypeEnum type, String userValue, String configValue) {
+                if (userValue == null || configValue == null) {
+                    return false;
+                }
+                userValue = userValue.trim();
+                configValue = configValue.trim();
+                if (configValue.startsWith("[") && configValue.endsWith("]")) {
+                    configValue = configValue.substring(1, configValue.length() - 1);
+                }
+                String[] configValueArray = configValue.split(",");
+
+                switch (type) {
+                    case STRING:
+                        for (String singleRuleValue : configValueArray) {
+                            if (singleRuleValue.equals(userValue)) {
+                                return true;
+                            }
+                        }
+                        return false;
+                    case LONG:
+                        try {
+                            Long userLongValue = NumberUtils.createLong(userValue);
+                            for (String singleConfigValue : configValueArray) {
+                                try {
+                                    Long singleLongValue = NumberUtils.createLong(singleConfigValue);
+                                    if (userLongValue.equals(singleLongValue)) {
+                                        return true;
+                                    }
+                                } catch (NumberFormatException ignored) {
+
+                                }
+                            }
+                            return false;
+                        } catch (NumberFormatException e) {
+                            for (String singleConfigValue : configValueArray) {
+                                if (singleConfigValue.equals(userValue)) {
+                                    return true;
+                                }
+                            }
+                            return false;
+                        }
+                    case DOUBLE:
+                        try {
+                            BigDecimal userDecimalValue = NumberUtils.createBigDecimal(userValue);
+                            for (String singleRuleValue : configValueArray) {
+                                try {
+                                    BigDecimal singleDecimalValue = NumberUtils.createBigDecimal(singleRuleValue);
+                                    if (userDecimalValue.equals(singleDecimalValue)) {
+                                        return true;
+                                    }
+                                } catch (NumberFormatException ignored) {
+
+                                }
+                            }
+                            return false;
+                        } catch (NumberFormatException e) {
+                            for (String singleRuleValue : configValueArray) {
+                                if (singleRuleValue.equals(userValue)) {
+                                    return true;
+                                }
+                            }
+                            return false;
+                        }
+                    case NOT_SUPPORTE:
+                    default:
+                        return false;
+                }
+            }
+        };
+
+        ExpressionTypeEnum(int code, String name) {
+            this.code = code;
+            this.name = name;
+        }
+
+        /**
+         * 表达式类型
+         */
+        private int code;
+        /**
+         * 名称
+         */
+        private String name;
+
+        /**
+         * 表达式判断
+         * @param type
+         * @param eventValue
+         * @param ruleValue
+         * @return
+         */
+        public abstract boolean executor(EventParamTypeEnum type, String eventValue, String ruleValue);
+
+        public int getCode() {
+            return code;
+        }
+
+        public String getName() {
+            return name;
+        }
     }
 
     @Override
@@ -137,55 +422,38 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
         if (userEvent.getEventId() != event.getId()) {
             return false;
         }
+        if (userEvent.getExtInfo() == null) {
+            return false;
+        }
         String userEventValue = userEvent.getExtInfo().get(this.key);
         Map<String, EventParamConfig> customParamMap = event.getCustomParamAsMap();
         if (customParamMap == null || !customParamMap.containsKey(this.key)) {
             // 在事件中找不到对应的预配置的参数，说明在配置任务条件后，事件的配置被修改并删除了这个参数；这种操作不应该出现，破坏了事件的
             // 向后兼容性，但为了防止这种误操作带来的破坏性，保障运行中的任务能够正确，应该做兼容，这种情况直接使用条件中配置的value和
             // 用户事件中的value做相等匹配
-            if (!Objects.equals(userEventValue, this.value)) {
+            if (!matchExpression(userEventValue)) {
                 return false;
             }
         } else {
             EventParamConfig paramConfig = customParamMap.get(this.key);
-            switch (paramConfig.getType()) {
-                case STRING:
-                    if (!Objects.equals(userEventValue, this.value)) {
-                        return false;
-                    }
-                    break;
-                case LONG:
-                    try {
-                        long userLongValue = Long.parseLong(userEventValue);
-                        long configLongValue = Long.parseLong(this.value);
-                        if (!Objects.equals(userLongValue, configLongValue)) {
-                            return false;
-                        }
-                        break;
-                    } catch (NumberFormatException e) {
-                        // 降级兼容，按String比较
-                        if (!Objects.equals(userEventValue, this.value)) {
-                            return false;
-                        }
-                    }
-                case DOUBLE:
-                    try {
-                        double userDoubleValue = Double.parseDouble(userEventValue);
-                        double configDoubleValue = Double.parseDouble(this.value);
-                        if (!Objects.equals(userDoubleValue, configDoubleValue)) {
-                            return false;
-                        }
-                    } catch (NumberFormatException e) {
-                        // 降级兼容，按String比较
-                        if (!Objects.equals(userEventValue, this.value)) {
-                            return false;
-                        }
-                    }
-                    break;
-                default:
-                    return false;
+            if (!matchExpression(paramConfig.getType(), userEventValue)) {
+                return false;
             }
         }
         return true;
+    }
+
+    private boolean matchExpression(String userEventValue) {
+        if (expressionType == null) {
+            return Objects.equals(userEventValue, this.value);
+        }
+        return expressionType.executor(EventParamTypeEnum.STRING, userEventValue, this.value);
+    }
+
+    private boolean matchExpression(EventParamTypeEnum type, String userEventValue) {
+        if (expressionType == null) {
+            return Objects.equals(userEventValue, this.value);
+        }
+        return expressionType.executor(type, userEventValue, this.value);
     }
 }
