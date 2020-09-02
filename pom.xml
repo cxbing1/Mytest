@@ -464,6 +464,7 @@
         <module>dao</module>
         <module>common</module>
         <module>export</module>
+        <module>movie-monitor</module>
 
     </modules>
 </project>

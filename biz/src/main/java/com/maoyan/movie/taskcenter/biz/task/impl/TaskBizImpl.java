@@ -345,10 +345,20 @@ public class TaskBizImpl implements ITaskBiz {
                         .tag("channelId", String.valueOf(currentProgressContext.getChannelId()))
                         .tag("result", result)
                         .count();
+
+                int channelId = currentProgressContext.getChannelId();
+
+                MetricHelper.build().name("total").tag("status", result).tag("channelId", String.valueOf(channelId)).count();
+                MetricHelper.build().name("status-"+result+taskRangePostfix(task.getId())).tag("taskId", String.valueOf(task.getId())).count();
+                MetricHelper.build().name("channel-"+channelId+"-task"+taskRangePostfix(task.getId())).tag("status", result).tag("taskId", String.valueOf(task.getId())).count();
             }
         } catch (Exception e) {
             LOGGER.error("onMetricTaskResult error, taskId: {}, context: {}, result: {}", task.getId(), currentProgressContext, currentProcessResult, e);
         }
+    }
+
+    private String taskRangePostfix(int taskId) {
+        return "-" + (taskId / 3000);
     }
 
     @Override
