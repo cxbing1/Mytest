@@ -1,8 +1,13 @@
 package com.maoyan.movie.monitor.util;
 
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
 
 public class Utils {
+
+    public static final Map<String, String> EMPTY_TAGS = Collections.<String, String>emptyMap();
+
     private Utils() {
     }
 

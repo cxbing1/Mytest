@@ -1,6 +1,7 @@
 package com.maoyan.movie.monitor;
 
 import com.maoyan.movie.monitor.config.MonitorConfig;
+import com.maoyan.movie.monitor.util.Utils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -130,7 +131,7 @@ public class Monitor {
 	}
 
 	public void setCount(String key, Integer value) {
-		setCount(key, Collections.emptyMap(), value);
+		setCount(key, Utils.EMPTY_TAGS, value);
 	}
 
 	public void setCount(String key, Map<String, String> tags, Integer value) {
@@ -142,7 +143,7 @@ public class Monitor {
 	}
 
 	public void add(String key) {
-		add(key, Collections.emptyMap());
+		add(key, Utils.EMPTY_TAGS);
 	}
 
 	public void add(String key, Map<String, String> tags) {
@@ -153,7 +154,7 @@ public class Monitor {
 	}
 
 	public void addNum(String key, int value) {
-		addNum(key, Collections.emptyMap(), value);
+		addNum(key, Utils.EMPTY_TAGS, value);
 	}
 
 	public void addNum(String key, Map<String, String> tags, int value) {
