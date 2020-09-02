@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.domain.task.condition.matchrule;
 
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamConfig;
@@ -8,6 +9,7 @@ import com.maoyan.movie.taskcenter.domain.event.params.EventParamTypeEnum;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamValuePair;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import org.apache.commons.collections4.CollectionUtils;
@@ -346,54 +348,92 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
         switch (eventParamConfig.getType()) {
             case STRING:
                 if (CollectionUtils.isNotEmpty(eventParamConfig.getValidValueList())) {
-                    boolean anyValid = false;
-                    for (EventParamValuePair paramValuePair : eventParamConfig.getValidValueList()) {
-                        if (Objects.equals(this.value, paramValuePair.getValue())) {
-                            anyValid = true;
-                            break;
+                    boolean allValid = true;
+                    List<String> invalidValues = Lists.newArrayList();
+                    List<String> expectedValues = getExpectedValues();
+                    for (String expectedValue : expectedValues) {
+                        boolean anyValid = false;
+                        for (EventParamValuePair paramValuePair : eventParamConfig.getValidValueList()) {
+                            if (Objects.equals(expectedValue, paramValuePair.getValue())) {
+                                anyValid = true;
+                                break;
+                            }
+                        }
+                        allValid = allValid & anyValid;
+                        if (!anyValid) {
+                            invalidValues.add(expectedValue);
                         }
                     }
-                    Preconditions.checkArgument(anyValid, "有效值中不包含该值：" + this.value);
+
+                    Preconditions.checkArgument(allValid, "有效值中不包含该值：" + String.join(", ", invalidValues));
                 }
                 break;
             case LONG:
-                long longValue = 0;
+                List<Long> longValues = Lists.newArrayList();
+                List<String> expectedLongValues = getExpectedValues();
+                String elv = null;
                 try {
-                    longValue = Long.parseLong(this.value);
+                    for (int i = 0; i < expectedLongValues.size(); i++) {
+                        elv = expectedLongValues.get(i);
+                        longValues.add(Long.parseLong(elv));
+                    }
                 } catch (NumberFormatException e) {
-                    Preconditions.checkArgument(false, "值不是long型: %s", this.value);
+                    Preconditions.checkArgument(false, "值不是long型: %s", elv);
                 }
                 if (CollectionUtils.isNotEmpty(eventParamConfig.getValidValueList())) {
-                    boolean anyValid = false;
-                    for (EventParamValuePair paramValuePair : eventParamConfig.getValidValueList()) {
-                        Long configLongValue = Long.parseLong(paramValuePair.getValue());
-                        if (Objects.equals(longValue, configLongValue)) {
-                            anyValid = true;
-                            break;
+                    boolean allValid = true;
+                    List<Long> invalidLongValues = Lists.newArrayList();
+                    for (Long longValue : longValues) {
+                        boolean anyValid = false;
+                        for (EventParamValuePair paramValuePair : eventParamConfig.getValidValueList()) {
+                            Long configLongValue = Long.parseLong(paramValuePair.getValue());
+                            if (Objects.equals(longValue, configLongValue)) {
+                                anyValid = true;
+                                break;
+                            }
+                        }
+                        allValid = allValid & anyValid;
+                        if (!anyValid) {
+                            invalidLongValues.add(longValue);
                         }
                     }
-                    Preconditions.checkArgument(anyValid, "有效值中不包含该long值：" + this.value);
+
+                    Preconditions.checkArgument(allValid, "有效值中不包含该long值：" + invalidLongValues);
                 }
                 break;
             case DOUBLE:
-                double doubleValue = 0;
+                List<Double> doubleValues = Lists.newArrayList();
+                List<String> expectedDoubleValues = getExpectedValues();
+                String edv = null;
                 try {
-                    doubleValue = Double.parseDouble(this.value);
+                    for (int i = 0; i < expectedDoubleValues.size(); i++) {
+                        edv = expectedDoubleValues.get(i);
+                        doubleValues.add(Double.parseDouble(edv));
+                    }
                 } catch (NumberFormatException e) {
-                    Preconditions.checkArgument(false, "值不是浮点型: %s", this.value);
+                    Preconditions.checkArgument(false, "值不是浮点型: %s", edv);
                 }
 
                 if (CollectionUtils.isNotEmpty(eventParamConfig.getValidValueList())) {
-                    boolean anyValid = false;
-                    for (EventParamValuePair paramValuePair : eventParamConfig.getValidValueList()) {
-                        // 事件中配置的值肯定和配置的类型相匹配，否则无法存入
-                        double configDoubleValue = Double.parseDouble(paramValuePair.getValue());
-                        if (doubleValue == configDoubleValue) {
-                            anyValid = true;
-                            break;
+                    boolean allValid = true;
+                    List<Double> invalidDoubleValues = Lists.newArrayList();
+                    for (Double doubleValue : doubleValues) {
+                        boolean anyValid = false;
+                        for (EventParamValuePair paramValuePair : eventParamConfig.getValidValueList()) {
+                            // 事件中配置的值肯定和配置的类型相匹配，否则无法存入
+                            double configDoubleValue = Double.parseDouble(paramValuePair.getValue());
+                            if (doubleValue == configDoubleValue) {
+                                anyValid = true;
+                                break;
+                            }
+                        }
+                        allValid = allValid & anyValid;
+                        if (!anyValid) {
+                            invalidDoubleValues.add(doubleValue);
                         }
                     }
-                    Preconditions.checkArgument(anyValid, "有效值中不包含该浮点值：" + this.value);
+
+                    Preconditions.checkArgument(allValid, "有效值中不包含该浮点值：" + invalidDoubleValues);
                 }
                 break;
             default:
@@ -455,5 +495,12 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
             return Objects.equals(userEventValue, this.value);
         }
         return expressionType.executor(type, userEventValue, this.value);
+    }
+
+    private List<String> getExpectedValues() {
+        if (expressionType == ExpressionTypeEnum.IN) {
+            return Lists.newArrayList(StringUtils.split(value, ","));
+        }
+        return Lists.newArrayList(value);
     }
 }
