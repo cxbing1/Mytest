@@ -26,7 +26,6 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
     private String key; // 自定义参数名
     private ExpressionTypeEnum expressionType;
     private String value; // 自定义参数的值，不可为null，可以为空字符串
-    private List<String> multiValues; // 自定义参数的值列表，用于多个值的情况
     private String desc; // 备注
 
     public String getKey() {
