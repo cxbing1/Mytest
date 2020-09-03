@@ -499,14 +499,14 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
         if (expressionType == null) {
             return Objects.equals(userEventValue, this.value);
         }
-        return expressionType.executor(EventParamTypeEnum.STRING, userEventValue, this.value);
+        return expressionType.executor(EventParamTypeEnum.STRING, userEventValue, this);
     }
 
     private boolean matchExpression(EventParamTypeEnum type, String userEventValue) {
         if (expressionType == null) {
             return Objects.equals(userEventValue, this.value);
         }
-        return expressionType.executor(type, userEventValue, this.value);
+        return expressionType.executor(type, userEventValue, this);
     }
 
     private List<String> getExpectedValues() {
