@@ -42,7 +42,8 @@ public class HttpAgentSender {
 	}
 
 	public void stop() {
-
+		stopWorkThread();
+		LOG.info("Http Agent stop.");
 	}
 
 	void asyncSend(String key, String value, String tags, long mills) {
@@ -183,6 +184,17 @@ public class HttpAgentSender {
 		// t.setDaemon(true);
 		running = true;
 		t.start();
+	}
+
+	private void stopWorkThread() {
+		if (!this.running) {
+			this.running = false;
+			try {
+				this.t.join(3000);
+			} catch (InterruptedException e) {
+				LOG.error("HttpAgentSender stop exception.", e);
+			}
+		}
 	}
 
 	/**
