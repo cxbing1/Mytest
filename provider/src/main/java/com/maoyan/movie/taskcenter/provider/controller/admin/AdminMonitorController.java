@@ -164,14 +164,23 @@ public class AdminMonitorController {
         }
     }
 
+    public enum MonitorViewGroupType {
+        ALL,
+        STATE,
+        CHANNEL,
+        TASK,
+    }
+
     @RequestMapping(value = "task/completed.json", method = RequestMethod.GET)
     public ApiResponse getTaskMonitorData(@RequestParam("loginMis") String loginMis,
-                                          @RequestParam("taskId") int taskId,
-                                          @RequestParam("endpoints") String endpoints,
+                                          @RequestParam(value = "groupType", required = false, defaultValue = "") int groupType,
+                                          @RequestParam(value = "stateConditions", required = false, defaultValue = "") String stateConditions,
+                                          @RequestParam(value = "channelConditions", required = false, defaultValue = "") String channelConditions,
+                                          @RequestParam(value = "taskConditions", required = false, defaultValue = "") String taskConditions,
+                                          @RequestParam(value = "testMetric", required = false, defaultValue = "") String testMetric,
                                           @RequestParam("start") int start,
                                           @RequestParam("end") int end) throws IOException {
-        if (StringUtils.isBlank(endpoints)) {
-            return ApiResponse.buildFailure("机器列表参数endpoints不能为空");
+        if (StringUtils.isNotBlank(testMetric)) {
         }
         if (end <= 0) {
             end = (int)(System.currentTimeMillis() / 1000);
@@ -180,9 +189,6 @@ public class AdminMonitorController {
             start = end - 3600;
         }
 
-        Request req = new Request();
-        req.setStart(start);
-        req.setEnd(end);
 
         String[] endpointNameArray = StringUtils.split(endpoints, ',');
         List<Endpoint> endpointList = Lists.newArrayListWithCapacity(endpointNameArray.length);
@@ -196,6 +202,28 @@ public class AdminMonitorController {
         if (endpointList.isEmpty()) {
             return ApiResponse.buildFailure("机器列表参数endpoints不能为空");
         }
+
+        List<EndpointData> result = doRequestMetrics(start, end, endpointList);
+        if (result == null) {
+            return ApiResponse.buildFailure("返回结果为空");
+        }
+        result.forEach(d -> {
+            LOGGER.info("endpoint data group, endpoint: {}, counter: {}, dstype: {}, step: {} ",
+                    d.getEndpoint(), d.getCounter(), d.getDstype(), d.getStep());
+
+            d.getValues().forEach(v -> {
+                DateTime dt = new DateTime(v.getTimestamp() * 1000);
+                LOGGER.info("endpoint data value, value: {}, timestamp: {}", v.getValue(), dt.toString("Y-M-d H:m:s"));
+            });
+        });
+
+        return ApiResponse.buildSuccessData("list", result);
+    }
+
+    private List<EndpointData> doRequestMetrics(int start, int end, List<Endpoint> endpointList) {
+        Request req = new Request();
+        req.setStart(start);
+        req.setEnd(end);
         req.setEndpoint_counters(endpointList);
 
         RestTemplate restTemplate = new RestTemplate();
@@ -208,20 +236,10 @@ public class AdminMonitorController {
 
         String response = restTemplate.postForObject(FALCON_URL, request, String.class);
         if (StringUtils.isBlank(response)) {
-            return ApiResponse.buildFailure("返回结果为空");
+            return null;
         }
 
         List<EndpointData> result = JSON.parseArray(response, EndpointData.class);
-        result.forEach(d -> {
-            LOGGER.info("endpoint data group, endpoint: {}, counter: {}, dstype: {}, step: {} ",
-                    d.getEndpoint(), d.getCounter(), d.getDstype(), d.getStep());
-
-            d.getValues().forEach(v -> {
-                DateTime dt = new DateTime(v.getTimestamp() * 1000);
-                LOGGER.info("endpoint data value, value: {}, timestamp: {}", v.getValue(), dt.toString("Y-M-d H:m:s"));
-            });
-        });
-
-        return ApiResponse.buildSuccessData("list", result);
+        return result;
     }
 }

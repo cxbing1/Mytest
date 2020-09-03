@@ -111,12 +111,14 @@ public class HttpAgentSender {
 			data.append("\"timestamp\":").append(item.mills / 1000).append(",");
 			data.append("\"step\":").append(step).append(",");
 			data.append("\"counterType\":\"").append("GAUGE").append("\",");
-			if (Utils.isBlank(configTags)) {
-				data.append("\"tags\":\"").append(item.tags).append("\"");
-			} else if (!Utils.isBlank(item.tags)) {
+			if (!Utils.isBlank(item.tags) && !Utils.isBlank(configTags)) {
 				data.append("\"tags\":\"").append(item.tags + "," + configTags).append("\"");
-			} else {
+			} else if (!Utils.isBlank(item.tags)) {
+				data.append("\"tags\":\"").append(item.tags).append("\"");
+			} else if (!Utils.isBlank(configTags)) {
 				data.append("\"tags\":\"").append(configTags).append("\"");
+			} else {
+				data.append("\"tags\":\"\"");
 			}
 			data.append("},");
 		}

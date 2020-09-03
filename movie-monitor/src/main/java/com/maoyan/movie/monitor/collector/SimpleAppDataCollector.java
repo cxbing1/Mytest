@@ -29,7 +29,7 @@ public class SimpleAppDataCollector implements IMonitorCollector {
             for (Map.Entry<String, Monitor.TagItem> tagItemEntry: item.getTagItemMap().entrySet()) {
                 tagItems.put(tagItemEntry.getKey(), tagItemEntry.getValue().getCount());
             }
-            map.put(item.getKey() + ".count", tagItems);
+            map.put(item.getKey(), tagItems);
         }
         store.store(this, map, mills);
     }
