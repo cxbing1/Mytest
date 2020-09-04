@@ -29,7 +29,7 @@ public class AdminMonitorController {
 
     private static final String FALCON_URL = "http://query.falcon.vip.sankuai.com:9966/graph/history";
 
-    @Value("${falcon.endpoint}")
+    @Value("${monitor.falcon.endpoint}")
     private String falconEndpoint;
 
     public static class Endpoint {
