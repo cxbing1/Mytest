@@ -8,6 +8,7 @@ import org.joda.time.DateTime;
 import org.joda.time.DateTimeZone;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -27,6 +28,9 @@ public class AdminMonitorController {
     private static Logger LOGGER = LoggerFactory.getLogger(AdminMonitorController.class);
 
     private static final String FALCON_URL = "http://query.falcon.vip.sankuai.com:9966/graph/history";
+
+    @Value("${falcon.endpoint}")
+    private String falconEndpoint;
 
     public static class Endpoint {
         private String endpoint;
@@ -180,27 +184,28 @@ public class AdminMonitorController {
                                           @RequestParam(value = "testMetric", required = false, defaultValue = "") String testMetric,
                                           @RequestParam("start") int start,
                                           @RequestParam("end") int end) throws IOException {
-        if (StringUtils.isNotBlank(testMetric)) {
-        }
+
         if (end <= 0) {
-            end = (int)(System.currentTimeMillis() / 1000);
+            end = (int) (System.currentTimeMillis() / 1000);
         }
         if (start <= 0) {
             start = end - 3600;
         }
-
-
-        String[] endpointNameArray = StringUtils.split(endpoints, ',');
-        List<Endpoint> endpointList = Lists.newArrayListWithCapacity(endpointNameArray.length);
-        for (String s : endpointNameArray) {
-            s = s.trim();
-            if (s.length() > 0) {
-                Endpoint e = new Endpoint(s, "test.alive.count");
-                endpointList.add(e);
+        List<Endpoint> endpointList = Lists.newArrayList();
+        if (StringUtils.isNotBlank(testMetric)) {
+            String[] endpointNameArray = StringUtils.split(testMetric, ',');
+            for (String s : endpointNameArray) {
+                s = s.trim();
+                if (s.length() > 0) {
+                    Endpoint e = new Endpoint(falconEndpoint, s);
+                    endpointList.add(e);
+                }
             }
-        }
-        if (endpointList.isEmpty()) {
-            return ApiResponse.buildFailure("机器列表参数endpoints不能为空");
+            if (endpointList.isEmpty()) {
+                return ApiResponse.buildFailure("机器列表参数endpoints不能为空");
+            }
+        } else {
+            return ApiResponse.buildFailure("not implemented");
         }
 
         List<EndpointData> result = doRequestMetrics(start, end, endpointList);

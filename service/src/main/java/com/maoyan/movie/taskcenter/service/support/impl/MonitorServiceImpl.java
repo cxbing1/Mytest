@@ -34,7 +34,6 @@ public class MonitorServiceImpl implements IMonitorService {
         final double secondUnit = 2 * Math.PI / 3600;
         long step = (System.currentTimeMillis() / 1000L + offset) % 3600L;
         double value = Math.sin(secondUnit * step) * 1000 + 1000;
-        monitor.addNum(String.format("test-as-sin:offset=%d,taskType=%d", offset, taskType), (int) value);
-        monitor.addNum(String.format("test-as-sin/offset=%d,taskType=%d", offset, taskType), (int) value);
+        monitor.addNum(String.format("business-demo-sin:offset=%d,taskType=%d", offset, taskType), (int) value);
     }
 }
