@@ -11,7 +11,6 @@ import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeCenterTraceMsg;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeRecord;
-import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeAssetProducer;
 import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeCenterTraceProducer;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -39,9 +38,6 @@ public class UserAssetMergeProcessor {
     @Resource
     private MergeCenterTraceProducer mergeCenterTraceProducer;
 
-    @Resource
-    private MergeAssetProducer mergeAssetProducer;
-
     @Resource(name = "redisClient")
     private RedisStoreClient redisClient;
 
@@ -64,6 +60,7 @@ public class UserAssetMergeProcessor {
             trace(sourceUserId, targetUserId, KeywordEnum.START);
 
             userProgressMergeBiz.mergeTaskProgress(sourceUserId, targetUserId);
+            userProgressMergeBiz.mergeUserRecord(sourceUserId, targetUserId);
 
             trace(sourceUserId, targetUserId, KeywordEnum.SUCCESS);
         } finally {

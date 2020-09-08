@@ -10,4 +10,6 @@ package com.maoyan.movie.taskcenter.biz.user;
 public interface IUserProgressMergeBiz {
 
     void mergeTaskProgress(long srcUserId, long destUserId);
+
+    void mergeUserRecord(long srcUserId, long destUserId);
 }

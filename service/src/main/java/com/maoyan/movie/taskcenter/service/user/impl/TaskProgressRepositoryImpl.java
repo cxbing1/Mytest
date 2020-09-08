@@ -357,6 +357,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                 }
             });
         });
+        squirrelTransactionBindingCacheService.evict(Pair.of(taskUserProgress.getTaskProgressId(), taskUserProgress.getUserId()), progressCacheFn);
     }
 
     private TaskUserProgress createTaskProgress(TaskUserProgressPO taskUserProgressPO,

@@ -70,4 +70,18 @@ public interface IUserConditionRecordRepository {
      * @return
      */
     UserRecord getUserRecord(long userId, int taskId, int conditionId, String uniqueKey);
+
+    /**
+     * 获取用户的所有记录
+     * @param userId 用户ID
+     * @return
+     */
+    List<UserRecord> getUserRecord(long userId);
+
+    /**
+     * 更新用户事件的用户id
+     * @param sourceUserRecord
+     * @param destUserId
+     */
+    void updateUser(UserRecord sourceUserRecord, long destUserId);
 }

@@ -63,4 +63,7 @@ public interface IUserRecordDAO {
                                @Param("conditionId") int conditionId,
                                @Param("uniqueKey") String uniqueKey,
                                @Param("uniqueKeyCrc32") int uniqueKeyCrc32);
+
+    @Select("SELECT * FROM user_record WHERE user_id = #{userId}")
+    List<UserRecordPO> getUserRecord(@Param("userId") long userId);
 }

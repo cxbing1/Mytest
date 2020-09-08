@@ -1,20 +1,21 @@
 package com.maoyan.movie.taskcenter.biz.user.impl.merge;
 
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
-import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
-import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.export.notice.models.TaskProgressMergeNoticeMsg;
 import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeAssetProducer;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
+import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Resource;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -32,19 +33,16 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
     private static final Logger LOGGER = LoggerFactory.getLogger(UserProgressMergeBizImpl.class);
 
     @Resource
-    private ITaskPoolBiz taskPoolBiz;
-
-    @Resource
     private ITaskBiz taskBiz;
-
-    @Resource
-    private IUserProgressBiz userProgressBiz;
 
     @Resource
     private ITaskProgressRepository taskProgressRepository;
 
     @Resource
     private MergeAssetProducer mergeAssetProducer;
+
+    @Resource
+    private IUserConditionRecordRepository userConditionRecordRepository;
 
     @Override
     public void mergeTaskProgress(long srcUserId, long destUserId) {
@@ -53,6 +51,17 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
 
         dealSrcUserTaskProgress(srcUserId, destUserId, allSrcUserProgress);
         dealDestUserTaskProgress(srcUserId, destUserId, allSrcUserProgress, allDestUserProgress);
+    }
+
+    @Override
+    public void mergeUserRecord(long srcUserId, long destUserId) {
+        List<UserRecord> sourceUserRecordList = userConditionRecordRepository.getUserRecord(srcUserId);
+        if (CollectionUtils.isEmpty(sourceUserRecordList)) {
+            return;
+        }
+        for (UserRecord sourceUserRecord : sourceUserRecordList) {
+            userConditionRecordRepository.updateUser(sourceUserRecord, destUserId);
+        }
     }
 
     /**
