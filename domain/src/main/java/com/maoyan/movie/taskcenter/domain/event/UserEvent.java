@@ -7,12 +7,14 @@ import java.util.Map;
  */
 public class UserEvent {
 
+    private int id; // 用户事件仓库中的id，不用于业务方传入
     private int eventId; // 事件ID
     private long userId; // 用户ID
     private int channelId; // 用户渠道号
     private String bizId; // 业务记录ID
     private long valueCount; // 事件包含的数量，不填则默认1
     private long timestamp; // 事件发生的时间戳
+    private long eventTime; // 事件的业务，与timestamp相同时可不填，不同时需要填入，任务计算将以eventTime为准 TODO 修改流程，支持eventTime
     private boolean isRollbackMsg; // 是否为回滚事件
     private UserEventStatusEnum status; // 事件的状态，0：正常；1：取消；2：风控
     private String sourceAppkey; // 事件源的appkey
@@ -22,17 +24,26 @@ public class UserEvent {
     }
 
     public UserEvent(int eventId, long userId, int channelId, String bizId,
-                     long valueCount, long timestamp, boolean isRollbackMsg, UserEventStatusEnum status, String sourceAppkey, Map<String, String> extInfo) {
+                     long valueCount, long timestamp, long eventTime, boolean isRollbackMsg, UserEventStatusEnum status, String sourceAppkey, Map<String, String> extInfo) {
         this.eventId = eventId;
         this.userId = userId;
         this.channelId = channelId;
         this.bizId = bizId;
         this.valueCount = valueCount;
         this.timestamp = timestamp;
+        this.eventTime = eventTime;
         this.isRollbackMsg = isRollbackMsg;
         this.status = status;
         this.sourceAppkey = sourceAppkey;
         this.extInfo = extInfo;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public int getEventId() {
@@ -83,6 +94,14 @@ public class UserEvent {
         this.timestamp = timestamp;
     }
 
+    public long getEventTime() {
+        return eventTime;
+    }
+
+    public void setEventTime(long eventTime) {
+        this.eventTime = eventTime;
+    }
+
     public boolean isRollbackMsg() {
         return isRollbackMsg;
     }
@@ -118,12 +137,14 @@ public class UserEvent {
     @Override
     public String toString() {
         return "UserEvent{" +
-                "eventId=" + eventId +
+                "id=" + id +
+                ", eventId=" + eventId +
                 ", userId=" + userId +
                 ", channelId=" + channelId +
                 ", bizId='" + bizId + '\'' +
                 ", valueCount=" + valueCount +
                 ", timestamp=" + timestamp +
+                ", eventTime=" + eventTime +
                 ", isRollbackMsg=" + isRollbackMsg +
                 ", status=" + status +
                 ", sourceAppkey='" + sourceAppkey + '\'' +

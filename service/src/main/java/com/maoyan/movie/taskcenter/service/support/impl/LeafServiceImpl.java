@@ -1,8 +1,8 @@
-package com.maoyan.movie.taskcenter.service.leaf.impl;
+package com.maoyan.movie.taskcenter.service.support.impl;
 
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.common.util.Consts;
-import com.maoyan.movie.taskcenter.service.leaf.ILeafService;
+import com.maoyan.movie.taskcenter.service.support.ILeafService;
 import com.sankuai.inf.leaf.thrift.IDGen;
 import com.sankuai.inf.leaf.thrift.Result;
 import com.sankuai.inf.leaf.thrift.Status;
@@ -52,13 +52,13 @@ public class LeafServiceImpl implements ILeafService {
                 }
                 //非超时异常，或因超时重试达到最大重试次数
                 if ((e.getMessage() != null && !e.getMessage().contains("timeout")) || retryTime >= INVOKE_RETRY_TIME) {
-                    LOGGER.error("leaf id生成异常");
-                    throw new RuntimeException("leaf id生成错误");
+                    LOGGER.error("leaf id生成异常，重试达" + retryTime + "次", e);
+                    throw new RuntimeException("leaf id生成异常，重试达" + retryTime + "次");
                 }
             }
         }
-        LOGGER.error("leaf id生成异常");
-        throw new RuntimeException("leaf id生成错误");
+        LOGGER.error("leaf id生成异常，重试达" + INVOKE_RETRY_TIME + "次");
+        throw new RuntimeException("leaf id生成异常，重试达" + INVOKE_RETRY_TIME + "次");
     }
 
     @Override

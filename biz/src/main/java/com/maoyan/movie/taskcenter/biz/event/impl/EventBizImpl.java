@@ -57,7 +57,7 @@ public class EventBizImpl implements IEventBiz {
     public void removeEvent(int eventId, String mis) {
         Event event = eventRepository.getById(eventId);
         Preconditions.checkArgument(event != null, "事件不存在，ID=" + eventId);
-        Preconditions.checkArgument(event.getStatus() == EventStatusEnum.NOT_ONLINE, "不能删除事件，仅未上线过的事件才允许删除");
+        Preconditions.checkArgument(event.getStatus() != EventStatusEnum.ONLINE, "不能删除事件，仅未上线过的事件才允许删除");
 
         validSystemAdminMis(event, mis);
         validAdminMis(event, mis);

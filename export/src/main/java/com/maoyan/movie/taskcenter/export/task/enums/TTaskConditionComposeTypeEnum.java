@@ -1,12 +1,19 @@
 package com.maoyan.movie.taskcenter.export.task.enums;
 
-/**
- * 任务条件组合的类型
- */
+import com.facebook.swift.codec.ThriftEnum;
+import com.maoyan.thrift.generator.utils.Comments;
+
+@Comments("任务条件组合的类型")
+@ThriftEnum
 public enum TTaskConditionComposeTypeEnum {
 
+    @Comments("全部无序")
     NON_ORDER(0, "全部无序"),
+
+    @Comments("全部有序")
     ORDER(1, "全部有序"),
+
+    @Comments("任一")
     ANY(2, "任一");
 
     private int code;

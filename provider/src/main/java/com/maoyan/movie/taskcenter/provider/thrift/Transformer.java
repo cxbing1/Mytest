@@ -11,12 +11,7 @@ import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardCouponDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-import com.maoyan.movie.taskcenter.export.task.enums.TTaskConditionComposeTypeEnum;
-import com.maoyan.movie.taskcenter.export.task.enums.TTaskConditionTypeEnum;
-import com.maoyan.movie.taskcenter.export.task.enums.TTaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.export.task.enums.TTaskRewardTypeEnum;
-import com.maoyan.movie.taskcenter.export.task.enums.TTaskRollbackTypeEnum;
-import com.maoyan.movie.taskcenter.export.task.enums.TTaskStatusEnum;
+import com.maoyan.movie.taskcenter.export.task.enums.*;
 import com.maoyan.movie.taskcenter.export.task.models.TTask;
 import com.maoyan.movie.taskcenter.export.task.models.TTaskCondition;
 import com.maoyan.movie.taskcenter.export.task.models.TTaskConditionComposer;
@@ -28,6 +23,7 @@ import com.maoyan.movie.taskcenter.export.task.models.TTaskTag;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgress;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgressRecord;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +59,8 @@ class Transformer {
             TTaskConditionComposer tComposer = new TTaskConditionComposer();
 
             tComposer.setComposeType(TTaskConditionComposeTypeEnum.getByCode(composer.getComposeType().getCode()));
+            tComposer.setProgressType(TConditionProgressTypeEnum.getByCode(composer.getProgressType().getCode()));
+            tComposer.setContinuousRecordType(TContinuousRecordType.getByCode(composer.getContinuousRecordType().getCode()));
             if (CollectionUtils.isNotEmpty(composer.getTaskConditionList())) {
                 List<TTaskCondition> tTaskConditions = Lists.newArrayListWithCapacity(composer.getTaskConditionList().size());
 
@@ -144,7 +142,9 @@ class Transformer {
         if (progress.getFinishedTime() != null) {
             tProgress.setFinishedTime(progress.getFinishedTime().getTime());
         }
-        tProgress.setCreatedTime(progress.getCreatedTime().getTime());
+        if (progress.getCreatedTime() != null) {
+            tProgress.setCreatedTime(progress.getCreatedTime().getTime());
+        }
 
         if (progress.getConditionProgressMap() != null && !progress.getConditionProgressMap().isEmpty()) {
             Map<Integer, TUserTaskConditionProgress> tConditionProgressMap = new HashMap<>();
@@ -159,13 +159,17 @@ class Transformer {
                 tConditionProgress.setCurrentValue(conditionProgress.getCurrentValue());
                 if (conditionProgress.getRelatedBizRecordMap() != null) {
                     Map<String, TUserTaskConditionProgressRecord> relatedBizRecordMap = new HashMap<>();
-                    conditionProgress.getRelatedBizRecordMap().forEach((bizId, record) -> {
+                    List<TUserTaskConditionProgressRecord> relatedBizRecordList = new ArrayList<>();
+                    conditionProgress.getRelatedBizRecordMap().forEach((bizKey, record) -> {
                         TUserTaskConditionProgressRecord rRecord = new TUserTaskConditionProgressRecord();
                         rRecord.setBizId(record.getBizId());
                         rRecord.setCount(record.getCount());
-                        relatedBizRecordMap.put(bizId, rRecord);
+
+                        relatedBizRecordMap.put(bizKey.getBizId(), rRecord);
+                        relatedBizRecordList.add(rRecord);
                     });
                     tConditionProgress.setRelatedBizRecordMap(relatedBizRecordMap);
+                    tConditionProgress.setRelatedBizRecordList(relatedBizRecordList);
                 }
 
                 // 不会为空，如果有，这里不处理这种意外的问题

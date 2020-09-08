@@ -34,6 +34,16 @@ public class TaskProgressNotice {
     private int progressStatus;
 
     /**
+     * 条件ID
+     */
+    private int conditionId;
+
+    /**
+     * 条件进度状态，UserConditionProgressStatusEnum
+     */
+    private int conditionProgressStatus;
+
+    /**
      * 状态变更时间
      */
     private long timestamp;
@@ -84,6 +94,22 @@ public class TaskProgressNotice {
         this.progressStatus = progressStatus;
     }
 
+    public int getConditionId() {
+        return conditionId;
+    }
+
+    public void setConditionId(int conditionId) {
+        this.conditionId = conditionId;
+    }
+
+    public int getConditionProgressStatus() {
+        return conditionProgressStatus;
+    }
+
+    public void setConditionProgressStatus(int conditionProgressStatus) {
+        this.conditionProgressStatus = conditionProgressStatus;
+    }
+
     public long getTimestamp() {
         return timestamp;
     }
@@ -108,6 +134,8 @@ public class TaskProgressNotice {
                 ", taskId=" + taskId +
                 ", progressId=" + progressId +
                 ", progressStatus=" + progressStatus +
+                ", conditionId=" + conditionId +
+                ", conditionProgressStatus=" + conditionProgressStatus +
                 ", timestamp=" + timestamp +
                 ", customParams=" + customParams +
                 '}';

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -56,7 +57,7 @@ class EventTaskMapperManager {
         return taskIdList.stream()
                 .distinct()
                 .filter(id -> id != null && id > 0)
-                .map(taskId -> taskBiz.getRunningTask(taskId))
+                .map(taskId -> taskBiz.getRunningTask(taskId, new Date(userEvent.getEventTime())))
                 .filter(task -> task != null && taskBiz.checkTaskCustomRules(task, userEvent))
                 .collect(Collectors.toList());
     }

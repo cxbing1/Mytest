@@ -10,11 +10,12 @@ import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskUserProgressDAO;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecordKey;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressPO;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressRecordPO;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressPO;
-import com.maoyan.movie.taskcenter.service.leaf.ILeafService;
+import com.maoyan.movie.taskcenter.service.support.ILeafService;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import java.util.Collections;
@@ -52,6 +53,8 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
     @Resource
     private ILeafService leafService;
+
+    private static final Date INIT_EVENT_TIME = new Date(2000, 1, 1); // 数据库新增的eventTime列，默认值1970-1-1
 
     /**
      * 进度ID+用户ID->进度
@@ -93,8 +96,29 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         }
     };
 
-    // 进度顺序，不依赖于任务进度完成的先后顺序
-    private static final Comparator<TaskUserProgress> SAME_PERIOD_PROGRESS_COMPARATOR = Comparator.comparing(TaskUserProgress::getCreatedTime);
+    // 比较器：条件记录ID
+    private static final Equator<TaskConditionUserProgressRecordPO> EQUATOR_CONDITION_PROGRESS_RECORD_ID = new Equator<TaskConditionUserProgressRecordPO>() {
+        @Override
+        public boolean equate(TaskConditionUserProgressRecordPO o1, TaskConditionUserProgressRecordPO o2) {
+            if (o1 == o2) return true;
+            return o1.getId() == o2.getId();
+        }
+
+        @Override
+        public int hash(TaskConditionUserProgressRecordPO o) {
+            return Objects.hash(o.getId(), o.getUserId());
+        }
+    };
+
+    // 进度开始顺序，不依赖于任务进度完成的先后顺序；进度时间优先，相同时再看ID顺序
+    private static final Comparator<TaskUserProgress> SAME_PERIOD_PROGRESS_COMPARATOR_CREATED = Comparator
+            .comparing(TaskUserProgress::getCreatedTime)
+            .thenComparing(TaskUserProgress::getTaskProgressId);
+
+    // 进度完成顺序；进度时间优先，相同时再看ID顺序
+    private static final Comparator<TaskUserProgress> SAME_PERIOD_PROGRESS_COMPARATOR_FINISHED_TIME = Comparator
+            .comparing(TaskUserProgress::getFinishedTime)
+            .thenComparing(TaskUserProgress::getTaskProgressId);
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -137,20 +161,6 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     }
 
     @Override
-    public TaskUserProgress getProgressInTimeRange(long userId, int taskId, Date beginTime, Date endTime) {
-        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
-        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
-        Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
-        Preconditions.checkArgument(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
-
-        Long progressId = taskUserProgressDAO.getProgressIdInTimeRange(userId, taskId, beginTime, endTime);
-        if (progressId == null) {
-            return null;
-        }
-        return squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn);
-    }
-
-    @Override
     public List<TaskUserProgress> getProgressListInTimeRange(long userId, int taskId, Date beginTime, Date endTime) {
         Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
         Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
@@ -164,8 +174,22 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         return progressIdList.stream().
                 map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
                 filter(Objects::nonNull).
-                sorted(SAME_PERIOD_PROGRESS_COMPARATOR).
+                sorted(SAME_PERIOD_PROGRESS_COMPARATOR_CREATED).
                 collect(Collectors.toList());
+    }
+
+    @Override
+    public TaskUserProgress getFinishedProgressListOverPeriod(long userId, int taskId, Date progressPeriodBegin, Date progressPeriodEnd) {
+        Preconditions.checkArgument(taskId > 0, "参数错误，任务不存在或任务已下线");
+        Preconditions.checkArgument(progressPeriodBegin != null && progressPeriodBegin.getTime() > 0, "参数错误，无效的周期开始时间");
+        Preconditions.checkArgument(progressPeriodEnd != null && progressPeriodEnd.getTime() > 0, "参数错误，无效的周期结束时间");
+        Preconditions.checkArgument(progressPeriodBegin.before(progressPeriodEnd), "参数错误，无效的周期时间");
+
+        Long progressId = taskUserProgressDAO.getFinishedProgressListOverPeriod(userId, taskId, progressPeriodBegin, progressPeriodEnd);
+        if (progressId == null || progressId <= 0) {
+            return null;
+        }
+        return squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn);
     }
 
     @Override
@@ -173,9 +197,37 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
         Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
         Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
-        Preconditions.checkArgument(endTime != null && endTime.after(beginTime), "endTime must be after beginTime");
+        Preconditions.checkArgument(endTime == null || endTime.after(beginTime), "endTime must be after beginTime");
 
         return taskUserProgressDAO.getProgressCountInTimeRange(userId, taskId, beginTime, endTime);
+    }
+
+    @Override
+    public List<TaskUserProgress> getProgressListInTimeRange(long userId, int taskId, boolean isFinished, Date beginTime, Date endTime) {
+        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
+        Preconditions.checkArgument(endTime == null || endTime.after(beginTime), "endTime must be null or after beginTime");
+
+        List<Long> progressIdList = taskUserProgressDAO.getFinishedProgressIdListInTimeRange(userId, taskId, isFinished, beginTime, endTime);
+        if (CollectionUtils.isEmpty(progressIdList)) {
+            return null;
+        }
+        return progressIdList.stream().
+                map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
+                filter(Objects::nonNull).
+                sorted(SAME_PERIOD_PROGRESS_COMPARATOR_CREATED).
+                collect(Collectors.toList());
+    }
+
+    @Override
+    public int getProgressCountInTimeRange(long userId, int taskId, boolean isFinished, Date beginTime, Date endTime) {
+        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime %s must be greater than 0, taskId: %s", beginTime, taskId);
+        Preconditions.checkArgument(endTime == null || endTime.after(beginTime), "endTime %s must be after beginTime %s, taskId: %s", endTime, beginTime, taskId);
+
+        return taskUserProgressDAO.getFinishedProgressCountInTimeRange(userId, taskId, isFinished, beginTime, endTime);
     }
 
     @Override
@@ -344,9 +396,11 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                 }
 
                 if (conditionUserProgress.getRelatedBizRecordMap() != null) {
-                    conditionUserProgress.getRelatedBizRecordMap().forEach((bizId, record) -> {
-                        Preconditions.checkArgument(StringUtils.isNotBlank(bizId), "条件记录的bizId不能为空");
-                        Preconditions.checkArgument(bizId.equals(record.getBizId()), "条件记录的bizId与记录内的不一致：%s != %s", bizId, record.getBizId());
+                    conditionUserProgress.getRelatedBizRecordMap().forEach((recordKey, record) -> {
+                        Preconditions.checkNotNull(recordKey, "条件记录的key不能为空");
+                        Preconditions.checkArgument(recordKey.getBizType() >= 0, "条件记录的业务类型必须大于等于0");
+                        Preconditions.checkArgument(StringUtils.isNotBlank(recordKey.getBizId()), "条件记录的bizId不能为空");
+                        Preconditions.checkArgument(recordKey.getBizId().equals(record.getBizId()), "条件记录的bizId与记录内的不一致：%s != %s", recordKey.getBizId(), record.getBizId());
                         Preconditions.checkArgument(record.getCount() > 0, "条件记录的进度数量必须大于0");
                     });
                 }
@@ -408,16 +462,16 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         Map<Long, TaskConditionUserProgress> progressIdMap = new HashMap<>();
         List<TaskConditionUserProgressPO> newList = Lists.newArrayList();
         if (taskUserProgress.getConditionProgressMap() != null) {
-            taskUserProgress.getConditionProgressMap().forEach((conditionId, progress) -> {
-                TaskConditionUserProgressPO progressPO = transformConditionProgressToPO(taskUserProgress, progress);
-                if (progress.getTaskConditionProgressId() == 0) {
-                    progressPO.setTaskConditionProgressId(leafService.genConditionProgressId());
-                    taskConditionUserProgressDAO.add(progressPO);
-                    progress.setTaskConditionProgressId(progressPO.getTaskConditionProgressId());
-                    saveConditionProgressRecordList(progressPO, Lists.newArrayList(progress.getRelatedBizRecordMap().values()));
+            taskUserProgress.getConditionProgressMap().forEach((conditionId, conditionProgress) -> {
+                TaskConditionUserProgressPO conditionProgressPO = transformConditionProgressToPO(taskUserProgress, conditionProgress);
+                if (conditionProgress.getTaskConditionProgressId() == 0) {
+                    conditionProgressPO.setTaskConditionProgressId(leafService.genConditionProgressId());
+                    taskConditionUserProgressDAO.add(conditionProgressPO);
+                    conditionProgress.setTaskConditionProgressId(conditionProgressPO.getTaskConditionProgressId());
+                    saveConditionProgressRecordList(conditionProgressPO, Lists.newArrayList(conditionProgress.getRelatedBizRecordMap().values()));
                 }
-                newList.add(progressPO);
-                progressIdMap.put(progress.getTaskConditionProgressId(), progress);
+                newList.add(conditionProgressPO);
+                progressIdMap.put(conditionProgress.getTaskConditionProgressId(), conditionProgress);
             });
         }
 
@@ -447,9 +501,13 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             recordList = Lists.newArrayList();
         }
 
-        List<TaskConditionUserProgressRecordPO> newList = recordList.stream().
-                map(r -> transformConditionProgressRecordToPO(conditionProgressPO, r)).
-                collect(Collectors.toList());
+        Map<TaskConditionUserProgressRecordPO, TaskConditionUserProgressRecord> poToEntityMap = new HashMap<>();
+        List<TaskConditionUserProgressRecordPO> newList = Lists.newArrayListWithCapacity(recordList.size());
+        recordList.forEach(r -> {
+            TaskConditionUserProgressRecordPO po = transformConditionProgressRecordToPO(conditionProgressPO, r);
+            newList.add(po);
+            poToEntityMap.put(po, r);
+        });
 
         List<TaskConditionUserProgressRecordPO> oldList = taskConditionUserProgressRecordDAO.getUserRecordInConditionProgress(conditionProgressPO.getTaskConditionProgressId(), conditionProgressPO.getUserId());
         if (oldList == null) {
@@ -460,11 +518,18 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         List<TaskConditionUserProgressRecordPO> addList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.removeAll(newList, oldList);
         addList.forEach(t -> {
             taskConditionUserProgressRecordDAO.add(t);
+            TaskConditionUserProgressRecord entity = poToEntityMap.get(t);
+            entity.setId(t.getId());
         });
 
         // 删
         List<TaskConditionUserProgressRecordPO> deleteList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.removeAll(oldList, newList);
         deleteList.forEach(t -> taskConditionUserProgressRecordDAO.delete(t));
+
+        List<TaskConditionUserProgressRecordPO> updateList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.retainAll(newList, oldList, EQUATOR_CONDITION_PROGRESS_RECORD_ID);
+        updateList.forEach(t -> {
+            taskConditionUserProgressRecordDAO.update(t);
+        });
     }
 
     private TaskConditionUserProgressPO transformConditionProgressToPO(TaskUserProgress taskUserProgress, TaskConditionUserProgress progress) {
@@ -491,9 +556,9 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         progress.setFinishedTime(progressPO.getFinishedTime());
 
         if (recordList != null) {
-            Map<String, TaskConditionUserProgressRecord> recordMap = recordList.stream().
+            Map<TaskConditionUserProgressRecordKey, TaskConditionUserProgressRecord> recordMap = recordList.stream().
                     map(this::transformConditionProgressRecordFromPO).
-                    collect(Collectors.toMap(TaskConditionUserProgressRecord::getBizId, Function.identity()));
+                    collect(Collectors.toMap(r -> new TaskConditionUserProgressRecordKey(r.getBizType(), r.getBizId()), Function.identity()));
             progress.setRelatedBizRecordMap(recordMap);
         }
 
@@ -502,23 +567,46 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     private TaskConditionUserProgressRecord transformConditionProgressRecordFromPO(TaskConditionUserProgressRecordPO recordPO) {
         TaskConditionUserProgressRecord record = new TaskConditionUserProgressRecord();
+        record.setId(recordPO.getId());
+        record.setUserId(recordPO.getUserId());
+        record.setChannelId(recordPO.getChannelId());
+        record.setTaskId(recordPO.getTaskId());
+        record.setTaskProgressId(recordPO.getTaskProgressId());
+        record.setTaskConditionProgressId(recordPO.getTaskConditionProgressId());
         record.setBizType(recordPO.getBizType());
         record.setBizId(recordPO.getBizId());
         record.setCount(recordPO.getProgressCount());
+        record.setEventTime(recordPO.getEventTime());
+        record.setCreated(recordPO.getCreated());
+        record.setUpdated(recordPO.getUpdated());
+        if (record.getEventTime() == null || record.getEventTime().before(INIT_EVENT_TIME)) {
+            // 新增的列，历史数据没有有效值，在这里以老的业务逻辑，兼容为入库事件；但没有业务逻辑会读取历史数据的该值
+            record.setEventTime(record.getCreated());
+        }
         return record;
     }
 
     private TaskConditionUserProgressRecordPO transformConditionProgressRecordToPO(TaskConditionUserProgressPO t, TaskConditionUserProgressRecord record) {
         TaskConditionUserProgressRecordPO recordPO = new TaskConditionUserProgressRecordPO();
-        recordPO.setUserId(t.getUserId());
-        recordPO.setChannelId(t.getChannelId());
-        recordPO.setTaskId(t.getTaskId());
-        recordPO.setTaskProgressId(t.getTaskProgressId());
-        recordPO.setTaskConditionProgressId(t.getTaskConditionProgressId());
+        recordPO.setId(record.getId());
+        recordPO.setUserId(record.getUserId());
+        recordPO.setChannelId(record.getChannelId());
+        if (t != null) {
+            recordPO.setTaskId(t.getTaskId());
+            recordPO.setTaskProgressId(t.getTaskProgressId());
+            recordPO.setTaskConditionProgressId(t.getTaskConditionProgressId());
+        } else {
+            recordPO.setTaskId(record.getTaskId());
+            recordPO.setTaskProgressId(record.getTaskProgressId());
+            recordPO.setTaskConditionProgressId(record.getTaskConditionProgressId());
+        }
         recordPO.setBizType(record.getBizType());
         recordPO.setBizId(StringUtils.defaultIfEmpty(record.getBizId(), ""));
         recordPO.setBizIdCrc32(EncodeUtils.getCrc32(recordPO.getBizId()));
         recordPO.setProgressCount(record.getCount());
+        recordPO.setEventTime(record.getEventTime());
+        recordPO.setCreated(record.getCreated());
+        recordPO.setUpdated(record.getUpdated());
         return recordPO;
     }
 

@@ -5,6 +5,7 @@ import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 
+import java.util.Date;
 import java.util.List;
 
 public interface ITaskPoolBiz {
@@ -20,7 +21,7 @@ public interface ITaskPoolBiz {
      * @param task
      * @return
      */
-    List<Task> getRunningParentTaskList(Task task);
+    List<Task> getRunningParentTaskList(Task task, Date atDate);
 
     /**
      * 更新任务与事件、子任务之间的关联关系

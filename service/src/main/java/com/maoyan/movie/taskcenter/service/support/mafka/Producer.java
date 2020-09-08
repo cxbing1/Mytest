@@ -14,6 +14,10 @@ public class Producer {
     private IProducerProcessor<String, String> producerProcessor;
 
     protected void buildProcessor(final String topic, final String producerClientKey) throws Exception {
+        buildProcessor(topic, producerClientKey, true);
+    }
+
+    protected void buildProcessor(final String topic, final String producerClientKey, boolean isOpenHook) throws Exception {
         Properties properties = new Properties();
         // 设置业务所在BG的namespace
         properties.setProperty(ConsumerConstants.MafkaBGNamespace, "maoyan");
@@ -22,7 +26,7 @@ public class Producer {
         //添加自己写的partitioner
         properties.put("partitioner.class", CustomizePartitioner.class.getName());
 
-        this.producerProcessor = MafkaClient.buildProduceFactory(properties, topic);
+        this.producerProcessor = MafkaClient.buildProduceFactory(properties, topic, isOpenHook);
     }
 
     public void sendMessage(String data) {

@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.export.task.models;
 
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
+import com.maoyan.thrift.generator.utils.Comments;
 
 import java.util.List;
 import java.util.Map;
@@ -10,6 +11,7 @@ import java.util.Map;
  * 添加用户事件的结果
  * 包含了所有用户进度更新了的任务进度信息，这些信息是父子任务结构中自下至上的处理顺序
  */
+@Comments("添加用户事件的结果")
 @ThriftStruct
 public class TAddUserEventResult {
 
@@ -28,11 +30,13 @@ public class TAddUserEventResult {
      * 2、当前任务完成了，但父任务没有发生任何更新；比如父任务已经过了结束时间、父任务下线、事件是回滚消息但父任务不支持回滚、父任务的进度
      * 都已经完成了(子任务可多次完成，父任务已经完成了最大进度次数)、子任务的完成不符合父任务中的条件等
      */
+    @Comments("用户进度被更新过的任务的ID")
     private List<Integer> taskIdList;
 
     /**
      * 由事件引起的，用户进度被更新过的所有任务的更新信息，包含间接的父任务
      */
+    @Comments("用户进度被更新过的所有任务的更新信息，包含间接的父任务，key是任务ID，value是更新后的进度")
     private Map<Integer, TUserTaskProcessResult> userTaskProcessResultMap;
 
     @ThriftField(1)

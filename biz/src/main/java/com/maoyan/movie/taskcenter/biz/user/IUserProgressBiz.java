@@ -2,7 +2,10 @@ package com.maoyan.movie.taskcenter.biz.user;
 
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
+
 import java.util.Date;
 import java.util.List;
 
@@ -34,6 +37,26 @@ public interface IUserProgressBiz {
     TaskConditionUserProgress newTaskConditionProgress(int conditionId);
 
     /**
+     * 创建一个用户任务条件进度
+     * @param userId
+     * @param channelId
+     * @param taskId
+     * @param bizType
+     * @param bizId
+     * @param count
+     * @param eventTime
+     * @return
+     */
+    TaskConditionUserProgressRecord newTaskConditionProgressRecord(long userId, int channelId, int taskId, int bizType, String bizId, long count, Date eventTime);
+
+    /**
+     * 创建一个用户任务条件进度
+     * @param userRecord
+     * @return
+     */
+    TaskConditionUserProgressRecord newTaskConditionProgressRecord(UserRecord userRecord);
+
+    /**
      * 在一个正在运行的任务中，获取用户在对应周期的一个未开始或运行中的可用进度
      * @param userId 用户ID
      * @param channelId 用户渠道号
@@ -62,6 +85,16 @@ public interface IUserProgressBiz {
     List<TaskUserProgress> getProgressListAtTimeForRunningTask(long userId, Task task, long progressAtTime);
 
     /**
+     * 在一个已上线的任务中，获取用户在对应周期的一个已完成进度
+     * @param userId 用户ID
+     * @param task 任务
+     * @param progressPeriodBegin 周期的开始时，非空
+     * @param progressPeriodEnd 周期的结束时间，非空
+     * @return 已完成的和进行中的进度，不包含未开始的
+     */
+    TaskUserProgress getFinishedProgressListOverPeriod(long userId, Task task, Date progressPeriodBegin, Date progressPeriodEnd);
+
+    /**
      * 新增或更新一个用户任务进度
      * @param taskUserProgress 新建的或之前从repository中取出的进度
      */
@@ -70,11 +103,27 @@ public interface IUserProgressBiz {
     /**
      * 是否可以开启新的进度
      * @param userId 用户ID
-     * @param channelId 用户渠道号
      * @param task 任务
      * @return 是否可开启
      */
-    boolean canStartNewProgress(long userId, int channelId, Task task);
+    boolean canStartNewProgress(long userId, Task task);
+
+    /**
+     * 是否可以继续处理任务进度；任务结束或全部做完时，当作任务不能继续处理
+     * @param userId 用户ID
+     * @param task 任务
+     * @return 是否可处理
+     */
+    boolean canProcessProgress(long userId, Task task);
+
+    /**
+     * 是否可以继续处理任务进度；任务结束或全部做完时，当作任务不能继续处理
+     * @param userId 用户ID
+     * @param task 任务
+     * @param progressAtTime 进度对应的时间
+     * @return 是否可处理
+     */
+    boolean canProcessProgress(long userId, Task task, Date progressAtTime);
 
     /**
      * 用户领取任务并开始，创建一个初始进度并保存

@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.domain.task;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
+import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -86,6 +87,11 @@ public class Task implements Serializable {
     private long repeatablePeriod;
 
     /**
+     * 自定义重复周期长度的单位 TODO 晚点实现
+     */
+    private long repeatablePeriodUnit;
+
+    /**
      * 单周期内可重复完成的次数
      */
     private int repeatableCountInPeriod;
@@ -124,6 +130,11 @@ public class Task implements Serializable {
      * 管理员mis列表
      */
     private List<String> adminMisList;
+
+    /**
+     * 环境相关的设置
+     */
+    private EnvSetting envSetting;
 
     /**
      * 创建人mis号
@@ -321,6 +332,14 @@ public class Task implements Serializable {
         this.adminMisList = adminMisList;
     }
 
+    public EnvSetting getEnvSetting() {
+        return envSetting;
+    }
+
+    public void setEnvSetting(EnvSetting envSetting) {
+        this.envSetting = envSetting;
+    }
+
     public String getCreatorMis() {
         return creatorMis;
     }
@@ -378,6 +397,7 @@ public class Task implements Serializable {
                 ", customParam='" + customParam + '\'' +
                 ", taskTagList=" + taskTagList +
                 ", adminMisList=" + adminMisList +
+                ", envSetting=" + envSetting +
                 ", creatorMis='" + creatorMis + '\'' +
                 ", lastUpdaterMis='" + lastUpdaterMis + '\'' +
                 ", created=" + created +

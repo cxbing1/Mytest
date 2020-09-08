@@ -14,6 +14,7 @@ import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskNoticeWrapperPO;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskPO;
+import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
@@ -60,7 +61,7 @@ public class TaskRepository implements ITaskRepository {
 
         @Override
         public String key(Integer taskId) {
-            return "task:"+taskId;
+            return "task:v2:"+taskId;
         }
 
         @Override
@@ -273,6 +274,9 @@ public class TaskRepository implements ITaskRepository {
         task.setTaskNoticeList(transformNoticeFromPO(taskPO.getTaskNoticeList()));
         task.setCustomParam(taskPO.getCustomParam());
         task.setAdminMisList(JSON.parseArray(taskPO.getAdminMisList(), String.class));
+        if (StringUtils.isNotBlank(taskPO.getEnvSetting())) {
+            task.setEnvSetting(JSON.parseObject(taskPO.getEnvSetting(), EnvSetting.class));
+        }
         task.setCreatorMis(taskPO.getCreatorMis());
         task.setLastUpdaterMis(taskPO.getLastUpdaterMis());
         task.setCreated(taskPO.getCreated());
@@ -302,6 +306,9 @@ public class TaskRepository implements ITaskRepository {
         taskPO.setTaskNoticeList(transformNoticeToPO(task.getTaskNoticeList()));
         taskPO.setCustomParam(task.getCustomParam());
         taskPO.setAdminMisList(JSON.toJSONString(task.getAdminMisList()));
+        if (task.getEnvSetting() != null) {
+            taskPO.setEnvSetting(JSON.toJSONString(task.getEnvSetting()));
+        }
         taskPO.setCreatorMis(task.getCreatorMis());
         taskPO.setLastUpdaterMis(task.getLastUpdaterMis());
         taskPO.setCreated(task.getCreated());

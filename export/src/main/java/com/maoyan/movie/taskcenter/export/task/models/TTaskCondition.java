@@ -3,32 +3,41 @@ package com.maoyan.movie.taskcenter.export.task.models;
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
 import com.maoyan.movie.taskcenter.export.task.enums.TTaskConditionTypeEnum;
+import com.maoyan.thrift.generator.utils.Comments;
 
-/**
- * 任务条件
- */
+@Comments("任务条件")
 @ThriftStruct
 public class TTaskCondition {
 
-    private int sort; // 排序位置
+    @Comments("排序位置")
+    private int sort; 
 
-    private String title; // 条件标题
+    @Comments("条件标题")
+    private String title;
 
-    private String subTitle; // 条件副标题
+    @Comments("条件副标题")
+    private String subTitle;
 
-    private String imageUrl; // 条件图片
+    @Comments("条件图片")
+    private String imageUrl;
 
-    private String redirectDesc; // 跳转链接描述
+    @Comments("跳转链接描述")
+    private String redirectDesc;
 
-    private String redirectUrl; // 跳转链接
+    @Comments("跳转链接")
+    private String redirectUrl;
 
-    private TTaskConditionTypeEnum type; // 条件类型
+    @Comments("条件类型")
+    private TTaskConditionTypeEnum type;
 
-    private TTaskConditionEventDetail eventDetail; // 条件类型相关的基类
+    @Comments("条件类型相关的基类")
+    private TTaskConditionEventDetail eventDetail;
 
-    private TTaskConditionSubTaskDetail subTaskDetail; // 条件类型相关的基类
+    @Comments("条件类型相关的基类")
+    private TTaskConditionSubTaskDetail subTaskDetail;
 
-    private int targetNum; // 目标数量
+    @Comments("目标数量")
+    private int targetNum;
 
     @ThriftField(1)
     public int getSort() {

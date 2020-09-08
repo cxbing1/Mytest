@@ -9,9 +9,9 @@ import org.apache.ibatis.annotations.*;
 public interface ITaskConditionComposerDAO {
 
     @Insert({"INSERT INTO task_condition_composer",
-            "(task_id, compose_type, deleted)",
+            "(task_id, compose_type, progress_type, continuous_record_type, deleted)",
             "VALUES(",
-            "#{taskId}, #{composeType}, 0",
+            "#{taskId}, #{composeType}, #{progressType}, #{continuousRecordType}, 0",
             ")"
     })
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
@@ -19,7 +19,9 @@ public interface ITaskConditionComposerDAO {
 
     @Update({"UPDATE task_condition_composer SET ",
             "task_id = #{taskId}, ",
-            "compose_type = #{composeType} ",
+            "compose_type = #{composeType}, ",
+            "progress_type = #{progressType}, ",
+            "continuous_record_type = #{continuousRecordType} ",
             "WHERE id = #{id}"})
     int update(TaskConditionComposerPO taskRewardPO);
 

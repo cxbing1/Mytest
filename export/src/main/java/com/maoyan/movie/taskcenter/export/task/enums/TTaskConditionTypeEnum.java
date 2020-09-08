@@ -1,11 +1,16 @@
 package com.maoyan.movie.taskcenter.export.task.enums;
 
-/**
- * 任务条件的类型
- */
+import com.facebook.swift.codec.ThriftEnum;
+import com.maoyan.thrift.generator.utils.Comments;
+
+@Comments("任务条件的类型")
+@ThriftEnum
 public enum TTaskConditionTypeEnum {
 
+    @Comments("事件类")
     EVENT(0, "事件类"),
+
+    @Comments("子任务类")
     SUB_TASK(1, "子任务类");
 
     private int code;

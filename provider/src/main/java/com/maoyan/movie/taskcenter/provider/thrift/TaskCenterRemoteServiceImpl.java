@@ -127,7 +127,6 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
                     "请求参数无效: " + request);
 
             Task task = taskCenterApp.getTask(request.getTaskId());
-            Preconditions.checkArgument(!task.isAutoStart(), "任务会为用户自动开始，不需要手动领取");
 
             TaskUserProgress taskUserProgress = taskCenterApp.startTaskProgress(request.getUserId(), request.getChannelId(), task);
             response.setData(Transformer.buildTaskProgress(task, taskUserProgress));
@@ -153,7 +152,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
 
             final Task task = taskCenterApp.getTask(request.getTaskId());
             List<TaskUserProgress> progressList = taskCenterApp.getProgressList(
-                    request.getUserId(), task,
+                    request.getUserId(), request.getChannelId(), task,
                     request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis());
             if (progressList == null) {
                 progressList = Collections.emptyList();
@@ -197,13 +196,19 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
 
             List<Future<List<TaskUserProgress>>> getTaskProgressFutureList = request.getTaskIdList().stream()
                     .map(taskId -> {
-                        Task task = taskMap.get(taskId);
-                        if (task == null) {
-                            return null;
+                        try {
+                            Task task = taskMap.get(taskId);
+                            if (task == null) {
+                                return null;
+                            }
+                            return BizExecutor.getThreadPool().submit(() -> taskCenterApp.getProgressList(
+                                    request.getUserId(), request.getChannelId(), task,
+                                    request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis()));
+                        } catch (Exception e) {
+                            LOGGER.error("getUserTaskProgressList.getProgressList failed, taskId: {}, userId: {}, time: {}",
+                                    taskId, request.getUserId(), request.getProgressAtTime(), e);
+                            throw e;
                         }
-                        return BizExecutor.getThreadPool().submit(() -> taskCenterApp.getProgressList(
-                                request.getUserId(), task,
-                                request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis()));
                     })
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
@@ -245,12 +250,16 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             Preconditions.checkArgument(tUserEvent.getChannelId() >= 0, "invalid channelId: " + tUserEvent.getChannelId());
             Preconditions.checkArgument(tUserEvent.getValueCount() > 0, "invalid valueCount: " + tUserEvent.getValueCount());
 
+            LOGGER.info("[inputEvent] thrift user event: {}", request.getUserEvent());
+
+            long timestamp = tUserEvent.getTimestamp() > 0 ? tUserEvent.getTimestamp(): System.currentTimeMillis();
             UserEvent userEvent = new UserEvent(tUserEvent.getEventId(),
                     tUserEvent.getUserId(),
                     tUserEvent.getChannelId(),
                     tUserEvent.getBizId(),
                     tUserEvent.getValueCount(),
-                    tUserEvent.getTimestamp() > 0 ? tUserEvent.getTimestamp(): System.currentTimeMillis(),
+                    timestamp,
+                    tUserEvent.getEventTime() > 0 ? tUserEvent.getEventTime() : timestamp,
                     tUserEvent.isRollbackMsg(),
                     UserEventStatusEnum.getByCode(tUserEvent.getStatus().getCode()),
                     ClientInfoUtil.getClientAppKey(),

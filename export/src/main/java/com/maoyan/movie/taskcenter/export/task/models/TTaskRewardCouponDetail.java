@@ -2,16 +2,17 @@ package com.maoyan.movie.taskcenter.export.task.models;
 
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
+import com.maoyan.thrift.generator.utils.Comments;
 
-/**
- * 任务奖励-优惠券
- */
+@Comments("任务奖励-优惠券")
 @ThriftStruct
 public class TTaskRewardCouponDetail {
 
-    private int couponProjectId; // 优惠券方案ID
+    @Comments("优惠券方案ID")
+    private int couponProjectId;
 
-    private int riskCouponProjectId; // 风控优惠券方案ID，用于发放优惠券被风控时替代方案ID，可选
+    @Comments("风控优惠券方案ID，用于发放优惠券被风控时替代方案ID，可选")
+    private int riskCouponProjectId;
 
     @ThriftField(1)
     public int getCouponProjectId() {

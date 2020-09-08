@@ -7,6 +7,8 @@ public class TaskConditionComposerPO {
     private int id; // 条件组合ID
     private int taskId; // 任务ID
     private int composeType; // 组合类型
+    private int progressType; // 进度类型，参照ConditionProgressTypeEnum
+    private int continuousRecordType; // 连续记录类型，参照ContinuousRecordType
     private int deleted; // 是否已删除
     private Date created;
     private Date updated;
@@ -33,6 +35,22 @@ public class TaskConditionComposerPO {
 
     public void setComposeType(int composeType) {
         this.composeType = composeType;
+    }
+
+    public int getProgressType() {
+        return progressType;
+    }
+
+    public void setProgressType(int progressType) {
+        this.progressType = progressType;
+    }
+
+    public int getContinuousRecordType() {
+        return continuousRecordType;
+    }
+
+    public void setContinuousRecordType(int continuousRecordType) {
+        this.continuousRecordType = continuousRecordType;
     }
 
     public int getDeleted() {
@@ -65,6 +83,9 @@ public class TaskConditionComposerPO {
                 "id=" + id +
                 ", taskId=" + taskId +
                 ", composeType=" + composeType +
+                ", progressType=" + progressType +
+                ", continuousRecordType=" + continuousRecordType +
+                ", deleted=" + deleted +
                 ", created=" + created +
                 ", updated=" + updated +
                 '}';

@@ -13,6 +13,11 @@ public class TaskConditionEventDetail implements TaskConditionDetail, Serializab
 
     private int eventId; // 事件ID，与已注册的事件ID匹配
 
+    /**
+     * 指定的事件时间的参数名，使用用户事件的自定义参数，并要求类型是时间戳
+     */
+    private String customEventTimeParamName;
+
     public int getEventId() {
         return eventId;
     }

@@ -8,26 +8,13 @@ import java.util.List;
 public interface ITaskConditionUserProgressRecordDAO {
 
     @Insert({"INSERT INTO user_task_condition_progress_record",
-            "(user_id, channel_id, task_id, task_progress_id, task_condition_progress_id, biz_type, biz_id, biz_id_crc32, progress_count)",
+            "(user_id, channel_id, task_id, task_progress_id, task_condition_progress_id, biz_type, biz_id, biz_id_crc32, progress_count, event_time)",
             "VALUES(",
-            "#{userId}, #{channelId}, #{taskId}, #{taskProgressId}, #{taskConditionProgressId}, #{bizType}, #{bizId}, #{bizIdCrc32}, #{progressCount}",
+            "#{userId}, #{channelId}, #{taskId}, #{taskProgressId}, #{taskConditionProgressId}, #{bizType}, #{bizId}, #{bizIdCrc32}, #{progressCount}, #{eventTime}",
             ")"
     })
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskConditionUserProgressRecordPO taskUserProgressRecordPO);
-
-    @Update("UPDATE user_task_condition_progress_record SET " +
-            "user_id = #{userId}, " +
-            "channel_id = #{channelId}, " +
-            "task_id = #{taskId}, " +
-            "task_progress_id = #{taskProgressId}, " +
-            "task_condition_progress_id = #{taskConditionProgressId}, " +
-            "biz_type = #{bizType}, " +
-            "biz_id = #{bizId}, " +
-            "biz_id_crc32 = #{bizIdCrc32}, " +
-            "progress_count = #{progressCount} " +
-            "WHERE id = #{id} AND user_id = #{userId}")
-    int update(TaskConditionUserProgressRecordPO taskConditionUserProgressRecordPO);
 
     @Update("UPDATE user_task_condition_progress_record SET " +
             "user_id = #{record.userId}, " +
@@ -44,6 +31,12 @@ public interface ITaskConditionUserProgressRecordDAO {
 
     @Delete("DELETE FROM user_task_condition_progress_record WHERE id = #{id} AND user_id = #{userId}")
     void delete(TaskConditionUserProgressRecordPO taskUserProgressRecordPO);
+
+    @Update({"UPDATE user_task_condition_progress_record SET ",
+            "task_progress_id = #{taskProgressId}, ",
+            "task_condition_progress_id = #{taskConditionProgressId}, ",
+            "WHERE id = #{id} AND user_id = #{userId}"})
+    int update(TaskConditionUserProgressRecordPO taskUserProgressRecordPO);
 
     @Select("SELECT * FROM user_task_condition_progress_record WHERE task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId}")
     List<TaskConditionUserProgressRecordPO> getUserRecordInConditionProgress(@Param("taskConditionProgressId") long taskConditionProgressId, @Param("userId") long userId);

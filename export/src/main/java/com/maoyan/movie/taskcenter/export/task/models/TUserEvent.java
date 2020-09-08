@@ -3,23 +3,43 @@ package com.maoyan.movie.taskcenter.export.task.models;
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
 import com.maoyan.movie.taskcenter.export.task.enums.TUserEventStatusEnum;
+import com.maoyan.thrift.generator.utils.Comments;
+
 import java.util.Map;
 
-/**
- * 用户事件
- */
+@Comments("用户事件")
 @ThriftStruct
 public class TUserEvent {
 
-    private int eventId; // 任务中心配置的事件ID
-    private long userId; // 用户ID
-    private int channelId; // 用户渠道号
-    private String bizId; // 业务记录ID
-    private long valueCount = 1; // 事件包含的数量，不填则默认1
-    private long timestamp; // 事件发生的时间戳
-    private boolean isRollbackMsg = false; // 是否为回滚事件
-    private TUserEventStatusEnum status; // 事件状态，0：正常；1：取消；2：风控
-    private Map<String, String> extInfo; // 事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套
+    @Comments("任务中心配置的事件ID")
+    private int eventId;
+
+    @Comments("用户ID")
+    private long userId;
+
+    @Comments("用户渠道号")
+    private int channelId;
+
+    @Comments("业务记录ID")
+    private String bizId;
+
+    @Comments("事件包含的数量，不填则默认1")
+    private long valueCount = 1;
+
+    @Comments("事件发生的时间戳")
+    private long timestamp;
+
+    @Comments("是否为回滚事件")
+    private boolean isRollbackMsg;
+
+    @Comments("事件状态，0：正常；1：取消；2：风控")
+    private TUserEventStatusEnum status;
+
+    @Comments("事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套")
+    private Map<String, String> extInfo;
+
+    @Comments("事件的业务事件，0：与timestamp相同；大于0：与timestamp不同，任务计算以eventTime为准")
+    private long eventTime;
 
     @ThriftField(1)
     public int getEventId() {
@@ -111,6 +131,16 @@ public class TUserEvent {
         this.extInfo = extInfo;
     }
 
+    @ThriftField(10)
+    public long getEventTime() {
+        return eventTime;
+    }
+
+    @ThriftField
+    public void setEventTime(long eventTime) {
+        this.eventTime = eventTime;
+    }
+
     @Override
     public String toString() {
         return "TUserEvent{" +
@@ -123,6 +153,7 @@ public class TUserEvent {
                 ", isRollbackMsg=" + isRollbackMsg +
                 ", status=" + status +
                 ", extInfo=" + extInfo +
+                ", eventTime=" + eventTime +
                 '}';
     }
 }

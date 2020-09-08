@@ -2,23 +2,18 @@ package com.maoyan.movie.taskcenter.export.task.params;
 
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
+import com.maoyan.thrift.generator.utils.Comments;
 
 @ThriftStruct
 public class TGetTaskByTagsRequest {
 
-    /**
-     * 标签ID；必传，大于0
-     */
+    @Comments("标签ID；必传，大于0")
     private int tagId;
 
-    /**
-     * 标签key；可选，null不匹配，非null匹配
-     */
+    @Comments("标签key；可选，null不匹配，非null匹配")
     private String tagKey;
 
-    /**
-     * 是否仅查询运行中的任务：上线状态+现在处于任务时间内
-     */
+    @Comments("是否仅查询运行中的任务：上线状态+现在处于任务时间内")
     private boolean isRunningOnly;
 
     public TGetTaskByTagsRequest() {

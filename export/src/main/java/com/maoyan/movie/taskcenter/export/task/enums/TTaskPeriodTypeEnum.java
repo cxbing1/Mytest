@@ -1,15 +1,28 @@
 package com.maoyan.movie.taskcenter.export.task.enums;
 
-/**
- * 任务周期类型
- */
+import com.facebook.swift.codec.ThriftEnum;
+import com.maoyan.thrift.generator.utils.Comments;
+
+@Comments("任务周期类型")
+@ThriftEnum
 public enum TTaskPeriodTypeEnum {
 
-    ONCE(0, "仅一次"),
+    @Comments("无固定周期")
+    NONE(0, "无固定周期"),
+
+    @Comments("自然日")
     DAY(1, "自然日"),
+
+    @Comments("自然周")
     WEEK(2, "自然周"),
+
+    @Comments("自然月")
     MONTH(3, "自然月"),
+
+    @Comments("自然年")
     YEAR(4, "自然年"),
+
+    @Comments("自定义")
     CUSTOM(5, "自定义");
 
     private int code;

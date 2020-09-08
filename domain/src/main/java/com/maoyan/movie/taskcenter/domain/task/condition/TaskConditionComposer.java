@@ -28,6 +28,17 @@ public class TaskConditionComposer implements Serializable {
     private TaskConditionComposeTypeEnum composeType;
 
     /**
+     * 进度值类型
+     */
+    private ConditionProgressTypeEnum progressType;
+
+    /**
+     * 连续记录类型
+     * 仅progressType=CONTINUOUS
+     */
+    private ContinuousRecordType continuousRecordType;
+
+    /**
      * 条件列表，组合形式由composeType确定
      */
     private List<TaskCondition> taskConditionList;
@@ -56,11 +67,39 @@ public class TaskConditionComposer implements Serializable {
         this.composeType = composeType;
     }
 
+    public ConditionProgressTypeEnum getProgressType() {
+        return progressType;
+    }
+
+    public void setProgressType(ConditionProgressTypeEnum progressType) {
+        this.progressType = progressType;
+    }
+
+    public ContinuousRecordType getContinuousRecordType() {
+        return continuousRecordType;
+    }
+
+    public void setContinuousRecordType(ContinuousRecordType continuousRecordType) {
+        this.continuousRecordType = continuousRecordType;
+    }
+
     public List<TaskCondition> getTaskConditionList() {
         return taskConditionList;
     }
 
     public void setTaskConditionList(List<TaskCondition> taskConditionList) {
         this.taskConditionList = taskConditionList;
+    }
+
+    @Override
+    public String toString() {
+        return "TaskConditionComposer{" +
+                "id=" + id +
+                ", taskId=" + taskId +
+                ", composeType=" + composeType +
+                ", progressType=" + progressType +
+                ", continuousRecordType=" + continuousRecordType +
+                ", taskConditionList=" + taskConditionList +
+                '}';
     }
 }

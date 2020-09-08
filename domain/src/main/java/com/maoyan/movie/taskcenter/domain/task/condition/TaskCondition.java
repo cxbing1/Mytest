@@ -11,6 +11,7 @@ import java.util.List;
 public class TaskCondition implements Serializable {
 
     private static final long serialVersionUID = 7671949744798610850L;
+
     private int id; // 条件ID
     private int taskId; // 任务ID
     private int composerId; // 任务组合ID
@@ -20,9 +21,19 @@ public class TaskCondition implements Serializable {
     private String imageUrl; // 条件图片
     private String redirectDesc; // 跳转链接描述
     private String redirectUrl; // 跳转链接
+
     private TaskConditionTypeEnum type; // 条件类型
     private TaskConditionDetail detail; // 条件类型相关的基类
+
     private int targetNum; // 目标数量
+    private ConditionTargetNumTypeEnum eventTargetNumSumType; // 统计数量的方式
+
+    // TODO 修改数据库表，增加新列
+
+    // 仅progressType=EVENT_OVERWRITE
+    private String eventProgressParamName; // 事件中的进度参数名，位于UserEvent中的extInfo
+
+
     private List<EventConditionMatchRule> eventConditionMatchRules; // 匹配事件的规则
 
     public int getId() {
@@ -121,6 +132,22 @@ public class TaskCondition implements Serializable {
         this.targetNum = targetNum;
     }
 
+    public ConditionTargetNumTypeEnum getEventTargetNumSumType() {
+        return eventTargetNumSumType;
+    }
+
+    public void setEventTargetNumSumType(ConditionTargetNumTypeEnum eventTargetNumSumType) {
+        this.eventTargetNumSumType = eventTargetNumSumType;
+    }
+
+    public String getEventProgressParamName() {
+        return eventProgressParamName;
+    }
+
+    public void setEventProgressParamName(String eventProgressParamName) {
+        this.eventProgressParamName = eventProgressParamName;
+    }
+
     public List<EventConditionMatchRule> getEventConditionMatchRules() {
         return eventConditionMatchRules;
     }
@@ -144,6 +171,8 @@ public class TaskCondition implements Serializable {
                 ", type=" + type +
                 ", detail=" + detail +
                 ", targetNum=" + targetNum +
+                ", eventTargetNumSumType=" + eventTargetNumSumType +
+                ", eventProgressParamName='" + eventProgressParamName + '\'' +
                 ", eventConditionMatchRules=" + eventConditionMatchRules +
                 '}';
     }

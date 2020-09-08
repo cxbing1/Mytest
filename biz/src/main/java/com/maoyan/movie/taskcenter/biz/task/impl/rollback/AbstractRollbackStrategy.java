@@ -6,6 +6,7 @@ import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecordKey;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import org.apache.commons.lang3.StringUtils;
 
@@ -33,7 +34,7 @@ public abstract class AbstractRollbackStrategy {
 
         // 无bizId的，无处理回滚问题
         if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
-            record = progress.getRelatedBizRecordMap().get(context.getCurrentUserDataUniqueId());
+            record = progress.getRelatedBizRecordMap().get(new TaskConditionUserProgressRecordKey(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId()));
         }
         if (record == null) {
             // 已回滚过

@@ -62,6 +62,18 @@ public interface ITaskUserProgressDAO {
     List<Long> getProgressIdListInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId,
                                                @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
 
+    @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressIdListInTimeRange")
+    List<Long> getFinishedProgressIdListInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId, @Param("isFinished") Boolean isFinished,
+                                                    @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
+
+    @Select({"SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND task_id = #{taskId} ",
+            "AND deleted = 0 AND finished = 1 ",
+            "AND created_time < #{progressPeriodEnd} ",
+            "AND finished_time >= #{progressPeriodBegin} LIMIT 1"
+    })
+    Long getFinishedProgressListOverPeriod(@Param("userId") long userId, @Param("taskId") int taskId,
+                                                 @Param("progressPeriodBegin") Date progressPeriodBegin, @Param("progressPeriodEnd") Date progressPeriodEnd);
+
     @Select({"SELECT COUNT(*) FROM user_task_progress WHERE user_id = #{userId} AND task_id = #{taskId} ",
             "AND deleted = 0 AND finished = 1"
     })
@@ -70,6 +82,10 @@ public interface ITaskUserProgressDAO {
     @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressCountInTimeRange")
     int getProgressCountInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId,
                                      @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
+
+    @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressCountInTimeRange")
+    int getFinishedProgressCountInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId, @Param("isFinished") Boolean isFinished,
+                                    @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
 
     @Select("SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND deleted = 0 order by id asc")
     List<Long> getAllUserProgressId(@Param("userId") long userId);
