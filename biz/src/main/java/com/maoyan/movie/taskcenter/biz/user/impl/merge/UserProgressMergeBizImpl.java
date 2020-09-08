@@ -5,7 +5,6 @@ import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.export.notice.models.TaskProgressMergeNoticeMsg;
@@ -119,14 +118,10 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
                 taskMap.put(taskId, task);
             }
             int maxProgressCount = 0;
-            if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.ONCE) {
+            if (task.getRepeatableCountInPeriod() < 0) {
                 maxProgressCount = 1;
             } else {
-                if (task.getRepeatableCountInPeriod() <= 1) {
-                    maxProgressCount = 1;
-                } else {
-                    maxProgressCount = task.getRepeatableCountInPeriod();
-                }
+                maxProgressCount = task.getRepeatableCountInPeriod();
             }
 
             Date periodBeginTimeForProgress = taskBiz.calculateTaskThisPeriodStartTime(task, destUserProgress.getCreatedTime().getTime());
