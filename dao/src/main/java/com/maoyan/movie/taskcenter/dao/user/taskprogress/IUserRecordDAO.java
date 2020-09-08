@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.dao.user.taskprogress;
 
+import com.maoyan.movie.taskcenter.dao.user.taskprogress.provider.UserRecordSQLProvider;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.UserRecordPO;
 import org.apache.ibatis.annotations.*;
 
@@ -50,7 +51,7 @@ public interface IUserRecordDAO {
     @Select("SELECT * FROM user_record WHERE id=#{id} AND user_id = #{userId} LIMIT 1")
     UserRecordPO getById(@Param("id") int id, @Param("userId") long userId);
 
-    @Select("SELECT * FROM user_record WHERE user_id = #{userId} AND task_id = #{taskId} AND condition_id = #{conditionId} AND event_time >= #{beginTime} AND event_time < #{endTime}")
+    @SelectProvider(type = UserRecordSQLProvider.class, method = "getUserRecordListInTimeRange")
     List<UserRecordPO> getUserRecordListInTimeRange(@Param("userId") long userId,
                                                     @Param("taskId") int taskId,
                                                     @Param("conditionId") int conditionId,

@@ -51,6 +51,10 @@ public class TaskConditionUserProgressRecord implements Serializable {
      */
     private Date eventTime;
     /**
+     * 幂等值
+     */
+    private String idempotentKey;
+    /**
      * 入库事件
      */
     private Date created;
@@ -163,6 +167,14 @@ public class TaskConditionUserProgressRecord implements Serializable {
         this.eventTime = eventTime;
     }
 
+    public String getIdempotentKey() {
+        return idempotentKey;
+    }
+
+    public void setIdempotentKey(String idempotentKey) {
+        this.idempotentKey = idempotentKey;
+    }
+
     public Date getCreated() {
         return created;
     }
@@ -192,6 +204,7 @@ public class TaskConditionUserProgressRecord implements Serializable {
                 ", bizId='" + bizId + '\'' +
                 ", count=" + count +
                 ", eventTime=" + eventTime +
+                ", uniqueKey='" + idempotentKey + '\'' +
                 ", created=" + created +
                 ", updated=" + updated +
                 '}';

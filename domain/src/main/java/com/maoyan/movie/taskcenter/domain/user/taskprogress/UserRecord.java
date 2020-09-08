@@ -22,7 +22,7 @@ public class UserRecord {
     private int conditionId; // 任务条件ID
     private TaskConditionTypeEnum recordType; // 记录类型
     private String uniqueKey;
-    private UserEvent eventDetail; // 用户时间的详情
+    private UserEvent eventDetail; // 用户事件的详情
     private int subTaskId; // 子任务ID
     private long subTaskProgressId; // 子任务的进度ID
     private long valueCount; // 事件包含的数量，不填则默认1

@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.biz.task.impl;
 
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
+import com.maoyan.movie.taskcenter.biz.match.impl.EventConditionMatchProcessor;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.AbstractRollbackStrategy;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.RollbackStrategyFactory;
@@ -53,6 +54,8 @@ class TaskProgressProcessor {
     private IUserProgressBiz userProgressBiz;
     @Resource
     private IUserConditionRecordRepository userConditionRecordRepository;
+    @Resource
+    private EventConditionMatchProcessor eventConditionMatchProcessor;
 
     /**
      * 计算一个动态的任务进度
@@ -194,19 +197,12 @@ class TaskProgressProcessor {
         Preconditions.checkArgument(task.getConditionComposer().getContinuousRecordType() != ContinuousRecordType.DISABLED,
                 "continuousRecordType cannot be disabled, taskId: %s", task.getId());
 
-        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, null);
+        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, null, false);
         if (targetConditionPair == null || targetConditionPair.getCondition() == null) {
             // 没有可用的条件
             return null;
         }
         TaskCondition condition = targetConditionPair.getCondition();
-
-        // 检查，事件是否已处理过
-        TaskUserProgress usedInProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(),
-                task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
-        if (usedInProgress != null) {
-            return null;
-        }
 
         Date eventTime = new Date(context.getEventTime());
         TaskUserProgress taskUserProgress = accquireNewDynamicProgress(context.getUserId(), context.getChannelId(), task, eventTime);
@@ -566,12 +562,6 @@ class TaskProgressProcessor {
      *  返回
      */
     private UserTaskProcessResult tryIncreaseStaticProgress(TaskProgressContext context, Task task) {
-        // userId+channelId+eventId+bizId找到事件对应的条件进度和任务进度
-        TaskUserProgress targetTaskUserProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(),
-                task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
-        if (targetTaskUserProgress != null) {
-            return null;
-        }
         // 查找一个可继续使用的、未达成的进度
         TaskUserProgress taskUserProgress = userProgressBiz.getRunningProgressAtTimeForIncreasing(
                 context.getUserId(), context.getChannelId(), task, context.getEventTime());
@@ -583,7 +573,7 @@ class TaskProgressProcessor {
         Preconditions.checkArgument(taskUserProgress.getConditionProgressMap() != null, "taskUserProgress conditionProgressMap cannot be null");
 
         // 查找出userEvent对应的条件是哪个，并检查是否未完成；已处理过周期任务的周期性
-        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, taskUserProgress);
+        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, taskUserProgress, false);
         if (targetConditionPair == null) {
             // 没有可用的条件，包括：没有匹配的条件，有序条件组合中还没到达匹配的条件
             return null;
@@ -640,6 +630,19 @@ class TaskProgressProcessor {
         processResult.setTaskProgressId(taskUserProgress.getTaskProgressId());
 
         return processResult;
+    }
+
+    /**
+     * 检查用户事件是否满足可继续计算进度的条件，目前检查匹配事件规则
+     *
+     * @param context
+     * @param task
+     * @return
+     */
+    private boolean validForProgress(TaskProgressContext context, Task task) {
+        // 检查幂等性
+
+        return false;
     }
 
     private boolean recalcStaticConditionProgress(TaskProgressContext context,
@@ -740,7 +743,7 @@ class TaskProgressProcessor {
         if (targetTaskUserProgress == null) {
             return null;
         }
-        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, targetTaskUserProgress);
+        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, targetTaskUserProgress, true);
 
         // 回滚前数据的检查
         if (!checkTaskProgress(context, task, targetTaskUserProgress, targetConditionPair, rollbackStrategy)) {
@@ -871,13 +874,13 @@ class TaskProgressProcessor {
      * @param taskUserProgress 用户的任务进度，传入null时，不会返回匹配的条件进度
      * @return
      */
-    private TargetConditionProgressPair searchTargetConditionWithProgress(TaskProgressContext context, TaskUserProgress taskUserProgress) {
+    private TargetConditionProgressPair searchTargetConditionWithProgress(TaskProgressContext context, TaskUserProgress taskUserProgress, boolean isRollback) {
         final TaskConditionComposer composer = context.getCurrentTask().getConditionComposer();
         TargetConditionProgressPair target = null;
         if (composer.getComposeType() == TaskConditionComposeTypeEnum.ANY ||
                 composer.getComposeType() == TaskConditionComposeTypeEnum.NON_ORDER) {
             for (TaskCondition c : composer.getTaskConditionList()) {
-                boolean foundCondition = isTargetCondition(c, context);
+                boolean foundCondition = eventConditionMatchProcessor.isTargetCondition(c, context, isRollback);
                 if (!foundCondition) {
                     continue;
                 }
@@ -893,7 +896,7 @@ class TaskProgressProcessor {
             final boolean checkProgress = taskUserProgress != null;
 
             for (TaskCondition c : composer.getTaskConditionList()) {
-                boolean conditionMatch = isTargetCondition(c, context);
+                boolean conditionMatch = eventConditionMatchProcessor.isTargetCondition(c, context, isRollback);
 
                 TaskConditionUserProgress p = null;
                 boolean progressFinished = false;
