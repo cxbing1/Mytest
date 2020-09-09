@@ -203,7 +203,7 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
         if (userRecord.getRecordType() == TaskConditionTypeEnum.EVENT) {
             userRecord.setEventDetail(JSON.parseObject(po.getEventDetail(), UserEvent.class));
             userRecord.setSourceExtInfo(userRecord.getEventDetail().getExtInfo());
-            userRecord.setValueCount(userRecord.getValueCount());
+            userRecord.setValueCount(po.getValueCount());
         } else if (userRecord.getRecordType() == TaskConditionTypeEnum.SUB_TASK) {
             userRecord.setSubTaskId(po.getSubTaskId());
             userRecord.setSubTaskProgressId(po.getSubTaskProgressId());
