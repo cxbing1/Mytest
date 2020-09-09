@@ -65,5 +65,5 @@ public interface IUserRecordDAO {
                                @Param("uniqueKeyCrc32") int uniqueKeyCrc32);
 
     @Select("SELECT * FROM user_record WHERE user_id = #{userId}")
-    List<UserRecordPO> getUserRecord(@Param("userId") long userId);
+    List<UserRecordPO> getUserAllRecord(@Param("userId") long userId);
 }

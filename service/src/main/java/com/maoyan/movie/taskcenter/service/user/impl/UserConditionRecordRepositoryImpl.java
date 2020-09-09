@@ -138,7 +138,7 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
 
     @Override
     public List<UserRecord> getUserRecord(long userId) {
-        List<UserRecordPO> poList = userEventDAO.getUserRecord(userId);
+        List<UserRecordPO> poList = userEventDAO.getUserAllRecord(userId);
         if (poList == null) {
             return null;
         }
