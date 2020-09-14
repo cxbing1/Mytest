@@ -12,7 +12,7 @@ import javax.annotation.PostConstruct;
 @Service("defaultMQService")
 public class DefaultMQNoticeServiceImpl extends Producer implements IDefaultMQService {
 
-    @Value("${taskcenter_user_progress_notice_default_mq}")
+    @Value("${mafka_taskcenter_user_progress_notice_default_mq_topic}")
     private String topic;
 
     private static final String appkey = "com.sankuai.movie.taskcenter";

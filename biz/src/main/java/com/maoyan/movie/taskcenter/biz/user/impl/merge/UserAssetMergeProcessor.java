@@ -1,0 +1,115 @@
+package com.maoyan.movie.taskcenter.biz.user.impl.merge;
+
+import com.dianping.cat.util.MetricHelper;
+import com.dianping.squirrel.client.StoreKey;
+import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
+import com.google.common.base.Preconditions;
+import com.google.common.util.concurrent.Uninterruptibles;
+import com.maoyan.merge.center.export.enums.AssetsCodeEnum;
+import com.maoyan.merge.center.export.enums.KeywordEnum;
+import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
+import com.maoyan.movie.taskcenter.common.util.CacheConsts;
+import com.maoyan.movie.taskcenter.domain.user.merge.MergeCenterTraceMsg;
+import com.maoyan.movie.taskcenter.domain.user.merge.MergeRecord;
+import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeCenterTraceProducer;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import javax.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+/**
+ * 资产融合业务处理
+ *
+ * @Author wuwenliang
+ * @Date 2020/6/23 下午4:22
+ * @Email wuwenliang02@maoyan.com
+ */
+@Service
+public class UserAssetMergeProcessor {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserAssetMergeProcessor.class);
+
+    @Resource
+    private IUserProgressMergeBiz userProgressMergeBiz;
+
+    @Resource
+    private MergeCenterTraceProducer mergeCenterTraceProducer;
+
+    @Resource(name = "redisClient")
+    private RedisStoreClient redisClient;
+
+    /**
+     * 合并流程，分为三步：
+     * 0：向融合中心上报"融合开始"
+     * 1：完成资产迁移
+     * 2：上报"融合成功"
+     *
+     * @param sourceUserId 源小程序用户ID
+     * @param targetUserId 目标APP用户ID
+     */
+    public void mergeAsset(long sourceUserId, long targetUserId) {
+        Preconditions.checkArgument(sourceUserId > 0, "srcUserId must be positive");
+        Preconditions.checkArgument(targetUserId > 0, "destUserId must be positive");
+        // 源用户加锁
+        lock(sourceUserId);
+        LOGGER.info("mergeAsset-- " + sourceUserId + "用户加锁");
+        try {
+            trace(sourceUserId, targetUserId, KeywordEnum.START);
+
+            userProgressMergeBiz.mergeTaskProgress(sourceUserId, targetUserId);
+            userProgressMergeBiz.mergeUserRecord(sourceUserId, targetUserId);
+
+            trace(sourceUserId, targetUserId, KeywordEnum.SUCCESS);
+        } finally {
+            unlock(sourceUserId);
+            LOGGER.info("mergeAsset-- " + sourceUserId + "用户解锁");
+        }
+
+    }
+
+    private void lock(long userId) {
+        for (int i = 0; i < 10; i++) {
+            boolean locked = redisClient.setnx(new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("mergeasset:lock:%d", userId)), StringUtils.EMPTY, 60);
+            if (locked) {
+                return;
+            }
+            Uninterruptibles.sleepUninterruptibly(100, TimeUnit.MILLISECONDS);
+        }
+        throw new RuntimeException("处理用户事件繁忙，稍后再试，userId: " + userId);
+    }
+
+    private void unlock(long userId) {
+        redisClient.delete(new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("mergeasset:lock:%d", userId)));
+    }
+
+    public Map<String, MergeRecord> getMergeRecordOnDate(String date) {
+        return redisClient.hgetAllByScan(getMergeRecordCacheKey(date));
+    }
+
+    /**
+     * 上报融合轨迹
+     *
+     * @param sourceUserId
+     * @param targetUserId
+     * @param keywordEnum
+     */
+    private void trace(long sourceUserId, long targetUserId, KeywordEnum keywordEnum) {
+        MergeCenterTraceMsg mergeCenterTraceMsg = new MergeCenterTraceMsg();
+        mergeCenterTraceMsg.setSourceUserId(sourceUserId);
+        mergeCenterTraceMsg.setTargetUserId(targetUserId);
+        mergeCenterTraceMsg.setBusiness("媒体-用户成长");
+        mergeCenterTraceMsg.setKeyword(keywordEnum.getDesc());
+        mergeCenterTraceMsg.setAssetsCode(AssetsCodeEnum.MEDIA_USER_GROWTH.getCode());
+        mergeCenterTraceMsg.setAppkey("com.sankuai.movie.taskcenter");
+        mergeCenterTraceMsg.setTime(System.currentTimeMillis());
+        mergeCenterTraceProducer.send(mergeCenterTraceMsg);
+        MetricHelper.build().name("资产融合上报").tag("keyword", keywordEnum.getDesc()).count();
+    }
+
+    private StoreKey getMergeRecordCacheKey(String date) {
+        return new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format(CacheConsts.USER_PROGRESS_MERGE_RECORD_KEY, date));
+    }
+}

@@ -29,8 +29,22 @@ public interface ITaskUserProgressDAO {
             "WHERE task_progress_id = #{taskProgressId} AND user_id = #{userId}"})
     int update(TaskUserProgressPO taskUserProgressPO);
 
+    @Update({"UPDATE user_task_progress SET ",
+            "task_progress_id = #{taskProgress.taskProgressId}, ",
+            "task_id = #{taskProgress.taskId}, ",
+            "user_id = #{taskProgress.userId}, ",
+            "channel_id = #{taskProgress.channelId}, ",
+            "created_time = #{taskProgress.createdTime}, ",
+            "finished = #{taskProgress.finished}, ",
+            "finished_time = #{taskProgress.finishedTime} ",
+            "WHERE task_progress_id = #{taskProgress.taskProgressId} AND user_id = #{srcUserId}"})
+    int updateIncludeUser(@Param("taskProgress") TaskUserProgressPO taskUserProgressPO, @Param("srcUserId") long srcUserId);
+
     @Update("UPDATE user_task_progress SET deleted = 1 WHERE task_progress_id = #{taskProgressId} AND user_id = #{userId}")
     void delete(TaskUserProgressPO taskUserProgressPO);
+
+    @Delete("DELETE FROM user_task_progress WHERE task_progress_id = #{taskProgressId} AND user_id = #{userId}")
+    void deletePhysical(TaskUserProgressPO taskUserProgressPO);
 
     @Select("SELECT * FROM user_task_progress WHERE deleted = 0 AND task_progress_id = #{taskProgressId} AND user_id = #{userId}")
     TaskUserProgressPO getUserTaskProgressById(@Param("taskProgressId") long taskProgressId, @Param("userId") long userId);
@@ -72,4 +86,7 @@ public interface ITaskUserProgressDAO {
     @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressCountInTimeRange")
     int getFinishedProgressCountInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId, @Param("isFinished") Boolean isFinished,
                                     @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
+
+    @Select("SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND deleted = 0 order by id asc")
+    List<Long> getAllUserProgressId(@Param("userId") long userId);
 }

@@ -3,27 +3,29 @@ package com.maoyan.movie.taskcenter.service.user.impl;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.TypeReference;
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.common.util.EncodeUtils;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.IUserRecordDAO;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.UserRecordPO;
-import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
-import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import javax.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.annotation.Resource;
-import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * @author yangying14
@@ -134,6 +136,31 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
         return transformFromPO(po);
     }
 
+    @Override
+    public List<UserRecord> getUserRecord(long userId) {
+        List<UserRecordPO> poList = userEventDAO.getUserAllRecord(userId);
+        if (poList == null) {
+            return null;
+        }
+        return poList.stream().map(this::transformFromPO).filter(Objects::nonNull).collect(Collectors.toList());
+    }
+
+    @Override
+    public void updateUser(UserRecord sourceUserRecord, long destUserId) {
+        UserRecord destUserRecord = new UserRecord(destUserId, sourceUserRecord.getChannelId(), sourceUserRecord.getTaskId(),
+                sourceUserRecord.getConditionId(), sourceUserRecord.getRecordType(),
+                sourceUserRecord.getUniqueKey(), sourceUserRecord.getEventDetail(),
+                sourceUserRecord.getSubTaskId(), sourceUserRecord.getSubTaskProgressId(),
+                sourceUserRecord.getValueCount(), sourceUserRecord.getTimestamp(),
+                sourceUserRecord.getEventTime(), sourceUserRecord.getSourceExtInfo());
+        UserRecord existedUserRecord = getUserRecord(destUserRecord.getUserId(),
+                destUserRecord.getTaskId(), destUserRecord.getConditionId(), destUserRecord.getUniqueKey());
+        if (existedUserRecord == null) {
+            add(destUserRecord);
+        }
+        remove(Lists.newArrayList(sourceUserRecord));
+    }
+
     private void validate(UserRecord userRecord) {
         Preconditions.checkArgument(userRecord != null, "userRecord cannot be null");
         Preconditions.checkArgument(userRecord.getUserId() > 0, "userRecord userId must be positive");
@@ -176,7 +203,7 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
         if (userRecord.getRecordType() == TaskConditionTypeEnum.EVENT) {
             userRecord.setEventDetail(JSON.parseObject(po.getEventDetail(), UserEvent.class));
             userRecord.setSourceExtInfo(userRecord.getEventDetail().getExtInfo());
-            userRecord.setValueCount(userRecord.getValueCount());
+            userRecord.setValueCount(po.getValueCount());
         } else if (userRecord.getRecordType() == TaskConditionTypeEnum.SUB_TASK) {
             userRecord.setSubTaskId(po.getSubTaskId());
             userRecord.setSubTaskProgressId(po.getSubTaskProgressId());
