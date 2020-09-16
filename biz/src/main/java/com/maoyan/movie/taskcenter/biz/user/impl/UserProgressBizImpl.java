@@ -66,11 +66,11 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     }
 
     @Override
-    public TaskConditionUserProgressRecord newTaskConditionProgressRecord(long userId, int channelId, int taskId, int bizType, String bizId, long count, Date eventTime) {
+    public TaskConditionUserProgressRecord newTaskConditionProgressRecord(long userId, int channelId, int taskId, int bizType, String bizId, long count, Date eventTime, String idempotentKey) {
         Preconditions.checkArgument(bizType >= 0, "bizType cannot be negative");
         Preconditions.checkArgument(StringUtils.isNotBlank(bizId), "bizId cannot be blank");
         return new TaskConditionUserProgressRecord(
-                userId, channelId, taskId, 0, 0, bizType, bizId, count, eventTime);
+                userId, channelId, taskId, 0, 0, bizType, bizId, count, eventTime, idempotentKey);
     }
 
     // 这个转换有点乱，UserRecord的组成，同时在UserRecord的仓库中，也在这个UserProgressBizImpl中，后面最好调整下

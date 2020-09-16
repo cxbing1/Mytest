@@ -75,7 +75,7 @@ public class TaskConditionUserProgressRecord implements Serializable {
         this.count = count;
     }
 
-    public TaskConditionUserProgressRecord(long userId, int channelId, int taskId, long taskProgressId, long taskConditionProgressId, int bizType, String bizId, long count, Date eventTime) {
+    public TaskConditionUserProgressRecord(long userId, int channelId, int taskId, long taskProgressId, long taskConditionProgressId, int bizType, String bizId, long count, Date eventTime, String idempotentKey) {
         this.userId = userId;
         this.channelId = channelId;
         this.taskId = taskId;
@@ -85,6 +85,7 @@ public class TaskConditionUserProgressRecord implements Serializable {
         this.bizId = bizId;
         this.count = count;
         this.eventTime = eventTime;
+        this.idempotentKey = idempotentKey;
     }
 
     public int getId() {
@@ -204,7 +205,7 @@ public class TaskConditionUserProgressRecord implements Serializable {
                 ", bizId='" + bizId + '\'' +
                 ", count=" + count +
                 ", eventTime=" + eventTime +
-                ", uniqueKey='" + idempotentKey + '\'' +
+                ", idempotentKey='" + idempotentKey + '\'' +
                 ", created=" + created +
                 ", updated=" + updated +
                 '}';

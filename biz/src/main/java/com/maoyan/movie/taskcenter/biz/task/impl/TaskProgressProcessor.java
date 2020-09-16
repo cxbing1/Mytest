@@ -15,6 +15,8 @@ import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventIdempotenceMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
@@ -689,11 +691,23 @@ class TaskProgressProcessor {
             newValue = targetConditionProgress.getCurrentValue() + eventValue;
 
         }
+
+        // 用户事件的幂等值
+        String userEventIdempotentKey = context.getCurrentUserDataUniqueId();
+        List<EventConditionMatchRule> matchRules = targetCondition.getEventConditionMatchRules();
+        for (EventConditionMatchRule matchRule : matchRules) {
+            if (matchRule.getType() == EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE) {
+                EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
+                if (context.getSourceExtInfo() != null) {
+                    userEventIdempotentKey = context.getSourceExtInfo().get(eventConditionMatchRule.getCustomParamKey());
+                }
+            }
+        }
         // 前面检查过非空白了context.getCurrentUserDataUniqueId()
         TaskConditionUserProgressRecord record = userProgressBiz.newTaskConditionProgressRecord(
                 context.getUserId(), context.getChannelId(), task.getId(),
                 context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId(),
-                eventValue, new Date(context.getEventTime()));
+                eventValue, new Date(context.getEventTime()), userEventIdempotentKey);
         targetConditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId()), record);
 
         long oldCurrentValue = targetConditionProgress.getCurrentValue();

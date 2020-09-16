@@ -15,8 +15,8 @@ public class TaskConditionUserProgressRecordPO {
     private int bizIdCrc32; // 用户事件业务ID的CRC32码
     private long progressCount; // 用户事件的进度数量
     private Date eventTime;
-    private String uniqueKey; // 唯一键
-    private int uniqueKeyCrc32; // 唯一键的CRC32码
+    private String idempotentKey; // 唯一键
+    private int idempotentKeyCrc32; // 唯一键的CRC32码
     private Date created;
     private Date updated;
 
@@ -108,20 +108,20 @@ public class TaskConditionUserProgressRecordPO {
         this.eventTime = eventTime;
     }
 
-    public String getUniqueKey() {
-        return uniqueKey;
+    public String getIdempotentKey() {
+        return idempotentKey;
     }
 
-    public void setUniqueKey(String uniqueKey) {
-        this.uniqueKey = uniqueKey;
+    public void setIdempotentKey(String idempotentKey) {
+        this.idempotentKey = idempotentKey;
     }
 
-    public int getUniqueKeyCrc32() {
-        return uniqueKeyCrc32;
+    public int getIdempotentKeyCrc32() {
+        return idempotentKeyCrc32;
     }
 
-    public void setUniqueKeyCrc32(int uniqueKeyCrc32) {
-        this.uniqueKeyCrc32 = uniqueKeyCrc32;
+    public void setIdempotentKeyCrc32(int idempotentKeyCrc32) {
+        this.idempotentKeyCrc32 = idempotentKeyCrc32;
     }
 
     public Date getCreated() {
