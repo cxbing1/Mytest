@@ -78,6 +78,12 @@ public class EventConditionMatchProcessor {
     // 如果有自定义的匹配条件，则检查是否有任一不匹配；
     private boolean isEventConditionRuleMatch(TaskCondition condition, int eventId, UserEvent userEvent, boolean isRollback) {
         if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
+            // 历史用户进度记录
+            List<TaskUserProgress> allUserProgress = taskProgressRepository.getProgressListInTimeRange(
+                    userEvent.getUserId(),
+                    condition.getTaskId(),
+                    new Date(1),
+                    null);
             for (EventConditionMatchRule matchRule : condition.getEventConditionMatchRules()) {
                 Event event = userEventBiz.getMatchedEventByType(userEvent);
                 if (event == null) {
@@ -86,7 +92,7 @@ public class EventConditionMatchProcessor {
                     return false;
                 }
                 // 检查事件是否未处理过，包括唯一性和条件内幂等性
-                if (!isRollback && !checkNew(condition, eventId, userEvent, matchRule)) {
+                if (!isRollback && !checkNew(condition, eventId, userEvent, matchRule, allUserProgress)) {
                     return false;
                 }
 
@@ -98,7 +104,7 @@ public class EventConditionMatchProcessor {
         return true;
     }
 
-    private boolean checkNew(TaskCondition condition, int eventId, UserEvent userEvent, EventConditionMatchRule matchRule) {
+    private boolean checkNew(TaskCondition condition, int eventId, UserEvent userEvent, EventConditionMatchRule matchRule, List<TaskUserProgress> allUserProgress) {
         // 唯一键判断
         boolean isUnique = true;
         // 幂等性判断，在任务+条件下的历史用户进度记录和备用用户记录集合中计算
@@ -110,12 +116,6 @@ public class EventConditionMatchProcessor {
             userEventIdempotentKey = eventConditionMatchRule.getUnique(userEvent);
         }
 
-        // 历史用户进度记录
-        List<TaskUserProgress> allUserProgress = taskProgressRepository.getProgressListInTimeRange(
-                userEvent.getUserId(),
-                condition.getTaskId(),
-                new Date(1),
-                null);
         if (CollectionUtils.isNotEmpty(allUserProgress)) {
             List<TaskConditionUserProgressRecord> userProgressRecordList = allUserProgress.stream()
                     .map(taskUserProgress -> taskUserProgress.getConditionProgressMap().get(condition.getId()).getRelatedBizRecordMap().values())

@@ -482,7 +482,6 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         recordPO.setProgressCount(record.getCount());
         recordPO.setEventTime(record.getEventTime());
         recordPO.setIdempotentKey(StringUtils.defaultIfEmpty(record.getIdempotentKey(), ""));
-        recordPO.setIdempotentKeyCrc32(EncodeUtils.getCrc32(recordPO.getIdempotentKey()));
         recordPO.setCreated(record.getCreated());
         recordPO.setUpdated(record.getUpdated());
         return recordPO;

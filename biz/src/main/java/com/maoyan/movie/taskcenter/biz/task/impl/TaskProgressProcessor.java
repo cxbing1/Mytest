@@ -456,7 +456,10 @@ class TaskProgressProcessor {
                 PeriodWithRecord period = periodRecordList.get(i);
                 if (period.userRecord != null) {
                     UserRecord userRecord = period.userRecord;
-                    TaskConditionUserProgressRecord r = userProgressBiz.newTaskConditionProgressRecord(userRecord);
+                    // 用户事件的幂等值
+                    String userEventIdempotentKey = getIdempotenceKey(userRecord.getUniqueKey(), userRecord.getSourceExtInfo(), condition);
+
+                    TaskConditionUserProgressRecord r = userProgressBiz.newTaskConditionProgressRecord(userRecord, userEventIdempotentKey);
                     if (r == null) {
                         LOGGER.error("newTaskConditionProgressRecord must return null record, userRecord: {}", userRecord);
                     } else {
@@ -693,16 +696,8 @@ class TaskProgressProcessor {
         }
 
         // 用户事件的幂等值
-        String userEventIdempotentKey = context.getCurrentUserDataUniqueId();
-        List<EventConditionMatchRule> matchRules = targetCondition.getEventConditionMatchRules();
-        for (EventConditionMatchRule matchRule : matchRules) {
-            if (matchRule.getType() == EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE) {
-                EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
-                if (context.getSourceExtInfo() != null) {
-                    userEventIdempotentKey = context.getSourceExtInfo().get(eventConditionMatchRule.getCustomParamKey());
-                }
-            }
-        }
+        String userEventIdempotentKey = getIdempotenceKey(context.getCurrentUserDataUniqueId(), context.getSourceExtInfo(), targetCondition);
+
         // 前面检查过非空白了context.getCurrentUserDataUniqueId()
         TaskConditionUserProgressRecord record = userProgressBiz.newTaskConditionProgressRecord(
                 context.getUserId(), context.getChannelId(), task.getId(),
@@ -1132,5 +1127,19 @@ class TaskProgressProcessor {
             pt.thisPeriodEndTime = new DateTime(taskPeriodEndTimeForEvent);
         }
         return pt;
+    }
+
+    private String getIdempotenceKey(String defaultKey, Map<String, String> extInfo, TaskCondition condition) {
+        String userEventIdempotentKey = defaultKey;
+        List<EventConditionMatchRule> matchRules = condition.getEventConditionMatchRules();
+        for (EventConditionMatchRule matchRule : matchRules) {
+            if (matchRule.getType() == EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE) {
+                EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
+                if (extInfo != null) {
+                    userEventIdempotentKey = extInfo.get(eventConditionMatchRule.getCustomParamKey());
+                }
+            }
+        }
+        return userEventIdempotentKey;
     }
 }

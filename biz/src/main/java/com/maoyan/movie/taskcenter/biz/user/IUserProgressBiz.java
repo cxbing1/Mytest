@@ -54,7 +54,7 @@ public interface IUserProgressBiz {
      * @param userRecord
      * @return
      */
-    TaskConditionUserProgressRecord newTaskConditionProgressRecord(UserRecord userRecord);
+    TaskConditionUserProgressRecord newTaskConditionProgressRecord(UserRecord userRecord, String idempotentKey);
 
     /**
      * 在一个正在运行的任务中，获取用户在对应周期的一个未开始或运行中的可用进度
