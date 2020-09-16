@@ -21,7 +21,7 @@ import org.apache.commons.lang3.math.NumberUtils;
  */
 public class EventCustomParamMatchRule implements EventConditionMatchRule, Serializable {
 
-    private static final long serialVersionUID = -4707472391032169081L;
+    private static final long serialVersionUID = 3893905264469597314L;
 
     private String key; // 自定义参数名
     private ExpressionTypeEnum expressionType;

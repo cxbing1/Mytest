@@ -116,29 +116,31 @@ public class EventConditionMatchProcessor {
                 condition.getTaskId(),
                 new Date(1),
                 null);
-        List<TaskConditionUserProgressRecord> userProgressRecordList = allUserProgress.stream()
-                .map(taskUserProgress -> taskUserProgress.getConditionProgressMap().get(condition.getId()).getRelatedBizRecordMap().values())
-                .flatMap(Collection::stream)
-                .filter(record -> record.getBizType() == eventId)
-                .collect(Collectors.toList());
-        for (TaskConditionUserProgressRecord userProgressRecord : userProgressRecordList) {
-            String recordIdempotentKey = userProgressRecord.getIdempotentKey();
-            // 兼容历史用户进度记录数据
-            if (StringUtils.isBlank(recordIdempotentKey)) {
-                recordIdempotentKey = userProgressRecord.getBizId();
-            }
+        if (CollectionUtils.isNotEmpty(allUserProgress)) {
+            List<TaskConditionUserProgressRecord> userProgressRecordList = allUserProgress.stream()
+                    .map(taskUserProgress -> taskUserProgress.getConditionProgressMap().get(condition.getId()).getRelatedBizRecordMap().values())
+                    .flatMap(Collection::stream)
+                    .filter(record -> record.getBizType() == eventId)
+                    .collect(Collectors.toList());
+            for (TaskConditionUserProgressRecord userProgressRecord : userProgressRecordList) {
+                String recordIdempotentKey = userProgressRecord.getIdempotentKey();
+                // 兼容历史用户进度记录数据
+                if (StringUtils.isBlank(recordIdempotentKey)) {
+                    recordIdempotentKey = userProgressRecord.getBizId();
+                }
 
-            if (StringUtils.equals(userEvent.getBizId(), userProgressRecord.getBizId())) {
-                isUnique = false;
-                break;
+                if (StringUtils.equals(userEvent.getBizId(), userProgressRecord.getBizId())) {
+                    isUnique = false;
+                    break;
+                }
+                if (StringUtils.equals(userEventIdempotentKey,recordIdempotentKey)) {
+                    isIdempotent = false;
+                    break;
+                }
             }
-            if (StringUtils.equals(userEventIdempotentKey,recordIdempotentKey)) {
-                isIdempotent = false;
-                break;
+            if (!isUnique || !isIdempotent) {
+                return false;
             }
-        }
-        if (!isUnique || !isIdempotent) {
-            return false;
         }
 
         // 检查备用用户记录
