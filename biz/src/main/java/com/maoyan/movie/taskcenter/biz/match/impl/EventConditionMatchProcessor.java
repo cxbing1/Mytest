@@ -119,7 +119,6 @@ public class EventConditionMatchProcessor {
         if (taskProgress != null) {
             return false;
         }
-        userEvent.setIdempotentKey(userEventIdempotentKey);
         return true;
     }
 
@@ -144,7 +143,6 @@ public class EventConditionMatchProcessor {
         if (userRecord != null) {
             return false;
         }
-        userEvent.setIdempotentKey(userEventIdempotentKey);
         return true;
     }
 }

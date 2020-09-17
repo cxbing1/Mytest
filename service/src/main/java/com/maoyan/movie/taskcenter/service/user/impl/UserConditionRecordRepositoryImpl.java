@@ -68,12 +68,12 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
     };
 
     @Override
-    public UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent) {
+    public UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent, String idempotentKey) {
         return new UserRecord(userEvent.getUserId(), userEvent.getChannelId(), taskId, conditionId,
                 TaskConditionTypeEnum.EVENT, generateEventRecordUniqueKey(userEvent),
                 userEvent,
                 0, 0,
-                userEvent.getValueCount(), new Date(userEvent.getTimestamp()), new Date(userEvent.getEventTime()), userEvent.getIdempotentKey(), null);
+                userEvent.getValueCount(), new Date(userEvent.getTimestamp()), new Date(userEvent.getEventTime()), idempotentKey, null);
     }
 
     @Override

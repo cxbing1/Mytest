@@ -20,8 +20,9 @@ public interface IUserConditionRecordRepository {
      * @param taskId
      * @param conditionId
      * @param userEvent
+     * @param idempotentKey
      */
-    UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent);
+    UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent, String idempotentKey);
 
     /**
      * 创建新的子任务类的用户记录

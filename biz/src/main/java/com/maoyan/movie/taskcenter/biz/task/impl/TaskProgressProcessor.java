@@ -9,35 +9,27 @@ import com.maoyan.movie.taskcenter.biz.task.impl.rollback.RollbackStrategyFactor
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
-import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventIdempotenceMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecordKey;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
-import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+
+import java.util.*;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
+
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
+import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.assertj.core.util.Lists;
@@ -231,7 +223,8 @@ class TaskProgressProcessor {
         // 保存记录
         UserRecord userRecord = null;
         if (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT) {
-            userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(), (UserEvent) context.getCurrentUserData());
+            UserEvent userEvent = (UserEvent) context.getCurrentUserData();
+            userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(), userEvent, getIdempotentKey(userEvent, condition));
         } else if (context.getCurrentUserDataType() == TaskConditionTypeEnum.SUB_TASK) {
             userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(),
                     context.getUserId(), context.getChannelId(),
@@ -689,7 +682,7 @@ class TaskProgressProcessor {
             }
             // 事件幂等值采用条件匹配时计算得出的值
             UserEvent userEvent = (UserEvent) context.getCurrentUserData();
-            idempotentKey = userEvent.getIdempotentKey();
+            idempotentKey = getIdempotentKey(userEvent, targetCondition);
 
         } else if (targetCondition.getType() == TaskConditionTypeEnum.SUB_TASK) {
             // 写入事件，大多时候子任务类型的，count只会是1，进度也是从0到1，但以后可能允许周期内多次完成子任务
@@ -1136,5 +1129,20 @@ class TaskProgressProcessor {
             pt.thisPeriodEndTime = new DateTime(taskPeriodEndTimeForEvent);
         }
         return pt;
+    }
+
+    private String getIdempotentKey(UserEvent userEvent, TaskCondition condition) {
+        String userEventIdempotentKey = userEvent.getBizId();
+        List<EventConditionMatchRule> matchRules = condition.getEventConditionMatchRules();
+        for (EventConditionMatchRule matchRule : matchRules) {
+            if (matchRule.getType() == EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE) {
+                EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
+                if (userEvent.getExtInfo() != null) {
+                    userEventIdempotentKey = userEvent.getExtInfo().get(eventConditionMatchRule.getCustomParamKey());
+                    break;
+                }
+            }
+        }
+        return userEventIdempotentKey;
     }
 }

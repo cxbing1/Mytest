@@ -51,7 +51,6 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
         if (userEventMsg.getTimestamp() <= 0) {
             userEventMsg.setTimestamp(System.currentTimeMillis());
         }
-        // idempotentKey幂等值默认传bizId，当匹配到幂等性条件时会更新
         UserEvent userEvent = new UserEvent(event.getId(),
                 userEventMsg.getUserId(),
                 userEventMsg.getChannelId(),
@@ -59,7 +58,6 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
                 count,
                 userEventMsg.getTimestamp(),
                 userEventMsg.getEventTime() > 0 ? userEventMsg.getEventTime() : userEventMsg.getTimestamp(),
-                userEventMsg.getBizId(),
                 userEventMsg.isRollback(),
                 UserEventStatusEnum.getByCode(userEventMsg.getStatus()),
                 userEventMsg.getClientAppKey(),

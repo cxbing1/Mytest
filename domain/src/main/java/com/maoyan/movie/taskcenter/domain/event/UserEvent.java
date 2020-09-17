@@ -15,7 +15,6 @@ public class UserEvent {
     private long valueCount; // 事件包含的数量，不填则默认1
     private long timestamp; // 事件发生的时间戳
     private long eventTime; // 事件的业务，与timestamp相同时可不填，不同时需要填入，任务计算将以eventTime为准 TODO 修改流程，支持eventTime
-    private String idempotentKey; // 事件的幂等值
     private boolean isRollbackMsg; // 是否为回滚事件
     private UserEventStatusEnum status; // 事件的状态，0：正常；1：取消；2：风控
     private String sourceAppkey; // 事件源的appkey
@@ -25,7 +24,7 @@ public class UserEvent {
     }
 
     public UserEvent(int eventId, long userId, int channelId, String bizId,
-                     long valueCount, long timestamp, long eventTime, String idempotentKey, boolean isRollbackMsg, UserEventStatusEnum status, String sourceAppkey, Map<String, String> extInfo) {
+                     long valueCount, long timestamp, long eventTime, boolean isRollbackMsg, UserEventStatusEnum status, String sourceAppkey, Map<String, String> extInfo) {
         this.eventId = eventId;
         this.userId = userId;
         this.channelId = channelId;
@@ -33,7 +32,6 @@ public class UserEvent {
         this.valueCount = valueCount;
         this.timestamp = timestamp;
         this.eventTime = eventTime;
-        this.idempotentKey = idempotentKey;
         this.isRollbackMsg = isRollbackMsg;
         this.status = status;
         this.sourceAppkey = sourceAppkey;
@@ -104,14 +102,6 @@ public class UserEvent {
         this.eventTime = eventTime;
     }
 
-    public String getIdempotentKey() {
-        return idempotentKey;
-    }
-
-    public void setIdempotentKey(String idempotentKey) {
-        this.idempotentKey = idempotentKey;
-    }
-
     public boolean isRollbackMsg() {
         return isRollbackMsg;
     }
@@ -155,7 +145,6 @@ public class UserEvent {
                 ", valueCount=" + valueCount +
                 ", timestamp=" + timestamp +
                 ", eventTime=" + eventTime +
-                ", idempotentKey='" + idempotentKey + '\'' +
                 ", isRollbackMsg=" + isRollbackMsg +
                 ", status=" + status +
                 ", sourceAppkey='" + sourceAppkey + '\'' +
