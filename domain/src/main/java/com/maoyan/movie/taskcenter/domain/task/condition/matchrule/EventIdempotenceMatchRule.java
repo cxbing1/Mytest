@@ -43,7 +43,7 @@ public class EventIdempotenceMatchRule implements EventConditionMatchRule {
         return true;
     }
 
-    public String getUnique(UserEvent userEvent) {
+    public String getIdempotentKey(UserEvent userEvent) {
         if (userEvent.getExtInfo() == null) {
             return userEvent.getBizId();
         }

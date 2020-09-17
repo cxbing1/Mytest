@@ -55,11 +55,11 @@ public class TaskConditionUserProgressRecord implements Serializable {
      */
     private String idempotentKey;
     /**
-     * 入库事件
+     * 入库时间
      */
     private Date created;
     /**
-     * 最后修改事件
+     * 最后修改时间
      */
     private Date updated;
 

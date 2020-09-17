@@ -28,6 +28,7 @@ public class UserRecord {
     private long valueCount; // 事件包含的数量，不填则默认1
     private Date timestamp; // 事件发生的时间戳
     private Date eventTime; // 事件的业务，与timestamp相同时可不填，不同时需要填入，任务计算将以eventTime为准
+    private String idempotentKey; // 事件幂等值
     private Map<String, String> sourceExtInfo; // 事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套
     private Date created;
     private Date updated;
@@ -39,7 +40,7 @@ public class UserRecord {
                       TaskConditionTypeEnum recordType, String uniqueKey,
                       UserEvent eventDetail,
                       int subTaskId, long subTaskProgressId,
-                      long valueCount, Date timestamp, Date eventTime, Map<String, String> sourceExtInfo) {
+                      long valueCount, Date timestamp, Date eventTime, String idempotentKey, Map<String, String> sourceExtInfo) {
         this.userId = userId;
         this.channelId = channelId;
         this.taskId = taskId;
@@ -52,6 +53,7 @@ public class UserRecord {
         this.valueCount = valueCount;
         this.timestamp = timestamp;
         this.eventTime = eventTime;
+        this.idempotentKey = idempotentKey;
         this.sourceExtInfo = sourceExtInfo;
     }
 
@@ -159,6 +161,14 @@ public class UserRecord {
         this.eventTime = eventTime;
     }
 
+    public String getIdempotentKey() {
+        return idempotentKey;
+    }
+
+    public void setIdempotentKey(String idempotentKey) {
+        this.idempotentKey = idempotentKey;
+    }
+
     public Map<String, String> getSourceExtInfo() {
         return sourceExtInfo;
     }
@@ -199,6 +209,7 @@ public class UserRecord {
                 ", valueCount=" + valueCount +
                 ", timestamp=" + timestamp +
                 ", eventTime=" + eventTime +
+                ", idempotentKey='" + idempotentKey + '\'' +
                 ", sourceExtInfo=" + sourceExtInfo +
                 ", created=" + created +
                 ", updated=" + updated +

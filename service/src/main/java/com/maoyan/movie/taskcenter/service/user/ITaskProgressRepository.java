@@ -93,4 +93,14 @@ public interface ITaskProgressRepository {
      * @return
      */
     TaskUserProgress getProgressByRelatedRecord(long userId, int taskId, int bizType, String bizId);
+
+    /**
+     * 查询用户进度记录幂等值对应的任务进度
+     * @param userId
+     * @param taskId
+     * @param bizType
+     * @param idempotentKey
+     * @return
+     */
+    TaskUserProgress getProgressByIdempotentRecord(long userId, int taskId, int bizType, String idempotentKey);
 }

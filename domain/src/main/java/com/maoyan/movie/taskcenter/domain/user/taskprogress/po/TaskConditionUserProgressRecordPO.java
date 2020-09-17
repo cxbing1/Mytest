@@ -16,6 +16,7 @@ public class TaskConditionUserProgressRecordPO {
     private long progressCount; // 用户事件的进度数量
     private Date eventTime;
     private String idempotentKey; // 幂等值
+    private int idempotentKeyCrc32; // 幂等值的CRC32码
     private Date created;
     private Date updated;
 
@@ -113,6 +114,14 @@ public class TaskConditionUserProgressRecordPO {
 
     public void setIdempotentKey(String idempotentKey) {
         this.idempotentKey = idempotentKey;
+    }
+
+    public int getIdempotentKeyCrc32() {
+        return idempotentKeyCrc32;
+    }
+
+    public void setIdempotentKeyCrc32(int idempotentKeyCrc32) {
+        this.idempotentKeyCrc32 = idempotentKeyCrc32;
     }
 
     public Date getCreated() {

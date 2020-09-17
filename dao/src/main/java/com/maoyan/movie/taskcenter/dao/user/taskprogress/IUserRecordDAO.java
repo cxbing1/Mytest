@@ -23,6 +23,8 @@ public interface IUserRecordDAO {
             "value_count, ",
             "timestamp, ",
             "event_time, ",
+            "idempotent_key, ",
+            "idempotent_key_crc32, ",
             "source_ext_info ",
             ")",
             "VALUES(",
@@ -39,6 +41,8 @@ public interface IUserRecordDAO {
             "#{valueCount}, ",
             "#{timestamp}, ",
             "#{eventTime}, ",
+            "#{idempotentKey}, ",
+            "#{idempotentKeyCrc32}, ",
             "#{sourceExtInfo} ",
             ")"
     })
@@ -64,4 +68,11 @@ public interface IUserRecordDAO {
                                @Param("conditionId") int conditionId,
                                @Param("uniqueKey") String uniqueKey,
                                @Param("uniqueKeyCrc32") int uniqueKeyCrc32);
+
+    @Select("SELECT * FROM user_record WHERE user_id = #{userId} AND task_id = #{taskId} AND condition_id = #{conditionId} AND idempotent_key = #{idempotentKey} AND idempotent_key_crc32 = #{idempotentKeyCrc32}")
+    UserRecordPO getIdempotentUserRecord(@Param("userId") long userId,
+                               @Param("taskId") int taskId,
+                               @Param("conditionId") int conditionId,
+                               @Param("idempotentKey") String idempotentKey,
+                               @Param("idempotentKeyCrc32") int idempotentKeyCrc32);
 }

@@ -206,6 +206,13 @@ class TaskProgressProcessor {
         }
         TaskCondition condition = targetConditionPair.getCondition();
 
+        // 检查，事件是否已处理过
+        TaskUserProgress usedInProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(),
+                task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
+        if (usedInProgress != null) {
+            return null;
+        }
+
         Date eventTime = new Date(context.getEventTime());
         TaskUserProgress taskUserProgress = accquireNewDynamicProgress(context.getUserId(), context.getChannelId(), task, eventTime);
         // null：没有可用的进度，或进度已经是完成了的
@@ -456,10 +463,8 @@ class TaskProgressProcessor {
                 PeriodWithRecord period = periodRecordList.get(i);
                 if (period.userRecord != null) {
                     UserRecord userRecord = period.userRecord;
-                    // 用户事件的幂等值
-                    String userEventIdempotentKey = getIdempotenceKey(userRecord.getUniqueKey(), userRecord.getSourceExtInfo(), condition);
 
-                    TaskConditionUserProgressRecord r = userProgressBiz.newTaskConditionProgressRecord(userRecord, userEventIdempotentKey);
+                    TaskConditionUserProgressRecord r = userProgressBiz.newTaskConditionProgressRecord(userRecord);
                     if (r == null) {
                         LOGGER.error("newTaskConditionProgressRecord must return null record, userRecord: {}", userRecord);
                     } else {
@@ -567,6 +572,12 @@ class TaskProgressProcessor {
      *  返回
      */
     private UserTaskProcessResult tryIncreaseStaticProgress(TaskProgressContext context, Task task) {
+        // userId+channelId+eventId+bizId找到事件对应的条件进度和任务进度
+        TaskUserProgress targetTaskUserProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(),
+                task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
+        if (targetTaskUserProgress != null) {
+            return null;
+        }
         // 查找一个可继续使用的、未达成的进度
         TaskUserProgress taskUserProgress = userProgressBiz.getRunningProgressAtTimeForIncreasing(
                 context.getUserId(), context.getChannelId(), task, context.getEventTime());
@@ -637,19 +648,6 @@ class TaskProgressProcessor {
         return processResult;
     }
 
-    /**
-     * 检查用户事件是否满足可继续计算进度的条件，目前检查匹配事件规则
-     *
-     * @param context
-     * @param task
-     * @return
-     */
-    private boolean validForProgress(TaskProgressContext context, Task task) {
-        // 检查幂等性
-
-        return false;
-    }
-
     private boolean recalcStaticConditionProgress(TaskProgressContext context,
                                                   Task task,
                                                   TaskUserProgress taskUserProgress,
@@ -657,6 +655,7 @@ class TaskProgressProcessor {
                                                   TaskConditionUserProgress targetConditionProgress) {
         long newValue = -1;
         long eventValue = 0;
+        String idempotentKey = "";
         if (targetCondition.getType() == TaskConditionTypeEnum.EVENT) {
             if (task.getConditionComposer().getProgressType() == ConditionProgressTypeEnum.COUNTER) {
                 eventValue = context.getAddConditionProgressCount();
@@ -680,6 +679,9 @@ class TaskProgressProcessor {
 
                 newValue = eventValue;
             }
+            // 事件幂等值采用条件匹配时计算得出的值
+            UserEvent userEvent = (UserEvent) context.getCurrentUserData();
+            idempotentKey = userEvent.getIdempotentKey();
 
         } else if (targetCondition.getType() == TaskConditionTypeEnum.SUB_TASK) {
             // 写入事件，大多时候子任务类型的，count只会是1，进度也是从0到1，但以后可能允许周期内多次完成子任务
@@ -693,16 +695,15 @@ class TaskProgressProcessor {
             eventValue = expectAddValue;
             newValue = targetConditionProgress.getCurrentValue() + eventValue;
 
+            // 子任务的幂等值沿用唯一键
+            idempotentKey = context.getCurrentUserDataUniqueId();
         }
-
-        // 用户事件的幂等值
-        String userEventIdempotentKey = getIdempotenceKey(context.getCurrentUserDataUniqueId(), context.getSourceExtInfo(), targetCondition);
 
         // 前面检查过非空白了context.getCurrentUserDataUniqueId()
         TaskConditionUserProgressRecord record = userProgressBiz.newTaskConditionProgressRecord(
                 context.getUserId(), context.getChannelId(), task.getId(),
                 context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId(),
-                eventValue, new Date(context.getEventTime()), userEventIdempotentKey);
+                eventValue, new Date(context.getEventTime()), idempotentKey);
         targetConditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId()), record);
 
         long oldCurrentValue = targetConditionProgress.getCurrentValue();
@@ -889,7 +890,7 @@ class TaskProgressProcessor {
         if (composer.getComposeType() == TaskConditionComposeTypeEnum.ANY ||
                 composer.getComposeType() == TaskConditionComposeTypeEnum.NON_ORDER) {
             for (TaskCondition c : composer.getTaskConditionList()) {
-                boolean foundCondition = eventConditionMatchProcessor.isTargetCondition(c, context, isRollback);
+                boolean foundCondition = eventConditionMatchProcessor.isTargetCondition(c, context, isRollback, composer.getProgressType());
                 if (!foundCondition) {
                     continue;
                 }
@@ -905,7 +906,7 @@ class TaskProgressProcessor {
             final boolean checkProgress = taskUserProgress != null;
 
             for (TaskCondition c : composer.getTaskConditionList()) {
-                boolean conditionMatch = eventConditionMatchProcessor.isTargetCondition(c, context, isRollback);
+                boolean conditionMatch = eventConditionMatchProcessor.isTargetCondition(c, context, isRollback, composer.getProgressType());
 
                 TaskConditionUserProgress p = null;
                 boolean progressFinished = false;
@@ -1129,7 +1130,7 @@ class TaskProgressProcessor {
         return pt;
     }
 
-    private String getIdempotenceKey(String defaultKey, Map<String, String> extInfo, TaskCondition condition) {
+    private String getIdempotentKey(String defaultKey, Map<String, String> extInfo, TaskCondition condition) {
         String userEventIdempotentKey = defaultKey;
         List<EventConditionMatchRule> matchRules = condition.getEventConditionMatchRules();
         for (EventConditionMatchRule matchRule : matchRules) {
@@ -1137,6 +1138,7 @@ class TaskProgressProcessor {
                 EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
                 if (extInfo != null) {
                     userEventIdempotentKey = extInfo.get(eventConditionMatchRule.getCustomParamKey());
+                    break;
                 }
             }
         }

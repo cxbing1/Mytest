@@ -234,6 +234,16 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         return squirrelTransactionBindingCacheService.getCache(Pair.of(recordPO.getTaskProgressId(), userId), progressCacheFn);
     }
 
+    @Override
+    public TaskUserProgress getProgressByIdempotentRecord(long userId, int taskId, int bizType, String idempotentKey) {
+        int idempotentKeyCrc32 = EncodeUtils.getCrc32(idempotentKey);
+        TaskConditionUserProgressRecordPO recordPO = taskConditionUserProgressRecordDAO.getUserRecordByIdempotentKey(userId, taskId, bizType, idempotentKey, idempotentKeyCrc32);
+        if (recordPO == null) {
+            return null;
+        }
+        return squirrelTransactionBindingCacheService.getCache(Pair.of(recordPO.getTaskProgressId(), userId), progressCacheFn);
+    }
+
     private TaskUserProgress createTaskProgress(TaskUserProgressPO taskUserProgressPO,
                                                 List<TaskConditionUserProgressPO> conditionProgressPOList,
                                                 Map<Long, List<TaskConditionUserProgressRecordPO>> conditionProgressRecordMap) {
@@ -482,6 +492,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         recordPO.setProgressCount(record.getCount());
         recordPO.setEventTime(record.getEventTime());
         recordPO.setIdempotentKey(StringUtils.defaultIfEmpty(record.getIdempotentKey(), ""));
+        recordPO.setIdempotentKeyCrc32(EncodeUtils.getCrc32(recordPO.getIdempotentKey()));
         recordPO.setCreated(record.getCreated());
         recordPO.setUpdated(record.getUpdated());
         return recordPO;

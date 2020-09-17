@@ -8,9 +8,9 @@ import java.util.List;
 public interface ITaskConditionUserProgressRecordDAO {
 
     @Insert({"INSERT INTO user_task_condition_progress_record",
-            "(user_id, channel_id, task_id, task_progress_id, task_condition_progress_id, biz_type, biz_id, biz_id_crc32, progress_count, event_time, idempotent_key)",
+            "(user_id, channel_id, task_id, task_progress_id, task_condition_progress_id, biz_type, biz_id, biz_id_crc32, progress_count, event_time, idempotent_key, idempotent_key_crc32)",
             "VALUES(",
-            "#{userId}, #{channelId}, #{taskId}, #{taskProgressId}, #{taskConditionProgressId}, #{bizType}, #{bizId}, #{bizIdCrc32}, #{progressCount}, #{eventTime}, #{idempotentKey}",
+            "#{userId}, #{channelId}, #{taskId}, #{taskProgressId}, #{taskConditionProgressId}, #{bizType}, #{bizId}, #{bizIdCrc32}, #{progressCount}, #{eventTime}, #{idempotentKey}, #{idempotentKeyCrc32}",
             ")"
     })
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
@@ -30,4 +30,7 @@ public interface ITaskConditionUserProgressRecordDAO {
 
     @Select("SELECT * FROM user_task_condition_progress_record WHERE user_id = #{userId} AND task_id = #{taskId} AND biz_type = #{bizType} AND biz_id = #{bizId} AND biz_id_crc32 = #{bizIdCrc32} LIMIT 1")
     TaskConditionUserProgressRecordPO getUserRecordByBizId(@Param("userId") long userId, @Param("taskId") int taskId, @Param("bizType") int bizType, @Param("bizId") String bizId, @Param("bizIdCrc32") int bizIdCrc32);
+
+    @Select("SELECT * FROM user_task_condition_progress_record WHERE user_id = #{userId} AND task_id = #{taskId} AND biz_type = #{bizType} AND idempotent_key = #{idempotentKey} AND idempotent_key_crc32 = #{idempotentKeyCrc32} LIMIT 1")
+    TaskConditionUserProgressRecordPO getUserRecordByIdempotentKey(@Param("userId") long userId, @Param("taskId") int taskId, @Param("bizType") int bizType, @Param("idempotentKey") String idempotentKey, @Param("idempotentKeyCrc32") int idempotentKeyCrc32);
 }

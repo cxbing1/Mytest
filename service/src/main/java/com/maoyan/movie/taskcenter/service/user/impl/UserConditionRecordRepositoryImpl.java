@@ -8,22 +8,23 @@ import com.maoyan.movie.taskcenter.common.util.EncodeUtils;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.IUserRecordDAO;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.UserRecordPO;
-import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
-import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import javax.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.annotation.Resource;
-import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * @author yangying14
@@ -71,7 +72,7 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
                 TaskConditionTypeEnum.EVENT, generateEventRecordUniqueKey(userEvent),
                 userEvent,
                 0, 0,
-                userEvent.getValueCount(), new Date(userEvent.getTimestamp()), new Date(userEvent.getEventTime()), null);
+                userEvent.getValueCount(), new Date(userEvent.getTimestamp()), new Date(userEvent.getEventTime()), userEvent.getIdempotentKey(), null);
     }
 
     @Override
@@ -84,7 +85,7 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
                 TaskConditionTypeEnum.SUB_TASK, generateSubTaskRecordUniqueKey(subTaskProgressId),
                 null,
                 subTaskId, subTaskProgressId,
-                valueCount, timestamp, eventTime, sourceExtInfo);
+                valueCount, timestamp, eventTime, generateSubTaskRecordUniqueKey(subTaskProgressId), sourceExtInfo);
     }
 
     private String generateEventRecordUniqueKey(UserEvent userEvent) {
@@ -128,6 +129,16 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
     public UserRecord getUserRecord(long userId, int taskId, int conditionId, String uniqueKey) {
         int uniqueKeyCrc32 = EncodeUtils.getCrc32(uniqueKey);
         UserRecordPO po = userEventDAO.getUserRecord(userId, taskId, conditionId, uniqueKey, uniqueKeyCrc32);
+        if (po == null) {
+            return null;
+        }
+        return transformFromPO(po);
+    }
+
+    @Override
+    public UserRecord getIdempotentUserRecord(long userId, int taskId, int conditionId, String idempotentKey) {
+        int idempotentKeyCrc32 = EncodeUtils.getCrc32(idempotentKey);
+        UserRecordPO po = userEventDAO.getIdempotentUserRecord(userId, taskId, conditionId, idempotentKey, idempotentKeyCrc32);
         if (po == null) {
             return null;
         }
@@ -187,6 +198,7 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
             }
             userRecord.setValueCount(po.getValueCount());
         }
+        userRecord.setIdempotentKey(po.getIdempotentKey());
         userRecord.setTimestamp(po.getTimestamp());
         userRecord.setEventTime(po.getEventTime());
         return userRecord;
@@ -218,6 +230,8 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
             }
         }
         po.setValueCount(userRecord.getValueCount());
+        po.setIdempotentKey(userRecord.getIdempotentKey());
+        po.setIdempotentKeyCrc32(EncodeUtils.getCrc32(userRecord.getIdempotentKey()));
         po.setTimestamp(userRecord.getTimestamp());
         po.setEventTime(userRecord.getEventTime());
         return po;

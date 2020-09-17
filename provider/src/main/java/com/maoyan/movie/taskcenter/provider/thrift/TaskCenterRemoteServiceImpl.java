@@ -260,6 +260,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
                     tUserEvent.getValueCount(),
                     timestamp,
                     tUserEvent.getEventTime() > 0 ? tUserEvent.getEventTime() : timestamp,
+                    tUserEvent.getBizId(),
                     tUserEvent.isRollbackMsg(),
                     UserEventStatusEnum.getByCode(tUserEvent.getStatus().getCode()),
                     ClientInfoUtil.getClientAppKey(),

@@ -75,20 +75,20 @@ public class UserProgressBizImpl implements IUserProgressBiz {
 
     // 这个转换有点乱，UserRecord的组成，同时在UserRecord的仓库中，也在这个UserProgressBizImpl中，后面最好调整下
     @Override
-    public TaskConditionUserProgressRecord newTaskConditionProgressRecord(UserRecord userRecord, String idempotentKey) {
+    public TaskConditionUserProgressRecord newTaskConditionProgressRecord(UserRecord userRecord) {
         if (userRecord.getRecordType() == TaskConditionTypeEnum.EVENT) {
             UserEvent userEvent = (UserEvent)userRecord.getEventDetail();
             return new TaskConditionUserProgressRecord(
                     userRecord.getUserId(), userRecord.getChannelId(), userRecord.getTaskId(),
                     0, 0,
                     userEvent.getEventId(), userEvent.getBizId(), userEvent.getValueCount(),
-                    new Date(userEvent.getEventTime()), idempotentKey);
+                    new Date(userEvent.getEventTime()), userRecord.getIdempotentKey());
         } else if (userRecord.getRecordType() == TaskConditionTypeEnum.SUB_TASK) {
             return new TaskConditionUserProgressRecord(
                     userRecord.getUserId(), userRecord.getChannelId(), userRecord.getTaskId(),
                     0, 0,
                     0, String.valueOf(userRecord.getSubTaskProgressId()), userRecord.getValueCount(),
-                    userRecord.getEventTime(), idempotentKey);
+                    userRecord.getEventTime(), String.valueOf(userRecord.getSubTaskProgressId()));
         }
         Preconditions.checkArgument(false, "invalid recordType, record: %s", userRecord);
         return null;
