@@ -83,7 +83,7 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
                                 break;
                             }
                         }
-                        allValid = allValid & anyValid;
+                        allValid = allValid && anyValid;
                         if (!anyValid) {
                             invalidValues.add(expectedValue);
                         }
@@ -116,7 +116,7 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
                                 break;
                             }
                         }
-                        allValid = allValid & anyValid;
+                        allValid = allValid && anyValid;
                         if (!anyValid) {
                             invalidLongValues.add(longValue);
                         }
@@ -151,7 +151,7 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
                                 break;
                             }
                         }
-                        allValid = allValid & anyValid;
+                        allValid = allValid && anyValid;
                         if (!anyValid) {
                             invalidDoubleValues.add(doubleValue);
                         }
