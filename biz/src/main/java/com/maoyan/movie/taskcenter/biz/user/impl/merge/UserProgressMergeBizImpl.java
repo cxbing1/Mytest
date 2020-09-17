@@ -1,0 +1,165 @@
+package com.maoyan.movie.taskcenter.biz.user.impl.merge;
+
+import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
+import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
+import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
+import com.maoyan.movie.taskcenter.export.notice.models.TaskProgressMergeNoticeMsg;
+import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeAssetProducer;
+import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
+import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Resource;
+import org.apache.commons.collections4.CollectionUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+/**
+ * 进度融合服务
+ *
+ * @Author wuwenliang
+ * @Date 2020/6/24 上午11:03
+ * @Email wuwenliang02@maoyan.com
+ */
+@Service
+public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserProgressMergeBizImpl.class);
+
+    @Resource
+    private ITaskBiz taskBiz;
+
+    @Resource
+    private ITaskProgressRepository taskProgressRepository;
+
+    @Resource
+    private MergeAssetProducer mergeAssetProducer;
+
+    @Resource
+    private IUserConditionRecordRepository userConditionRecordRepository;
+
+    @Override
+    public void mergeTaskProgress(long srcUserId, long destUserId) {
+        List<TaskUserProgress> allSrcUserProgress = taskProgressRepository.getAllUserProgress(srcUserId);
+        List<TaskUserProgress> allDestUserProgress = taskProgressRepository.getAllUserProgress(destUserId);
+
+        dealSrcUserTaskProgress(srcUserId, destUserId, allSrcUserProgress);
+        dealDestUserTaskProgress(srcUserId, destUserId, allSrcUserProgress, allDestUserProgress);
+    }
+
+    @Override
+    public void mergeUserRecord(long srcUserId, long destUserId) {
+        List<UserRecord> sourceUserRecordList = userConditionRecordRepository.getUserRecord(srcUserId);
+        if (CollectionUtils.isEmpty(sourceUserRecordList)) {
+            return;
+        }
+        for (UserRecord sourceUserRecord : sourceUserRecordList) {
+            userConditionRecordRepository.updateUser(sourceUserRecord, destUserId);
+        }
+    }
+
+    /**
+     * 老用户数据更新userId
+     *
+     * @param srcUserId
+     * @param destUserId
+     * @param allSrcUserProgress
+     */
+    private void dealSrcUserTaskProgress(long srcUserId, long destUserId, List<TaskUserProgress> allSrcUserProgress) {
+        MergeResult allMergeResult = new MergeResult();
+        int updateCompletedCount = 0;
+        int updateUnCompletedCount = 0;
+        for (TaskUserProgress srcUserProgress : allSrcUserProgress) {
+            try {
+                MergeResult mergeResult = taskProgressRepository.updateUser(srcUserProgress, destUserId);
+                allMergeResult.mergeResult(mergeResult);
+                updateCompletedCount++;
+
+                // 通知会员积分系统
+                TaskProgressMergeNoticeMsg mergeNoticeMsg = new TaskProgressMergeNoticeMsg();
+                mergeNoticeMsg.setSrcUserId(srcUserId);
+                mergeNoticeMsg.setDestUserId(destUserId);
+                mergeNoticeMsg.setChannelId(srcUserProgress.getChannelId());
+                mergeNoticeMsg.setTaskId(srcUserProgress.getTaskId());
+                mergeNoticeMsg.setProgressId(srcUserProgress.getTaskProgressId());
+                mergeNoticeMsg.setFinished(srcUserProgress.isFinished());
+                mergeNoticeMsg.setFinishedTime(srcUserProgress.getFinishedTime());
+                mergeNoticeMsg.setOperation(0);
+                mergeAssetProducer.send(mergeNoticeMsg);
+            } catch (Exception e) {
+                updateUnCompletedCount++;
+                LOGGER.error("mergeAsset-- " + "{}用户迁移{}任务进度时出现异常:", srcUserId, srcUserProgress.getTaskProgressId(), e);
+            }
+        }
+        LOGGER.info("mergeAsset-- " + "{}用户预计迁移{}条任务进度，成功{}条，未完成{}条。详细信息：taskProgress更新{}条，新增{}条，删除{}条；" +
+                        "conditionProgress更新{}条，新增{}条，删除{}条；record更新{}条，新增{}条，删除{}条",
+                srcUserId, allSrcUserProgress.size(), updateCompletedCount, updateUnCompletedCount,
+                allMergeResult.getUpdateTaskProgressCount(), allMergeResult.getAddTaskProgressCount(), allMergeResult.getDeleteTaskProgressCount(),
+                allMergeResult.getUpdateConditionProgressCount(), allMergeResult.getAddConditionProgressCount(), allMergeResult.getDeleteConditionProgressCount(),
+                allMergeResult.getUpdateConditionProgressRecordCount(), allMergeResult.getAddConditionProgressRecordCount(), allMergeResult.getDeleteConditionProgressRecordCount());
+    }
+
+    /**
+     * 判断已存在的目标用户任务数据是否满足任务配置的次数上限，没超过的保留，超过了的删除掉
+     *
+     * @param srcUserId 源用户ID
+     * @param destUserId 目标用户ID
+     * @param allSrcUserProgress 源用户的数据
+     * @param allDestUserProgress 目标用户的数据
+     */
+    private void dealDestUserTaskProgress(long srcUserId, long destUserId, List<TaskUserProgress> allSrcUserProgress, List<TaskUserProgress> allDestUserProgress) {
+        Map<Integer, Task> taskMap = new HashMap<>(allDestUserProgress.size());
+        Map<Integer, Map<Date, Long>> taskProgressCountInPeriodMap = new HashMap<>();
+        for (TaskUserProgress destUserProgress : allDestUserProgress) {
+            int taskId = destUserProgress.getTaskId();
+            Task task = taskMap.get(taskId);
+            if (task == null) {
+                task = taskBiz.getTaskDetail(taskId);
+                if (task == null) {
+                    continue;
+                }
+                taskMap.put(taskId, task);
+            }
+            int maxProgressCount = 0;
+            if (task.getRepeatableCountInPeriod() < 0) {
+                maxProgressCount = 1;
+            } else {
+                maxProgressCount = task.getRepeatableCountInPeriod();
+            }
+
+            Date periodBeginTimeForProgress = taskBiz.calculateTaskThisPeriodStartTime(task, destUserProgress.getCreatedTime().getTime());
+            Date periodEndTimeForProgress = taskBiz.calculateTaskThisPeriodEndTime(task, destUserProgress.getCreatedTime().getTime());
+            Map<Date, Long> progressCountInPeriodMap = taskProgressCountInPeriodMap.computeIfAbsent(taskId, k -> new HashMap<>());
+            Long progressCountInPeriod = progressCountInPeriodMap.get(periodBeginTimeForProgress);
+            if (progressCountInPeriod == null) {
+                progressCountInPeriod = allSrcUserProgress.parallelStream().filter(taskUserProgress -> {
+                    Date createdTime = taskUserProgress.getCreatedTime();
+                    return taskUserProgress.getTaskId() == taskId
+                            && createdTime.after(periodBeginTimeForProgress)
+                            && (periodEndTimeForProgress == null || createdTime.before(periodEndTimeForProgress));
+                }).count();
+                progressCountInPeriodMap.put(periodBeginTimeForProgress, progressCountInPeriod);
+            }
+            if (progressCountInPeriod >= maxProgressCount) {
+                taskProgressRepository.deleteProgress(destUserProgress);
+                TaskProgressMergeNoticeMsg deleteNoticeMsg = new TaskProgressMergeNoticeMsg();
+                deleteNoticeMsg.setSrcUserId(srcUserId);
+                deleteNoticeMsg.setDestUserId(destUserId);
+                deleteNoticeMsg.setChannelId(destUserProgress.getChannelId());
+                deleteNoticeMsg.setTaskId(destUserProgress.getTaskId());
+                deleteNoticeMsg.setProgressId(destUserProgress.getTaskProgressId());
+                deleteNoticeMsg.setFinished(destUserProgress.isFinished());
+                deleteNoticeMsg.setFinishedTime(destUserProgress.getFinishedTime());
+                deleteNoticeMsg.setOperation(1);
+                mergeAssetProducer.send(deleteNoticeMsg);
+            }
+            progressCountInPeriodMap.put(periodBeginTimeForProgress, progressCountInPeriod + 1);
+        }
+    }
+}

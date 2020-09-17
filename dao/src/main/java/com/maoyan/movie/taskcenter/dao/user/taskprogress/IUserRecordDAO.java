@@ -71,8 +71,11 @@ public interface IUserRecordDAO {
 
     @Select("SELECT * FROM user_record WHERE user_id = #{userId} AND task_id = #{taskId} AND condition_id = #{conditionId} AND idempotent_key = #{idempotentKey} AND idempotent_key_crc32 = #{idempotentKeyCrc32}")
     UserRecordPO getIdempotentUserRecord(@Param("userId") long userId,
-                               @Param("taskId") int taskId,
-                               @Param("conditionId") int conditionId,
-                               @Param("idempotentKey") String idempotentKey,
-                               @Param("idempotentKeyCrc32") int idempotentKeyCrc32);
+                                         @Param("taskId") int taskId,
+                                         @Param("conditionId") int conditionId,
+                                         @Param("idempotentKey") String idempotentKey,
+                                         @Param("idempotentKeyCrc32") int idempotentKeyCrc32);
+
+    @Select("SELECT * FROM user_record WHERE user_id = #{userId}")
+    List<UserRecordPO> getUserAllRecord(@Param("userId") long userId);
 }
