@@ -162,7 +162,8 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
                 sourceUserRecord.getUniqueKey(), sourceUserRecord.getEventDetail(),
                 sourceUserRecord.getSubTaskId(), sourceUserRecord.getSubTaskProgressId(),
                 sourceUserRecord.getValueCount(), sourceUserRecord.getTimestamp(),
-                sourceUserRecord.getEventTime(), sourceUserRecord.getSourceExtInfo());
+                sourceUserRecord.getEventTime(), sourceUserRecord.getIdempotentKey(),
+                sourceUserRecord.getSourceExtInfo());
         UserRecord existedUserRecord = getUserRecord(destUserRecord.getUserId(),
                 destUserRecord.getTaskId(), destUserRecord.getConditionId(), destUserRecord.getUniqueKey());
         if (existedUserRecord == null) {
