@@ -1134,12 +1134,14 @@ class TaskProgressProcessor {
     private String getIdempotentKey(UserEvent userEvent, TaskCondition condition) {
         String userEventIdempotentKey = userEvent.getBizId();
         List<EventConditionMatchRule> matchRules = condition.getEventConditionMatchRules();
-        for (EventConditionMatchRule matchRule : matchRules) {
-            if (matchRule.getType() == EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE) {
-                EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
-                if (userEvent.getExtInfo() != null) {
-                    userEventIdempotentKey = userEvent.getExtInfo().get(eventConditionMatchRule.getCustomParamKey());
-                    break;
+        if (matchRules != null) {
+            for (EventConditionMatchRule matchRule : matchRules) {
+                if (matchRule.getType() == EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE) {
+                    EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
+                    if (userEvent.getExtInfo() != null) {
+                        userEventIdempotentKey = userEvent.getExtInfo().get(eventConditionMatchRule.getCustomParamKey());
+                        break;
+                    }
                 }
             }
         }
