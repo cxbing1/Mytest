@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.biz.match.impl;
+package com.maoyan.movie.taskcenter.biz.task.impl;
 
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
@@ -72,21 +72,24 @@ public class EventConditionMatchProcessor {
 
     // 如果有自定义的匹配条件，则检查是否有任一不匹配；
     private boolean isEventConditionRuleMatch(TaskCondition condition, int eventId, UserEvent userEvent, boolean isRollback, ConditionProgressTypeEnum progressType) {
+        Event event = userEventBiz.getMatchedEventByType(userEvent);
+        if (event == null) {
+            // 未知的事件，不应该出现
+            LOGGER.error("isTargetCondition found unknown event, should not happened, condition: {}, userEvent: {}", condition, userEvent);
+            return false;
+        }
         if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
             for (EventConditionMatchRule matchRule : condition.getEventConditionMatchRules()) {
-                Event event = userEventBiz.getMatchedEventByType(userEvent);
-                if (event == null) {
-                    // 未知的事件，不应该出现
-                    LOGGER.error("isTargetCondition found unknown event, should not happened, condition: {}, userEvent: {}", condition, userEvent);
-                    return false;
-                }
-                // 检查事件是否未处理过，通过条件内配置的幂等性判断，并且设置幂等值
+                // 检查事件是否未处理过，通过条件内配置的幂等性规则判断
                 if (matchRule.getType() == EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE && !isRollback) {
-                    if (ConditionProgressTypeEnum.COUNTER.equals(progressType) && !isProgressRecordIdempotentNew(condition, eventId, userEvent, matchRule)) {
-                        return false;
-                    }
-                    if (ConditionProgressTypeEnum.CONTINUOUS.equals(progressType) && !isUserRecordIdempotentNew(condition, eventId, userEvent, matchRule)) {
-                        return false;
+                    if (ConditionProgressTypeEnum.CONTINUOUS.equals(progressType)) {
+                        if (!isUserRecordIdempotentNew(condition, eventId, userEvent, matchRule)) {
+                            return false;
+                        }
+                    } else {
+                        if (!isProgressRecordIdempotentNew(condition, eventId, userEvent, matchRule)) {
+                            return false;
+                        }
                     }
                 }
 

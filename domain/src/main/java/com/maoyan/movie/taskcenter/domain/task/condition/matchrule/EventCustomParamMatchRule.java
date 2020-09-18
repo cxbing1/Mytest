@@ -213,14 +213,14 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
         if (expressionType == null) {
             return Objects.equals(userEventValue, this.value);
         }
-        return executor(EventParamTypeEnum.STRING, userEventValue);
+        return executeExpression(EventParamTypeEnum.STRING, userEventValue);
     }
 
     private boolean matchExpression(EventParamTypeEnum type, String userEventValue) {
         if (expressionType == null) {
             return Objects.equals(userEventValue, this.value);
         }
-        return executor(type, userEventValue);
+        return executeExpression(type, userEventValue);
     }
 
     /**
@@ -229,224 +229,252 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
      * @param userValue
      * @return
      */
-    private boolean executor(EventParamTypeEnum eventParamType, String userValue) {
+    private boolean executeExpression(EventParamTypeEnum eventParamType, String userValue) {
         switch (expressionType) {
             case EQUAL:
-                if (userValue == null || value == null) {
-                    return false;
-                }
-                switch (eventParamType) {
-                    case STRING:
-                        return StringUtils.equals(userValue, value);
-                    case LONG:
-                        try {
-                            long userLongValue = Long.parseLong(userValue);
-                            long configLongValue = Long.parseLong(value);
-                            return userLongValue == configLongValue;
-                        } catch (NumberFormatException e) {
-                            return Objects.equals(userValue, value);
-                        }
-                    case DOUBLE:
-                        try {
-                            BigDecimal userBigDecimal = NumberUtils.createBigDecimal(userValue);
-                            BigDecimal configDecimal = NumberUtils.createBigDecimal(value);
-                            return userBigDecimal.equals(configDecimal);
-                        } catch (NumberFormatException e) {
-                            return Objects.equals(userValue, value);
-                        }
-                    case NOT_SUPPORTE:
-                    default:
-                        return false;
-                }
+                return executeExpressionEqual(eventParamType, userValue);
             case GREATER_THAN:
-                if (userValue == null || value == null) {
-                    return false;
-                }
-                userValue = userValue.trim();
-                value = value.trim();
-
-                switch (eventParamType) {
-                    // 暂不支持大于
-                    case STRING:
-                        return false;
-                    case LONG:
-                        try {
-                            return NumberUtils.createLong(userValue).compareTo(NumberUtils.createLong(value)) > 0;
-                        } catch (NumberFormatException e) {
-                            return userValue.compareTo(value) > 0;
-                        }
-                    case DOUBLE:
-                        try {
-                            return NumberUtils.createBigDecimal(userValue).compareTo(NumberUtils.createBigDecimal(value)) > 0;
-                        } catch (NumberFormatException e) {
-                            return userValue.compareTo(value) > 0;
-                        }
-                    case NOT_SUPPORTE:
-                    default:
-                        return false;
-                }
+                return executeExpressionGreaterThan(eventParamType, userValue);
             case LESS_THAN:
-                if (userValue == null || value == null) {
-                    return false;
-                }
-                userValue = userValue.trim();
-                value = value.trim();
-
-                switch (eventParamType) {
-                    // 暂不支持小于
-                    case STRING:
-                        return false;
-                    case LONG:
-                        try {
-                            return NumberUtils.createLong(userValue).compareTo(NumberUtils.createLong(value)) < 0;
-                        } catch (NumberFormatException e) {
-                            return userValue.compareTo(value) < 0;
-                        }
-                    case DOUBLE:
-                        try {
-                            return NumberUtils.createBigDecimal(userValue).compareTo(NumberUtils.createBigDecimal(value)) < 0;
-                        } catch (NumberFormatException e) {
-                            return userValue.compareTo(value) < 0;
-                        }
-                    case NOT_SUPPORTE:
-                    default:
-                        return false;
-                }
+                return exuteExpressionLessThan(eventParamType, userValue);
             case GREATER_THAN_OR_EQUAL:
-                if (userValue == null || value == null) {
-                    return false;
-                }
-                userValue = userValue.trim();
-                value = value.trim();
-
-                switch (eventParamType) {
-                    // 暂不支持大于等于
-                    case STRING:
-                        return false;
-                    case LONG:
-                        try {
-                            return NumberUtils.createLong(userValue).compareTo(NumberUtils.createLong(value)) >= 0;
-                        } catch (NumberFormatException e) {
-                            return userValue.compareTo(value) >= 0;
-                        }
-                    case DOUBLE:
-                        try {
-                            return NumberUtils.createBigDecimal(userValue).compareTo(NumberUtils.createBigDecimal(value)) >= 0;
-                        } catch (NumberFormatException e) {
-                            return userValue.compareTo(value) >= 0;
-                        }
-                    case NOT_SUPPORTE:
-                    default:
-                        return false;
-                }
+                return executeExpressionGreaterThanOrEqual(eventParamType, userValue);
             case LESS_THAN_OR_EQUAL:
-                if (userValue == null || value == null) {
-                    return false;
-                }
-                userValue = userValue.trim();
-                value = value.trim();
-                switch (eventParamType) {
-                    // 暂不支持小于等于
-                    case STRING:
-                        return false;
-                    case LONG:
-                        try {
-                            return NumberUtils.createLong(userValue).compareTo(NumberUtils.createLong(value)) <= 0;
-                        } catch (NumberFormatException e) {
-                            return userValue.compareTo(value) <= 0;
-                        }
-                    case DOUBLE:
-                        try {
-                            return NumberUtils.createBigDecimal(userValue).compareTo(NumberUtils.createBigDecimal(value)) <= 0;
-                        } catch (NumberFormatException e) {
-                            return userValue.compareTo(value) <= 0;
-                        }
-                    case NOT_SUPPORTE:
-                    default:
-                        return false;
-                }
+                return executeExpressionLessThanOrEqual(eventParamType, userValue);
             case CONTAINS:
-                if (userValue == null || value == null) {
-                    return false;
-                }
-                userValue = userValue.trim();
-                value = value.trim();
-                switch (eventParamType) {
-                    case STRING:
-                        return userValue.contains(value);
-                    case LONG:
-                    case DOUBLE:
-                    case NOT_SUPPORTE:
-                    default:
-                        return false;
-                }
+                return executeExpressionContains(eventParamType, userValue);
             case IN:
-                if (userValue == null || value == null) {
-                    return false;
-                }
-                userValue = userValue.trim();
-                value = value.trim();
-                if (value.startsWith("[") && value.endsWith("]")) {
-                    value = value.substring(1, value.length() - 1);
-                }
-                String[] configValueArray = value.split(",");
+                return executeExpressionIn(eventParamType, userValue);
+            default:
+                return false;
+        }
+    }
 
-                switch (eventParamType) {
-                    case STRING:
-                        for (String singleRuleValue : configValueArray) {
-                            if (singleRuleValue.equals(userValue)) {
+    private boolean executeExpressionIn(EventParamTypeEnum eventParamType, String userValue) {
+        if (userValue == null || value == null) {
+            return false;
+        }
+        userValue = userValue.trim();
+        value = value.trim();
+        if (value.startsWith("[") && value.endsWith("]")) {
+            value = value.substring(1, value.length() - 1);
+        }
+        String[] configValueArray = value.split(",");
+
+        switch (eventParamType) {
+            case STRING:
+                for (String singleRuleValue : configValueArray) {
+                    if (singleRuleValue.equals(userValue)) {
+                        return true;
+                    }
+                }
+                return false;
+            case LONG:
+                try {
+                    Long userLongValue = NumberUtils.createLong(userValue);
+                    for (String singleConfigValue : configValueArray) {
+                        try {
+                            Long singleLongValue = NumberUtils.createLong(singleConfigValue);
+                            if (userLongValue.equals(singleLongValue)) {
                                 return true;
                             }
-                        }
-                        return false;
-                    case LONG:
-                        try {
-                            Long userLongValue = NumberUtils.createLong(userValue);
-                            for (String singleConfigValue : configValueArray) {
-                                try {
-                                    Long singleLongValue = NumberUtils.createLong(singleConfigValue);
-                                    if (userLongValue.equals(singleLongValue)) {
-                                        return true;
-                                    }
-                                } catch (NumberFormatException ignored) {
+                        } catch (NumberFormatException ignored) {
 
-                                }
-                            }
-                            return false;
-                        } catch (NumberFormatException e) {
-                            for (String singleConfigValue : configValueArray) {
-                                if (singleConfigValue.equals(userValue)) {
-                                    return true;
-                                }
-                            }
-                            return false;
                         }
-                    case DOUBLE:
-                        try {
-                            BigDecimal userDecimalValue = NumberUtils.createBigDecimal(userValue);
-                            for (String singleRuleValue : configValueArray) {
-                                try {
-                                    BigDecimal singleDecimalValue = NumberUtils.createBigDecimal(singleRuleValue);
-                                    if (userDecimalValue.equals(singleDecimalValue)) {
-                                        return true;
-                                    }
-                                } catch (NumberFormatException ignored) {
-
-                                }
-                            }
-                            return false;
-                        } catch (NumberFormatException e) {
-                            for (String singleRuleValue : configValueArray) {
-                                if (singleRuleValue.equals(userValue)) {
-                                    return true;
-                                }
-                            }
-                            return false;
+                    }
+                    return false;
+                } catch (NumberFormatException e) {
+                    for (String singleConfigValue : configValueArray) {
+                        if (singleConfigValue.equals(userValue)) {
+                            return true;
                         }
-                    case NOT_SUPPORTE:
-                    default:
-                        return false;
+                    }
+                    return false;
                 }
+            case DOUBLE:
+                try {
+                    BigDecimal userDecimalValue = NumberUtils.createBigDecimal(userValue);
+                    for (String singleRuleValue : configValueArray) {
+                        try {
+                            BigDecimal singleDecimalValue = NumberUtils.createBigDecimal(singleRuleValue);
+                            if (userDecimalValue.equals(singleDecimalValue)) {
+                                return true;
+                            }
+                        } catch (NumberFormatException ignored) {
+
+                        }
+                    }
+                    return false;
+                } catch (NumberFormatException e) {
+                    for (String singleRuleValue : configValueArray) {
+                        if (singleRuleValue.equals(userValue)) {
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+            case NOT_SUPPORTE:
+            default:
+                return false;
+        }
+    }
+
+    private boolean executeExpressionContains(EventParamTypeEnum eventParamType, String userValue) {
+        if (userValue == null || value == null) {
+            return false;
+        }
+        userValue = userValue.trim();
+        value = value.trim();
+        switch (eventParamType) {
+            case STRING:
+                return userValue.contains(value);
+            case LONG:
+            case DOUBLE:
+            case NOT_SUPPORTE:
+            default:
+                return false;
+        }
+    }
+
+    private boolean executeExpressionLessThanOrEqual(EventParamTypeEnum eventParamType, String userValue) {
+        if (userValue == null || value == null) {
+            return false;
+        }
+        userValue = userValue.trim();
+        value = value.trim();
+        switch (eventParamType) {
+            // 暂不支持小于等于
+            case STRING:
+                return false;
+            case LONG:
+                try {
+                    return NumberUtils.createLong(userValue).compareTo(NumberUtils.createLong(value)) <= 0;
+                } catch (NumberFormatException e) {
+                    return userValue.compareTo(value) <= 0;
+                }
+            case DOUBLE:
+                try {
+                    return NumberUtils.createBigDecimal(userValue).compareTo(NumberUtils.createBigDecimal(value)) <= 0;
+                } catch (NumberFormatException e) {
+                    return userValue.compareTo(value) <= 0;
+                }
+            case NOT_SUPPORTE:
+            default:
+                return false;
+        }
+    }
+
+    private boolean executeExpressionGreaterThanOrEqual(EventParamTypeEnum eventParamType, String userValue) {
+        if (userValue == null || value == null) {
+            return false;
+        }
+        userValue = userValue.trim();
+        value = value.trim();
+
+        switch (eventParamType) {
+            // 暂不支持大于等于
+            case STRING:
+                return false;
+            case LONG:
+                try {
+                    return NumberUtils.createLong(userValue).compareTo(NumberUtils.createLong(value)) >= 0;
+                } catch (NumberFormatException e) {
+                    return userValue.compareTo(value) >= 0;
+                }
+            case DOUBLE:
+                try {
+                    return NumberUtils.createBigDecimal(userValue).compareTo(NumberUtils.createBigDecimal(value)) >= 0;
+                } catch (NumberFormatException e) {
+                    return userValue.compareTo(value) >= 0;
+                }
+            case NOT_SUPPORTE:
+            default:
+                return false;
+        }
+    }
+
+    private boolean exuteExpressionLessThan(EventParamTypeEnum eventParamType, String userValue) {
+        if (userValue == null || value == null) {
+            return false;
+        }
+        userValue = userValue.trim();
+        value = value.trim();
+
+        switch (eventParamType) {
+            // 暂不支持小于
+            case STRING:
+                return false;
+            case LONG:
+                try {
+                    return NumberUtils.createLong(userValue).compareTo(NumberUtils.createLong(value)) < 0;
+                } catch (NumberFormatException e) {
+                    return userValue.compareTo(value) < 0;
+                }
+            case DOUBLE:
+                try {
+                    return NumberUtils.createBigDecimal(userValue).compareTo(NumberUtils.createBigDecimal(value)) < 0;
+                } catch (NumberFormatException e) {
+                    return userValue.compareTo(value) < 0;
+                }
+            case NOT_SUPPORTE:
+            default:
+                return false;
+        }
+    }
+
+    private boolean executeExpressionGreaterThan(EventParamTypeEnum eventParamType, String userValue) {
+        if (userValue == null || value == null) {
+            return false;
+        }
+        userValue = userValue.trim();
+        value = value.trim();
+
+        switch (eventParamType) {
+            // 暂不支持大于
+            case STRING:
+                return false;
+            case LONG:
+                try {
+                    return NumberUtils.createLong(userValue).compareTo(NumberUtils.createLong(value)) > 0;
+                } catch (NumberFormatException e) {
+                    return userValue.compareTo(value) > 0;
+                }
+            case DOUBLE:
+                try {
+                    return NumberUtils.createBigDecimal(userValue).compareTo(NumberUtils.createBigDecimal(value)) > 0;
+                } catch (NumberFormatException e) {
+                    return userValue.compareTo(value) > 0;
+                }
+            case NOT_SUPPORTE:
+            default:
+                return false;
+        }
+    }
+
+    private boolean executeExpressionEqual(EventParamTypeEnum eventParamType, String userValue) {
+        if (userValue == null || value == null) {
+            return false;
+        }
+        switch (eventParamType) {
+            case STRING:
+                return StringUtils.equals(userValue, value);
+            case LONG:
+                try {
+                    long userLongValue = Long.parseLong(userValue);
+                    long configLongValue = Long.parseLong(value);
+                    return userLongValue == configLongValue;
+                } catch (NumberFormatException e) {
+                    return Objects.equals(userValue, value);
+                }
+            case DOUBLE:
+                try {
+                    BigDecimal userBigDecimal = NumberUtils.createBigDecimal(userValue);
+                    BigDecimal configDecimal = NumberUtils.createBigDecimal(value);
+                    return userBigDecimal.equals(configDecimal);
+                } catch (NumberFormatException e) {
+                    return Objects.equals(userValue, value);
+                }
+            case NOT_SUPPORTE:
             default:
                 return false;
         }

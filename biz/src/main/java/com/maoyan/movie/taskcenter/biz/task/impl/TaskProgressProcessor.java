@@ -2,7 +2,6 @@ package com.maoyan.movie.taskcenter.biz.task.impl;
 
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
-import com.maoyan.movie.taskcenter.biz.match.impl.EventConditionMatchProcessor;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.AbstractRollbackStrategy;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.RollbackStrategyFactory;
