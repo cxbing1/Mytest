@@ -14,6 +14,7 @@ import com.maoyan.movie.taskcenter.service.support.ChannelService;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.assertj.core.util.Lists;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -128,7 +129,7 @@ public class AdminTaskController {
                                    @RequestParam(value = "limit", required = false, defaultValue = "10") int limit) throws IOException {
         SearchTaskRequest request = new SearchTaskRequest();
         if (taskId > 0) {
-            request.setTaskId(taskId);
+            request.setTaskIdList(Lists.newArrayList(taskId));
         }
         if (StringUtils.isNotBlank(name)) {
             request.setName(name);

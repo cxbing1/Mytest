@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.domain.task.support;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * 搜索任务的请求参数
@@ -11,7 +12,7 @@ import java.util.Date;
  */
 public class SearchTaskRequest {
 
-    private Integer taskId;             // 任务ID
+    private List<Integer> taskIdList;             // 任务ID列表
     private String name;                // 任务名称
     private Integer onlineStatus;       // 上线状态
     private Integer tagId;              // 标签ID
@@ -35,7 +36,7 @@ public class SearchTaskRequest {
 
     // 检查搜索条件是否合法：任务基本信息
     public boolean isAll() {
-        return taskId == null &&
+        return taskIdList == null &&
                 name == null &&
                 onlineStatus == null &&
                 tagId == null &&
@@ -53,7 +54,7 @@ public class SearchTaskRequest {
     
     // 检查搜索条件是否合法：任务基本信息
     public boolean isValidBasic() {
-        return taskId != null ||
+        return taskIdList != null ||
                 name != null ||
                 onlineStatus != null ||
                 createTimeAfterEqual != null ||
@@ -72,12 +73,12 @@ public class SearchTaskRequest {
         return tagId != null;
     }
 
-    public Integer getTaskId() {
-        return taskId;
+    public List<Integer> getTaskIdList() {
+        return taskIdList;
     }
 
-    public void setTaskId(Integer taskId) {
-        this.taskId = taskId;
+    public void setTaskIdList(List<Integer> taskIdList) {
+        this.taskIdList = taskIdList;
     }
 
     public String getName() {
@@ -203,7 +204,7 @@ public class SearchTaskRequest {
     @Override
     public String toString() {
         return "SearchTaskRequest{" +
-                "taskId=" + taskId +
+                "taskIdList=" + taskIdList +
                 ", name='" + name + '\'' +
                 ", onlineStatus=" + onlineStatus +
                 ", tagId=" + tagId +

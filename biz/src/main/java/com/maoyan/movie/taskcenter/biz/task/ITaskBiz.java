@@ -37,8 +37,21 @@ public interface ITaskBiz {
     @Deprecated
     Task getTaskDetail(int taskId);
 
+    /**
+     * 搜索任务ID列表
+     * 警告：无高效索引，仅用于低频率场景(管理后台等)！
+     *
+     * @param searchTaskRequest
+     * @return
+     */
     List<Task> searchTaskList(SearchTaskRequest searchTaskRequest);
 
+    /**
+     * 搜索任务数量
+     * 警告：无高效索引，仅用于低频率场景(管理后台等)！
+     * @param searchTaskRequest
+     * @return
+     */
     int searchTaskCount(SearchTaskRequest searchTaskRequest);
 
     /**

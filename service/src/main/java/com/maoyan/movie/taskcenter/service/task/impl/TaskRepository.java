@@ -167,13 +167,24 @@ public class TaskRepository implements ITaskRepository {
 
     private List<Integer> searchTaskIds(SearchTaskRequest searchTaskRequest) {
         MergeTaskList mergeTaskIds = new MergeTaskList();
-        if (searchTaskRequest.isValidBasic() || searchTaskRequest.isAll()) {
-            List<Integer> idByBasic = taskDAO.searchTaskList(searchTaskRequest);
-            mergeTaskIds.merge(idByBasic);
-        }
         if (searchTaskRequest.isValidTag()) {
             List<Integer> idByTag = taskTagRepository.getTaskIdByTag(searchTaskRequest.getTagId(), searchTaskRequest.getTagKey());
             mergeTaskIds.merge(idByTag);
+        }
+        if (searchTaskRequest.isValidBasic() || searchTaskRequest.isAll()) {
+            // 优化：如果tag已经查到了一些内容，则把他们加进下面的查询中，能够利用到主键索引
+            List<Integer> currentTaskList = mergeTaskIds.get();
+            if (CollectionUtils.isEmpty(currentTaskList)) {
+                if (searchTaskRequest.getTaskIdList() == null) {
+                    searchTaskRequest.setTaskIdList(Lists.newArrayList(currentTaskList));
+                } else {
+                    Set<Integer> idSet = Sets.newHashSet(searchTaskRequest.getTaskIdList());
+                    idSet.addAll(currentTaskList);
+                    searchTaskRequest.setTaskIdList(Lists.newArrayList(idSet));
+                }
+            }
+            List<Integer> idByBasic = taskDAO.searchTaskList(searchTaskRequest);
+            mergeTaskIds.merge(idByBasic);
         }
         List<Integer> result = mergeTaskIds.get();
         if (CollectionUtils.isNotEmpty(result)) {
