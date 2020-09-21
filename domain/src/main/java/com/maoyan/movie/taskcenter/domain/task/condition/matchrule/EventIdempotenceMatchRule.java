@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamConfig;
+import java.io.Serializable;
 import org.apache.commons.collections4.CollectionUtils;
 
 /**
@@ -13,8 +14,9 @@ import org.apache.commons.collections4.CollectionUtils;
  * @Date 2020/9/3 下午3:15
  * @Email wuwenliang02@maoyan.com
  */
-public class EventIdempotenceMatchRule implements EventConditionMatchRule {
+public class EventIdempotenceMatchRule implements EventConditionMatchRule, Serializable {
 
+    private static final long serialVersionUID = 7618942590238264945L;
     /**
      * 幂等参数，预定义参数中作为幂等性判断的参数名
      */
