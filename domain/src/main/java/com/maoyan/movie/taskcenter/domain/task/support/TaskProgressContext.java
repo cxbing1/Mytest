@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.domain.task.support;
 
 import com.google.common.base.Preconditions;
+import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
@@ -20,6 +21,10 @@ public class TaskProgressContext {
     private TaskConditionTypeEnum currentUserDataType;
     private Object currentUserData;
     /**
+     * 匹配的事件，子任务类型为空
+     */
+    private Event matchedEvent;
+    /**
      * 0: 子任务
      * >0: 事件，该值为eventId
      */
@@ -35,9 +40,10 @@ public class TaskProgressContext {
      * 创建以用户事件为基础的上下文
      * @param currentTask 当前任务
      * @param userEvent 当前用户事件
+     * @param event
      * @return
      */
-    public static TaskProgressContext createFromUserEvent(Task currentTask, UserEvent userEvent) {
+    public static TaskProgressContext createFromUserEvent(Task currentTask, UserEvent userEvent, Event event) {
         return new TaskProgressContext(
                 currentTask,
                 userEvent.getUserId(),
@@ -46,6 +52,7 @@ public class TaskProgressContext {
                 userEvent.getEventTime(),
                 TaskConditionTypeEnum.EVENT,
                 userEvent,
+                event,
                 userEvent.getEventId(),
                 userEvent.getBizId(),
                 userEvent.getValueCount(),
@@ -77,6 +84,7 @@ public class TaskProgressContext {
                 eventTime,
                 TaskConditionTypeEnum.SUB_TASK,
                 subTask,
+                null,
                 0,
                 String.valueOf(subTaskProcessResult.getTaskProgressId()),
                 1,
@@ -93,6 +101,7 @@ public class TaskProgressContext {
                                 long eventTime,
                                 TaskConditionTypeEnum currentUserDataType,
                                 Object currentUserData,
+                                Event matchedEvent,
                                 int currentUserDataBizType,
                                 String currentUserDataUniqueId,
                                 long addConditionProgressCount,
@@ -107,6 +116,7 @@ public class TaskProgressContext {
         this.eventTime = eventTime;
         this.currentUserDataType = currentUserDataType;
         this.currentUserData = currentUserData;
+        this.matchedEvent = matchedEvent;
         this.currentUserDataBizType = currentUserDataBizType;
         this.currentUserDataUniqueId = currentUserDataUniqueId;
         this.addConditionProgressCount = addConditionProgressCount;
@@ -142,6 +152,10 @@ public class TaskProgressContext {
 
     public Object getCurrentUserData() {
         return currentUserData;
+    }
+
+    public Event getMatchedEvent() {
+        return matchedEvent;
     }
 
     public int getCurrentUserDataBizType() {
@@ -182,6 +196,7 @@ public class TaskProgressContext {
                 ", eventTime=" + eventTime +
                 ", currentUserDataType=" + currentUserDataType +
                 ", currentUserData=" + currentUserData +
+                ", matchedEvent=" + matchedEvent +
                 ", currentUserDataBizType=" + currentUserDataBizType +
                 ", currentUserDataUniqueId='" + currentUserDataUniqueId + '\'' +
                 ", addConditionProgressCount=" + addConditionProgressCount +

@@ -52,10 +52,11 @@ public class EventConditionMatchProcessor {
 
             TaskConditionEventDetail detail = (TaskConditionEventDetail) condition.getDetail();
             UserEvent userEvent = (UserEvent)context.getCurrentUserData();
+            Event event = context.getMatchedEvent();
             if (detail.getEventId() != userEvent.getEventId()) {
                 return false;
             }
-            if (!isEventConditionRuleMatch(condition, context.getCurrentUserDataBizType(), userEvent, isRollback, progressType)) {
+            if (!isEventConditionRuleMatch(condition, context.getCurrentUserDataBizType(), userEvent, event, isRollback, progressType)) {
                 return false;
             }
         } else {
@@ -71,8 +72,7 @@ public class EventConditionMatchProcessor {
     }
 
     // 如果有自定义的匹配条件，则检查是否有任一不匹配；
-    private boolean isEventConditionRuleMatch(TaskCondition condition, int eventId, UserEvent userEvent, boolean isRollback, ConditionProgressTypeEnum progressType) {
-        Event event = userEventBiz.getMatchedEventByType(userEvent);
+    private boolean isEventConditionRuleMatch(TaskCondition condition, int eventId, UserEvent userEvent, Event event, boolean isRollback, ConditionProgressTypeEnum progressType) {
         if (event == null) {
             // 未知的事件，不应该出现
             LOGGER.error("isTargetCondition found unknown event, should not happened, condition: {}, userEvent: {}", condition, userEvent);

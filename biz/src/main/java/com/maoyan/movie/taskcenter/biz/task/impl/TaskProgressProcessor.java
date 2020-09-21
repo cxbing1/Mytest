@@ -6,13 +6,15 @@ import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.AbstractRollbackStrategy;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.RollbackStrategyFactory;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
-import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
-import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.*;
+import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventIdempotenceMatchRule;
@@ -22,13 +24,18 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserPro
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecordKey;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-
-import java.util.*;
-import java.util.stream.Collectors;
-import javax.annotation.Resource;
-
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.assertj.core.util.Lists;
@@ -932,52 +939,6 @@ class TaskProgressProcessor {
             }
         }
         return target;
-    }
-
-    private boolean isTargetCondition(TaskCondition condition, TaskProgressContext context) {
-        if (condition.getType() != context.getCurrentUserDataType()) {
-            return false;
-        }
-        if (condition.getType() == TaskConditionTypeEnum.EVENT) {
-            Preconditions.checkArgument(context.getCurrentUserData() instanceof UserEvent, "current context user data is not UserEvent");
-
-            TaskConditionEventDetail detail = (TaskConditionEventDetail) condition.getDetail();
-            UserEvent userEvent = (UserEvent)context.getCurrentUserData();
-            if (detail.getEventId() != userEvent.getEventId()) {
-                return false;
-            }
-            if (!isEventConditionRuleMatch(condition, userEvent)) {
-                return false;
-            }
-        } else {
-            Preconditions.checkArgument(context.getCurrentUserData() instanceof Task, "current context user data is not Task");
-
-            Task subTask = (Task)context.getCurrentUserData();
-            TaskConditionSubTaskDetail detail = (TaskConditionSubTaskDetail) condition.getDetail();
-            if (detail.getSubTaskId() != subTask.getId()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    // 如果有自定义的匹配条件，则检查是否有任一不匹配；
-    // 如果以后条件匹配规则变得庞大，可以考虑做成单独的子模块，短时间内应该不会变复杂
-    private boolean isEventConditionRuleMatch(TaskCondition condition, UserEvent userEvent) {
-        if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
-            for (EventConditionMatchRule matchRule : condition.getEventConditionMatchRules()) {
-                Event event = userEventBiz.getMatchedEventByType(userEvent);
-                if (event == null) {
-                    // 未知的事件，不应该出现
-                    LOGGER.error("isTargetCondition found unknown event, should not happened, condition: {}, userEvent: {}", condition, userEvent);
-                    return false;
-                }
-                if (!matchRule.isMatch(event, userEvent)) {
-                    return false;
-                }
-            }
-        }
-        return true;
     }
 
     // TODO 没用处
