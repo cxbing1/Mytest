@@ -236,7 +236,7 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
             case GREATER_THAN:
                 return executeExpressionGreaterThan(eventParamType, userValue);
             case LESS_THAN:
-                return exuteExpressionLessThan(eventParamType, userValue);
+                return executeExpressionLessThan(eventParamType, userValue);
             case GREATER_THAN_OR_EQUAL:
                 return executeExpressionGreaterThanOrEqual(eventParamType, userValue);
             case LESS_THAN_OR_EQUAL:
@@ -256,6 +256,7 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
         }
         userValue = userValue.trim();
         value = value.trim();
+        // 传入的格式支持[a,b,c]和a,b,c两种
         if (value.startsWith("[") && value.endsWith("]")) {
             value = value.substring(1, value.length() - 1);
         }
@@ -393,7 +394,7 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
         }
     }
 
-    private boolean exuteExpressionLessThan(EventParamTypeEnum eventParamType, String userValue) {
+    private boolean executeExpressionLessThan(EventParamTypeEnum eventParamType, String userValue) {
         if (userValue == null || value == null) {
             return false;
         }
