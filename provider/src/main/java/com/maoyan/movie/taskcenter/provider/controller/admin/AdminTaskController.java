@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.provider.controller.admin;
 
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
@@ -14,7 +15,6 @@ import com.maoyan.movie.taskcenter.service.support.ChannelService;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.assertj.core.util.Lists;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
