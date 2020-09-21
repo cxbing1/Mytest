@@ -174,7 +174,7 @@ public class TaskRepository implements ITaskRepository {
         if (searchTaskRequest.isValidBasic() || searchTaskRequest.isAll()) {
             // 优化：如果tag已经查到了一些内容，则把他们加进下面的查询中，能够利用到主键索引
             List<Integer> currentTaskList = mergeTaskIds.get();
-            if (CollectionUtils.isEmpty(currentTaskList)) {
+            if (CollectionUtils.isNotEmpty(currentTaskList)) {
                 if (searchTaskRequest.getTaskIdList() == null) {
                     searchTaskRequest.setTaskIdList(Lists.newArrayList(currentTaskList));
                 } else {
