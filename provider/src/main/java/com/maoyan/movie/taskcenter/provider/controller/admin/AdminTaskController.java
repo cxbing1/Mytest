@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.provider.controller.admin;
 
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
@@ -128,7 +129,7 @@ public class AdminTaskController {
                                    @RequestParam(value = "limit", required = false, defaultValue = "10") int limit) throws IOException {
         SearchTaskRequest request = new SearchTaskRequest();
         if (taskId > 0) {
-            request.setTaskId(taskId);
+            request.setTaskIdList(Lists.newArrayList(taskId));
         }
         if (StringUtils.isNotBlank(name)) {
             request.setName(name);
