@@ -17,7 +17,7 @@ public class TaskSQLProvider {
             if (searchTaskRequest.getTaskIdList().size() == 1) {
                 Integer id = searchTaskRequest.getTaskIdList().get(0);
                 if (id != null && id > 0) {
-                    sql.WHERE("id = #{taskId}");
+                    sql.WHERE("id = " + id);
                 }
             } else {
                 StringBuilder b = new StringBuilder();
