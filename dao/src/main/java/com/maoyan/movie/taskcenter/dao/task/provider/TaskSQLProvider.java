@@ -21,7 +21,7 @@ public class TaskSQLProvider {
                 }
             } else {
                 StringBuilder b = new StringBuilder();
-                b.append("id in (%");
+                b.append("id in (");
                 boolean empty = true;
                 for (int i = 0; i < searchTaskRequest.getTaskIdList().size(); i++) {
                     Integer id = searchTaskRequest.getTaskIdList().get(i);
