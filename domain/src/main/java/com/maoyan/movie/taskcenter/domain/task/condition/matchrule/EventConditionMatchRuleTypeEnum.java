@@ -19,7 +19,11 @@ public enum EventConditionMatchRuleTypeEnum {
     /**
      * 渠道
      */
-    CHANNEL_ID(2, "渠道", "匹配部分渠道用户", 1, ChannelMatchRule.class);
+    CHANNEL_ID(2, "渠道", "匹配部分渠道用户", 1, ChannelMatchRule.class),
+    /**
+     * 事件幂等
+     */
+    EVENT_IDEMPOTENCE(3, "事件幂等", "判断用户事件在某条件中是否满足幂等", 3, EventIdempotenceMatchRule.class);
 
     private int code;
     private String name;

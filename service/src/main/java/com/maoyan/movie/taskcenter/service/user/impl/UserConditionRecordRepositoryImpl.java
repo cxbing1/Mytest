@@ -68,12 +68,12 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
     };
 
     @Override
-    public UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent) {
+    public UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent, String idempotentKey) {
         return new UserRecord(userEvent.getUserId(), userEvent.getChannelId(), taskId, conditionId,
                 TaskConditionTypeEnum.EVENT, generateEventRecordUniqueKey(userEvent),
                 userEvent,
                 0, 0,
-                userEvent.getValueCount(), new Date(userEvent.getTimestamp()), new Date(userEvent.getEventTime()), null);
+                userEvent.getValueCount(), new Date(userEvent.getTimestamp()), new Date(userEvent.getEventTime()), idempotentKey, null);
     }
 
     @Override
@@ -86,7 +86,7 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
                 TaskConditionTypeEnum.SUB_TASK, generateSubTaskRecordUniqueKey(subTaskProgressId),
                 null,
                 subTaskId, subTaskProgressId,
-                valueCount, timestamp, eventTime, sourceExtInfo);
+                valueCount, timestamp, eventTime, generateSubTaskRecordUniqueKey(subTaskProgressId), sourceExtInfo);
     }
 
     private String generateEventRecordUniqueKey(UserEvent userEvent) {
@@ -137,6 +137,16 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
     }
 
     @Override
+    public UserRecord getIdempotentUserRecord(long userId, int taskId, int conditionId, String idempotentKey) {
+        int idempotentKeyCrc32 = EncodeUtils.getCrc32(idempotentKey);
+        UserRecordPO po = userEventDAO.getIdempotentUserRecord(userId, taskId, conditionId, idempotentKey, idempotentKeyCrc32);
+        if (po == null) {
+            return null;
+        }
+        return transformFromPO(po);
+    }
+
+    @Override
     public List<UserRecord> getUserRecord(long userId) {
         List<UserRecordPO> poList = userEventDAO.getUserAllRecord(userId);
         if (poList == null) {
@@ -152,7 +162,8 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
                 sourceUserRecord.getUniqueKey(), sourceUserRecord.getEventDetail(),
                 sourceUserRecord.getSubTaskId(), sourceUserRecord.getSubTaskProgressId(),
                 sourceUserRecord.getValueCount(), sourceUserRecord.getTimestamp(),
-                sourceUserRecord.getEventTime(), sourceUserRecord.getSourceExtInfo());
+                sourceUserRecord.getEventTime(), sourceUserRecord.getIdempotentKey(),
+                sourceUserRecord.getSourceExtInfo());
         UserRecord existedUserRecord = getUserRecord(destUserRecord.getUserId(),
                 destUserRecord.getTaskId(), destUserRecord.getConditionId(), destUserRecord.getUniqueKey());
         if (existedUserRecord == null) {
@@ -214,6 +225,7 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
             }
             userRecord.setValueCount(po.getValueCount());
         }
+        userRecord.setIdempotentKey(po.getIdempotentKey());
         userRecord.setTimestamp(po.getTimestamp());
         userRecord.setEventTime(po.getEventTime());
         return userRecord;
@@ -245,6 +257,8 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
             }
         }
         po.setValueCount(userRecord.getValueCount());
+        po.setIdempotentKey(userRecord.getIdempotentKey());
+        po.setIdempotentKeyCrc32(EncodeUtils.getCrc32(userRecord.getIdempotentKey()));
         po.setTimestamp(userRecord.getTimestamp());
         po.setEventTime(userRecord.getEventTime());
         return po;

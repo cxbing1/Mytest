@@ -47,7 +47,7 @@ public interface IUserProgressBiz {
      * @param eventTime
      * @return
      */
-    TaskConditionUserProgressRecord newTaskConditionProgressRecord(long userId, int channelId, int taskId, int bizType, String bizId, long count, Date eventTime);
+    TaskConditionUserProgressRecord newTaskConditionProgressRecord(long userId, int channelId, int taskId, int bizType, String bizId, long count, Date eventTime, String idempotentKey);
 
     /**
      * 创建一个用户任务条件进度

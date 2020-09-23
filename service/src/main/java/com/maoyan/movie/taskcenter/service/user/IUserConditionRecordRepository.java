@@ -20,8 +20,9 @@ public interface IUserConditionRecordRepository {
      * @param taskId
      * @param conditionId
      * @param userEvent
+     * @param idempotentKey
      */
-    UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent);
+    UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent, String idempotentKey);
 
     /**
      * 创建新的子任务类的用户记录
@@ -70,6 +71,16 @@ public interface IUserConditionRecordRepository {
      * @return
      */
     UserRecord getUserRecord(long userId, int taskId, int conditionId, String uniqueKey);
+
+    /**
+     * 获取一个幂等值相同的用户记录
+     * @param userId 用户ID
+     * @param taskId 任务ID
+     * @param conditionId 条件ID
+     * @param idempotentKey 记录的幂等值
+     * @return
+     */
+    UserRecord getIdempotentUserRecord(long userId, int taskId, int conditionId, String idempotentKey);
 
     /**
      * 获取用户的所有记录

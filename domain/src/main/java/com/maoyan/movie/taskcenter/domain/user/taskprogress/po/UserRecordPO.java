@@ -22,6 +22,8 @@ public class UserRecordPO {
     private long valueCount; // 事件包含的数量，不填则默认1
     private Date timestamp; // 事件发生的时间戳
     private Date eventTime; // 事件的业务，与timestamp相同时可不填，不同时需要填入，任务计算将以eventTime为准
+    private String idempotentKey; // 事件的幂等值
+    private int idempotentKeyCrc32; // 事件幂等值的crc32码
     private String sourceExtInfo; // 事件类型相关的具体数据，规范为key/value形式，不支持多层嵌套
     private Date created;
     private Date updated;
@@ -136,6 +138,22 @@ public class UserRecordPO {
 
     public void setEventTime(Date eventTime) {
         this.eventTime = eventTime;
+    }
+
+    public String getIdempotentKey() {
+        return idempotentKey;
+    }
+
+    public void setIdempotentKey(String idempotentKey) {
+        this.idempotentKey = idempotentKey;
+    }
+
+    public int getIdempotentKeyCrc32() {
+        return idempotentKeyCrc32;
+    }
+
+    public void setIdempotentKeyCrc32(int idempotentKeyCrc32) {
+        this.idempotentKeyCrc32 = idempotentKeyCrc32;
     }
 
     public String getSourceExtInfo() {

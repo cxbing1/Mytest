@@ -6,27 +6,36 @@ import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.AbstractRollbackStrategy;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.RollbackStrategyFactory;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
-import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
-import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.*;
+import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventIdempotenceMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecordKey;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-
-import java.util.*;
-import java.util.stream.Collectors;
-import javax.annotation.Resource;
-
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.assertj.core.util.Lists;
@@ -53,6 +62,8 @@ class TaskProgressProcessor {
     private IUserProgressBiz userProgressBiz;
     @Resource
     private IUserConditionRecordRepository userConditionRecordRepository;
+    @Resource
+    private EventConditionMatchProcessor eventConditionMatchProcessor;
 
     /**
      * 计算一个动态的任务进度
@@ -194,7 +205,7 @@ class TaskProgressProcessor {
         Preconditions.checkArgument(task.getConditionComposer().getContinuousRecordType() != ContinuousRecordType.DISABLED,
                 "continuousRecordType cannot be disabled, taskId: %s", task.getId());
 
-        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, null);
+        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, null, false);
         if (targetConditionPair == null || targetConditionPair.getCondition() == null) {
             // 没有可用的条件
             return null;
@@ -218,7 +229,8 @@ class TaskProgressProcessor {
         // 保存记录
         UserRecord userRecord = null;
         if (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT) {
-            userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(), (UserEvent) context.getCurrentUserData());
+            UserEvent userEvent = (UserEvent) context.getCurrentUserData();
+            userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(), userEvent, getIdempotentKey(userEvent, condition));
         } else if (context.getCurrentUserDataType() == TaskConditionTypeEnum.SUB_TASK) {
             userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(),
                     context.getUserId(), context.getChannelId(),
@@ -458,6 +470,7 @@ class TaskProgressProcessor {
                 PeriodWithRecord period = periodRecordList.get(i);
                 if (period.userRecord != null) {
                     UserRecord userRecord = period.userRecord;
+
                     TaskConditionUserProgressRecord r = userProgressBiz.newTaskConditionProgressRecord(userRecord);
                     if (r == null) {
                         LOGGER.error("newTaskConditionProgressRecord must return null record, userRecord: {}", userRecord);
@@ -583,7 +596,7 @@ class TaskProgressProcessor {
         Preconditions.checkArgument(taskUserProgress.getConditionProgressMap() != null, "taskUserProgress conditionProgressMap cannot be null");
 
         // 查找出userEvent对应的条件是哪个，并检查是否未完成；已处理过周期任务的周期性
-        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, taskUserProgress);
+        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, taskUserProgress, false);
         if (targetConditionPair == null) {
             // 没有可用的条件，包括：没有匹配的条件，有序条件组合中还没到达匹配的条件
             return null;
@@ -649,6 +662,7 @@ class TaskProgressProcessor {
                                                   TaskConditionUserProgress targetConditionProgress) {
         long newValue = -1;
         long eventValue = 0;
+        String idempotentKey = "";
         if (targetCondition.getType() == TaskConditionTypeEnum.EVENT) {
             if (task.getConditionComposer().getProgressType() == ConditionProgressTypeEnum.COUNTER) {
                 eventValue = context.getAddConditionProgressCount();
@@ -672,6 +686,9 @@ class TaskProgressProcessor {
 
                 newValue = eventValue;
             }
+            // 事件幂等值采用条件匹配时计算得出的值
+            UserEvent userEvent = (UserEvent) context.getCurrentUserData();
+            idempotentKey = getIdempotentKey(userEvent, targetCondition);
 
         } else if (targetCondition.getType() == TaskConditionTypeEnum.SUB_TASK) {
             // 写入事件，大多时候子任务类型的，count只会是1，进度也是从0到1，但以后可能允许周期内多次完成子任务
@@ -685,12 +702,15 @@ class TaskProgressProcessor {
             eventValue = expectAddValue;
             newValue = targetConditionProgress.getCurrentValue() + eventValue;
 
+            // 子任务的幂等值沿用唯一键
+            idempotentKey = context.getCurrentUserDataUniqueId();
         }
+
         // 前面检查过非空白了context.getCurrentUserDataUniqueId()
         TaskConditionUserProgressRecord record = userProgressBiz.newTaskConditionProgressRecord(
                 context.getUserId(), context.getChannelId(), task.getId(),
                 context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId(),
-                eventValue, new Date(context.getEventTime()));
+                eventValue, new Date(context.getEventTime()), idempotentKey);
         targetConditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId()), record);
 
         long oldCurrentValue = targetConditionProgress.getCurrentValue();
@@ -740,7 +760,7 @@ class TaskProgressProcessor {
         if (targetTaskUserProgress == null) {
             return null;
         }
-        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, targetTaskUserProgress);
+        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, targetTaskUserProgress, true);
 
         // 回滚前数据的检查
         if (!checkTaskProgress(context, task, targetTaskUserProgress, targetConditionPair, rollbackStrategy)) {
@@ -871,13 +891,13 @@ class TaskProgressProcessor {
      * @param taskUserProgress 用户的任务进度，传入null时，不会返回匹配的条件进度
      * @return
      */
-    private TargetConditionProgressPair searchTargetConditionWithProgress(TaskProgressContext context, TaskUserProgress taskUserProgress) {
+    private TargetConditionProgressPair searchTargetConditionWithProgress(TaskProgressContext context, TaskUserProgress taskUserProgress, boolean isRollback) {
         final TaskConditionComposer composer = context.getCurrentTask().getConditionComposer();
         TargetConditionProgressPair target = null;
         if (composer.getComposeType() == TaskConditionComposeTypeEnum.ANY ||
                 composer.getComposeType() == TaskConditionComposeTypeEnum.NON_ORDER) {
             for (TaskCondition c : composer.getTaskConditionList()) {
-                boolean foundCondition = isTargetCondition(c, context);
+                boolean foundCondition = eventConditionMatchProcessor.isTargetCondition(c, context, isRollback, composer.getProgressType());
                 if (!foundCondition) {
                     continue;
                 }
@@ -893,7 +913,7 @@ class TaskProgressProcessor {
             final boolean checkProgress = taskUserProgress != null;
 
             for (TaskCondition c : composer.getTaskConditionList()) {
-                boolean conditionMatch = isTargetCondition(c, context);
+                boolean conditionMatch = eventConditionMatchProcessor.isTargetCondition(c, context, isRollback, composer.getProgressType());
 
                 TaskConditionUserProgress p = null;
                 boolean progressFinished = false;
@@ -919,52 +939,6 @@ class TaskProgressProcessor {
             }
         }
         return target;
-    }
-
-    private boolean isTargetCondition(TaskCondition condition, TaskProgressContext context) {
-        if (condition.getType() != context.getCurrentUserDataType()) {
-            return false;
-        }
-        if (condition.getType() == TaskConditionTypeEnum.EVENT) {
-            Preconditions.checkArgument(context.getCurrentUserData() instanceof UserEvent, "current context user data is not UserEvent");
-
-            TaskConditionEventDetail detail = (TaskConditionEventDetail) condition.getDetail();
-            UserEvent userEvent = (UserEvent)context.getCurrentUserData();
-            if (detail.getEventId() != userEvent.getEventId()) {
-                return false;
-            }
-            if (!isEventConditionRuleMatch(condition, userEvent)) {
-                return false;
-            }
-        } else {
-            Preconditions.checkArgument(context.getCurrentUserData() instanceof Task, "current context user data is not Task");
-
-            Task subTask = (Task)context.getCurrentUserData();
-            TaskConditionSubTaskDetail detail = (TaskConditionSubTaskDetail) condition.getDetail();
-            if (detail.getSubTaskId() != subTask.getId()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    // 如果有自定义的匹配条件，则检查是否有任一不匹配；
-    // 如果以后条件匹配规则变得庞大，可以考虑做成单独的子模块，短时间内应该不会变复杂
-    private boolean isEventConditionRuleMatch(TaskCondition condition, UserEvent userEvent) {
-        if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
-            for (EventConditionMatchRule matchRule : condition.getEventConditionMatchRules()) {
-                Event event = userEventBiz.getMatchedEventByType(userEvent);
-                if (event == null) {
-                    // 未知的事件，不应该出现
-                    LOGGER.error("isTargetCondition found unknown event, should not happened, condition: {}, userEvent: {}", condition, userEvent);
-                    return false;
-                }
-                if (!matchRule.isMatch(event, userEvent)) {
-                    return false;
-                }
-            }
-        }
-        return true;
     }
 
     // TODO 没用处
@@ -1115,5 +1089,22 @@ class TaskProgressProcessor {
             pt.thisPeriodEndTime = new DateTime(taskPeriodEndTimeForEvent);
         }
         return pt;
+    }
+
+    private String getIdempotentKey(UserEvent userEvent, TaskCondition condition) {
+        String userEventIdempotentKey = userEvent.getBizId();
+        List<EventConditionMatchRule> matchRules = condition.getEventConditionMatchRules();
+        if (matchRules != null) {
+            for (EventConditionMatchRule matchRule : matchRules) {
+                if (matchRule.getType() == EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE) {
+                    EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
+                    if (userEvent.getExtInfo() != null) {
+                        userEventIdempotentKey = userEvent.getExtInfo().get(eventConditionMatchRule.getCustomParamKey());
+                        break;
+                    }
+                }
+            }
+        }
+        return userEventIdempotentKey;
     }
 }

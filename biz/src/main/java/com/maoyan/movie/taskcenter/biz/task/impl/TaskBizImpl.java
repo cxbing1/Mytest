@@ -3,27 +3,38 @@ package com.maoyan.movie.taskcenter.biz.task.impl;
 import com.dianping.cat.util.MetricHelper;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
+import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
+import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
-import com.maoyan.movie.taskcenter.domain.task.condition.*;
-import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
-import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
-import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
-import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskTag;
+import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.support.*;
+import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
+import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
+import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
+import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -31,11 +42,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.annotation.Resource;
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service("taskBiz")
 public class TaskBizImpl implements ITaskBiz {
@@ -55,6 +61,8 @@ public class TaskBizImpl implements ITaskBiz {
     private TaskPostCompleteProcessor taskPostCompleteProcessor;
     @Resource
     private ITagBiz tagBiz;
+    @Resource
+    private IUserEventBiz userEventBiz;
 
     @Override
     @Transactional
@@ -282,7 +290,8 @@ public class TaskBizImpl implements ITaskBiz {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public UserTaskProcessResult processTaskByEvent(Task task, UserEvent userEvent) {
-        return processTaskProgress(task, TaskProgressContext.createFromUserEvent(task, userEvent));
+        Event event = userEventBiz.getMatchedEventByType(userEvent);
+        return processTaskProgress(task, TaskProgressContext.createFromUserEvent(task, userEvent, event));
     }
 
     @Override
