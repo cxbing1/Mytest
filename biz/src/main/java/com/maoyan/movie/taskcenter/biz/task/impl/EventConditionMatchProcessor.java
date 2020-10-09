@@ -116,6 +116,9 @@ public class EventConditionMatchProcessor {
         // 用户事件的幂等值
         EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
         String userEventIdempotentKey = eventConditionMatchRule.getIdempotentKey(userEvent);
+        if (userEventIdempotentKey == null) {
+            return false;
+        }
 
         TaskUserProgress taskProgress = taskProgressRepository.getProgressByIdempotentRecord(userEvent.getUserId(),
                 condition.getTaskId(), eventId, userEventIdempotentKey);
@@ -140,6 +143,9 @@ public class EventConditionMatchProcessor {
         // 用户事件的幂等值
         EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
         String userEventIdempotentKey = eventConditionMatchRule.getIdempotentKey(userEvent);
+        if (userEventIdempotentKey == null) {
+            return false;
+        }
 
         UserRecord userRecord = userConditionRecordRepository.getIdempotentUserRecord(userEvent.getUserId(),
                 condition.getTaskId(), condition.getId(), userEventIdempotentKey);
