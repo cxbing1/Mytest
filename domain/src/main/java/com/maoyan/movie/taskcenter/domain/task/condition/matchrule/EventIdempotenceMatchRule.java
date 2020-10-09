@@ -6,6 +6,7 @@ import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.params.EventParamConfig;
 import java.io.Serializable;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * 事件幂等的匹配规则，用于判断事件在任务的条件中是否与之前的事件重复
@@ -17,6 +18,11 @@ import org.apache.commons.collections4.CollectionUtils;
 public class EventIdempotenceMatchRule implements EventConditionMatchRule, Serializable {
 
     private static final long serialVersionUID = 7618942590238264945L;
+
+    /**
+     * 默认的幂等值
+     */
+    private static final String DEFAULT_IDEMPOTENT_KEY = StringUtils.EMPTY;
     /**
      * 幂等参数，预定义参数中作为幂等性判断的参数名
      */
@@ -49,7 +55,11 @@ public class EventIdempotenceMatchRule implements EventConditionMatchRule, Seria
         if (userEvent.getExtInfo() == null) {
             return userEvent.getBizId();
         }
-        return userEvent.getExtInfo().get(customParamKey);
+        String eventIdempotentKey = userEvent.getExtInfo().get(customParamKey);
+        if (eventIdempotentKey == null) {
+            return DEFAULT_IDEMPOTENT_KEY;
+        }
+        return eventIdempotentKey;
     }
 
     public String getCustomParamKey() {
