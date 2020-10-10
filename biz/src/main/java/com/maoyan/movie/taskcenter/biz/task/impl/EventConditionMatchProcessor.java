@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.domain.event.Event;
@@ -117,6 +118,8 @@ public class EventConditionMatchProcessor {
         EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
         String userEventIdempotentKey = eventConditionMatchRule.getIdempotentKey(userEvent);
         if (userEventIdempotentKey == null) {
+            LOGGER.error("idempotence match rule cannot find idempotent key, conditionId: {}, eventId: {}, matchRule: {}, userEvent: {}",
+                    condition.getId(), eventId, JSON.toJSONString(matchRule), JSON.toJSONString(userEvent));
             return false;
         }
 
@@ -144,6 +147,8 @@ public class EventConditionMatchProcessor {
         EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
         String userEventIdempotentKey = eventConditionMatchRule.getIdempotentKey(userEvent);
         if (userEventIdempotentKey == null) {
+            LOGGER.error("idempotence match rule cannot find idempotent key, conditionId: {}, eventId: {}, matchRule: {}, userEvent: {}",
+                    condition.getId(), eventId, JSON.toJSONString(matchRule), JSON.toJSONString(userEvent));
             return false;
         }
 
