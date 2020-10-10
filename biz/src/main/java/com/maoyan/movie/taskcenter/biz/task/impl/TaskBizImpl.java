@@ -334,21 +334,43 @@ public class TaskBizImpl implements ITaskBiz {
 
     private void monitorTaskResult(Task task, TaskProgressContext progressContext, UserTaskProcessResult processResult) {
         if (processResult.taskProgressCompletedStatusChanged()) {
-            String metricKey = "task-progress-result";
-            Map<String, String> tags = Maps.newHashMap();
-            tags.put("taskId", String.valueOf(task.getId()));
-            tags.put("channelId", String.valueOf(progressContext.getChannelId()));
+            String result = null;
             if (processResult.isProgressCompletedNewStatus()) {
-                tags.put("result", "completed");
+                result = "completed";
             } else if (progressContext.isRollback()) {
                 if (progressContext.getCurrentUserDataStatus() == UserEventStatusEnum.CANCELLED) {
-                    tags.put("result", "rollbackCancel");
+                    result = "rollbackCancel";
                 } else if (progressContext.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM) {
-                    tags.put("result", "rollbackSpam");
+                    result = "rollbackSpam";
+                } else {
+                    result = "rollback";
                 }
             }
-            monitor.add(metricKey, tags);
+            if (result != null) {
+                monitorTaskProgressResultDetail(task, progressContext, result);
+                monitorTaskProgressResultSummary(task, progressContext, result);
+            }
         }
+    }
+
+    private void monitorTaskProgressResultSummary(Task task, TaskProgressContext progressContext, String result) {
+        String metricKey = "task-progress-result-summary";
+        Map<String, String> tags = Maps.newHashMapWithExpectedSize(3);
+        tags.put("taskId", String.valueOf(task.getId()));
+        if (result.contains("rollback")) {
+            result = "rollback";
+        }
+        tags.put("result", result);
+        monitor.add(metricKey, tags);
+    }
+
+    private void monitorTaskProgressResultDetail(Task task, TaskProgressContext progressContext, String result) {
+        String metricKey = "task-progress-result-detail";
+        Map<String, String> tags = Maps.newHashMapWithExpectedSize(3);
+        tags.put("taskId", String.valueOf(task.getId()));
+        tags.put("channelId", String.valueOf(progressContext.getChannelId()));
+        tags.put("result", result);
+        monitor.add(metricKey, tags);
     }
 
     // 简单的记一下任务结果，后面要整理成系统化的监控

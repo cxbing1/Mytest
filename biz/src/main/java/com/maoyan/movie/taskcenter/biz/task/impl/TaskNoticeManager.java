@@ -1,5 +1,7 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
+import com.google.common.collect.Maps;
+import com.maoyan.movie.monitor.Monitor;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
@@ -14,10 +16,12 @@ import com.maoyan.movie.taskcenter.service.support.notice.ICustomMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IDefaultMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IOctoThriftService;
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -28,12 +32,17 @@ class TaskNoticeManager {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TaskNoticeManager.class);
 
+    @Value("${taskcenter_user_progress_notice_default_mq}")
+    private String progressNoticeDefaultMqTopic;
+
     @Resource
     private IDefaultMQService defaultMQService;
     @Resource
     private IOctoThriftService octoThriftService;
     @Resource
     private ICustomMQService customMQService;
+    @Resource
+    private Monitor monitor;
 
     /**
      * 通知任务完成的消息以及条件进度更新的消息
@@ -61,12 +70,15 @@ class TaskNoticeManager {
                     switch (taskNotice.getType()) {
                         case DEFAULT_MQ:
                             doNoticeDefaultMQ(processContext, processResult, (DefaultMQNotice)taskNotice);
+                            monitorTaskNotice(taskProgressCompletedStatusChanged, conditionProgressValueChanged, processResult, taskNotice);
                             break;
                         case OCTO_THRIFT:
                             doNoticeOctoThrift(processContext, processResult, (OctoThriftNotice)taskNotice);
+                            monitorTaskNotice(taskProgressCompletedStatusChanged, conditionProgressValueChanged, processResult, taskNotice);
                             break;
                         case CUSTOM_MQ:
                             doNoticeCustomMQ(processContext, processResult, (CustomMQNotice)taskNotice);
+                            monitorTaskNotice(taskProgressCompletedStatusChanged, conditionProgressValueChanged, processResult, taskNotice);
                             break;
                         default:
                             LOGGER.error("notifyCompletedTask not support type, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice);
@@ -76,6 +88,41 @@ class TaskNoticeManager {
                     LOGGER.error("notifyCompletedTask failed, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice, e);
                 }
             }
+        }
+    }
+
+    private void monitorTaskNotice(boolean taskProgressCompletedStatusChanged, boolean conditionProgressValueChanged,
+                                   UserTaskProcessResult processResult, TaskNotice taskNotice) {
+        String metricKey = "task-notice";
+        Map<String, String> tags = Maps.newHashMapWithExpectedSize(3);
+        tags.put("taskId", String.valueOf(processResult.getTaskId()));
+        String progressType = null;
+        if (taskProgressCompletedStatusChanged) {
+            progressType = "task";
+        } else if (conditionProgressValueChanged) {
+            progressType = "condition";
+        }
+        if (progressType != null) {
+            tags.put("progressType", progressType);
+            String subscriber = null;
+            switch (taskNotice.getType()) {
+                case DEFAULT_MQ:
+                    subscriber = progressNoticeDefaultMqTopic;
+                    break;
+                case OCTO_THRIFT:
+                    OctoThriftNotice octoThriftNotice = (OctoThriftNotice) taskNotice;
+                    subscriber = octoThriftNotice.getRemoteAppkey();
+                    break;
+                case CUSTOM_MQ:
+                    CustomMQNotice customMQNotice = (CustomMQNotice) taskNotice;
+                    subscriber = customMQNotice.getAppkey();
+                    break;
+                default:
+                    subscriber = "UNKNOWN";
+                    break;
+            }
+            tags.put("subscriber", subscriber);
+            monitor.add(metricKey, tags);
         }
     }
 
