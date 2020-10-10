@@ -32,7 +32,7 @@ class TaskNoticeManager {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TaskNoticeManager.class);
 
-    @Value("${taskcenter_user_progress_notice_default_mq}")
+    @Value("${mafka_taskcenter_user_progress_notice_default_mq_topic}")
     private String progressNoticeDefaultMqTopic;
 
     @Resource
