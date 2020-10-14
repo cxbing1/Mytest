@@ -46,6 +46,9 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
 
     @Override
     public void mergeTaskProgress(long srcUserId, long destUserId) {
+        if (srcUserId == destUserId) {
+            return;
+        }
         List<TaskUserProgress> allSrcUserProgress = taskProgressRepository.getAllUserProgress(srcUserId);
         List<TaskUserProgress> allDestUserProgress = taskProgressRepository.getAllUserProgress(destUserId);
 
