@@ -366,10 +366,12 @@ public class TaskBizImpl implements ITaskBiz {
 
     private void monitorTaskProgressResultDetail(Task task, TaskProgressContext progressContext, String result) {
         String metricKey = "task-progress-result-detail";
-        Map<String, String> tags = Maps.newHashMapWithExpectedSize(3);
+        if (StringUtils.isNotBlank(result)) {
+            metricKey = metricKey + "-" + result;
+        }
+        Map<String, String> tags = Maps.newHashMapWithExpectedSize(2);
         tags.put("taskId", String.valueOf(task.getId()));
         tags.put("channelId", String.valueOf(progressContext.getChannelId()));
-        tags.put("result", result);
         monitor.add(metricKey, tags);
     }
 
