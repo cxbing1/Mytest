@@ -41,7 +41,7 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
 
         @Override
         public int hash(EventTaskMapPO o) {
-            return Objects.hash(o.getId(), o.getTaskId(), o.getConditionId());
+            return Objects.hash(o.getEventId(), o.getTaskId(), o.getConditionId());
         }
     };
 
