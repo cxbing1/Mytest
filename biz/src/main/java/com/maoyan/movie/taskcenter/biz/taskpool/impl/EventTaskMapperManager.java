@@ -7,6 +7,7 @@ import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
+import com.maoyan.movie.taskcenter.domain.taskpool.po.EventTaskMapPO;
 import com.maoyan.movie.taskcenter.service.taskpool.IEventTaskMapRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -83,14 +84,20 @@ class EventTaskMapperManager {
 
     @Transactional
     void updateRelatedEvents(Task task) {
-        List<Integer> newEventList = null;
+        List<EventTaskMapPO> newMappingList = null;
         if (task.getConditionComposer() != null && CollectionUtils.isNotEmpty(task.getConditionComposer().getTaskConditionList())) {
-            newEventList = task.getConditionComposer().getTaskConditionList().stream().
+            newMappingList = task.getConditionComposer().getTaskConditionList().stream().
                     filter(Objects::nonNull).
-                    filter(e -> e.getType() == TaskConditionTypeEnum.EVENT).
-                    map(e -> ((TaskConditionEventDetail)e.getDetail()).getEventId()).
+                    filter(condition -> condition.getType() == TaskConditionTypeEnum.EVENT).
+                    map(condition -> {
+                        EventTaskMapPO mappingPO = new EventTaskMapPO();
+                        mappingPO.setEventId(((TaskConditionEventDetail) condition.getDetail()).getEventId());
+                        mappingPO.setTaskId(task.getId());
+                        mappingPO.setConditionId(condition.getId());
+                        return mappingPO;
+                    }).
                     collect(Collectors.toList());
         }
-        eventTaskMapRepository.updateTaskEventRelations(task.getId(), newEventList);
+        eventTaskMapRepository.updateTaskEventRelations(task.getId(), newMappingList);
     }
 }
