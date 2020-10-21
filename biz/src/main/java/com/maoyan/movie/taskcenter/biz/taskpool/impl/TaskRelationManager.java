@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.biz.taskpool.impl;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.service.taskpool.ITaskRelationRepository;
@@ -42,9 +43,10 @@ class TaskRelationManager {
                 .collect(Collectors.toList());
     }
 
-    void updateRelatedTasks(Task task) {
+    void updateRelatedTasks(Task task, boolean isDeleted) {
         List<Integer> newSubTaskIdList = null;
-        if (task.getConditionComposer() != null && CollectionUtils.isNotEmpty(task.getConditionComposer().getTaskConditionList())) {
+        if (!isDeleted && task.getOnlineStatus() == TaskStatusEnum.ONLINE &&
+                task.getConditionComposer() != null && CollectionUtils.isNotEmpty(task.getConditionComposer().getTaskConditionList())) {
             newSubTaskIdList = task.getConditionComposer().getTaskConditionList().stream().
                     filter(Objects::nonNull).
                     filter(e -> e.getType() == TaskConditionTypeEnum.SUB_TASK).
