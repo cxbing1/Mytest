@@ -12,9 +12,9 @@ public interface IEventTaskMapRepository {
     /**
      * 更新任务关系，新增关系、修改关系都是用该方法，该方法会自动处理新老关系的增删改；子任务列表不能包含父任务本身
      * @param taskId
-     * @param newMappingList
+     * @param newEventIdList
      */
-    void updateTaskEventRelations(int taskId, List<EventTaskMapPO> newMappingList);
+    void updateTaskEventRelations(int taskId, List<Integer> newEventIdList);
 
     /**
      * 读取事件关联的任务ID列表

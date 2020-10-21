@@ -85,21 +85,16 @@ class EventTaskMapperManager {
 
     @Transactional
     void updateRelatedEvents(Task task, boolean isDeleted) {
-        List<EventTaskMapPO> newMappingList = null;
+        List<Integer> newEventList = null;
         if (!isDeleted && task.getOnlineStatus() == TaskStatusEnum.ONLINE &&
                 task.getConditionComposer() != null && CollectionUtils.isNotEmpty(task.getConditionComposer().getTaskConditionList())) {
-            newMappingList = task.getConditionComposer().getTaskConditionList().stream().
+            newEventList = task.getConditionComposer().getTaskConditionList().stream().
                     filter(Objects::nonNull).
-                    filter(condition -> condition.getType() == TaskConditionTypeEnum.EVENT).
-                    map(condition -> {
-                        EventTaskMapPO mappingPO = new EventTaskMapPO();
-                        mappingPO.setEventId(((TaskConditionEventDetail) condition.getDetail()).getEventId());
-                        mappingPO.setTaskId(task.getId());
-                        mappingPO.setConditionId(condition.getId());
-                        return mappingPO;
-                    }).
+                    filter(e -> e.getType() == TaskConditionTypeEnum.EVENT).
+                    map(e -> ((TaskConditionEventDetail)e.getDetail()).getEventId()).
+                    distinct().
                     collect(Collectors.toList());
         }
-        eventTaskMapRepository.updateTaskEventRelations(task.getId(), newMappingList);
+        eventTaskMapRepository.updateTaskEventRelations(task.getId(), newEventList);
     }
 }
