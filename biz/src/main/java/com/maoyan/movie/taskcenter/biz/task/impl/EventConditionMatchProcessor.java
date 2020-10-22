@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.domain.event.Event;
@@ -116,6 +117,11 @@ public class EventConditionMatchProcessor {
         // 用户事件的幂等值
         EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
         String userEventIdempotentKey = eventConditionMatchRule.getIdempotentKey(userEvent);
+        if (userEventIdempotentKey == null) {
+            LOGGER.error("idempotence match rule cannot find idempotent key, conditionId: {}, eventId: {}, matchRule: {}, userEvent: {}",
+                    condition.getId(), eventId, JSON.toJSONString(matchRule), JSON.toJSONString(userEvent));
+            return false;
+        }
 
         TaskUserProgress taskProgress = taskProgressRepository.getProgressByIdempotentRecord(userEvent.getUserId(),
                 condition.getTaskId(), eventId, userEventIdempotentKey);
@@ -140,6 +146,11 @@ public class EventConditionMatchProcessor {
         // 用户事件的幂等值
         EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
         String userEventIdempotentKey = eventConditionMatchRule.getIdempotentKey(userEvent);
+        if (userEventIdempotentKey == null) {
+            LOGGER.error("idempotence match rule cannot find idempotent key, conditionId: {}, eventId: {}, matchRule: {}, userEvent: {}",
+                    condition.getId(), eventId, JSON.toJSONString(matchRule), JSON.toJSONString(userEvent));
+            return false;
+        }
 
         UserRecord userRecord = userConditionRecordRepository.getIdempotentUserRecord(userEvent.getUserId(),
                 condition.getTaskId(), condition.getId(), userEventIdempotentKey);

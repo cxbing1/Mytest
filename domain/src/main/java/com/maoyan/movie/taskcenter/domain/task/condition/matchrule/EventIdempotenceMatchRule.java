@@ -45,9 +45,15 @@ public class EventIdempotenceMatchRule implements EventConditionMatchRule, Seria
         return true;
     }
 
+    /**
+     * 返回用户事件中携带的幂等值，如果没有则返回null
+     *
+     * @param userEvent
+     * @return
+     */
     public String getIdempotentKey(UserEvent userEvent) {
         if (userEvent.getExtInfo() == null) {
-            return userEvent.getBizId();
+            return null;
         }
         return userEvent.getExtInfo().get(customParamKey);
     }
