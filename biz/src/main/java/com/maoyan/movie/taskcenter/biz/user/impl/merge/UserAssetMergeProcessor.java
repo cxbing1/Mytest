@@ -60,12 +60,12 @@ public class UserAssetMergeProcessor {
         lock(sourceUserId);
         LOGGER.info("mergeAsset-- {}用户加锁，目标用户{}", sourceUserId, targetUserId);
         try {
-            trace(sourceUserId, targetUserId, KeywordEnum.START);
+//            trace(sourceUserId, targetUserId, KeywordEnum.START);
 
             userProgressMergeBiz.mergeTaskProgress(sourceUserId, targetUserId);
             userProgressMergeBiz.mergeUserRecord(sourceUserId, targetUserId);
 
-            trace(sourceUserId, targetUserId, KeywordEnum.SUCCESS);
+//            trace(sourceUserId, targetUserId, KeywordEnum.SUCCESS);
         } finally {
             unlock(sourceUserId);
             stopwatch.stop();
