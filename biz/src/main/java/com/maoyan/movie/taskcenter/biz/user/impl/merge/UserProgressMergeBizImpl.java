@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.biz.user.impl.merge;
 
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
+import com.maoyan.movie.taskcenter.common.executor.BizExecutor;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
@@ -14,6 +15,12 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
@@ -75,14 +82,18 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
      * @param allSrcUserProgress
      */
     private void dealSrcUserTaskProgress(long srcUserId, long destUserId, List<TaskUserProgress> allSrcUserProgress) {
+        if (CollectionUtils.isEmpty(allSrcUserProgress)) {
+            return;
+        }
         MergeResult allMergeResult = new MergeResult();
-        int updateCompletedCount = 0;
-        int updateUnCompletedCount = 0;
-        for (TaskUserProgress srcUserProgress : allSrcUserProgress) {
+        final AtomicInteger updateCompletedCount = new AtomicInteger(0);
+        final AtomicInteger updateUnCompletedCount = new AtomicInteger(0);
+
+        List<Callable<Boolean>> callableList = allSrcUserProgress.stream().map(srcUserProgress -> (Callable<Boolean>) () -> {
             try {
                 MergeResult mergeResult = taskProgressRepository.updateUser(srcUserProgress, destUserId);
                 allMergeResult.mergeResult(mergeResult);
-                updateCompletedCount++;
+                updateCompletedCount.incrementAndGet();
 
                 // 通知会员积分系统
                 TaskProgressMergeNoticeMsg mergeNoticeMsg = new TaskProgressMergeNoticeMsg();
@@ -96,9 +107,20 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
                 mergeNoticeMsg.setOperation(0);
                 mergeAssetProducer.send(mergeNoticeMsg);
             } catch (Exception e) {
-                updateUnCompletedCount++;
+                updateUnCompletedCount.incrementAndGet();
                 LOGGER.error("mergeAsset-- " + "{}用户迁移{}任务进度时出现异常:", srcUserId, srcUserProgress.getTaskProgressId(), e);
+                throw e;
             }
+            return true;
+        }).collect(Collectors.toList());
+        try {
+            List<Future<Boolean>> futures = BizExecutor.getThreadPool().invokeAll(callableList, 500, TimeUnit.MILLISECONDS);
+            for (Future<Boolean> future : futures) {
+                future.get();
+            }
+        } catch (InterruptedException | ExecutionException e) {
+            LOGGER.error("执行融合的线程抛出异常", e);
+            throw new RuntimeException("merge asset throws exception", e);
         }
         LOGGER.info("mergeAsset-- " + "{}用户预计迁移{}条任务进度，成功{}条，未完成{}条。详细信息：taskProgress更新{}条，新增{}条，删除{}条；" +
                         "conditionProgress更新{}条，新增{}条，删除{}条；record更新{}条，新增{}条，删除{}条",
@@ -117,6 +139,9 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
      * @param allDestUserProgress 目标用户的数据
      */
     private void dealDestUserTaskProgress(long srcUserId, long destUserId, List<TaskUserProgress> allSrcUserProgress, List<TaskUserProgress> allDestUserProgress) {
+        if (CollectionUtils.isEmpty(allDestUserProgress)) {
+            return;
+        }
         Map<Integer, Task> taskMap = new HashMap<>(allDestUserProgress.size());
         Map<Integer, Map<Date, Long>> taskProgressCountInPeriodMap = new HashMap<>();
         for (TaskUserProgress destUserProgress : allDestUserProgress) {
