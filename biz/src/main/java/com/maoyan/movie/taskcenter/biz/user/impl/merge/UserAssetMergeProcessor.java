@@ -4,6 +4,7 @@ import com.dianping.cat.util.MetricHelper;
 import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
+import com.google.common.base.Stopwatch;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.merge.center.export.enums.AssetsCodeEnum;
 import com.maoyan.merge.center.export.enums.KeywordEnum;
@@ -53,9 +54,11 @@ public class UserAssetMergeProcessor {
     public void mergeAsset(long sourceUserId, long targetUserId) {
         Preconditions.checkArgument(sourceUserId > 0, "srcUserId must be positive");
         Preconditions.checkArgument(targetUserId > 0, "destUserId must be positive");
+
+        Stopwatch stopwatch = Stopwatch.createStarted();
         // 源用户加锁
         lock(sourceUserId);
-        LOGGER.info("mergeAsset-- " + sourceUserId + "用户加锁");
+        LOGGER.info("mergeAsset-- {}用户加锁，目标用户{}", sourceUserId, targetUserId);
         try {
 //            trace(sourceUserId, targetUserId, KeywordEnum.START);
 
@@ -65,9 +68,9 @@ public class UserAssetMergeProcessor {
 //            trace(sourceUserId, targetUserId, KeywordEnum.SUCCESS);
         } finally {
             unlock(sourceUserId);
-            LOGGER.info("mergeAsset-- " + sourceUserId + "用户解锁");
+            stopwatch.stop();
+            LOGGER.info("mergeAsset-- {}用户解锁，目标用户{}，融合时长{}ms", sourceUserId, targetUserId, stopwatch.elapsed(TimeUnit.MILLISECONDS));
         }
-
     }
 
     private void lock(long userId) {
