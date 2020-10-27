@@ -57,12 +57,12 @@ public class UserAssetMergeProcessor {
         lock(sourceUserId);
         LOGGER.info("mergeAsset-- " + sourceUserId + "用户加锁");
         try {
-            trace(sourceUserId, targetUserId, KeywordEnum.START);
+//            trace(sourceUserId, targetUserId, KeywordEnum.START);
 
             userProgressMergeBiz.mergeTaskProgress(sourceUserId, targetUserId);
             userProgressMergeBiz.mergeUserRecord(sourceUserId, targetUserId);
 
-            trace(sourceUserId, targetUserId, KeywordEnum.SUCCESS);
+//            trace(sourceUserId, targetUserId, KeywordEnum.SUCCESS);
         } finally {
             unlock(sourceUserId);
             LOGGER.info("mergeAsset-- " + sourceUserId + "用户解锁");
