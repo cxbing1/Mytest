@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.biz.user.impl.merge;
 
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
 import com.maoyan.movie.taskcenter.common.executor.BizExecutor;
@@ -88,38 +89,41 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
         final AtomicInteger updateCompletedCount = new AtomicInteger(0);
         final AtomicInteger updateUnCompletedCount = new AtomicInteger(0);
 
-        List<Callable<Boolean>> callableList = allSrcUserProgress.stream().map(srcUserProgress -> (Callable<Boolean>) () -> {
-            try {
-                MergeResult mergeResult = taskProgressRepository.updateUser(srcUserProgress, destUserId);
-                allMergeResult.mergeResult(mergeResult);
-                updateCompletedCount.incrementAndGet();
+        List<List<TaskUserProgress>> progressPartitionList = Lists.partition(allSrcUserProgress, 8);
+        for (List<TaskUserProgress> progressPartition : progressPartitionList) {
+            List<Callable<Boolean>> callableList = progressPartition.stream().map(srcUserProgress -> (Callable<Boolean>) () -> {
+                try {
+                    MergeResult mergeResult = taskProgressRepository.updateUser(srcUserProgress, destUserId);
+                    allMergeResult.mergeResult(mergeResult);
+                    updateCompletedCount.incrementAndGet();
 
-                // 通知会员积分系统
-                TaskProgressMergeNoticeMsg mergeNoticeMsg = new TaskProgressMergeNoticeMsg();
-                mergeNoticeMsg.setSrcUserId(srcUserId);
-                mergeNoticeMsg.setDestUserId(destUserId);
-                mergeNoticeMsg.setChannelId(srcUserProgress.getChannelId());
-                mergeNoticeMsg.setTaskId(srcUserProgress.getTaskId());
-                mergeNoticeMsg.setProgressId(srcUserProgress.getTaskProgressId());
-                mergeNoticeMsg.setFinished(srcUserProgress.isFinished());
-                mergeNoticeMsg.setFinishedTime(srcUserProgress.getFinishedTime());
-                mergeNoticeMsg.setOperation(0);
-                mergeAssetProducer.send(mergeNoticeMsg);
-            } catch (Exception e) {
-                updateUnCompletedCount.incrementAndGet();
-                LOGGER.error("mergeAsset-- " + "{}用户迁移{}任务进度时出现异常:", srcUserId, srcUserProgress.getTaskProgressId(), e);
-                throw e;
+                    // 通知会员积分系统
+                    TaskProgressMergeNoticeMsg mergeNoticeMsg = new TaskProgressMergeNoticeMsg();
+                    mergeNoticeMsg.setSrcUserId(srcUserId);
+                    mergeNoticeMsg.setDestUserId(destUserId);
+                    mergeNoticeMsg.setChannelId(srcUserProgress.getChannelId());
+                    mergeNoticeMsg.setTaskId(srcUserProgress.getTaskId());
+                    mergeNoticeMsg.setProgressId(srcUserProgress.getTaskProgressId());
+                    mergeNoticeMsg.setFinished(srcUserProgress.isFinished());
+                    mergeNoticeMsg.setFinishedTime(srcUserProgress.getFinishedTime());
+                    mergeNoticeMsg.setOperation(0);
+                    mergeAssetProducer.send(mergeNoticeMsg);
+                } catch (Exception e) {
+                    updateUnCompletedCount.incrementAndGet();
+                    LOGGER.error("mergeAsset-- " + "{}用户迁移{}任务进度时出现异常:", srcUserId, srcUserProgress.getTaskProgressId(), e);
+                    throw e;
+                }
+                return true;
+            }).collect(Collectors.toList());
+            try {
+                List<Future<Boolean>> futures = BizExecutor.getThreadPool().invokeAll(callableList);
+                for (Future<Boolean> future : futures) {
+                    future.get();
+                }
+            } catch (InterruptedException | ExecutionException e) {
+                LOGGER.error("执行融合的线程抛出异常", e);
+                throw new RuntimeException("merge asset throws exception", e);
             }
-            return true;
-        }).collect(Collectors.toList());
-        try {
-            List<Future<Boolean>> futures = BizExecutor.getThreadPool().invokeAll(callableList);
-            for (Future<Boolean> future : futures) {
-                future.get();
-            }
-        } catch (InterruptedException | ExecutionException e) {
-            LOGGER.error("执行融合的线程抛出异常", e);
-            throw new RuntimeException("merge asset throws exception", e);
         }
         LOGGER.info("mergeAsset-- " + "{}用户预计迁移{}条任务进度，成功{}条，未完成{}条。详细信息：taskProgress更新{}条，新增{}条，删除{}条；" +
                         "conditionProgress更新{}条，新增{}条，删除{}条；record更新{}条，新增{}条，删除{}条",
