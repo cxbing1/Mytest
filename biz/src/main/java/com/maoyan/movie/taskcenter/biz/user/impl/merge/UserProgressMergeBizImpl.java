@@ -122,7 +122,6 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
                 }
             } catch (InterruptedException | ExecutionException e) {
                 LOGGER.error("执行融合的线程抛出异常", e);
-                throw new RuntimeException("merge asset throws exception", e);
             }
         }
         LOGGER.info("mergeAsset-- " + "{}用户预计迁移{}条任务进度，成功{}条，未完成{}条。详细信息：taskProgress更新{}条，新增{}条，删除{}条；" +
@@ -131,6 +130,9 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
                 allMergeResult.getUpdateTaskProgressCount(), allMergeResult.getAddTaskProgressCount(), allMergeResult.getDeleteTaskProgressCount(),
                 allMergeResult.getUpdateConditionProgressCount(), allMergeResult.getAddConditionProgressCount(), allMergeResult.getDeleteConditionProgressCount(),
                 allMergeResult.getUpdateConditionProgressRecordCount(), allMergeResult.getAddConditionProgressRecordCount(), allMergeResult.getDeleteConditionProgressRecordCount());
+        if (updateUnCompletedCount.get() > 0) {
+            throw new RuntimeException("merge asset throws exception");
+        }
     }
 
     /**
