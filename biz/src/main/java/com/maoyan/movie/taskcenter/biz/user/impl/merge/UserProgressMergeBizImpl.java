@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -86,18 +87,24 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
             return;
         }
         MergeResult allMergeResult = new MergeResult();
-        final AtomicInteger updateCompletedCount = new AtomicInteger(0);
-        final AtomicInteger updateUnCompletedCount = new AtomicInteger(0);
-
-        List<List<TaskUserProgress>> progressPartitionList = Lists.partition(allSrcUserProgress, 8);
-        for (List<TaskUserProgress> progressPartition : progressPartitionList) {
-            List<Callable<Boolean>> callableList = progressPartition.stream().map(srcUserProgress -> (Callable<Boolean>) () -> {
-                try {
-                    MergeResult mergeResult = taskProgressRepository.updateUser(srcUserProgress, destUserId);
-                    allMergeResult.mergeResult(mergeResult);
-                    updateCompletedCount.incrementAndGet();
-
-                    // 通知会员积分系统
+        AtomicInteger updateCompletedCount = new AtomicInteger(0);
+        AtomicInteger updateUnCompletedCount = new AtomicInteger(0);
+        List<List<TaskUserProgress>> progressPartitionList = Lists.partition(allSrcUserProgress, 50);
+        List<Callable<Boolean>> callableList = progressPartitionList.stream().map(progressPartition -> (Callable<Boolean>) () -> {
+            try {
+                MergeResult mergeResult = taskProgressRepository.updateUser(progressPartition, destUserId);
+                allMergeResult.mergeResult(mergeResult);
+                updateCompletedCount.getAndIncrement();
+            } catch (Exception e) {
+                updateUnCompletedCount.getAndIncrement();
+                List<Long> taskProgressIdList = progressPartition.stream()
+                        .map(TaskUserProgress::getTaskProgressId)
+                        .collect(Collectors.toList());
+                LOGGER.error("mergeAsset-- {}用户迁移{}任务进度时出现异常:", srcUserId, StringUtils.join(taskProgressIdList, ","), e);
+                throw e;
+            } finally {
+                // 通知会员积分系统
+                progressPartition.forEach(srcUserProgress -> {
                     TaskProgressMergeNoticeMsg mergeNoticeMsg = new TaskProgressMergeNoticeMsg();
                     mergeNoticeMsg.setSrcUserId(srcUserId);
                     mergeNoticeMsg.setDestUserId(destUserId);
@@ -108,28 +115,26 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
                     mergeNoticeMsg.setFinishedTime(srcUserProgress.getFinishedTime());
                     mergeNoticeMsg.setOperation(0);
                     mergeAssetProducer.send(mergeNoticeMsg);
-                } catch (Exception e) {
-                    updateUnCompletedCount.incrementAndGet();
-                    LOGGER.error("mergeAsset-- " + "{}用户迁移{}任务进度时出现异常:", srcUserId, srcUserProgress.getTaskProgressId(), e);
-                    throw e;
-                }
-                return true;
-            }).collect(Collectors.toList());
-            try {
-                List<Future<Boolean>> futures = BizExecutor.getThreadPool().invokeAll(callableList);
-                for (Future<Boolean> future : futures) {
-                    future.get();
-                }
-            } catch (InterruptedException | ExecutionException e) {
-                LOGGER.error("执行融合的线程抛出异常", e);
+                });
             }
+            return true;
+        }).collect(Collectors.toList());
+
+        try {
+            List<Future<Boolean>> futures = BizExecutor.getThreadPool().invokeAll(callableList);
+            for (Future<Boolean> future : futures) {
+                future.get();
+            }
+        } catch (InterruptedException | ExecutionException e) {
+            LOGGER.error("执行融合的线程抛出异常", e);
         }
-        LOGGER.info("mergeAsset-- " + "{}用户预计迁移{}条任务进度，成功{}条，未完成{}条。详细信息：taskProgress更新{}条，新增{}条，删除{}条；" +
+        LOGGER.info("mergeAsset-- " + "{}用户预计迁移{}条任务进度，分{}批，成功{}批，未完成{}批。详细信息：taskProgress更新{}条，新增{}条，删除{}条；" +
                         "conditionProgress更新{}条，新增{}条，删除{}条；record更新{}条，新增{}条，删除{}条",
-                srcUserId, allSrcUserProgress.size(), updateCompletedCount, updateUnCompletedCount,
+                srcUserId, allSrcUserProgress.size(), progressPartitionList.size(), updateCompletedCount.get(), updateUnCompletedCount.get(),
                 allMergeResult.getUpdateTaskProgressCount(), allMergeResult.getAddTaskProgressCount(), allMergeResult.getDeleteTaskProgressCount(),
                 allMergeResult.getUpdateConditionProgressCount(), allMergeResult.getAddConditionProgressCount(), allMergeResult.getDeleteConditionProgressCount(),
                 allMergeResult.getUpdateConditionProgressRecordCount(), allMergeResult.getAddConditionProgressRecordCount(), allMergeResult.getDeleteConditionProgressRecordCount());
+
         if (updateUnCompletedCount.get() > 0) {
             throw new RuntimeException("merge asset throws exception");
         }

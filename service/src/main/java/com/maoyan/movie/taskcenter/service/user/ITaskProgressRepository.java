@@ -114,10 +114,10 @@ public interface ITaskProgressRepository {
 
     /**
      * 迁移进度的所属用户
-     * @param userProgress
+     * @param userProgressList
      * @param destUserId
      */
-    MergeResult updateUser(TaskUserProgress userProgress, long destUserId);
+    MergeResult updateUser(List<TaskUserProgress> userProgressList, long destUserId);
 
     /**
      * 删除进度
