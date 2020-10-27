@@ -18,7 +18,6 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
@@ -114,7 +113,7 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
             return true;
         }).collect(Collectors.toList());
         try {
-            List<Future<Boolean>> futures = BizExecutor.getThreadPool().invokeAll(callableList, 500, TimeUnit.MILLISECONDS);
+            List<Future<Boolean>> futures = BizExecutor.getThreadPool().invokeAll(callableList);
             for (Future<Boolean> future : futures) {
                 future.get();
             }
