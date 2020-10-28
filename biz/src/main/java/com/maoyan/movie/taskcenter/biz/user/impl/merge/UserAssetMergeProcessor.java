@@ -1,5 +1,7 @@
 package com.maoyan.movie.taskcenter.biz.user.impl.merge;
 
+import com.dianping.cat.Cat;
+import com.dianping.cat.message.Transaction;
 import com.dianping.cat.util.MetricHelper;
 import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
@@ -55,21 +57,24 @@ public class UserAssetMergeProcessor {
         Preconditions.checkArgument(sourceUserId > 0, "srcUserId must be positive");
         Preconditions.checkArgument(targetUserId > 0, "destUserId must be positive");
 
+        Transaction transaction = Cat.newTransaction("MergeAsset", "UserAssetMergeProcessor.mergeAsset");
         Stopwatch stopwatch = Stopwatch.createStarted();
         // 源用户加锁
         lock(sourceUserId);
         LOGGER.info("mergeAsset-- {}用户加锁，目标用户{}", sourceUserId, targetUserId);
         try {
-            trace(sourceUserId, targetUserId, KeywordEnum.START);
+//            trace(sourceUserId, targetUserId, KeywordEnum.START);
 
             userProgressMergeBiz.mergeTaskProgress(sourceUserId, targetUserId);
             userProgressMergeBiz.mergeUserRecord(sourceUserId, targetUserId);
+            transaction.setSuccessStatus();
 
-            trace(sourceUserId, targetUserId, KeywordEnum.SUCCESS);
+//            trace(sourceUserId, targetUserId, KeywordEnum.SUCCESS);
         } finally {
             unlock(sourceUserId);
             stopwatch.stop();
             LOGGER.info("mergeAsset-- {}用户解锁，目标用户{}，融合时长{}ms", sourceUserId, targetUserId, stopwatch.elapsed(TimeUnit.MILLISECONDS));
+            transaction.complete();
         }
     }
 

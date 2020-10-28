@@ -1,9 +1,9 @@
 package com.maoyan.movie.taskcenter.biz.user.impl.merge;
 
 import com.google.common.collect.Lists;
+import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
-import com.maoyan.movie.taskcenter.common.executor.BizExecutor;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
@@ -18,7 +18,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
@@ -51,6 +55,10 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
 
     @Resource
     private IUserConditionRecordRepository userConditionRecordRepository;
+
+    private ExecutorService executorService = new ThreadPoolExecutor(16, 16, 1,TimeUnit.MINUTES,
+            new SynchronousQueue<>(), new ThreadFactoryBuilder().setNameFormat("merge-asset-pool-%d").build(),
+                new ThreadPoolExecutor.CallerRunsPolicy());
 
     @Override
     public void mergeTaskProgress(long srcUserId, long destUserId) {
@@ -89,9 +97,10 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
         MergeResult allMergeResult = new MergeResult();
         AtomicInteger updateCompletedCount = new AtomicInteger(0);
         AtomicInteger updateUnCompletedCount = new AtomicInteger(0);
-        List<List<TaskUserProgress>> progressPartitionList = Lists.partition(allSrcUserProgress, 50);
+        List<List<TaskUserProgress>> progressPartitionList = Lists.partition(allSrcUserProgress, 5);
         List<Callable<Boolean>> callableList = progressPartitionList.stream().map(progressPartition -> (Callable<Boolean>) () -> {
             try {
+
                 MergeResult mergeResult = taskProgressRepository.updateUser(progressPartition, destUserId);
                 allMergeResult.mergeResult(mergeResult);
                 updateCompletedCount.getAndIncrement();
@@ -121,7 +130,7 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
         }).collect(Collectors.toList());
 
         try {
-            List<Future<Boolean>> futures = BizExecutor.getThreadPool().invokeAll(callableList);
+            List<Future<Boolean>> futures = executorService.invokeAll(callableList);
             for (Future<Boolean> future : futures) {
                 future.get();
             }
@@ -131,9 +140,11 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
         LOGGER.info("mergeAsset-- " + "{}用户预计迁移{}条任务进度，分{}批，成功{}批，未完成{}批。详细信息：taskProgress更新{}条，新增{}条，删除{}条；" +
                         "conditionProgress更新{}条，新增{}条，删除{}条；record更新{}条，新增{}条，删除{}条",
                 srcUserId, allSrcUserProgress.size(), progressPartitionList.size(), updateCompletedCount.get(), updateUnCompletedCount.get(),
-                allMergeResult.getUpdateTaskProgressCount(), allMergeResult.getAddTaskProgressCount(), allMergeResult.getDeleteTaskProgressCount(),
-                allMergeResult.getUpdateConditionProgressCount(), allMergeResult.getAddConditionProgressCount(), allMergeResult.getDeleteConditionProgressCount(),
-                allMergeResult.getUpdateConditionProgressRecordCount(), allMergeResult.getAddConditionProgressRecordCount(), allMergeResult.getDeleteConditionProgressRecordCount());
+                allMergeResult.getUpdateTaskProgressCount().get(), allMergeResult.getAddTaskProgressCount().get(),
+                allMergeResult.getDeleteTaskProgressCount().get(), allMergeResult.getUpdateConditionProgressCount().get(),
+                allMergeResult.getAddConditionProgressCount().get(), allMergeResult.getDeleteConditionProgressCount().get(),
+                allMergeResult.getUpdateConditionProgressRecordCount().get(), allMergeResult.getAddConditionProgressRecordCount().get(),
+                allMergeResult.getDeleteConditionProgressRecordCount().get());
 
         if (updateUnCompletedCount.get() > 0) {
             throw new RuntimeException("merge asset throws exception");
