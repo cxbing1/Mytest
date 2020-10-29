@@ -77,4 +77,19 @@ public class MergeResult {
     public AtomicInteger getDeleteConditionProgressRecordCount() {
         return deleteConditionProgressRecordCount;
     }
+
+    @Override
+    public String toString() {
+        return "MergeResult{" +
+                "taskProgress更新" + updateTaskProgressCount.get() + "条" +
+                ", 新增" + addTaskProgressCount.get() + "条" +
+                ", 删除" + deleteTaskProgressCount.get() + "条" +
+                ", conditionProgress更新" + updateConditionProgressCount.get() + "条" +
+                ", 新增" + addConditionProgressCount.get() + "条" +
+                ", 删除" + deleteConditionProgressCount.get() + "条" +
+                ", record更新" + updateConditionProgressRecordCount.get() + "条" +
+                ", 新增" + addConditionProgressRecordCount.get() + "条" +
+                ", 删除" + deleteConditionProgressRecordCount.get() + "条" +
+                '}';
+    }
 }

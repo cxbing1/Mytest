@@ -117,7 +117,7 @@ public interface ITaskProgressRepository {
      * @param userProgressList
      * @param destUserId
      */
-    MergeResult updateUser(List<TaskUserProgress> userProgressList, long destUserId);
+    MergeResult updateUser(List<TaskUserProgress> userProgressList, long srcUserId, long destUserId);
 
     /**
      * 删除进度

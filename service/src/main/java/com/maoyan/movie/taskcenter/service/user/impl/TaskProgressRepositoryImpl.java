@@ -260,13 +260,12 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     }
 
     @Override
-    public MergeResult updateUser(List<TaskUserProgress> taskUserProgressList, long destUserId) {
+    public MergeResult updateUser(List<TaskUserProgress> taskUserProgressList, long srcUserId, long destUserId) {
         MergeResult mergeResult = new MergeResult();
 
         if (CollectionUtils.isEmpty(taskUserProgressList)) {
             return mergeResult;
         }
-        long srcUserId = taskUserProgressList.get(0).getUserId();
         boolean inSameTable = checkUserInSameTable(srcUserId, destUserId);
         if (inSameTable) {
             batchUpdateUserIdInSameTable(taskUserProgressList, srcUserId, destUserId, mergeResult);
