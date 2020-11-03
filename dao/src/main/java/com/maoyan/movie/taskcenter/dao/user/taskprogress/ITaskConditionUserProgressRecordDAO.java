@@ -16,6 +16,18 @@ public interface ITaskConditionUserProgressRecordDAO {
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskConditionUserProgressRecordPO taskUserProgressRecordPO);
 
+    @Insert({
+            "<script>",
+            "INSERT INTO user_task_condition_progress_record ",
+            "(user_id, channel_id, task_id, task_progress_id, task_condition_progress_id, biz_type, biz_id, biz_id_crc32, progress_count, event_time, idempotent_key, idempotent_key_crc32) ",
+            "VALUES ",
+            "<foreach collection='recordList' item='item' index='index' separator=','>",
+            "(#{item.userId}, #{item.channelId}, #{item.taskId}, #{item.taskProgressId}, #{item.taskConditionProgressId}, #{item.bizType}, #{item.bizId}, #{item.bizIdCrc32}, #{item.progressCount}, #{item.eventTime}, #{item.idempotentKey}, #{item.idempotentKeyCrc32})",
+            "</foreach>",
+            "</script>"
+    })
+    void batchAdd(@Param("recordList") List<TaskConditionUserProgressRecordPO> recordList);
+
     @Update("UPDATE user_task_condition_progress_record SET " +
             "user_id = #{record.userId}, " +
             "channel_id = #{record.channelId}, " +
@@ -31,6 +43,17 @@ public interface ITaskConditionUserProgressRecordDAO {
 
     @Delete("DELETE FROM user_task_condition_progress_record WHERE id = #{id} AND user_id = #{userId}")
     void delete(TaskConditionUserProgressRecordPO taskUserProgressRecordPO);
+
+    @Delete({
+            "<script>",
+            "DELETE FROM user_task_condition_progress_record WHERE id IN ",
+            "(<foreach collection='recordList' item='item' index='index' separator=','>",
+            "#{item.id}",
+            "</foreach>)",
+            "AND user_id = #{userId}",
+            "</script>"
+    })
+    void batchDelete(@Param("recordList") List<TaskConditionUserProgressRecordPO> recordList, @Param("userId") long userId);
 
     @Update({"UPDATE user_task_condition_progress_record SET ",
             "task_progress_id = #{taskProgressId}, ",

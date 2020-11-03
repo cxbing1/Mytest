@@ -18,6 +18,18 @@ public interface ITaskUserProgressDAO {
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskUserProgressPO taskUserProgressPO);
 
+    @Insert({
+            "<script>",
+            "INSERT INTO user_task_progress ",
+            "(task_progress_id, task_id, user_id, channel_id, created_time, finished, finished_time, deleted)",
+            "VALUES ",
+            "<foreach collection='taskProgressList' item='item' index='index' separator=','>",
+            "(#{item.taskProgressId}, #{item.taskId}, #{item.userId}, #{item.channelId}, #{item.createdTime}, #{item.finished}, #{item.finishedTime}, 0)",
+            "</foreach>",
+            "</script>"
+    })
+    void batchAdd(@Param("taskProgressList") List<TaskUserProgressPO> taskProgressPOList);
+
     @Update({"UPDATE user_task_progress SET ",
             "task_progress_id = #{taskProgressId}, ",
             "task_id = #{taskId}, ",
@@ -45,6 +57,17 @@ public interface ITaskUserProgressDAO {
 
     @Delete("DELETE FROM user_task_progress WHERE task_progress_id = #{taskProgressId} AND user_id = #{userId}")
     void deletePhysical(TaskUserProgressPO taskUserProgressPO);
+
+    @Delete({
+            "<script>",
+            "DELETE FROM user_task_progress WHERE task_progress_id IN ",
+            "(<foreach collection='taskProgressList' item='item' index='index' separator=','>",
+            "#{item.taskProgressId}",
+            "</foreach>)",
+            "AND user_id = #{userId}",
+            "</script>"
+    })
+    void batchDeletePhysical(@Param("taskProgressList") List<TaskUserProgressPO> taskProgressPOList, @Param("userId") long userId);
 
     @Select("SELECT * FROM user_task_progress WHERE deleted = 0 AND task_progress_id = #{taskProgressId} AND user_id = #{userId}")
     TaskUserProgressPO getUserTaskProgressById(@Param("taskProgressId") long taskProgressId, @Param("userId") long userId);

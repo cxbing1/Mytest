@@ -20,6 +20,18 @@ public interface ITaskConditionUserProgressDAO {
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int add(TaskConditionUserProgressPO conditionProgressPO);
 
+    @Insert({
+            "<script>",
+            "INSERT INTO user_task_condition_progress ",
+            "(task_condition_progress_id, task_id, task_progress_id, user_id, channel_id, task_condition_id, current, finished, finished_time, deleted)",
+            "VALUES ",
+            "<foreach collection='conditionProgressList' item='item' index='index' separator=','>",
+            "(#{item.taskConditionProgressId}, #{item.taskId}, #{item.taskProgressId}, #{item.userId}, #{item.channelId}, #{item.taskConditionId}, #{item.current}, #{item.finished}, #{item.finishedTime}, 0)",
+            "</foreach>",
+            "</script>"
+    })
+    void batchAdd(@Param("conditionProgressList")List<TaskConditionUserProgressPO> conditionProgressPOList);
+
     @Update({"UPDATE user_task_condition_progress SET ",
             "task_id = #{taskId}, ",
             "task_progress_id = #{taskProgressId}, ",
@@ -49,6 +61,17 @@ public interface ITaskConditionUserProgressDAO {
 
     @Delete("DELETE FROM user_task_condition_progress WHERE task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId}")
     void deletePhysical(TaskConditionUserProgressPO conditionProgressPO);
+
+    @Delete({
+            "<script>",
+            "DELETE FROM user_task_condition_progress WHERE task_condition_progress_id IN ",
+            "(<foreach collection='conditionProgressList' item='item' index='index' separator=','>",
+            "#{item.taskConditionProgressId}",
+            "</foreach>)",
+            "AND user_id = #{userId}",
+            "</script>"
+    })
+    void batchDeletePhysical(@Param("conditionProgressList") List<TaskConditionUserProgressPO> conditionProgressPOList, @Param("userId") long userId);
 
     @Select("SELECT * FROM user_task_condition_progress WHERE user_id = #{userId} AND task_progress_id = #{taskProgressId} AND deleted = 0")
     List<TaskConditionUserProgressPO> getByProgressId(@Param("userId") long userId, @Param("taskProgressId") long taskProgressId);

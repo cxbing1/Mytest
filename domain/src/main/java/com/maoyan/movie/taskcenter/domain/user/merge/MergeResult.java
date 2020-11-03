@@ -1,5 +1,7 @@
 package com.maoyan.movie.taskcenter.domain.user.merge;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 /**
  * @Author wuwenliang
  * @Date 2020/7/28 下午2:33
@@ -7,105 +9,87 @@ package com.maoyan.movie.taskcenter.domain.user.merge;
  */
 public class MergeResult {
 
-    private int updateTaskProgressCount;
+    private AtomicInteger updateTaskProgressCount = new AtomicInteger(0);
 
-    private int addTaskProgressCount;
+    private AtomicInteger addTaskProgressCount = new AtomicInteger(0);
 
-    private int deleteTaskProgressCount;
+    private AtomicInteger deleteTaskProgressCount = new AtomicInteger(0);
 
-    private int updateConditionProgressCount;
+    private AtomicInteger updateConditionProgressCount = new AtomicInteger(0);
 
-    private int addConditionProgressCount;
+    private AtomicInteger addConditionProgressCount = new AtomicInteger(0);
 
-    private int deleteConditionProgressCount;
+    private AtomicInteger deleteConditionProgressCount = new AtomicInteger(0);
 
-    private int updateConditionProgressRecordCount;
+    private AtomicInteger updateConditionProgressRecordCount = new AtomicInteger(0);
 
-    private int addConditionProgressRecordCount;
+    private AtomicInteger addConditionProgressRecordCount = new AtomicInteger(0);
 
-    private int deleteConditionProgressRecordCount;
+    private AtomicInteger deleteConditionProgressRecordCount = new AtomicInteger(0);
 
     public void mergeResult(MergeResult newResult) {
-        this.updateTaskProgressCount += newResult.getUpdateTaskProgressCount();
-        this.addTaskProgressCount += newResult.getAddTaskProgressCount();
-        this.deleteTaskProgressCount += newResult.getDeleteTaskProgressCount();
-        this.updateConditionProgressCount += newResult.getUpdateConditionProgressCount();
-        this.addConditionProgressCount += newResult.getAddConditionProgressCount();
-        this.deleteConditionProgressCount += newResult.getDeleteConditionProgressCount();
-        this.updateConditionProgressRecordCount += newResult.getUpdateConditionProgressRecordCount();
-        this.addConditionProgressRecordCount += newResult.getAddConditionProgressRecordCount();
-        this.deleteConditionProgressRecordCount += newResult.getDeleteConditionProgressRecordCount();
+        if (newResult == null) {
+            return;
+        }
+        this.updateTaskProgressCount.addAndGet(newResult.getUpdateTaskProgressCount().get());
+        this.addTaskProgressCount.addAndGet(newResult.getAddTaskProgressCount().get());
+        this.deleteTaskProgressCount.addAndGet(newResult.getDeleteTaskProgressCount().get());
+        this.updateConditionProgressCount.addAndGet(newResult.getUpdateConditionProgressCount().get());
+        this.addConditionProgressCount.addAndGet(newResult.getAddConditionProgressCount().get());
+        this.deleteConditionProgressCount.addAndGet(newResult.getDeleteConditionProgressCount().get());
+        this.updateConditionProgressRecordCount.addAndGet(newResult.getUpdateConditionProgressRecordCount().get());
+        this.addConditionProgressRecordCount.addAndGet(newResult.getAddConditionProgressRecordCount().get());
+        this.deleteConditionProgressRecordCount.addAndGet(newResult.getDeleteConditionProgressRecordCount().get());
     }
 
-    public int getUpdateTaskProgressCount() {
+    public AtomicInteger getUpdateTaskProgressCount() {
         return updateTaskProgressCount;
     }
 
-    public void setUpdateTaskProgressCount(int updateTaskProgressCount) {
-        this.updateTaskProgressCount = updateTaskProgressCount;
-    }
-
-    public int getAddTaskProgressCount() {
+    public AtomicInteger getAddTaskProgressCount() {
         return addTaskProgressCount;
     }
 
-    public void setAddTaskProgressCount(int addTaskProgressCount) {
-        this.addTaskProgressCount = addTaskProgressCount;
-    }
-
-    public int getDeleteTaskProgressCount() {
+    public AtomicInteger getDeleteTaskProgressCount() {
         return deleteTaskProgressCount;
     }
 
-    public void setDeleteTaskProgressCount(int deleteTaskProgressCount) {
-        this.deleteTaskProgressCount = deleteTaskProgressCount;
-    }
-
-    public int getUpdateConditionProgressCount() {
+    public AtomicInteger getUpdateConditionProgressCount() {
         return updateConditionProgressCount;
     }
 
-    public void setUpdateConditionProgressCount(int updateConditionProgressCount) {
-        this.updateConditionProgressCount = updateConditionProgressCount;
-    }
-
-    public int getAddConditionProgressCount() {
+    public AtomicInteger getAddConditionProgressCount() {
         return addConditionProgressCount;
     }
 
-    public void setAddConditionProgressCount(int addConditionProgressCount) {
-        this.addConditionProgressCount = addConditionProgressCount;
-    }
-
-    public int getDeleteConditionProgressCount() {
+    public AtomicInteger getDeleteConditionProgressCount() {
         return deleteConditionProgressCount;
     }
 
-    public void setDeleteConditionProgressCount(int deleteConditionProgressCount) {
-        this.deleteConditionProgressCount = deleteConditionProgressCount;
-    }
-
-    public int getUpdateConditionProgressRecordCount() {
+    public AtomicInteger getUpdateConditionProgressRecordCount() {
         return updateConditionProgressRecordCount;
     }
 
-    public void setUpdateConditionProgressRecordCount(int updateConditionProgressRecordCount) {
-        this.updateConditionProgressRecordCount = updateConditionProgressRecordCount;
-    }
-
-    public int getAddConditionProgressRecordCount() {
+    public AtomicInteger getAddConditionProgressRecordCount() {
         return addConditionProgressRecordCount;
     }
 
-    public void setAddConditionProgressRecordCount(int addConditionProgressRecordCount) {
-        this.addConditionProgressRecordCount = addConditionProgressRecordCount;
-    }
-
-    public int getDeleteConditionProgressRecordCount() {
+    public AtomicInteger getDeleteConditionProgressRecordCount() {
         return deleteConditionProgressRecordCount;
     }
 
-    public void setDeleteConditionProgressRecordCount(int deleteConditionProgressRecordCount) {
-        this.deleteConditionProgressRecordCount = deleteConditionProgressRecordCount;
+    @Override
+    public String toString() {
+        return "MergeResult{" +
+                "taskProgress更新" + updateTaskProgressCount.get() + "条" +
+                ", 新增" + addTaskProgressCount.get() + "条" +
+                ", 删除" + deleteTaskProgressCount.get() + "条" +
+                ", conditionProgress更新" + updateConditionProgressCount.get() + "条" +
+                ", 新增" + addConditionProgressCount.get() + "条" +
+                ", 删除" + deleteConditionProgressCount.get() + "条" +
+                ", record更新" + updateConditionProgressRecordCount.get() + "条" +
+                ", 新增" + addConditionProgressRecordCount.get() + "条" +
+                ", 删除" + deleteConditionProgressRecordCount.get() + "条" +
+                '}';
     }
 }
