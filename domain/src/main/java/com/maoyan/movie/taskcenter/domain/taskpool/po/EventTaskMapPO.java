@@ -3,6 +3,9 @@ package com.maoyan.movie.taskcenter.domain.taskpool.po;
 import java.io.Serializable;
 import java.util.Date;
 
+/**
+ * 事件和任务的映射关系，每一个关系都由事件ID、任务ID、条件ID唯一确定
+ */
 public class EventTaskMapPO implements Serializable {
 
     private static final long serialVersionUID = 8843977527129008168L;
@@ -10,6 +13,7 @@ public class EventTaskMapPO implements Serializable {
     private int id;
     private int eventId;
     private int taskId;
+    private int conditionId;
     private Date created;
     private Date updated;
 
@@ -37,6 +41,14 @@ public class EventTaskMapPO implements Serializable {
         this.taskId = taskId;
     }
 
+    public int getConditionId() {
+        return conditionId;
+    }
+
+    public void setConditionId(int conditionId) {
+        this.conditionId = conditionId;
+    }
+
     public Date getCreated() {
         return created;
     }
@@ -59,6 +71,7 @@ public class EventTaskMapPO implements Serializable {
                 "id=" + id +
                 ", eventId=" + eventId +
                 ", taskId=" + taskId +
+                ", conditionId=" + conditionId +
                 ", created=" + created +
                 ", updated=" + updated +
                 '}';

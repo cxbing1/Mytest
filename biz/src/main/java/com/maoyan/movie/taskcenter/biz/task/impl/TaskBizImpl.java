@@ -72,7 +72,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setCreatorMis(mis);
         task.setLastUpdaterMis(mis);
         taskRepository.add(task);
-        taskPoolBiz.updateTaskRelations(task);
+        taskPoolBiz.updateTaskRelations(task, false);
     }
 
     @Override
@@ -88,7 +88,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setCreatorMis(oldTask.getCreatorMis());
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
-        taskPoolBiz.updateTaskRelations(task);
+        taskPoolBiz.updateTaskRelations(task, false);
     }
 
     private void checkDangerousChangeds(Task task, Task oldTask) {
@@ -184,7 +184,7 @@ public class TaskBizImpl implements ITaskBiz {
         checkAdminMis(task, mis);
         task.setLastUpdaterMis(mis);
         taskRepository.remove(task);
-        taskPoolBiz.updateTaskRelations(task);
+        taskPoolBiz.updateTaskRelations(task, true);
     }
 
     @Override
@@ -197,7 +197,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setOnlineStatus(TaskStatusEnum.ONLINE);
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
-        taskPoolBiz.updateTaskRelations(task);
+        taskPoolBiz.updateTaskRelations(task, false);
     }
 
     @Override
@@ -210,7 +210,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setOnlineStatus(TaskStatusEnum.OFFLINE);
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
-        taskPoolBiz.updateTaskRelations(task);
+        taskPoolBiz.updateTaskRelations(task, false);
     }
 
     @Override

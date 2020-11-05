@@ -81,8 +81,10 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
 
         // 增
         List<Integer> addList = (List<Integer>) CollectionUtils.removeAll(newEvents, oldEvents);
-        addList.forEach(eventId -> eventTaskMapDAO.add(eventId, taskId));
-        squirrelTransactionBindingCacheService.evict(taskId, taskToEventFn);
+        addList.forEach(eventId -> {
+            eventTaskMapDAO.add(eventId, taskId);
+            squirrelTransactionBindingCacheService.evict(eventId, eventToTaskFn);
+        });
 
         // 删
         List<Integer> deleteList = (List<Integer>) CollectionUtils.removeAll(oldEvents, newEvents);
@@ -93,6 +95,9 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
                 squirrelTransactionBindingCacheService.evict(eventId, eventToTaskFn);
             }
         });
+        if (CollectionUtils.isNotEmpty(addList) || CollectionUtils.isNotEmpty(deleteList)) {
+            squirrelTransactionBindingCacheService.evict(taskId, taskToEventFn);
+        }
     }
 
     @Override

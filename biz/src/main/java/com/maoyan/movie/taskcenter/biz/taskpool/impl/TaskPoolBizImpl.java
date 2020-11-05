@@ -80,15 +80,15 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
 
     @Override
     @Transactional
-    public void updateTaskRelations(Task task) {
+    public void updateTaskRelations(Task task, boolean isDeleted) {
         Preconditions.checkArgument(task != null, "任务不能为空");
-        eventTaskMapperManager.updateRelatedEvents(task);
-        taskRelationManager.updateRelatedTasks(task);
+        eventTaskMapperManager.updateRelatedEvents(task, isDeleted);
+        taskRelationManager.updateRelatedTasks(task, isDeleted);
     }
 
     @Override
     public List<Task> getRunnintTaskByRelatedEvent(Event event) {
-        return eventTaskMapperManager.getRunnintTaskByRelatedEvent(event);
+        return eventTaskMapperManager.getRunningTaskByRelatedEvent(event);
     }
 
     private List<Task> getRelatedRunningTasksByUserEvent(UserEvent userEvent) {
