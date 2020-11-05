@@ -68,10 +68,9 @@ public interface ITaskConditionUserProgressDAO {
             "(<foreach collection='conditionProgressList' item='item' index='index' separator=','>",
             "#{item.taskConditionProgressId}",
             "</foreach>)",
-            "AND user_id = #{userId}",
             "</script>"
     })
-    void batchDeletePhysical(@Param("conditionProgressList") List<TaskConditionUserProgressPO> conditionProgressPOList, @Param("userId") long userId);
+    void batchDeletePhysical(@Param("conditionProgressList") List<TaskConditionUserProgressPO> conditionProgressPOList);
 
     @Select("SELECT * FROM user_task_condition_progress WHERE user_id = #{userId} AND task_progress_id = #{taskProgressId} AND deleted = 0")
     List<TaskConditionUserProgressPO> getByProgressId(@Param("userId") long userId, @Param("taskProgressId") long taskProgressId);

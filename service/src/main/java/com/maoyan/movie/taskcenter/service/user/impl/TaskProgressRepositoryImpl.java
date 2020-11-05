@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.service.user.impl;
 
+import com.dianping.zebra.shard.api.ShardDataSourceHelper;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
@@ -18,6 +19,7 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressP
 import com.maoyan.movie.taskcenter.service.support.ILeafService;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -648,19 +650,28 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             taskConditionUserProgressRecordDAO.batchAdd(recordAddList);
         }
         if (CollectionUtils.isNotEmpty(recordDeleteList)) {
-            taskConditionUserProgressRecordDAO.batchDelete(recordDeleteList, srcUserId);
+            ShardDataSourceHelper.setShardParams("user_id", Arrays.asList(srcUserId));
+            ShardDataSourceHelper.setExtractParamsOnlyFromThreadLocal(true);
+            taskConditionUserProgressRecordDAO.batchDelete(recordDeleteList);
+            ShardDataSourceHelper.clearAllThreadLocal();
         }
         if (CollectionUtils.isNotEmpty(conditionProgressAddList)) {
             taskConditionUserProgressDAO.batchAdd(conditionProgressAddList);
         }
         if (CollectionUtils.isNotEmpty(conditionProgressDeleteList)) {
-            taskConditionUserProgressDAO.batchDeletePhysical(conditionProgressDeleteList, srcUserId);
+            ShardDataSourceHelper.setShardParams("user_id", Arrays.asList(srcUserId));
+            ShardDataSourceHelper.setExtractParamsOnlyFromThreadLocal(true);
+            taskConditionUserProgressDAO.batchDeletePhysical(conditionProgressDeleteList);
+            ShardDataSourceHelper.clearAllThreadLocal();
         }
         if (CollectionUtils.isNotEmpty(taskProgressAddList)) {
             taskUserProgressDAO.batchAdd(taskProgressAddList);
         }
         if (CollectionUtils.isNotEmpty(taskProgressDeleteList)) {
-            taskUserProgressDAO.batchDeletePhysical(taskProgressDeleteList, srcUserId);
+            ShardDataSourceHelper.setShardParams("user_id", Arrays.asList(srcUserId));
+            ShardDataSourceHelper.setExtractParamsOnlyFromThreadLocal(true);
+            taskUserProgressDAO.batchDeletePhysical(taskProgressDeleteList);
+            ShardDataSourceHelper.clearAllThreadLocal();
         }
     }
 }

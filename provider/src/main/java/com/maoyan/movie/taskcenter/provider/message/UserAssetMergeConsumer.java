@@ -7,6 +7,7 @@ import com.dianping.cat.message.Transaction;
 import com.google.common.base.Preconditions;
 import com.maoyan.media.tools.xmpub.XmPubUtils;
 import com.maoyan.movie.taskcenter.biz.user.impl.merge.UserAssetMergeProcessor;
+import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeFailedRecord;
 import com.maoyan.movie.taskcenter.service.user.IMergeFailedRecordService;
 import com.meituan.mafka.client.MafkaClient;
@@ -108,7 +109,7 @@ public class UserAssetMergeConsumer {
                             String alertMsg = "taskcenter融合失败。\n"
                                     + "sourceUserId:" + sourceUserId + "targetUserId:" + targetUserId + "\n"
                                     + "请搜索关键词'mergeAsset failed:'日志查看原因";
-                            XmPubUtils.getGroupPusher().pushToRoom(alertMsg, 64360801862L);
+                            XmPubUtils.getGroupPusher().pushToRoom(alertMsg, Consts.MERGE_ASSET_ALERT_XM_GROUP_ID);
                         }
                         LOGGER.error("mergeAsset-- " + "mergeAsset failed: sourceUserId:{}, targetUserId:{}, times:{}, {} {} ", sourceUserId, targetUserId,
                                 mafkaMessage.getRetryCount(), JSON.toJSONString(mafkaMessage), JSON.toJSONString(messagetContext), e);

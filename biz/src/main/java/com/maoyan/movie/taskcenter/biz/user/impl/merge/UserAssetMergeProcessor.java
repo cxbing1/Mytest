@@ -5,6 +5,8 @@ import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Stopwatch;
+import com.google.common.collect.Lists;
+import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.merge.center.export.enums.AssetsCodeEnum;
 import com.maoyan.merge.center.export.enums.KeywordEnum;
@@ -13,7 +15,14 @@ import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeCenterTraceMsg;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeRecord;
 import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeCenterTraceProducer;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import javax.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
@@ -42,6 +51,10 @@ public class UserAssetMergeProcessor {
     @Resource(name = "redisClient")
     private RedisStoreClient redisClient;
 
+    private ExecutorService executorService = new ThreadPoolExecutor(16, 64, 1,TimeUnit.MINUTES,
+            new SynchronousQueue<>(), new ThreadFactoryBuilder().setNameFormat("merge-asset-pool-%d").build(),
+            new ThreadPoolExecutor.CallerRunsPolicy());
+
     /**
      * 合并流程，分为三步：
      * 0：向融合中心上报"融合开始"
@@ -62,8 +75,23 @@ public class UserAssetMergeProcessor {
         try {
             trace(sourceUserId, targetUserId, KeywordEnum.START);
 
-            userProgressMergeBiz.mergeTaskProgress(sourceUserId, targetUserId);
-            userProgressMergeBiz.mergeUserRecord(sourceUserId, targetUserId);
+            Callable<Boolean> mergeTaskProgress = () -> {
+                userProgressMergeBiz.mergeTaskProgress(sourceUserId, targetUserId);
+                return true;
+            };
+            Callable<Boolean> mergeUserRecord = () -> {
+                userProgressMergeBiz.mergeUserRecord(sourceUserId, targetUserId);
+                return true;
+            };
+            try {
+                List<Future<Boolean>> futures =
+                        executorService.invokeAll(Lists.newArrayList(mergeTaskProgress, mergeUserRecord));
+                for (Future<Boolean> future : futures) {
+                    future.get();
+                }
+            } catch (InterruptedException | ExecutionException e) {
+                throw new RuntimeException("融合资产并发线程出现异常", e);
+            }
 
             trace(sourceUserId, targetUserId, KeywordEnum.SUCCESS);
         } finally {
