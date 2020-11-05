@@ -1,10 +1,16 @@
 package com.maoyan.movie.taskcenter.biz.user.impl.merge;
 
+import com.alibaba.fastjson.JSON;
 import com.dianping.cat.util.MetricHelper;
 import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Stopwatch;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
+import com.google.common.cache.RemovalListener;
+import com.google.common.cache.RemovalNotification;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.google.common.util.concurrent.Uninterruptibles;
@@ -15,9 +21,13 @@ import com.maoyan.movie.taskcenter.common.mcc.MccConfig;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeCenterTraceMsg;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeRecord;
-import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeCenterTraceProducer;
+import com.maoyan.movie.taskcenter.service.support.mafka.CustomizePartitioner;
+import com.meituan.mafka.client.MafkaClient;
+import com.meituan.mafka.client.consumer.ConsumerConstants;
+import com.meituan.mafka.client.producer.IProducerProcessor;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -46,11 +56,10 @@ public class UserAssetMergeProcessor {
     @Resource
     private IUserProgressMergeBiz userProgressMergeBiz;
 
-    @Resource
-    private MergeCenterTraceProducer mergeCenterTraceProducer;
-
     @Resource(name = "redisClient")
     private RedisStoreClient redisClient;
+
+    private static final int MAX_MERGE_CENTER_TRACE_PRODUCER_NUM = 40;
 
     private ExecutorService executorService = new ThreadPoolExecutor(16, 64, 1,TimeUnit.MINUTES,
             new SynchronousQueue<>(), new ThreadFactoryBuilder().setNameFormat("merge-asset-pool-%d").build(),
@@ -122,6 +131,40 @@ public class UserAssetMergeProcessor {
     }
 
     /**
+     * 上报轨迹的MQ生产者producer的缓存，闲置一小时则清理掉
+     */
+    private LoadingCache<Integer, IProducerProcessor<String, String>> mergeCenterTraceProducerLoadingCache = CacheBuilder.newBuilder()
+            .maximumSize(100).expireAfterAccess(60, TimeUnit.MINUTES)
+            .removalListener(new RemovalListener<Integer, IProducerProcessor<String, String>>() {
+                @Override
+                public void onRemoval(@SuppressWarnings("NullableProblems") RemovalNotification<Integer, IProducerProcessor<String, String>> notification) {
+                    LOGGER.info("MergeCenterTraceProducer.remove begin: {}", notification);
+                    try {
+                        notification.getValue().close();
+                    } catch (Exception e) {
+                        LOGGER.info("MergeCenterTraceProducer.remove close failed: {}", notification, e);
+                    }
+                    LOGGER.info("MergeCenterTraceProducer.remove done: {}", notification);
+                }
+            })
+            .build(new CacheLoader<Integer, IProducerProcessor<String, String>>() {
+                       @Override
+                       public IProducerProcessor<String, String> load(@SuppressWarnings("NullableProblems") Integer customProducerKey) throws Exception {
+
+                           Properties properties = new Properties();
+                           // 设置业务所在BG的namespace
+                           properties.setProperty(ConsumerConstants.MafkaBGNamespace, "maoyan");
+                           // 设置生产者appkey
+                           properties.setProperty(ConsumerConstants.MafkaClientAppkey, "com.sankuai.movie.merge.center");
+                           //添加自己写的partitioner
+                           properties.put("partitioner.class", CustomizePartitioner.class.getName());
+
+                           return MafkaClient.buildProduceFactory(properties, "movie.merge.center.trace", false);
+                       }
+                   }
+            );
+
+    /**
      * 上报融合轨迹
      *
      * @param sourceUserId
@@ -138,9 +181,18 @@ public class UserAssetMergeProcessor {
             mergeCenterTraceMsg.setAssetsCode(AssetsCodeEnum.MEDIA_USER_GROWTH.getCode());
             mergeCenterTraceMsg.setAppkey("com.sankuai.movie.taskcenter");
             mergeCenterTraceMsg.setTime(System.currentTimeMillis());
-            mergeCenterTraceProducer.send(mergeCenterTraceMsg);
+            try {
+                IProducerProcessor<String, String> producer = mergeCenterTraceProducerLoadingCache.get(getUserIdSliceIndex(sourceUserId));
+                producer.sendMessage(JSON.toJSONString(mergeCenterTraceMsg), mergeCenterTraceMsg.getSourceUserId());
+            } catch (Exception e) {
+                LOGGER.error("send merge asset notice failed, msg: {}", mergeCenterTraceMsg, e);
+            }
             MetricHelper.build().name("资产融合上报").tag("keyword", keywordEnum.getDesc()).count();
         }
+    }
+
+    private Integer getUserIdSliceIndex(long sourceUserId) {
+        return (int)(sourceUserId % MAX_MERGE_CENTER_TRACE_PRODUCER_NUM);
     }
 
     private StoreKey getMergeRecordCacheKey(String date) {

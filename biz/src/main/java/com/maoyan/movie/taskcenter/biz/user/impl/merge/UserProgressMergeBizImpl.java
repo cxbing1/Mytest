@@ -1,5 +1,11 @@
 package com.maoyan.movie.taskcenter.biz.user.impl.merge;
 
+import com.alibaba.fastjson.JSON;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
+import com.google.common.cache.RemovalListener;
+import com.google.common.cache.RemovalNotification;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
@@ -9,13 +15,17 @@ import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.export.notice.models.TaskProgressMergeNoticeMsg;
-import com.maoyan.movie.taskcenter.service.support.notice.impl.MergeAssetProducer;
+import com.maoyan.movie.taskcenter.service.support.mafka.CustomizePartitioner;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
+import com.meituan.mafka.client.MafkaClient;
+import com.meituan.mafka.client.consumer.ConsumerConstants;
+import com.meituan.mafka.client.producer.IProducerProcessor;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -51,10 +61,9 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
     private ITaskProgressRepository taskProgressRepository;
 
     @Resource
-    private MergeAssetProducer mergeAssetProducer;
-
-    @Resource
     private IUserConditionRecordRepository userConditionRecordRepository;
+
+    private static final int MAX_MERGE_ASSET_PRODUCER_NUM = 90;
 
     private ExecutorService executorService = new ThreadPoolExecutor(32, 256, 1,TimeUnit.MINUTES,
             new SynchronousQueue<>(), new ThreadFactoryBuilder().setNameFormat("merge-asset-detail-pool-%d").build(),
@@ -135,6 +144,40 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
         }
     }
 
+    /**
+     * 资产融合下发给积分系统的MQ生产者producer的缓存，闲置一小时则清理掉
+     */
+    private LoadingCache<Integer, IProducerProcessor<String, String>> mergeAssetProducerLoadingCache = CacheBuilder.newBuilder()
+            .maximumSize(100).expireAfterAccess(60, TimeUnit.MINUTES)
+            .removalListener(new RemovalListener<Integer, IProducerProcessor<String, String>>() {
+                @Override
+                public void onRemoval(@SuppressWarnings("NullableProblems") RemovalNotification<Integer, IProducerProcessor<String, String>> notification) {
+                    LOGGER.info("MergeAssetProducer.remove begin: {}", notification);
+                    try {
+                        notification.getValue().close();
+                    } catch (Exception e) {
+                        LOGGER.info("MergeAssetProducer.remove close failed: {}", notification, e);
+                    }
+                    LOGGER.info("MergeAssetProducer.remove done: {}", notification);
+                }
+            })
+            .build(new CacheLoader<Integer, IProducerProcessor<String, String>>() {
+                       @Override
+                       public IProducerProcessor<String, String> load(@SuppressWarnings("NullableProblems") Integer customProducerKey) throws Exception {
+
+                           Properties properties = new Properties();
+                           // 设置业务所在BG的namespace
+                           properties.setProperty(ConsumerConstants.MafkaBGNamespace, "maoyan");
+                           // 设置生产者appkey
+                           properties.setProperty(ConsumerConstants.MafkaClientAppkey, "com.sankuai.movie.taskcenter");
+                           //添加自己写的partitioner
+                           properties.put("partitioner.class", CustomizePartitioner.class.getName());
+
+                           return MafkaClient.buildProduceFactory(properties, "taskcenter-user-progress-merge-notice", false);
+                       }
+                   }
+            );
+
     private void updateProgressList(long srcUserId, long destUserId, MergeResult allMergeResult,
                                     AtomicInteger updateCompletedCount, AtomicInteger updateUnCompletedCount,
                                     List<TaskUserProgress> progressPartition) {
@@ -161,7 +204,12 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
                 mergeNoticeMsg.setFinished(srcUserProgress.isFinished());
                 mergeNoticeMsg.setFinishedTime(srcUserProgress.getFinishedTime());
                 mergeNoticeMsg.setOperation(0);
-                mergeAssetProducer.send(mergeNoticeMsg);
+                try {
+                    IProducerProcessor<String, String> producer = mergeAssetProducerLoadingCache.get(getTaskProgressSliceIndex(srcUserProgress.getTaskProgressId()));
+                    producer.sendMessage(JSON.toJSONString(mergeNoticeMsg), mergeNoticeMsg.getSrcUserId());
+                } catch (Exception e) {
+                    LOGGER.error("send merge asset notice failed, msg: {}", mergeNoticeMsg, e);
+                }
             });
         }
     }
@@ -221,9 +269,18 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
                 deleteNoticeMsg.setFinished(destUserProgress.isFinished());
                 deleteNoticeMsg.setFinishedTime(destUserProgress.getFinishedTime());
                 deleteNoticeMsg.setOperation(1);
-                mergeAssetProducer.send(deleteNoticeMsg);
+                try {
+                    IProducerProcessor<String, String> producer = mergeAssetProducerLoadingCache.get(getTaskProgressSliceIndex(destUserProgress.getTaskProgressId()));
+                    producer.sendMessage(JSON.toJSONString(deleteNoticeMsg), deleteNoticeMsg.getSrcUserId());
+                } catch (Exception e) {
+                    LOGGER.error("send merge asset notice failed, msg: {}", deleteNoticeMsg, e);
+                }
             }
             progressCountInPeriodMap.put(periodBeginTimeForProgress, progressCountInPeriod + 1);
         }
+    }
+
+    private int getTaskProgressSliceIndex(Long taskProgressId) {
+        return (int)(taskProgressId % MAX_MERGE_ASSET_PRODUCER_NUM);
     }
 }

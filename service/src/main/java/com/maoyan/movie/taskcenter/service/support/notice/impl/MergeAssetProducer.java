@@ -5,7 +5,6 @@ import com.maoyan.movie.taskcenter.export.notice.models.TaskProgressMergeNoticeM
 import com.maoyan.movie.taskcenter.service.support.mafka.Producer;
 import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
 /**
  * 资产融合通知积分系统MQ
@@ -13,7 +12,6 @@ import org.springframework.stereotype.Service;
  * @Date 2020/6/26 下午10:14
  * @Email wuwenliang02@maoyan.com
  */
-@Service("mergeAssetProducer")
 public class MergeAssetProducer extends Producer {
 
     @Value("${mafka_taskcenter_merge_asset_notice_topic}")
