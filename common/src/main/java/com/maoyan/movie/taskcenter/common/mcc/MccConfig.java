@@ -11,6 +11,10 @@ public class MccConfig {
     @MtConfig(clientId = "com.sankuai.movie.taskcenter",key= "systemAdminMis")
     public volatile static String systemAdminMis = "";
 
+    // 开启融合轨迹上报
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "openMergeCenterTrace")
+    public volatile static boolean openMergeCenterTrace = true;
+
     // 检查是否为系统管理员
     public static boolean isSystemAdmin(String mis) {
         if (StringUtils.isNotBlank(mis) && StringUtils.isNotBlank(systemAdminMis)) {

@@ -11,6 +11,7 @@ import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.merge.center.export.enums.AssetsCodeEnum;
 import com.maoyan.merge.center.export.enums.KeywordEnum;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
+import com.maoyan.movie.taskcenter.common.mcc.MccConfig;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeCenterTraceMsg;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeRecord;
@@ -128,16 +129,18 @@ public class UserAssetMergeProcessor {
      * @param keywordEnum
      */
     private void trace(long sourceUserId, long targetUserId, KeywordEnum keywordEnum) {
-        MergeCenterTraceMsg mergeCenterTraceMsg = new MergeCenterTraceMsg();
-        mergeCenterTraceMsg.setSourceUserId(sourceUserId);
-        mergeCenterTraceMsg.setTargetUserId(targetUserId);
-        mergeCenterTraceMsg.setBusiness("媒体-用户成长");
-        mergeCenterTraceMsg.setKeyword(keywordEnum.getDesc());
-        mergeCenterTraceMsg.setAssetsCode(AssetsCodeEnum.MEDIA_USER_GROWTH.getCode());
-        mergeCenterTraceMsg.setAppkey("com.sankuai.movie.taskcenter");
-        mergeCenterTraceMsg.setTime(System.currentTimeMillis());
-        mergeCenterTraceProducer.send(mergeCenterTraceMsg);
-        MetricHelper.build().name("资产融合上报").tag("keyword", keywordEnum.getDesc()).count();
+        if (MccConfig.openMergeCenterTrace) {
+            MergeCenterTraceMsg mergeCenterTraceMsg = new MergeCenterTraceMsg();
+            mergeCenterTraceMsg.setSourceUserId(sourceUserId);
+            mergeCenterTraceMsg.setTargetUserId(targetUserId);
+            mergeCenterTraceMsg.setBusiness("媒体-用户成长");
+            mergeCenterTraceMsg.setKeyword(keywordEnum.getDesc());
+            mergeCenterTraceMsg.setAssetsCode(AssetsCodeEnum.MEDIA_USER_GROWTH.getCode());
+            mergeCenterTraceMsg.setAppkey("com.sankuai.movie.taskcenter");
+            mergeCenterTraceMsg.setTime(System.currentTimeMillis());
+            mergeCenterTraceProducer.send(mergeCenterTraceMsg);
+            MetricHelper.build().name("资产融合上报").tag("keyword", keywordEnum.getDesc()).count();
+        }
     }
 
     private StoreKey getMergeRecordCacheKey(String date) {
