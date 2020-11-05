@@ -8,6 +8,7 @@ import com.google.common.cache.RemovalListener;
 import com.google.common.cache.RemovalNotification;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
@@ -35,6 +36,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
+import javax.annotation.PreDestroy;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -282,5 +284,18 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
 
     private int getTaskProgressSliceIndex(Long taskProgressId) {
         return (int)(taskProgressId % MAX_MERGE_ASSET_PRODUCER_NUM);
+    }
+
+    @PreDestroy
+    public void close() {
+        LOGGER.info("MergeAssetProducer.close waiting");
+        // 在服务关闭时，偶尔会有未处理完成的请求，在发送通知时遇到生产者被关闭，这里做少量的延迟，尽可能确保消息都发送成功了
+        Uninterruptibles.sleepUninterruptibly(1000, TimeUnit.MILLISECONDS);
+
+        LOGGER.info("MergeAssetProducer.close begin");
+
+        mergeAssetProducerLoadingCache.invalidateAll();
+        mergeAssetProducerLoadingCache.cleanUp();
+        LOGGER.info("MergeAssetProducer.close done");
     }
 }

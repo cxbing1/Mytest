@@ -35,6 +35,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import javax.annotation.PreDestroy;
 import javax.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -197,5 +198,18 @@ public class UserAssetMergeProcessor {
 
     private StoreKey getMergeRecordCacheKey(String date) {
         return new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format(CacheConsts.USER_PROGRESS_MERGE_RECORD_KEY, date));
+    }
+
+    @PreDestroy
+    public void close() {
+        LOGGER.info("MergeCenterTraceProducer.close waiting");
+        // 在服务关闭时，偶尔会有未处理完成的请求，在发送通知时遇到生产者被关闭，这里做少量的延迟，尽可能确保消息都发送成功了
+        Uninterruptibles.sleepUninterruptibly(1000, TimeUnit.MILLISECONDS);
+
+        LOGGER.info("MergeCenterTraceProducer.close begin");
+
+        mergeCenterTraceProducerLoadingCache.invalidateAll();
+        mergeCenterTraceProducerLoadingCache.cleanUp();
+        LOGGER.info("MergeCenterTraceProducer.close done");
     }
 }
