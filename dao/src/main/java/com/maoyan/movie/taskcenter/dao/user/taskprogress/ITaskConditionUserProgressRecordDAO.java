@@ -50,9 +50,10 @@ public interface ITaskConditionUserProgressRecordDAO {
             "(<foreach collection='recordList' item='item' index='index' separator=','>",
             "#{item.id}",
             "</foreach>)",
+            "AND (1=1 OR user_id = #{userId})",
             "</script>"
     })
-    void batchDelete(@Param("recordList") List<TaskConditionUserProgressRecordPO> recordList);
+    void batchDelete(@Param("recordList") List<TaskConditionUserProgressRecordPO> recordList, @Param("userId") long userId);
 
     @Update({"UPDATE user_task_condition_progress_record SET ",
             "task_progress_id = #{taskProgressId}, ",

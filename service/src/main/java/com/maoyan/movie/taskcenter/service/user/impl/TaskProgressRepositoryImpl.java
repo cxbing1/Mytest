@@ -650,28 +650,19 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             taskConditionUserProgressRecordDAO.batchAdd(recordAddList);
         }
         if (CollectionUtils.isNotEmpty(recordDeleteList)) {
-            ShardDataSourceHelper.setShardParams("user_id", Arrays.asList(srcUserId));
-            ShardDataSourceHelper.setExtractParamsOnlyFromThreadLocal(true);
-            taskConditionUserProgressRecordDAO.batchDelete(recordDeleteList);
-            ShardDataSourceHelper.clearAllThreadLocal();
+            taskConditionUserProgressRecordDAO.batchDelete(recordDeleteList, srcUserId);
         }
         if (CollectionUtils.isNotEmpty(conditionProgressAddList)) {
             taskConditionUserProgressDAO.batchAdd(conditionProgressAddList);
         }
         if (CollectionUtils.isNotEmpty(conditionProgressDeleteList)) {
-            ShardDataSourceHelper.setShardParams("user_id", Arrays.asList(srcUserId));
-            ShardDataSourceHelper.setExtractParamsOnlyFromThreadLocal(true);
-            taskConditionUserProgressDAO.batchDeletePhysical(conditionProgressDeleteList);
-            ShardDataSourceHelper.clearAllThreadLocal();
+            taskConditionUserProgressDAO.batchDeletePhysical(conditionProgressDeleteList, srcUserId);
         }
         if (CollectionUtils.isNotEmpty(taskProgressAddList)) {
             taskUserProgressDAO.batchAdd(taskProgressAddList);
         }
         if (CollectionUtils.isNotEmpty(taskProgressDeleteList)) {
-            ShardDataSourceHelper.setShardParams("user_id", Arrays.asList(srcUserId));
-            ShardDataSourceHelper.setExtractParamsOnlyFromThreadLocal(true);
-            taskUserProgressDAO.batchDeletePhysical(taskProgressDeleteList);
-            ShardDataSourceHelper.clearAllThreadLocal();
+            taskUserProgressDAO.batchDeletePhysical(taskProgressDeleteList, srcUserId);
         }
     }
 }
