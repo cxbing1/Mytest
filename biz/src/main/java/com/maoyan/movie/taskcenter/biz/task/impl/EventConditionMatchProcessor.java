@@ -118,7 +118,7 @@ public class EventConditionMatchProcessor {
         EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
         String userEventIdempotentKey = eventConditionMatchRule.getIdempotentKey(userEvent);
         if (userEventIdempotentKey == null) {
-            LOGGER.error("idempotence match rule cannot find idempotent key, conditionId: {}, eventId: {}, matchRule: {}, userEvent: {}",
+            LOGGER.warn("idempotence match rule cannot find idempotent key, conditionId: {}, eventId: {}, matchRule: {}, userEvent: {}",
                     condition.getId(), eventId, JSON.toJSONString(matchRule), JSON.toJSONString(userEvent));
             return false;
         }
@@ -147,7 +147,7 @@ public class EventConditionMatchProcessor {
         EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
         String userEventIdempotentKey = eventConditionMatchRule.getIdempotentKey(userEvent);
         if (userEventIdempotentKey == null) {
-            LOGGER.error("idempotence match rule cannot find idempotent key, conditionId: {}, eventId: {}, matchRule: {}, userEvent: {}",
+            LOGGER.warn("idempotence match rule cannot find idempotent key, conditionId: {}, eventId: {}, matchRule: {}, userEvent: {}",
                     condition.getId(), eventId, JSON.toJSONString(matchRule), JSON.toJSONString(userEvent));
             return false;
         }
