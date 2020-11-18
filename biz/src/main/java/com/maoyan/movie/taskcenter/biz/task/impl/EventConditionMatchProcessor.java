@@ -1,6 +1,5 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
-import com.alibaba.fastjson.JSON;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.domain.event.Event;
@@ -84,11 +83,11 @@ public class EventConditionMatchProcessor {
                 // 检查事件是否未处理过，通过条件内配置的幂等性规则判断
                 if (matchRule.getType() == EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE && !isRollback) {
                     if (ConditionProgressTypeEnum.CONTINUOUS.equals(progressType)) {
-                        if (!isUserRecordIdempotentNew(condition, eventId, userEvent, matchRule)) {
+                        if (!isNewUserRecord(condition, eventId, userEvent, matchRule)) {
                             return false;
                         }
                     } else {
-                        if (!isProgressRecordIdempotentNew(condition, eventId, userEvent, matchRule)) {
+                        if (!isNewProgressRecord(condition, eventId, userEvent, matchRule)) {
                             return false;
                         }
                     }
@@ -103,14 +102,14 @@ public class EventConditionMatchProcessor {
     }
 
     /**
-     * 查找某任务条件的用户进度记录里是否满足幂等
+     * 查找某任务条件的用户进度记录里是否满足幂等规则
      * @param condition
      * @param eventId
      * @param userEvent
      * @param matchRule
      * @return
      */
-    private boolean isProgressRecordIdempotentNew(TaskCondition condition, int eventId, UserEvent userEvent, EventConditionMatchRule matchRule) {
+    private boolean isNewProgressRecord(TaskCondition condition, int eventId, UserEvent userEvent, EventConditionMatchRule matchRule) {
         if (matchRule.getType() != EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE) {
             return true;
         }
@@ -118,8 +117,6 @@ public class EventConditionMatchProcessor {
         EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
         String userEventIdempotentKey = eventConditionMatchRule.getIdempotentKey(userEvent);
         if (userEventIdempotentKey == null) {
-            LOGGER.error("idempotence match rule cannot find idempotent key, conditionId: {}, eventId: {}, matchRule: {}, userEvent: {}",
-                    condition.getId(), eventId, JSON.toJSONString(matchRule), JSON.toJSONString(userEvent));
             return false;
         }
 
@@ -132,14 +129,14 @@ public class EventConditionMatchProcessor {
     }
 
     /**
-     * 查找某任务条件的备用记录里是否满足幂等
+     * 查找某任务条件的备用记录里是否满足幂等规则
      * @param condition
      * @param eventId
      * @param userEvent
      * @param matchRule
      * @return
      */
-    private boolean isUserRecordIdempotentNew(TaskCondition condition, int eventId, UserEvent userEvent, EventConditionMatchRule matchRule) {
+    private boolean isNewUserRecord(TaskCondition condition, int eventId, UserEvent userEvent, EventConditionMatchRule matchRule) {
         if (matchRule.getType() != EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE) {
             return true;
         }
@@ -147,8 +144,6 @@ public class EventConditionMatchProcessor {
         EventIdempotenceMatchRule eventConditionMatchRule = (EventIdempotenceMatchRule) matchRule;
         String userEventIdempotentKey = eventConditionMatchRule.getIdempotentKey(userEvent);
         if (userEventIdempotentKey == null) {
-            LOGGER.error("idempotence match rule cannot find idempotent key, conditionId: {}, eventId: {}, matchRule: {}, userEvent: {}",
-                    condition.getId(), eventId, JSON.toJSONString(matchRule), JSON.toJSONString(userEvent));
             return false;
         }
 
