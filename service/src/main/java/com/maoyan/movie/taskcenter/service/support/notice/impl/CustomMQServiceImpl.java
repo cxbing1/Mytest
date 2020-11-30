@@ -1,8 +1,10 @@
 package com.maoyan.movie.taskcenter.service.support.notice.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
 import com.google.common.cache.*;
+import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.notice.TaskProgressNotice;
 import com.maoyan.movie.taskcenter.service.support.mafka.CustomizePartitioner;
@@ -31,11 +33,10 @@ public class CustomMQServiceImpl implements ICustomMQService {
 
     public static final Logger LOGGER = LoggerFactory.getLogger(CustomMQServiceImpl.class);
 
+    private static final long SLICE_NUM = 8L;
+
     @Value("${oceanus_appkey}")
     private String localAppKey;
-
-    // 关闭标志，在停止进程时可能刚好丢失一些尚未发送出去的消息
-    private AtomicBoolean closed = new AtomicBoolean(false);
 
     private static class CustomProducerKey {
 
@@ -45,10 +46,13 @@ public class CustomMQServiceImpl implements ICustomMQService {
 
         private String appkey;
 
-        CustomProducerKey(String topic, String namespace, String appkey) {
+        private int sliceIndex;
+
+        CustomProducerKey(String topic, String namespace, String appkey, int sliceIndex) {
             this.topic = topic;
             this.namespace = namespace;
             this.appkey = appkey;
+            this.sliceIndex = sliceIndex;
         }
 
         String getTopic() {
@@ -66,16 +70,17 @@ public class CustomMQServiceImpl implements ICustomMQService {
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
-            if (!(o instanceof CustomProducerKey)) return false;
+            if (o == null || getClass() != o.getClass()) return false;
             CustomProducerKey that = (CustomProducerKey) o;
-            return topic.equals(that.topic) &&
-                    namespace.equals(that.namespace) &&
+            return sliceIndex == that.sliceIndex &&
+                    Objects.equals(topic, that.topic) &&
+                    Objects.equals(namespace, that.namespace) &&
                     Objects.equals(appkey, that.appkey);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(topic, namespace, appkey);
+            return Objects.hash(topic, namespace, appkey, sliceIndex);
         }
 
         @Override
@@ -84,6 +89,7 @@ public class CustomMQServiceImpl implements ICustomMQService {
                     "topic='" + topic + '\'' +
                     ", namespace='" + namespace + '\'' +
                     ", appkey='" + appkey + '\'' +
+                    ", sliceIndex=" + sliceIndex +
                     '}';
         }
     }
@@ -124,19 +130,19 @@ public class CustomMQServiceImpl implements ICustomMQService {
 
     @Override
     public void send(TaskProgressNotice taskProgressNotice, CustomMQNotice customMqNotice) {
-        if (closed.get()) {
-            LOGGER.error("send custom mq notice failed, server is closing, msg: {}, ", taskProgressNotice);
-            return;
-        }
         Preconditions.checkArgument(StringUtils.isNotBlank(customMqNotice.getNamespace()), "customMQNotice.namespace cannot be blank");
         Preconditions.checkArgument(StringUtils.isNotBlank(customMqNotice.getTopic()), "customMQNotice.getTopic cannot be blank");
 
         String appkey = StringUtils.isBlank(customMqNotice.getAppkey()) ? this.localAppKey : customMqNotice.getAppkey();
 
-        CustomProducerKey customProducerKey = new CustomProducerKey(customMqNotice.getTopic(), customMqNotice.getNamespace(), appkey);
+        int producerSliceIndex = getNoticeSliceIndex(taskProgressNotice);
+
+        CustomProducerKey customProducerKey = new CustomProducerKey(customMqNotice.getTopic(), customMqNotice.getNamespace(), appkey, producerSliceIndex);
         try {
+            long getProducerStart = System.currentTimeMillis();
             IProducerProcessor<String, String> producer = customProducerLoadingCache.get(customProducerKey);
-            LOGGER.info("customMQService.send record, notice: {}, config: {}, producer: {}", taskProgressNotice, customMqNotice, producer);
+            Cat.newCompletedTransactionWithDuration("Business", "getMQProducer", System.currentTimeMillis() - getProducerStart);
+            LOGGER.info("customMQService.send record, notice: {}, slice: {}, config: {}, producer: {}", taskProgressNotice, producerSliceIndex, customMqNotice, producer);
             producer.sendMessage(JSON.toJSONString(taskProgressNotice), taskProgressNotice.getUserId());
         } catch (Exception e) {
             LOGGER.error("send custom mq notice failed, msg: {}, customMqNotice: {}",
@@ -144,10 +150,17 @@ public class CustomMQServiceImpl implements ICustomMQService {
         }
     }
 
+    private int getNoticeSliceIndex(TaskProgressNotice taskProgressNotice) {
+        return (int)(taskProgressNotice.getUserId() % SLICE_NUM);
+    }
+
     @PreDestroy
     public void close() {
+        LOGGER.info("customMQService.close waiting");
+        // 在服务关闭时，偶尔会有未处理完成的请求，在发送通知时遇到生产者被关闭，这里做少量的延迟，尽可能确保消息都发送成功了
+        Uninterruptibles.sleepUninterruptibly(3000, TimeUnit.MILLISECONDS);
+
         LOGGER.info("customMQService.close begin");
-        closed.set(true);
 
         customProducerLoadingCache.invalidateAll();
         customProducerLoadingCache.cleanUp();

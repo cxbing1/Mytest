@@ -5,9 +5,11 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.Maps;
 import com.maoyan.movie.monitor.Monitor;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
+import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
+import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
@@ -62,6 +64,8 @@ public class TaskBizImpl implements ITaskBiz {
     @Resource
     private ITagBiz tagBiz;
     @Resource
+    private IUserEventBiz userEventBiz;
+    @Resource
     private Monitor monitor;
 
     @Override
@@ -72,7 +76,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setCreatorMis(mis);
         task.setLastUpdaterMis(mis);
         taskRepository.add(task);
-        taskPoolBiz.updateTaskRelations(task);
+        taskPoolBiz.updateTaskRelations(task, false);
     }
 
     @Override
@@ -88,7 +92,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setCreatorMis(oldTask.getCreatorMis());
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
-        taskPoolBiz.updateTaskRelations(task);
+        taskPoolBiz.updateTaskRelations(task, false);
     }
 
     private void checkDangerousChangeds(Task task, Task oldTask) {
@@ -184,7 +188,7 @@ public class TaskBizImpl implements ITaskBiz {
         checkAdminMis(task, mis);
         task.setLastUpdaterMis(mis);
         taskRepository.remove(task);
-        taskPoolBiz.updateTaskRelations(task);
+        taskPoolBiz.updateTaskRelations(task, true);
     }
 
     @Override
@@ -197,7 +201,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setOnlineStatus(TaskStatusEnum.ONLINE);
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
-        taskPoolBiz.updateTaskRelations(task);
+        taskPoolBiz.updateTaskRelations(task, false);
     }
 
     @Override
@@ -210,7 +214,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setOnlineStatus(TaskStatusEnum.OFFLINE);
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
-        taskPoolBiz.updateTaskRelations(task);
+        taskPoolBiz.updateTaskRelations(task, false);
     }
 
     @Override
@@ -290,7 +294,8 @@ public class TaskBizImpl implements ITaskBiz {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public UserTaskProcessResult processTaskByEvent(Task task, UserEvent userEvent) {
-        return processTaskProgress(task, TaskProgressContext.createFromUserEvent(task, userEvent));
+        Event event = userEventBiz.getMatchedEventByType(userEvent);
+        return processTaskProgress(task, TaskProgressContext.createFromUserEvent(task, userEvent, event));
     }
 
     @Override

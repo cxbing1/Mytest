@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.service.user;
 
+import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 
 import java.util.Date;
@@ -93,4 +94,34 @@ public interface ITaskProgressRepository {
      * @return
      */
     TaskUserProgress getProgressByRelatedRecord(long userId, int taskId, int bizType, String bizId);
+
+    /**
+     * 查询用户进度记录幂等值对应的任务进度
+     * @param userId
+     * @param taskId
+     * @param bizType
+     * @param idempotentKey
+     * @return
+     */
+    TaskUserProgress getProgressByIdempotentRecord(long userId, int taskId, int bizType, String idempotentKey);
+
+    /**
+     * 获取某个用户所有的任务进度
+     * @param userId 用户ID
+     * @return
+     */
+    List<TaskUserProgress> getAllUserProgress(long userId);
+
+    /**
+     * 迁移进度的所属用户
+     * @param userProgressList
+     * @param destUserId
+     */
+    MergeResult updateUser(List<TaskUserProgress> userProgressList, long srcUserId, long destUserId);
+
+    /**
+     * 删除进度
+     * @param taskUserProgress
+     */
+    void deleteProgress(TaskUserProgress taskUserProgress);
 }

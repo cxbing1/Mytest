@@ -68,11 +68,24 @@
             <version>1.0.2</version>
         </dependency>
 
-        <!--<dependency>-->
-            <!--<groupId>com.googlecode.aviator</groupId>-->
-            <!--<artifactId>aviator</artifactId>-->
-            <!--<version>5.0.1</version>-->
-        <!--</dependency>-->
+        <dependency>
+            <groupId>com.maoyan</groupId>
+            <artifactId>inf-merge-center.export</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.maoyan.media</groupId>
+            <artifactId>media-common-tools</artifactId>
+            <version>0.0.11</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-log4j12</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
     </dependencies>
 
     <build>

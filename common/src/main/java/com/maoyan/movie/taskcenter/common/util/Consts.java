@@ -16,4 +16,7 @@ public class Consts {
     public static final String LOCK_USER_CAT_LOG_EVENT_TYPE = "LockUser";
 
     public static final String LOCK_USER_FAILED_CAT_LOG_EVENT_NAME = "LockUser.Failed";
+
+    // 资产融合报警大象群组ID
+    public static final long MERGE_ASSET_ALERT_XM_GROUP_ID = 64360801862L;
 }

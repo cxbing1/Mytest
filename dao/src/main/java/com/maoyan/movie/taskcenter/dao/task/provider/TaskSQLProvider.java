@@ -13,8 +13,31 @@ public class TaskSQLProvider {
 
         sql.WHERE("deleted = 0");
 
-        if (searchTaskRequest.getTaskId() != null && searchTaskRequest.getTaskId() > 0) {
-            sql.WHERE("id = #{taskId}");
+        if (searchTaskRequest.getTaskIdList() != null && !searchTaskRequest.getTaskIdList().isEmpty()) {
+            if (searchTaskRequest.getTaskIdList().size() == 1) {
+                Integer id = searchTaskRequest.getTaskIdList().get(0);
+                if (id != null && id > 0) {
+                    sql.WHERE("id = " + id);
+                }
+            } else {
+                StringBuilder b = new StringBuilder();
+                b.append("id in (");
+                boolean empty = true;
+                for (int i = 0; i < searchTaskRequest.getTaskIdList().size(); i++) {
+                    Integer id = searchTaskRequest.getTaskIdList().get(i);
+                    if (id == null || id <= 0) {
+                        continue;
+                    }
+                    if (empty) {
+                        empty = false;
+                    } else {
+                        b.append(", ");
+                    }
+                    b.append(id.intValue());
+                }
+                b.append(")");
+                sql.WHERE(b.toString());
+            }
         }
         if (StringUtils.isNotBlank(searchTaskRequest.getName())) {
             sql.WHERE("name LIKE '%" + searchTaskRequest.getName() + "%'");

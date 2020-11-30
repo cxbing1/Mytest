@@ -1,5 +1,7 @@
 package com.maoyan.movie.taskcenter.service.taskpool;
 
+import com.maoyan.movie.taskcenter.domain.taskpool.po.EventTaskMapPO;
+
 import java.util.List;
 
 /**

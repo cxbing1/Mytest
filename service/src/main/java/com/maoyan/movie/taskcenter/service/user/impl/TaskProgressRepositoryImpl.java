@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.service.user.impl;
 
+import com.dianping.zebra.shard.api.ShardDataSourceHelper;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
@@ -7,6 +8,7 @@ import com.maoyan.movie.taskcenter.common.util.EncodeUtils;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskConditionUserProgressDAO;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskConditionUserProgressRecordDAO;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskUserProgressDAO;
+import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecordKey;
@@ -17,6 +19,7 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressP
 import com.maoyan.movie.taskcenter.service.support.ILeafService;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -31,11 +34,16 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service("taskProgressRepository")
 public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(TaskProgressRepositoryImpl.class);
 
     @Resource
     private ITaskUserProgressDAO taskUserProgressDAO;
@@ -232,6 +240,61 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             return null;
         }
         return squirrelTransactionBindingCacheService.getCache(Pair.of(recordPO.getTaskProgressId(), userId), progressCacheFn);
+    }
+
+    @Override
+    public TaskUserProgress getProgressByIdempotentRecord(long userId, int taskId, int bizType, String idempotentKey) {
+        int idempotentKeyCrc32 = EncodeUtils.getCrc32(idempotentKey);
+        TaskConditionUserProgressRecordPO recordPO = taskConditionUserProgressRecordDAO.getUserRecordByIdempotentKey(userId, taskId, bizType, idempotentKey, idempotentKeyCrc32);
+        if (recordPO == null) {
+            return null;
+        }
+        return squirrelTransactionBindingCacheService.getCache(Pair.of(recordPO.getTaskProgressId(), userId), progressCacheFn);
+    }
+
+    @Override
+    public List<TaskUserProgress> getAllUserProgress(long userId) {
+        List<Long> progressIdList = taskUserProgressDAO.getAllUserProgressId(userId);
+        return progressIdList.parallelStream().
+                map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
+                filter(Objects::nonNull).
+                collect(Collectors.toList());
+    }
+
+    @Override
+    public MergeResult updateUser(List<TaskUserProgress> taskUserProgressList, long srcUserId, long destUserId) {
+        MergeResult mergeResult = new MergeResult();
+
+        if (CollectionUtils.isEmpty(taskUserProgressList)) {
+            return mergeResult;
+        }
+        boolean inSameTable = checkUserInSameTable(srcUserId, destUserId);
+        if (inSameTable) {
+            batchUpdateUserIdInSameTable(taskUserProgressList, srcUserId, destUserId, mergeResult);
+        } else {
+            batchUpdateUserIdInDifferentTable(taskUserProgressList, srcUserId, destUserId, mergeResult);
+        }
+        taskUserProgressList.forEach(taskUserProgress -> squirrelTransactionBindingCacheService.evict(Pair.of(taskUserProgress.getTaskProgressId(), taskUserProgress.getUserId()), progressCacheFn));
+
+        return mergeResult;
+    }
+
+    @Override
+    public void deleteProgress(TaskUserProgress taskUserProgress) {
+        TaskUserProgressPO progressPO = transformTaskProgressToPO(taskUserProgress);
+        taskUserProgressDAO.delete(progressPO);
+        taskUserProgress.getConditionProgressMap().forEach((conditionId, conditionProgress) -> {
+            TaskConditionUserProgressPO conditionProgressPO = transformConditionProgressToPO(taskUserProgress, conditionProgress);
+            taskConditionUserProgressDAO.delete(conditionProgressPO);
+            conditionProgress.getRelatedBizRecordMap().values().forEach(taskConditionUserProgressRecord -> {
+                TaskConditionUserProgressRecordPO recordPO = transformConditionProgressRecordToPO(conditionProgressPO, taskConditionUserProgressRecord);
+                TaskConditionUserProgressRecordPO userRecordByBizId = taskConditionUserProgressRecordDAO.getUserRecordByBizId(recordPO.getUserId(), recordPO.getTaskId(), recordPO.getBizType(), recordPO.getBizId(), recordPO.getBizIdCrc32());
+                if (userRecordByBizId != null) {
+                    taskConditionUserProgressRecordDAO.delete(userRecordByBizId);
+                }
+            });
+        });
+        squirrelTransactionBindingCacheService.evict(Pair.of(taskUserProgress.getTaskProgressId(), taskUserProgress.getUserId()), progressCacheFn);
     }
 
     private TaskUserProgress createTaskProgress(TaskUserProgressPO taskUserProgressPO,
@@ -452,6 +515,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         record.setBizId(recordPO.getBizId());
         record.setCount(recordPO.getProgressCount());
         record.setEventTime(recordPO.getEventTime());
+        record.setIdempotentKey(recordPO.getIdempotentKey());
         record.setCreated(recordPO.getCreated());
         record.setUpdated(recordPO.getUpdated());
         if (record.getEventTime() == null || record.getEventTime().before(INIT_EVENT_TIME)) {
@@ -480,8 +544,125 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         recordPO.setBizIdCrc32(EncodeUtils.getCrc32(recordPO.getBizId()));
         recordPO.setProgressCount(record.getCount());
         recordPO.setEventTime(record.getEventTime());
+        recordPO.setIdempotentKey(StringUtils.defaultIfEmpty(record.getIdempotentKey(), ""));
+        recordPO.setIdempotentKeyCrc32(EncodeUtils.getCrc32(recordPO.getIdempotentKey()));
         recordPO.setCreated(record.getCreated());
         recordPO.setUpdated(record.getUpdated());
         return recordPO;
+    }
+
+    private boolean checkUserInSameTable(long srcUserId, long destUserId) {
+        return srcUserId % 4 == destUserId % 4 && (srcUserId / 4) % 1024 == (destUserId / 4) % 1024;
+    }
+
+    /**
+     * 在同一张表中更新userId
+     * @param taskUserProgressList
+     * @param srcUserId
+     * @param destUserId
+     * @return
+     */
+    private void batchUpdateUserIdInSameTable(List<TaskUserProgress> taskUserProgressList, long srcUserId, long destUserId, MergeResult mergeResult) {
+        for (TaskUserProgress taskUserProgress : taskUserProgressList) {
+            taskUserProgress.getConditionProgressMap().forEach((conditionId, conditionProgress) -> {
+                TaskConditionUserProgressPO conditionProgressPO = transformConditionProgressToPO(taskUserProgress, conditionProgress);
+                conditionProgress.getRelatedBizRecordMap().values().forEach(taskConditionUserProgressRecord -> {
+                    TaskConditionUserProgressRecordPO recordPO = transformConditionProgressRecordToPO(conditionProgressPO, taskConditionUserProgressRecord);
+                    TaskConditionUserProgressRecordPO userRecordByBizId = taskConditionUserProgressRecordDAO.getUserRecordByBizId(srcUserId, recordPO.getTaskId(), recordPO.getBizType(), recordPO.getBizId(), recordPO.getBizIdCrc32());
+                    if (userRecordByBizId != null) {
+                        userRecordByBizId.setUserId(destUserId);
+                        taskConditionUserProgressRecordDAO.updateIncludeUser(userRecordByBizId, srcUserId);
+                        mergeResult.getUpdateConditionProgressRecordCount().getAndIncrement();
+                    }
+                });
+
+                conditionProgressPO.setUserId(destUserId);
+                taskConditionUserProgressDAO.updateIncludeUser(conditionProgressPO, srcUserId);
+                mergeResult.getUpdateConditionProgressCount().getAndIncrement();
+            });
+
+            TaskUserProgressPO taskProgressPO = transformTaskProgressToPO(taskUserProgress);
+            taskProgressPO.setUserId(destUserId);
+            taskUserProgressDAO.updateIncludeUser(taskProgressPO, srcUserId);
+            mergeResult.getUpdateTaskProgressCount().getAndIncrement();
+        }
+    }
+
+    /**
+     * 在不同的表中更新userId
+     * @param taskUserProgressList
+     * @param srcUserId
+     * @param destUserId
+     * @param mergeResult
+     */
+    private void batchUpdateUserIdInDifferentTable(List<TaskUserProgress> taskUserProgressList, long srcUserId, long destUserId, MergeResult mergeResult) {
+        List<TaskConditionUserProgressRecordPO> recordAddList = Lists.newArrayListWithCapacity(taskUserProgressList.size());
+        List<TaskConditionUserProgressRecordPO> recordDeleteList = Lists.newArrayListWithCapacity(taskUserProgressList.size());
+        List<TaskConditionUserProgressPO> conditionProgressAddList = Lists.newArrayListWithCapacity(taskUserProgressList.size());
+        List<TaskConditionUserProgressPO> conditionProgressDeleteList = Lists.newArrayListWithCapacity(taskUserProgressList.size());
+        List<TaskUserProgressPO> taskProgressAddList = Lists.newArrayListWithCapacity(taskUserProgressList.size());
+        List<TaskUserProgressPO> taskProgressDeleteList = Lists.newArrayListWithCapacity(taskUserProgressList.size());
+
+        for (TaskUserProgress taskUserProgress : taskUserProgressList) {
+            taskUserProgress.getConditionProgressMap().forEach((conditionId, conditionProgress) -> {
+                TaskConditionUserProgressPO conditionProgressPO = transformConditionProgressToPO(taskUserProgress, conditionProgress);
+                conditionProgress.getRelatedBizRecordMap().values().forEach(taskConditionUserProgressRecord -> {
+                    TaskConditionUserProgressRecordPO recordPO = transformConditionProgressRecordToPO(conditionProgressPO, taskConditionUserProgressRecord);
+                    TaskConditionUserProgressRecordPO userRecordByBizId = taskConditionUserProgressRecordDAO.getUserRecordByBizId(destUserId, recordPO.getTaskId(), recordPO.getBizType(), recordPO.getBizId(), recordPO.getBizIdCrc32());
+                    if (userRecordByBizId == null) {
+                        recordPO.setUserId(destUserId);
+                        recordAddList.add(recordPO);
+                        mergeResult.getAddConditionProgressRecordCount().getAndIncrement();
+                    }
+
+                    userRecordByBizId = taskConditionUserProgressRecordDAO.getUserRecordByBizId(srcUserId, recordPO.getTaskId(), recordPO.getBizType(), recordPO.getBizId(), recordPO.getBizIdCrc32());
+                    if (userRecordByBizId != null) {
+                        recordDeleteList.add(userRecordByBizId);
+                        mergeResult.getDeleteConditionProgressRecordCount().getAndIncrement();
+                    }
+                });
+
+                TaskConditionUserProgressPO destUserConditionProgress = taskConditionUserProgressDAO.getUserConditionProgressById(conditionProgressPO.getTaskConditionProgressId(), destUserId);
+                if (destUserConditionProgress == null) {
+                    TaskConditionUserProgressPO destConditionProgressPO = new TaskConditionUserProgressPO();
+                    BeanUtils.copyProperties(conditionProgressPO, destConditionProgressPO);
+                    destConditionProgressPO.setUserId(destUserId);
+                    conditionProgressAddList.add(destConditionProgressPO);
+                    mergeResult.getAddConditionProgressCount().getAndIncrement();
+                }
+                conditionProgressDeleteList.add(conditionProgressPO);
+                mergeResult.getDeleteConditionProgressCount().getAndIncrement();
+            });
+
+            TaskUserProgressPO taskProgressPO = transformTaskProgressToPO(taskUserProgress);
+            TaskUserProgressPO destUserTaskProgress = taskUserProgressDAO.getUserTaskProgressById(taskProgressPO.getTaskProgressId(), destUserId);
+            if (destUserTaskProgress == null) {
+                TaskUserProgressPO destTaskProgressPO = new TaskUserProgressPO();
+                BeanUtils.copyProperties(taskProgressPO, destTaskProgressPO);
+                destTaskProgressPO.setUserId(destUserId);
+                taskProgressAddList.add(destTaskProgressPO);
+                mergeResult.getAddTaskProgressCount().getAndIncrement();
+            }
+            taskProgressDeleteList.add(taskProgressPO);
+            mergeResult.getDeleteTaskProgressCount().getAndIncrement();
+        }
+        if (CollectionUtils.isNotEmpty(recordAddList)) {
+            taskConditionUserProgressRecordDAO.batchAdd(recordAddList);
+        }
+        if (CollectionUtils.isNotEmpty(recordDeleteList)) {
+            taskConditionUserProgressRecordDAO.batchDelete(recordDeleteList, srcUserId);
+        }
+        if (CollectionUtils.isNotEmpty(conditionProgressAddList)) {
+            taskConditionUserProgressDAO.batchAdd(conditionProgressAddList);
+        }
+        if (CollectionUtils.isNotEmpty(conditionProgressDeleteList)) {
+            taskConditionUserProgressDAO.batchDeletePhysical(conditionProgressDeleteList, srcUserId);
+        }
+        if (CollectionUtils.isNotEmpty(taskProgressAddList)) {
+            taskUserProgressDAO.batchAdd(taskProgressAddList);
+        }
+        if (CollectionUtils.isNotEmpty(taskProgressDeleteList)) {
+            taskUserProgressDAO.batchDeletePhysical(taskProgressDeleteList, srcUserId);
+        }
     }
 }

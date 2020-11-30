@@ -5,8 +5,10 @@ import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
+import com.maoyan.movie.taskcenter.domain.taskpool.po.EventTaskMapPO;
 import com.maoyan.movie.taskcenter.service.taskpool.IEventTaskMapRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -67,7 +69,7 @@ class EventTaskMapperManager {
      * @param event
      * @return
      */
-    List<Task> getRunnintTaskByRelatedEvent(Event event) {
+    List<Task> getRunningTaskByRelatedEvent(Event event) {
         List<Integer> taskIdList = eventTaskMapRepository.getTasksByEvent(event.getId());
         if (taskIdList == null) {
             return null;
@@ -82,13 +84,15 @@ class EventTaskMapperManager {
     }
 
     @Transactional
-    void updateRelatedEvents(Task task) {
+    void updateRelatedEvents(Task task, boolean isDeleted) {
         List<Integer> newEventList = null;
-        if (task.getConditionComposer() != null && CollectionUtils.isNotEmpty(task.getConditionComposer().getTaskConditionList())) {
+        if (!isDeleted && task.getOnlineStatus() == TaskStatusEnum.ONLINE &&
+                task.getConditionComposer() != null && CollectionUtils.isNotEmpty(task.getConditionComposer().getTaskConditionList())) {
             newEventList = task.getConditionComposer().getTaskConditionList().stream().
                     filter(Objects::nonNull).
                     filter(e -> e.getType() == TaskConditionTypeEnum.EVENT).
                     map(e -> ((TaskConditionEventDetail)e.getDetail()).getEventId()).
+                    distinct().
                     collect(Collectors.toList());
         }
         eventTaskMapRepository.updateTaskEventRelations(task.getId(), newEventList);
