@@ -3,15 +3,17 @@ package com.maoyan.movie.taskcenter.biz.task.impl;
 import com.dianping.cat.util.MetricHelper;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Maps;
-import com.maoyan.movie.monitor.Monitor;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
+import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
+import com.maoyan.movie.taskcenter.domain.monitor.MonitorReportData;
+import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
@@ -66,7 +68,7 @@ public class TaskBizImpl implements ITaskBiz {
     @Resource
     private IUserEventBiz userEventBiz;
     @Resource
-    private Monitor monitor;
+    private ITaskCenterMonitorBiz falconMonitorBizImpl;
 
     @Override
     @Transactional
@@ -339,45 +341,29 @@ public class TaskBizImpl implements ITaskBiz {
 
     private void monitorTaskResult(Task task, TaskProgressContext progressContext, UserTaskProcessResult processResult) {
         if (processResult.taskProgressCompletedStatusChanged()) {
-            String result = null;
+            TaskCenterMonitorTypeEnum monitorType = null;
             if (processResult.isProgressCompletedNewStatus()) {
-                result = "completed";
+                monitorType = TaskCenterMonitorTypeEnum.TASK_COMPLETED_COUNT;
             } else if (progressContext.isRollback()) {
                 if (progressContext.getCurrentUserDataStatus() == UserEventStatusEnum.CANCELLED) {
-                    result = "rollbackCancel";
+                    monitorType = TaskCenterMonitorTypeEnum.TASK_CANCEL_COUNT;
                 } else if (progressContext.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM) {
-                    result = "rollbackSpam";
-                } else {
-                    result = "rollback";
+                    monitorType = TaskCenterMonitorTypeEnum.TASK_SPAM_COUNT;
                 }
             }
-            if (result != null) {
-                monitorTaskProgressResultDetail(task, progressContext, result);
-                monitorTaskProgressResultSummary(task, progressContext, result);
+
+            if (monitorType != null) {
+                Map<String, String> dimensionsMap = Maps.newHashMapWithExpectedSize(2);
+                dimensionsMap.put("taskId", String.valueOf(task.getId()));
+                dimensionsMap.put("channelId", String.valueOf(progressContext.getChannelId()));
+                boolean success = falconMonitorBizImpl.reportMonitorData(new MonitorReportData(monitorType, task, dimensionsMap));
+                if (!success) {
+                    // TODO 是否要入库重试
+                    LOGGER.error("reportMonitorData failed, task: {}, monitorType: {}, dimensionsMap: {}",
+                            task, monitorType, dimensionsMap);
+                }
             }
         }
-    }
-
-    private void monitorTaskProgressResultSummary(Task task, TaskProgressContext progressContext, String result) {
-        String metricKey = "task-progress-result-summary";
-        Map<String, String> tags = Maps.newHashMapWithExpectedSize(3);
-        tags.put("taskId", String.valueOf(task.getId()));
-        if (result.contains("rollback")) {
-            result = "rollback";
-        }
-        tags.put("result", result);
-        monitor.add(metricKey, tags);
-    }
-
-    private void monitorTaskProgressResultDetail(Task task, TaskProgressContext progressContext, String result) {
-        String metricKey = "task-progress-result-detail";
-        if (StringUtils.isNotBlank(result)) {
-            metricKey = metricKey + "-" + result;
-        }
-        Map<String, String> tags = Maps.newHashMapWithExpectedSize(2);
-        tags.put("taskId", String.valueOf(task.getId()));
-        tags.put("channelId", String.valueOf(progressContext.getChannelId()));
-        monitor.add(metricKey, tags);
     }
 
     // 简单的记一下任务结果，后面要整理成系统化的监控

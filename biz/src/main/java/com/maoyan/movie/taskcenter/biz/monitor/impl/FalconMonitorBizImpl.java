@@ -1,0 +1,194 @@
+package com.maoyan.movie.taskcenter.biz.monitor.impl;
+
+import com.github.rholder.retry.RetryException;
+import com.github.rholder.retry.Retryer;
+import com.github.rholder.retry.RetryerBuilder;
+import com.github.rholder.retry.StopStrategies;
+import com.google.common.base.Preconditions;
+import com.maoyan.movie.monitor.Monitor;
+import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
+import com.maoyan.movie.taskcenter.common.util.FalconUtils;
+import com.maoyan.movie.taskcenter.domain.monitor.MonitorDotData;
+import com.maoyan.movie.taskcenter.domain.monitor.MonitorLineData;
+import com.maoyan.movie.taskcenter.domain.monitor.MonitorQueryParam;
+import com.maoyan.movie.taskcenter.domain.monitor.MonitorChartData;
+import com.maoyan.movie.taskcenter.domain.monitor.MonitorReportData;
+import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
+import com.maoyan.movie.taskcenter.domain.monitor.falcon.FalconConfigInfoEnum;
+import com.maoyan.movie.taskcenter.domain.monitor.falcon.FalconGraphData;
+import com.maoyan.movie.taskcenter.domain.task.Task;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ExecutionException;
+import java.util.stream.Collectors;
+import javax.annotation.Resource;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+/**
+ * 通过falcon处理监控数据
+ *
+ * @Author wuwenliang
+ * @Date 2020/11/24 下午4:30
+ * @Email wuwenliang02@maoyan.com
+ */
+@Service("falconMonitorBizImpl")
+public class FalconMonitorBizImpl implements ITaskCenterMonitorBiz {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(FalconMonitorBizImpl.class);
+
+    @Resource
+    private Monitor monitor;
+
+    @Value("${monitor.falcon.endpoint}")
+    private String falconEndpoint;
+
+    @Override
+    public boolean reportMonitorData(MonitorReportData reportData) {
+        Preconditions.checkNotNull(reportData, "reportData cannot be null");
+
+        TaskCenterMonitorTypeEnum monitorType = reportData.getMonitorType();
+        Map<String, String> dimensionsMap = reportData.getDimensionsMap();
+        int count = reportData.getCount();
+
+        Preconditions.checkNotNull(monitorType, "monitorType cannot be null");
+        Preconditions.checkArgument(count > 0, "count must be positive");
+
+        String metric = FalconConfigInfoEnum.getMetric(monitorType);
+        if (metric == null) {
+            metric = "task-center-unknown";
+        }
+        Map<String, String> tags = null;
+        if (dimensionsMap != null) {
+            tags = dimensionsMap;
+        }
+
+        Retryer<Void> retryer = RetryerBuilder.<Void>newBuilder()
+                .retryIfRuntimeException()
+                .withStopStrategy(StopStrategies.stopAfterAttempt(3))
+                .build();
+        try {
+            String finalMetric = metric;
+            Map<String, String> finalTags = tags;
+            retryer.call(() -> {
+                monitor.addNum(finalMetric, finalTags, count);
+                return null;
+            });
+
+        } catch (ExecutionException | RetryException e) {
+            LOGGER.error("addNum failed. key: {}, tags: {}, value: {}", metric, tags, count, e);
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public MonitorChartData queryMonitorData(MonitorQueryParam queryParam) {
+        Preconditions.checkNotNull(queryParam, "queryParam cannot be null");
+        TaskCenterMonitorTypeEnum monitorType = queryParam.getMonitorType();
+        String metric = FalconConfigInfoEnum.getMetric(monitorType);
+        Preconditions.checkArgument(StringUtils.isNotBlank(metric), "must");
+
+        MonitorChartData result = new MonitorChartData();
+        result.setChartName(monitorType.getTitle());
+        result.setGroupBy(queryParam.getGroupBy());
+
+        // 1.查询metric所有的counters，本地缓存
+        List<String> counters = FalconUtils.getCounters(falconEndpoint, metric);
+        if (CollectionUtils.isEmpty(counters)) {
+            return result;
+        }
+
+        // 2.根据查询参数筛选counters
+        Map<String, String> matchDimensionsMap = queryParam.getMatchDimensionsMap();
+        List<String> matchRules = matchDimensionsMap.entrySet().stream().map((entry) -> entry.getKey() + "=" + entry.getValue()).collect(Collectors.toList());
+        Task task = queryParam.getTask();
+        matchRules.add("taskId=" + task.getId());
+        List<String> matchCounters = counters.stream().filter(counter -> matchRules.stream().anyMatch(counter::contains)).collect(Collectors.toList());
+
+        // 3.查询监控数据
+        Long startTimestamp = queryParam.getStartTimestamp();
+        Long endTimestamp = queryParam.getEndTimestamp();
+        List<FalconGraphData> graphDataList = FalconUtils.getGraphHistoryData(falconEndpoint, matchCounters, startTimestamp, endTimestamp, "AVERAGE");
+
+        // 4.以分组维度来聚合数据
+        Map<String, List<FalconGraphData.FalconDotData>> groupGraphData = groupGraphData(queryParam, graphDataList);
+
+        List<MonitorLineData> lineDataList = groupGraphData.entrySet()
+                .stream()
+                .map(entry -> {
+                    List<FalconGraphData.FalconDotData> value = entry.getValue();
+                    List<MonitorDotData> dots = value.stream().map(d ->
+                            new MonitorDotData(d.getTimestamp(), d.getValue())).collect(Collectors.toList());
+
+                    MonitorLineData monitorLineData = new MonitorLineData();
+                    monitorLineData.setTitle(entry.getKey());
+                    monitorLineData.setDots(dots);
+                    return monitorLineData;
+                }).collect(Collectors.toList());
+
+        result.setLineDataList(lineDataList);
+
+        return result;
+    }
+
+    private Map<String, List<FalconGraphData.FalconDotData>> groupGraphData(MonitorQueryParam queryParam, List<FalconGraphData> graphDataList) {
+        String groupByDimension = queryParam.getGroupBy();
+        Map<String, List<FalconGraphData.FalconDotData>> groupGraphData = new HashMap<>();
+        for (FalconGraphData graphData : graphDataList) {
+            String dataCounter = graphData.getCounter();
+            String dataMetric = FalconUtils.getMetricFromCounter(dataCounter);
+            Map<String, String> dataTags = Collections.emptyMap();
+            try {
+                dataTags = FalconUtils.getTagsFromCounter(dataCounter);
+            } catch (IllegalArgumentException e) {
+                LOGGER.error("getTagsFromCounter failed, counter: {}", dataCounter, e);
+            }
+
+            Optional<Map.Entry<String, String>> optional = dataTags.entrySet()
+                    .stream()
+                    .filter(entry -> entry.getKey().equals(groupByDimension))
+                    .findFirst();
+            if (optional.isPresent()) {
+                String dataTagValue = optional.get().getValue();
+                List<FalconGraphData.FalconDotData> totalGraphDataInCurrentTag = groupGraphData.get(dataTagValue);
+                if (totalGraphDataInCurrentTag == null) {
+                    totalGraphDataInCurrentTag = graphData.getValues();
+                    groupGraphData.put(dataTagValue, totalGraphDataInCurrentTag);
+                } else {
+                    mergeGraph(graphData.getValues(), totalGraphDataInCurrentTag);
+                }
+            } else {
+                List<FalconGraphData.FalconDotData> unknownTagGraphData = groupGraphData.get("UNKNOWN");
+                if (unknownTagGraphData == null) {
+                    unknownTagGraphData = graphData.getValues();
+                    groupGraphData.put("UNKNOWN", unknownTagGraphData);
+                } else {
+                    mergeGraph(graphData.getValues(), unknownTagGraphData);
+                }
+            }
+        }
+        return groupGraphData;
+    }
+
+    private void mergeGraph(List<FalconGraphData.FalconDotData> currentGraphData, List<FalconGraphData.FalconDotData> totalGraphDataInCurrentTag) {
+        int indexInTotalList = 0;
+        for (FalconGraphData.FalconDotData currentDotData : currentGraphData) {
+            FalconGraphData.FalconDotData dotDataInTotalList = totalGraphDataInCurrentTag.get(indexInTotalList);
+            if (currentDotData.getTimestamp().equals(dotDataInTotalList.getTimestamp())) {
+                dotDataInTotalList.setValue(dotDataInTotalList.getValue() + currentDotData.getValue());
+            } else if (currentDotData.getTimestamp() < dotDataInTotalList.getTimestamp()) {
+                totalGraphDataInCurrentTag.add(indexInTotalList, currentDotData);
+            }
+            indexInTotalList++;
+        }
+    }
+}

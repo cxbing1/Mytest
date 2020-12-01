@@ -1,9 +1,10 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
-import com.alibaba.fastjson.JSON;
 import com.google.common.collect.Maps;
-import com.maoyan.movie.monitor.Monitor;
+import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
+import com.maoyan.movie.taskcenter.domain.monitor.MonitorReportData;
+import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
@@ -43,7 +44,7 @@ class TaskNoticeManager {
     @Resource
     private ICustomMQService customMQService;
     @Resource
-    private Monitor monitor;
+    private ITaskCenterMonitorBiz falconMonitorBizImpl;
 
     /**
      * 通知任务完成的消息以及条件进度更新的消息
@@ -82,51 +83,51 @@ class TaskNoticeManager {
                             LOGGER.error("notifyCompletedTask not support type, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice);
                             break;
                     }
+                    monitorTaskNotice(taskProgressCompletedStatusChanged, conditionProgressValueChanged, processContext, processResult, taskNotice);
                 } catch (Exception e) {
                     LOGGER.error("notifyCompletedTask failed, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice, e);
                 }
-                monitorTaskNotice(taskProgressCompletedStatusChanged, conditionProgressValueChanged, processResult, taskNotice);
             }
         }
     }
 
     private void monitorTaskNotice(boolean taskProgressCompletedStatusChanged, boolean conditionProgressValueChanged,
-                                   UserTaskProcessResult processResult, TaskNotice taskNotice) {
-        try {
-            String metricKey = "task-notice";
-            Map<String, String> tags = Maps.newHashMapWithExpectedSize(3);
-            tags.put("taskId", String.valueOf(processResult.getTaskId()));
-            String progressType = null;
-            if (taskProgressCompletedStatusChanged) {
-                progressType = "task";
-            } else if (conditionProgressValueChanged) {
-                progressType = "condition";
+                                   TaskProgressContext processContext, UserTaskProcessResult processResult, TaskNotice taskNotice) {
+        TaskCenterMonitorTypeEnum monitorType = TaskCenterMonitorTypeEnum.TASK_NOTICE_COUNT;
+        Map<String, String> dimensionsMap = Maps.newHashMapWithExpectedSize(3);
+        dimensionsMap.put("taskId", String.valueOf(processResult.getTaskId()));
+        String progressType = null;
+        if (taskProgressCompletedStatusChanged) {
+            progressType = "task";
+        } else if (conditionProgressValueChanged) {
+            progressType = "condition";
+        }
+        if (progressType != null) {
+            dimensionsMap.put("progressType", progressType);
+            String subscriber = null;
+            switch (taskNotice.getType()) {
+                case DEFAULT_MQ:
+                    subscriber = progressNoticeDefaultMqTopic;
+                    break;
+                case OCTO_THRIFT:
+                    OctoThriftNotice octoThriftNotice = (OctoThriftNotice) taskNotice;
+                    subscriber = octoThriftNotice.getRemoteAppkey();
+                    break;
+                case CUSTOM_MQ:
+                    CustomMQNotice customMQNotice = (CustomMQNotice) taskNotice;
+                    subscriber = customMQNotice.getAppkey();
+                    break;
+                default:
+                    subscriber = "UNKNOWN";
+                    break;
             }
-            if (progressType != null) {
-                tags.put("progressType", progressType);
-                String subscriber = null;
-                switch (taskNotice.getType()) {
-                    case DEFAULT_MQ:
-                        subscriber = progressNoticeDefaultMqTopic;
-                        break;
-                    case OCTO_THRIFT:
-                        OctoThriftNotice octoThriftNotice = (OctoThriftNotice) taskNotice;
-                        subscriber = octoThriftNotice.getRemoteAppkey();
-                        break;
-                    case CUSTOM_MQ:
-                        CustomMQNotice customMQNotice = (CustomMQNotice) taskNotice;
-                        subscriber = customMQNotice.getAppkey();
-                        break;
-                    default:
-                        subscriber = "UNKNOWN";
-                        break;
-                }
-                tags.put("subscriber", subscriber);
-                monitor.add(metricKey, tags);
+            dimensionsMap.put("subscriber", subscriber);
+            boolean success = falconMonitorBizImpl.reportMonitorData(
+                    new MonitorReportData(monitorType, processContext.getCurrentTask(), dimensionsMap));
+            if (!success) {
+                LOGGER.error("reportMonitorData failed, task: {}, monitorType: {}, dimensionsMap: {}",
+                        processContext.getCurrentTask(), monitorType, dimensionsMap);
             }
-        } catch (Exception e) {
-            LOGGER.error("monitor task-notice failed, processResult: {}, taskNotice: {}",
-                    JSON.toJSONString(processResult), JSON.toJSONString(taskNotice), e);
         }
     }
 

@@ -4,12 +4,20 @@ import com.alibaba.fastjson.JSON;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.maoyan.movie.monitor.Monitor;
+import com.maoyan.movie.taskcenter.biz.monitor.impl.FalconMonitorBizImpl;
+import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
+import com.maoyan.movie.taskcenter.domain.monitor.MonitorChartData;
+import com.maoyan.movie.taskcenter.domain.monitor.MonitorQueryParam;
+import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.annotations.Param;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +44,12 @@ public class AdminMonitorController {
 
     @Resource
     private Monitor monitor;
+
+    @Resource
+    private ITaskBiz taskBiz;
+
+    @Resource
+    private FalconMonitorBizImpl falconMonitorBizImpl;
 
     public static class Endpoint {
         private String endpoint;
@@ -241,6 +255,45 @@ public class AdminMonitorController {
         });
 
         return ApiResponse.buildSuccessData("list", result);
+    }
+
+    @RequestMapping(value = "chart/data.json")
+    public ApiResponse getTaskMonitorChartData(@Param("taskId") Integer taskId,
+                                               @Param("monitorType") Integer monitorType,
+                                               @Param("dimensionValues") String dimensionValuesString,
+                                               @Param("groupBy") String groupBy,
+                                               @Param("startTime") Long startTime,
+                                               @Param("endTime") Long endTime) {
+        Task task = taskBiz.getTask(taskId);
+        if (task == null) {
+            throw new IllegalArgumentException();
+        }
+        Map<String, String> matchDimensionsMap = new HashMap<>();
+        if (StringUtils.isNotBlank(dimensionValuesString)) {
+            String[] dimensionValuesStringArray = dimensionValuesString.split(";");
+            for (String dimensionValues : dimensionValuesStringArray) {
+                int index = StringUtils.indexOf(dimensionValues, "=");
+                if (index < 0) {
+                    continue;
+                }
+                String key = dimensionValues.substring(0, index);
+                String values = dimensionValues.substring(index + 1);
+                String[] valueArray = values.split(",");
+                for (String value : valueArray) {
+                    matchDimensionsMap.put(key, value);
+                }
+            }
+        }
+        MonitorQueryParam queryParam = new MonitorQueryParam(
+                task,
+                TaskCenterMonitorTypeEnum.getByCode(monitorType),
+                matchDimensionsMap,
+                groupBy,
+                startTime,
+                endTime
+        );
+        MonitorChartData monitorChartData = falconMonitorBizImpl.queryMonitorData(queryParam);
+        return ApiResponse.buildSuccess(monitorChartData);
     }
 
     private List<EndpointData> doRequestMetrics(int start, int end, List<Endpoint> endpointList) {
