@@ -276,11 +276,6 @@
                 <artifactId>rhino-client</artifactId>
                 <version>1.2.6.1</version>
             </dependency>
-            <dependency>
-                <groupId>com.dianping.lion</groupId>
-                <artifactId>lion-client</artifactId>
-                <version>${lion-client.version}</version>
-            </dependency>
 
             <dependency>
                 <groupId>com.maoyan</groupId>
