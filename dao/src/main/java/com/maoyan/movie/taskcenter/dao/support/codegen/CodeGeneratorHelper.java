@@ -14,6 +14,12 @@ public class CodeGeneratorHelper {
 
     public static void main(String[] args) throws Exception {
         InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("code-gen.properties");
-        CodeGenerateEngine.codeGenerate(inputStream);
+        try {
+            CodeGenerateEngine.codeGenerate(inputStream);
+        } finally {
+            if (inputStream != null) {
+                inputStream.close();
+            }
+        }
     }
 }

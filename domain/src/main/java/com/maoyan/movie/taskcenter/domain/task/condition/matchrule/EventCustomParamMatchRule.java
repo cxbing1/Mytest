@@ -148,7 +148,7 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
                         for (EventParamValuePair paramValuePair : eventParamConfig.getValidValueList()) {
                             // 事件中配置的值肯定和配置的类型相匹配，否则无法存入
                             double configDoubleValue = Double.parseDouble(paramValuePair.getValue());
-                            if (doubleValue == configDoubleValue) {
+                            if (BigDecimal.valueOf(doubleValue).equals(BigDecimal.valueOf(configDoubleValue))) {
                                 anyValid = true;
                                 break;
                             }
