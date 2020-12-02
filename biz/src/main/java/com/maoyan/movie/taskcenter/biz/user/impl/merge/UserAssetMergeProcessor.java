@@ -32,9 +32,12 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import javax.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
@@ -65,6 +68,13 @@ public class UserAssetMergeProcessor {
     private ExecutorService executorService = new ThreadPoolExecutor(16, 64, 1,TimeUnit.MINUTES,
             new SynchronousQueue<>(), new ThreadFactoryBuilder().setNameFormat("merge-asset-pool-%d").build(),
             new ThreadPoolExecutor.CallerRunsPolicy());
+
+    @PostConstruct
+    public void init() {
+        ScheduledExecutorService cleanCacheScheduler = new ScheduledThreadPoolExecutor(1,
+                new ThreadFactoryBuilder().setNameFormat("clean-mergeCenterTraceProducerCache-thread").build());
+        cleanCacheScheduler.scheduleAtFixedRate(() -> mergeCenterTraceProducerLoadingCache.cleanUp(), 60, 60, TimeUnit.MINUTES);
+    }
 
     /**
      * 合并流程，分为三步：

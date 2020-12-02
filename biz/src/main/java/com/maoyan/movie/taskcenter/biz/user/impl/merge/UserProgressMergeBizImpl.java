@@ -31,11 +31,14 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
+import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
@@ -65,11 +68,18 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
     @Resource
     private IUserConditionRecordRepository userConditionRecordRepository;
 
-    private static final int MAX_MERGE_ASSET_PRODUCER_NUM = 90;
+    private static final int MAX_MERGE_ASSET_PRODUCER_NUM = 80;
 
     private ExecutorService executorService = new ThreadPoolExecutor(32, 256, 1,TimeUnit.MINUTES,
             new SynchronousQueue<>(), new ThreadFactoryBuilder().setNameFormat("merge-asset-detail-pool-%d").build(),
                 new ThreadPoolExecutor.CallerRunsPolicy());
+
+    @PostConstruct
+    public void init() {
+        ScheduledExecutorService cleanCacheScheduler = new ScheduledThreadPoolExecutor(1,
+                new ThreadFactoryBuilder().setNameFormat("clean-mergeAssetProducerCache-thread").build());
+        cleanCacheScheduler.scheduleAtFixedRate(() -> mergeAssetProducerLoadingCache.cleanUp(), 60, 60, TimeUnit.MINUTES);
+    }
 
     @Override
     public void mergeTaskProgress(long srcUserId, long destUserId) {
