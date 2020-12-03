@@ -75,6 +75,24 @@
                     </execution>
                 </executions>
             </plugin>
+            <plugin>
+                <groupId>com.sankuai.inf</groupId>
+                <artifactId>kms-maven-plugin</artifactId>
+                <version>0.0.2</version>
+                <executions>
+                    <execution>
+                        <id>run</id>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>check-bc-artifactId</goal>
+                            <goal>check-kms-java-client-version</goal>
+                            <goal>check-http-components-version</goal>
+                            <goal>check-idl-kms-version</goal>
+                            <goal>check-commons-codec-version</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 </project>

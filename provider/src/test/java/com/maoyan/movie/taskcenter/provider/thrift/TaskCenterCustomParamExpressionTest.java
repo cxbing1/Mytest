@@ -24,6 +24,8 @@ public class TaskCenterCustomParamExpressionTest extends TaskCenterTestBase {
 
     private static final int _IN_TASK_ID = 52;
 
+    private static final int _IDEMPOTENCE_TASK_ID = 65;
+
     class ExpressionTaskInfo {
         private int taskId;
         private int conditionId;
@@ -62,6 +64,41 @@ public class TaskCenterCustomParamExpressionTest extends TaskCenterTestBase {
         testTaskStep(score, userId, channelId, "biz1", eventTime, extInfo);
     }
 
+    @Test
+    public void test_idempotence_same_twice() {
+        final long userId = System.currentTimeMillis();
+        final int channelId = 1;
+        final long eventTime = System.currentTimeMillis();
+        final Map<String,String> extInfo = Maps.newHashMap();
+        extInfo.put("subjectId", "123");
+        System.out.println("[---test---] userId: " + userId);
+
+        ExpressionTaskInfo score = new ExpressionTaskInfo(_IDEMPOTENCE_TASK_ID, 151, 2);
+
+        testTaskStep(score, userId, channelId, "biz1", eventTime, extInfo);
+
+        final long secondEventTime = System.currentTimeMillis();
+        testTaskStepFailedAfterSuccess(score, userId, channelId, "biz1", "biz2", secondEventTime, extInfo);
+    }
+
+    @Test
+    public void test_idempotence_different_twice() {
+        final long userId = System.currentTimeMillis();
+        final int channelId = 1;
+        final long eventTime = System.currentTimeMillis();
+        final Map<String,String> extInfo = Maps.newHashMap();
+        extInfo.put("subjectId", "123");
+        System.out.println("[---test---] userId: " + userId);
+
+        ExpressionTaskInfo score = new ExpressionTaskInfo(_IDEMPOTENCE_TASK_ID, 151, 2);
+
+        testTaskStep(score, userId, channelId, "biz1", eventTime, extInfo);
+
+        final long secondEventTime = System.currentTimeMillis();
+        extInfo.put("subjectId", "124");
+        testTaskStep(score, userId, channelId, "biz2", secondEventTime, extInfo);
+    }
+
     private void testTaskStep(ExpressionTaskInfo taskInfo, long userId, int channelId, String bizId, long eventTime,
                               Map<String, String> extInfo) {
         TAddUserEventResponse addResponse = addUserEvent(userId, channelId, taskInfo.eventId, bizId, false,
@@ -91,5 +128,36 @@ public class TaskCenterCustomParamExpressionTest extends TaskCenterTestBase {
         validateProgress(getProgress1, 0, 1, true);
         validateConditionProgress(getProgress1, taskInfo.getConditionId(), 1, 1,
                 true, taskInfo.getEventId(), bizId);
+    }
+
+    private void testTaskStepFailedAfterSuccess(ExpressionTaskInfo taskInfo, long userId, int channelId, String successBizId, String bizId, long eventTime,
+                              Map<String, String> extInfo) {
+        TAddUserEventResponse addResponse = addUserEvent(userId, channelId, taskInfo.eventId, bizId, false,
+                eventTime, extInfo, true);
+        testAddUserEventTaskResult(addResponse,
+                false,
+                taskInfo.taskId,
+                taskInfo.conditionId,
+                false,
+                false,
+                false,
+                false,
+                0,
+                0,
+                0);
+
+        TGetUserTaskProgressRequest getReq1 = new TGetUserTaskProgressRequest(taskInfo.getTaskId(), userId, channelId,
+                eventTime);
+        TGetUserTaskProgressResponse getResp1 = taskCenterRemoteService.getUserTaskProgress(getReq1);
+        Assert.assertTrue("getUserTaskProgress failed, should be successful, req: " + getReq1 + " resp: " + getResp1,
+                getResp1 != null && getResp1.isSuccess());
+        Assert.assertTrue("getUserTaskProgress failed, should contain empty task progress, req: " + getReq1 + " resp: " + getResp1,
+                getResp1.getData() != null && getResp1.getData().size() == 1);
+
+        TUserTaskProgress getProgress1 = getResp1.getData().get(getResp1.getData().size() - 1);
+
+        validateProgress(getProgress1, 0, 1, true);
+        validateConditionProgress(getProgress1, taskInfo.getConditionId(), 1, 1,
+                true, taskInfo.getEventId(), successBizId);
     }
 }

@@ -37,7 +37,7 @@ public class TUserTaskConditionProgressRecord {
     @Override
     public String toString() {
         return "TUserTaskConditionProgressRecord{" +
-                ", bizId='" + bizId + '\'' +
+                "bizId='" + bizId + '\'' +
                 ", count=" + count +
                 '}';
     }

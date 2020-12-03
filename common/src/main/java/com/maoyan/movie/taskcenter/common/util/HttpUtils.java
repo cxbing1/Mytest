@@ -49,7 +49,7 @@ public class HttpUtils {
     public static final String AUTHORIZATION_KEY = "Authorization";
     public static final String HEAD_DATE_KEY = "Date";
 
-    public static HttpClient httpClient = null;
+    public static volatile HttpClient httpClient = null;
 
     /**
      * 根据url 请求其内容
@@ -337,10 +337,12 @@ public class HttpUtils {
         return StringUtils.EMPTY;
     }
 
-    public static final HttpClient getInstance() {
+    public static HttpClient getInstance() {
         if (httpClient == null) {
             synchronized (HttpUtils.class) {
-                httpClient = new HttpClient();
+                if (httpClient == null) {
+                    httpClient = new HttpClient();
+                }
             }
         }
 
