@@ -112,7 +112,11 @@ public class FalconMonitorBizImpl implements ITaskCenterMonitorBiz {
         List<String> matchRules = matchDimensionsMap.entrySet().stream().map((entry) -> entry.getKey() + "=" + entry.getValue()).collect(Collectors.toList());
         Task task = queryParam.getTask();
         matchRules.add("taskId=" + task.getId());
-        List<String> matchCounters = counters.stream().filter(counter -> matchRules.stream().anyMatch(counter::contains)).collect(Collectors.toList());
+        List<String> matchCounters = counters.stream().filter(counter -> {
+            Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
+            List<String> counterRules = tagsFromCounter.entrySet().stream().map(enrty -> enrty.getKey() + "=" + enrty.getValue()).collect(Collectors.toList());
+            return counterRules.containsAll(matchRules);
+        }).collect(Collectors.toList());
 
         // 3.查询监控数据
         Long startTimestamp = queryParam.getStartTimestamp();
