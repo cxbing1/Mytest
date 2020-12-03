@@ -240,7 +240,7 @@ public class FalconUtils {
             return Collections.emptyMap();
         }
         String tagsString = counter.substring(index + 1, counter.length());
-        String[] tagStringArray = tagsString.split("&");
+        String[] tagStringArray = tagsString.split(",");
         Map<String, String> tagsMap = new HashMap<>(tagStringArray.length);
         for (String tagString : tagStringArray) {
             String[] tagKeyAndValue = tagString.split("=");

@@ -257,7 +257,7 @@ public class AdminMonitorController {
         return ApiResponse.buildSuccessData("list", result);
     }
 
-    @RequestMapping(value = "chart/data.json")
+    @RequestMapping(value = "chart/data.json", method = RequestMethod.GET)
     public ApiResponse getTaskMonitorChartData(@Param("taskId") Integer taskId,
                                                @Param("monitorType") Integer monitorType,
                                                @Param("dimensionValues") String dimensionValuesString,
