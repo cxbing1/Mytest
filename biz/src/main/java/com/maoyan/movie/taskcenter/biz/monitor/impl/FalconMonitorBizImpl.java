@@ -5,13 +5,14 @@ import com.github.rholder.retry.Retryer;
 import com.github.rholder.retry.RetryerBuilder;
 import com.github.rholder.retry.StopStrategies;
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Sets;
 import com.maoyan.movie.monitor.Monitor;
 import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
 import com.maoyan.movie.taskcenter.common.util.FalconUtils;
+import com.maoyan.movie.taskcenter.domain.monitor.MonitorChartData;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorDotData;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorLineData;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorQueryParam;
-import com.maoyan.movie.taskcenter.domain.monitor.MonitorChartData;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorReportData;
 import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
 import com.maoyan.movie.taskcenter.domain.monitor.falcon.FalconConfigInfoEnum;
@@ -22,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
@@ -95,7 +97,7 @@ public class FalconMonitorBizImpl implements ITaskCenterMonitorBiz {
         Preconditions.checkNotNull(queryParam, "queryParam cannot be null");
         TaskCenterMonitorTypeEnum monitorType = queryParam.getMonitorType();
         String metric = FalconConfigInfoEnum.getMetric(monitorType);
-        Preconditions.checkArgument(StringUtils.isNotBlank(metric), "must");
+        Preconditions.checkArgument(StringUtils.isNotBlank(metric), "metric cannot be blank");
 
         MonitorChartData result = new MonitorChartData();
         result.setChartName(monitorType.getTitle());
@@ -140,6 +142,36 @@ public class FalconMonitorBizImpl implements ITaskCenterMonitorBiz {
                 }).collect(Collectors.toList());
 
         result.setLineDataList(lineDataList);
+
+        return result;
+    }
+
+    @Override
+    public Map<String, Set<String>> getMonitorDimensions(TaskCenterMonitorTypeEnum monitorType) {
+        Preconditions.checkNotNull(monitorType, "monitorType cannot be null");
+        String metric = FalconConfigInfoEnum.getMetric(monitorType);
+        Preconditions.checkArgument(StringUtils.isNotBlank(metric), "metric cannot be blank");
+
+        // 查询metric所有的counters
+        List<String> counters = FalconUtils.getCounters(falconEndpoint, metric);
+        if (CollectionUtils.isEmpty(counters)) {
+            return Collections.emptyMap();
+        }
+
+        // counters中所有的tags作一个聚合
+        Map<String, Set<String>> result = new HashMap<>(counters.size());
+        for (String counter : counters) {
+            Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
+            for (Map.Entry<String, String> entry : tagsFromCounter.entrySet()) {
+                Set<String> tagValues = result.get(entry.getKey());
+                if (tagValues == null) {
+                    tagValues = Sets.newHashSet(entry.getValue());
+                    result.put(entry.getKey(), tagValues);
+                } else {
+                    tagValues.add(entry.getValue());
+                }
+            }
+        }
 
         return result;
     }

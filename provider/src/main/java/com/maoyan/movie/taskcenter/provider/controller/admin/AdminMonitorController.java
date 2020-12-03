@@ -2,7 +2,6 @@ package com.maoyan.movie.taskcenter.provider.controller.admin;
 
 import com.alibaba.fastjson.JSON;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.maoyan.movie.monitor.Monitor;
 import com.maoyan.movie.taskcenter.biz.monitor.impl.FalconMonitorBizImpl;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
@@ -15,6 +14,8 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import javax.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.Param;
@@ -194,19 +195,6 @@ public class AdminMonitorController {
         TASK,
     }
 
-    @RequestMapping(value = "task/completed.json", method = RequestMethod.POST)
-    public ApiResponse pushTaskCompletedData(@RequestParam("taskId") String taskId,
-                                             @RequestParam("channelId") String channelId,
-                                             @RequestParam("result") String result) {
-        String metricKey = "task-progress-result";
-        Map<String, String> tags = Maps.newHashMap();
-        tags.put("taskId", taskId);
-        tags.put("channelId", channelId);
-        tags.put("result", result);
-        monitor.add(metricKey, tags);
-        return ApiResponse.buildSuccess();
-    }
-
     @RequestMapping(value = "task/completed.json", method = RequestMethod.GET)
     public ApiResponse getTaskMonitorData(@RequestParam("loginMis") String loginMis,
                                           @RequestParam(value = "groupType", required = false, defaultValue = "") int groupType,
@@ -257,6 +245,16 @@ public class AdminMonitorController {
         return ApiResponse.buildSuccessData("list", result);
     }
 
+    /**
+     * 查询任务的监控图表数据
+     * @param taskId
+     * @param monitorType
+     * @param dimensionValuesString
+     * @param groupBy
+     * @param startTime
+     * @param endTime
+     * @return
+     */
     @RequestMapping(value = "chart/data.json", method = RequestMethod.GET)
     public ApiResponse getTaskMonitorChartData(@Param("taskId") Integer taskId,
                                                @Param("monitorType") Integer monitorType,
@@ -294,6 +292,22 @@ public class AdminMonitorController {
         );
         MonitorChartData monitorChartData = falconMonitorBizImpl.queryMonitorData(queryParam);
         return ApiResponse.buildSuccess(monitorChartData);
+    }
+
+    /**
+     * 查询任务的监控维度的元数据
+     * @param monitorType
+     * @return
+     */
+    @RequestMapping(value = "dimension/metas.json", method = RequestMethod.GET)
+    public ApiResponse getTaskMonitorDimensionMetas(@Param("monitorType") Integer monitorType) {
+        Map<String, Set<String>> monitorDimensions = falconMonitorBizImpl.getMonitorDimensions(TaskCenterMonitorTypeEnum.getByCode(monitorType));
+        Map<String, List<String>> sortedResult = monitorDimensions.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, entry -> {
+            List<String> tagValues = Lists.newArrayList(entry.getValue());
+            tagValues.sort(String::compareTo);
+            return tagValues;
+        }));
+        return ApiResponse.buildSuccess(sortedResult);
     }
 
     private List<EndpointData> doRequestMetrics(int start, int end, List<Endpoint> endpointList) {
