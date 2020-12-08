@@ -11,6 +11,7 @@ import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import java.io.IOException;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -260,8 +261,8 @@ public class AdminMonitorController {
                                                @Param("monitorType") Integer monitorType,
                                                @Param("dimensionValues") String dimensionValuesString,
                                                @Param("groupBy") String groupBy,
-                                               @Param("startTime") Long startTime,
-                                               @Param("endTime") Long endTime) {
+                                               @Param("startTime") Date startTime,
+                                               @Param("endTime") Date endTime) {
         Task task = taskBiz.getTask(taskId);
         if (task == null) {
             throw new IllegalArgumentException();
@@ -287,8 +288,8 @@ public class AdminMonitorController {
                 TaskCenterMonitorTypeEnum.getByCode(monitorType),
                 matchDimensionsMap,
                 groupBy,
-                startTime,
-                endTime
+                startTime.getTime() / 1000,
+                endTime.getTime() / 1000
         );
         MonitorChartData monitorChartData = falconMonitorBizImpl.queryMonitorData(queryParam);
         return ApiResponse.buildSuccess(monitorChartData);
