@@ -269,12 +269,12 @@ public class AdminMonitorController {
      * @return
      */
     @RequestMapping(value = "chart/data.json", method = RequestMethod.GET)
-    public ApiResponse getTaskMonitorChartData(@Param("taskId") Integer taskId,
-                                               @Param("monitorType") Integer monitorType,
-                                               @Param("dimensionValues") String dimensionValuesString,
-                                               @Param("groupBy") String groupBy,
-                                               @Param("startTime") Date startTime,
-                                               @Param("endTime") Date endTime) {
+    public ApiResponse getTaskMonitorChartData(@RequestParam("taskId") Integer taskId,
+                                               @RequestParam("monitorType") Integer monitorType,
+                                               @RequestParam(value = "dimensionValues", required = false, defaultValue = "") String dimensionValuesString,
+                                               @RequestParam(value = "groupBy", required = false, defaultValue = "") String groupBy,
+                                               @RequestParam("startTime") Date startTime,
+                                               @RequestParam("endTime") Date endTime) {
         Task task = taskBiz.getTask(taskId);
         if (task == null) {
             throw new IllegalArgumentException();
