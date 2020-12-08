@@ -11,27 +11,21 @@ import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.Param;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.beans.propertyeditors.CustomDateEditor;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.ServletRequestDataBinder;
-import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -201,13 +195,6 @@ public class AdminMonitorController {
         TASK,
     }
 
-    @InitBinder
-    protected void init(HttpServletRequest request, ServletRequestDataBinder binder) {
-        SimpleDateFormat dateFormat = new SimpleDateFormat( "yyyy-MM-dd HH:mm:ss" );
-        dateFormat.setLenient(false); //是否严格解析时间 false则严格解析 true宽松解析
-        binder.registerCustomEditor( Date.class, new CustomDateEditor(dateFormat, false));
-    }
-
     @RequestMapping(value = "task/completed.json", method = RequestMethod.GET)
     public ApiResponse getTaskMonitorData(@RequestParam("loginMis") String loginMis,
                                           @RequestParam(value = "groupType", required = false, defaultValue = "") int groupType,
@@ -264,8 +251,8 @@ public class AdminMonitorController {
      * @param monitorType
      * @param dimensionValuesString
      * @param groupBy
-     * @param startTime
-     * @param endTime
+     * @param startTime 开始时间，毫秒数
+     * @param endTime 结束时间，毫秒数
      * @return
      */
     @RequestMapping(value = "chart/data.json", method = RequestMethod.GET)
@@ -273,11 +260,11 @@ public class AdminMonitorController {
                                                @RequestParam("monitorType") Integer monitorType,
                                                @RequestParam(value = "dimensionValues", required = false, defaultValue = "") String dimensionValuesString,
                                                @RequestParam(value = "groupBy", required = false, defaultValue = "") String groupBy,
-                                               @RequestParam("startTime") Date startTime,
-                                               @RequestParam("endTime") Date endTime) {
+                                               @RequestParam("startTime") Long startTime,
+                                               @RequestParam("endTime") Long endTime) {
         Task task = taskBiz.getTask(taskId);
         if (task == null) {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("任务不存在");
         }
         Map<String, String> matchDimensionsMap = new HashMap<>();
         if (StringUtils.isNotBlank(dimensionValuesString)) {
@@ -300,8 +287,8 @@ public class AdminMonitorController {
                 TaskCenterMonitorTypeEnum.getByCode(monitorType),
                 matchDimensionsMap,
                 groupBy,
-                startTime.getTime() / 1000,
-                endTime.getTime() / 1000
+                startTime / 1000,
+                endTime / 1000
         );
         MonitorChartData monitorChartData = falconMonitorBizImpl.queryMonitorData(queryParam);
         return ApiResponse.buildSuccess(monitorChartData);
