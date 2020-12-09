@@ -111,11 +111,11 @@ class TaskNoticeManager {
                     break;
                 case OCTO_THRIFT:
                     OctoThriftNotice octoThriftNotice = (OctoThriftNotice) taskNotice;
-                    subscriber = octoThriftNotice.getRemoteAppkey();
+                    subscriber = octoThriftNotice.getRemoteAppkey() + ":" + octoThriftNotice.getRemoteServerPort();
                     break;
                 case CUSTOM_MQ:
                     CustomMQNotice customMQNotice = (CustomMQNotice) taskNotice;
-                    subscriber = customMQNotice.getAppkey();
+                    subscriber = customMQNotice.getTopic();
                     break;
                 default:
                     subscriber = "UNKNOWN";
