@@ -79,8 +79,9 @@ public class AdminMonitorController {
                     Set<String> matchDimensionValues = matchDimensionsMap.get(key);
                     if (CollectionUtils.isEmpty(matchDimensionValues)) {
                         matchDimensionsMap.put(key, Sets.newHashSet(value));
+                    } else {
+                        matchDimensionValues.add(value);
                     }
-                    matchDimensionValues.add(value);
                 }
             }
         }
