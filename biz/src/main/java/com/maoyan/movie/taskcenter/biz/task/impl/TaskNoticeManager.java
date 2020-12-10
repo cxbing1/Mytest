@@ -1,6 +1,10 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
+import com.google.common.collect.Maps;
+import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
+import com.maoyan.movie.taskcenter.domain.monitor.MonitorReportData;
+import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
@@ -14,10 +18,12 @@ import com.maoyan.movie.taskcenter.service.support.notice.ICustomMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IDefaultMQService;
 import com.maoyan.movie.taskcenter.service.support.notice.IOctoThriftService;
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -28,12 +34,17 @@ class TaskNoticeManager {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TaskNoticeManager.class);
 
+    @Value("${mafka_taskcenter_user_progress_notice_default_mq_topic}")
+    private String progressNoticeDefaultMqTopic;
+
     @Resource
     private IDefaultMQService defaultMQService;
     @Resource
     private IOctoThriftService octoThriftService;
     @Resource
     private ICustomMQService customMQService;
+    @Resource
+    private ITaskCenterMonitorBiz taskCenterMonitorBiz;
 
     /**
      * 通知任务完成的消息以及条件进度更新的消息
@@ -72,9 +83,50 @@ class TaskNoticeManager {
                             LOGGER.error("notifyCompletedTask not support type, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice);
                             break;
                     }
+                    monitorTaskNotice(taskProgressCompletedStatusChanged, conditionProgressValueChanged, processContext, processResult, taskNotice);
                 } catch (Exception e) {
                     LOGGER.error("notifyCompletedTask failed, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice, e);
                 }
+            }
+        }
+    }
+
+    private void monitorTaskNotice(boolean taskProgressCompletedStatusChanged, boolean conditionProgressValueChanged,
+                                   TaskProgressContext processContext, UserTaskProcessResult processResult, TaskNotice taskNotice) {
+        TaskCenterMonitorTypeEnum monitorType = TaskCenterMonitorTypeEnum.TASK_NOTICE_COUNT;
+        Map<String, String> dimensionsMap = Maps.newHashMapWithExpectedSize(3);
+        dimensionsMap.put("taskId", String.valueOf(processResult.getTaskId()));
+        String progressType = null;
+        if (taskProgressCompletedStatusChanged) {
+            progressType = "task";
+        } else if (conditionProgressValueChanged) {
+            progressType = "condition";
+        }
+        if (progressType != null) {
+            dimensionsMap.put("progressType", progressType);
+            String subscriber = null;
+            switch (taskNotice.getType()) {
+                case DEFAULT_MQ:
+                    subscriber = progressNoticeDefaultMqTopic;
+                    break;
+                case OCTO_THRIFT:
+                    OctoThriftNotice octoThriftNotice = (OctoThriftNotice) taskNotice;
+                    subscriber = octoThriftNotice.getRemoteAppkey() + ":" + octoThriftNotice.getRemoteServerPort();
+                    break;
+                case CUSTOM_MQ:
+                    CustomMQNotice customMQNotice = (CustomMQNotice) taskNotice;
+                    subscriber = customMQNotice.getTopic();
+                    break;
+                default:
+                    subscriber = "UNKNOWN";
+                    break;
+            }
+            dimensionsMap.put("subscriber", subscriber);
+            boolean success = taskCenterMonitorBiz.reportMonitorData(
+                    new MonitorReportData(monitorType, processContext.getCurrentTask(), dimensionsMap));
+            if (!success) {
+                LOGGER.error("reportMonitorData failed, task: {}, monitorType: {}, dimensionsMap: {}",
+                        processContext.getCurrentTask(), monitorType, dimensionsMap);
             }
         }
     }

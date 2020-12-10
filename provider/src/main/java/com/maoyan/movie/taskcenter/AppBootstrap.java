@@ -8,6 +8,7 @@ import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.ImportResource;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * 应用启动类
@@ -24,6 +25,7 @@ import org.springframework.context.annotation.PropertySource;
 @ImportResource(locations = {
         "classpath:applicationContext.xml"
 })
+@EnableScheduling
 @ComponentScan(basePackageClasses = {AppBootstrap.class, MarioConfig.class})
 public class AppBootstrap {
 

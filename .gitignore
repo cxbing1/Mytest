@@ -12,6 +12,7 @@
 /biz/target/*
 /common/target
 /task/target/*
+/movie-monitor/target/
 *.iml
 *.class
 /dao/target/

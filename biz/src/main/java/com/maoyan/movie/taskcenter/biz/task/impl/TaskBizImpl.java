@@ -2,14 +2,18 @@ package com.maoyan.movie.taskcenter.biz.task.impl;
 
 import com.dianping.cat.util.MetricHelper;
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Maps;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
+import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
+import com.maoyan.movie.taskcenter.domain.monitor.MonitorReportData;
+import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
@@ -63,6 +67,8 @@ public class TaskBizImpl implements ITaskBiz {
     private ITagBiz tagBiz;
     @Resource
     private IUserEventBiz userEventBiz;
+    @Resource
+    private ITaskCenterMonitorBiz taskCenterMonitorBiz;
 
     @Override
     @Transactional
@@ -308,6 +314,7 @@ public class TaskBizImpl implements ITaskBiz {
         UserTaskProcessResult currentProcessResult = taskProgressProcessor.process(currentProgressContext);
         if (currentProcessResult != null) {
 
+            monitorTaskResult(task, currentProgressContext, currentProcessResult);
             onMetricTaskResult(task, currentProgressContext, currentProcessResult);
 
             // 任务完成后的后续处理
@@ -332,6 +339,33 @@ public class TaskBizImpl implements ITaskBiz {
         return currentProcessResult;
     }
 
+    private void monitorTaskResult(Task task, TaskProgressContext progressContext, UserTaskProcessResult processResult) {
+        if (processResult.taskProgressCompletedStatusChanged()) {
+            TaskCenterMonitorTypeEnum monitorType = null;
+            if (processResult.isProgressCompletedNewStatus()) {
+                monitorType = TaskCenterMonitorTypeEnum.TASK_COMPLETED_COUNT;
+            } else if (progressContext.isRollback()) {
+                if (progressContext.getCurrentUserDataStatus() == UserEventStatusEnum.CANCELLED) {
+                    monitorType = TaskCenterMonitorTypeEnum.TASK_CANCEL_COUNT;
+                } else if (progressContext.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM) {
+                    monitorType = TaskCenterMonitorTypeEnum.TASK_SPAM_COUNT;
+                }
+            }
+
+            if (monitorType != null) {
+                Map<String, String> dimensionsMap = Maps.newHashMapWithExpectedSize(2);
+                dimensionsMap.put("taskId", String.valueOf(task.getId()));
+                dimensionsMap.put("channelId", String.valueOf(progressContext.getChannelId()));
+                boolean success = taskCenterMonitorBiz.reportMonitorData(new MonitorReportData(monitorType, task, dimensionsMap));
+                if (!success) {
+                    // TODO 是否要入库重试
+                    LOGGER.error("reportMonitorData failed, task: {}, monitorType: {}, dimensionsMap: {}",
+                            task, monitorType, dimensionsMap);
+                }
+            }
+        }
+    }
+
     // 简单的记一下任务结果，后面要整理成系统化的监控
     private void onMetricTaskResult(Task task, TaskProgressContext currentProgressContext, UserTaskProcessResult currentProcessResult) {
         try {
@@ -354,10 +388,20 @@ public class TaskBizImpl implements ITaskBiz {
                         .tag("channelId", String.valueOf(currentProgressContext.getChannelId()))
                         .tag("result", result)
                         .count();
+
+                int channelId = currentProgressContext.getChannelId();
+
+                MetricHelper.build().name("total").tag("status", result).tag("channelId", String.valueOf(channelId)).count();
+                MetricHelper.build().name("status-"+result+taskRangePostfix(task.getId())).tag("taskId", String.valueOf(task.getId())).count();
+                MetricHelper.build().name("channel-"+channelId+"-task"+taskRangePostfix(task.getId())).tag("status", result).tag("taskId", String.valueOf(task.getId())).count();
             }
         } catch (Exception e) {
             LOGGER.error("onMetricTaskResult error, taskId: {}, context: {}, result: {}", task.getId(), currentProgressContext, currentProcessResult, e);
         }
+    }
+
+    private String taskRangePostfix(int taskId) {
+        return "-" + (taskId / 3000);
     }
 
     @Override

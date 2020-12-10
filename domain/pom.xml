@@ -388,11 +388,6 @@
             <groupId>com.meituan.mtrace</groupId>
             <artifactId>mtrace-http</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.meituan</groupId>
-            <artifactId>jmonitor</artifactId>
-        </dependency>
-
 
         <!-- mysql -->
         <dependency>
