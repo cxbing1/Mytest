@@ -1,7 +1,8 @@
 package com.maoyan.movie.taskcenter.provider.others;
 
+import com.google.common.collect.Sets;
 import com.maoyan.movie.taskcenter.AppBootstrap;
-import com.maoyan.movie.taskcenter.biz.monitor.impl.FalconMonitorBizImpl;
+import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorChartData;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorLineData;
@@ -11,6 +12,7 @@ import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.junit.Assert;
@@ -43,24 +45,24 @@ public class MonitorTest {
     };
 
     @Resource
-    private FalconMonitorBizImpl falconMonitorBizImpl;
+    private ITaskCenterMonitorBiz taskCenterMonitorBiz;
     @Resource
     protected ITaskBiz taskBiz;
 
     @Test
     public void test_falcon_monitor() {
         Task task = taskBiz.getTask(SIMPLE_TASK_ID);
-        Map<String, String> matchDimensionMap = new HashMap<>();
+        Map<String, Set<String>> matchDimensionMap = new HashMap<>();
         for (Map.Entry<String, String> entry : TEST_REPORT_DATA1.entrySet()) {
-            matchDimensionMap.put(entry.getKey(), entry.getValue());
+            matchDimensionMap.put(entry.getKey(), Sets.newHashSet(entry.getValue()));
         }
 
         MonitorReportData reportData = new MonitorReportData(TaskCenterMonitorTypeEnum.TASK_COMPLETED_COUNT, task, TEST_REPORT_DATA1);
-        falconMonitorBizImpl.reportMonitorData(reportData);
+        taskCenterMonitorBiz.reportMonitorData(reportData);
 
         long now = System.currentTimeMillis();
         MonitorQueryParam queryParam = new MonitorQueryParam(task, TaskCenterMonitorTypeEnum.TASK_COMPLETED_COUNT, matchDimensionMap, "channelId", now - 5000, now);
-        MonitorChartData monitorChartData = falconMonitorBizImpl.queryMonitorData(queryParam);
+        MonitorChartData monitorChartData = taskCenterMonitorBiz.queryMonitorData(queryParam);
         Assert.assertNotNull("falcon monitor graph data is null", monitorChartData);
         Assert.assertTrue("falcon monitor line data is empty", CollectionUtils.isNotEmpty(monitorChartData.getLineDataList()));
         MonitorLineData monitorLineData = monitorChartData.getLineDataList().get(monitorChartData.getLineDataList().size() - 1);

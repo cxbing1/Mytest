@@ -68,7 +68,7 @@ public class TaskBizImpl implements ITaskBiz {
     @Resource
     private IUserEventBiz userEventBiz;
     @Resource
-    private ITaskCenterMonitorBiz falconMonitorBizImpl;
+    private ITaskCenterMonitorBiz taskCenterMonitorBiz;
 
     @Override
     @Transactional
@@ -356,7 +356,7 @@ public class TaskBizImpl implements ITaskBiz {
                 Map<String, String> dimensionsMap = Maps.newHashMapWithExpectedSize(2);
                 dimensionsMap.put("taskId", String.valueOf(task.getId()));
                 dimensionsMap.put("channelId", String.valueOf(progressContext.getChannelId()));
-                boolean success = falconMonitorBizImpl.reportMonitorData(new MonitorReportData(monitorType, task, dimensionsMap));
+                boolean success = taskCenterMonitorBiz.reportMonitorData(new MonitorReportData(monitorType, task, dimensionsMap));
                 if (!success) {
                     // TODO 是否要入库重试
                     LOGGER.error("reportMonitorData failed, task: {}, monitorType: {}, dimensionsMap: {}",

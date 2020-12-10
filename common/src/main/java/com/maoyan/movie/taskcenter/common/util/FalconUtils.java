@@ -4,10 +4,6 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.base.Preconditions;
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.CacheLoader;
-import com.google.common.cache.LoadingCache;
-import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.domain.monitor.falcon.FalconGraphData;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -15,9 +11,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import javafx.util.Pair;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.Header;
@@ -44,42 +37,9 @@ import org.slf4j.LoggerFactory;
  */
 public class FalconUtils {
 
-    private static final String graphHistoryURL = "http://query.falcon.vip.sankuai.com:9966/graph/history";
-    private static final String countersURL = "http://d.falcon.sankuai.com/api/counters";
     private static Logger logger = LoggerFactory.getLogger(FalconUtils.class);
 
     public static final int MAX_COUNTERS_LIMIT = 5000;
-
-    /**
-     * key为endpoint+metric的键值对
-     */
-    private static LoadingCache<Pair<String, String>, List<String>> countersInEndpointCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(60, TimeUnit.SECONDS)
-            .maximumSize(1000)
-            .build(new CacheLoader<Pair<String, String>, List<String>>() {
-                @Override
-                public List<String> load(Pair<String, String> key) throws Exception {
-                    String params = generateCountersReqParam(Lists.newArrayList(key.getKey()), key.getValue(), MAX_COUNTERS_LIMIT);
-                    String countersResult = doPost(countersURL, params, ContentType.APPLICATION_FORM_URLENCODED);
-                    if (StringUtils.isBlank(countersResult) || countersResult.contains("<!DOCTYPE HTML>")) {
-                        logger.warn("http post doesn't return expected result. url: {}, params: {}, contentType: {}",
-                                countersURL, params, ContentType.APPLICATION_FORM_URLENCODED);
-                        return Collections.emptyList();
-                    }
-                    JSONObject jsonObject = JSONObject.parseObject(countersResult);
-                    JSONArray data = jsonObject.getJSONArray("data");
-                    if (data == null) {
-                        return Collections.emptyList();
-                    }
-                    List<String> counters = new ArrayList<>(data.size());
-                    for (int i = 0; i < data.size(); i++) {
-                        JSONArray subData = data.getJSONArray(i);
-                        String counter = subData.getString(0);
-                        counters.add(counter);
-                    }
-                    return counters;
-                }
-            });
 
     /**
      * 获取一个机器某项指标的Falcon图历史数据
@@ -92,10 +52,10 @@ public class FalconUtils {
      */
     public static List<FalconGraphData> getGraphHistoryData(String endpoint, String counter, long start, long end, String samplingWay) {
         String params = generateGraphHistoryReqParam(endpoint, counter, start, end, samplingWay);
-        String graphResult = doPost(graphHistoryURL, params,ContentType.APPLICATION_JSON);
+        String graphResult = doPost(Consts.FALCON_GRAPH_HISTORY_URL, params,ContentType.APPLICATION_JSON);
         if (StringUtils.isBlank(graphResult) || graphResult.contains("<!DOCTYPE HTML>")) {
             logger.warn("http post doesn't return expected result. url: {}, params: {}, contentType: {}",
-                    graphHistoryURL, params, ContentType.APPLICATION_JSON);
+                    Consts.FALCON_GRAPH_HISTORY_URL, params, ContentType.APPLICATION_JSON);
             return Collections.emptyList();
         }
 
@@ -113,10 +73,10 @@ public class FalconUtils {
      */
     public static List<FalconGraphData> getGraphHistoryData(String endpoint, List<String> counters, long start, long end, String samplingWay) {
         String params = generateGraphHistoryReqParam(endpoint, counters, start, end, samplingWay);
-        String graphResult = doPost(graphHistoryURL, params,ContentType.APPLICATION_JSON);
+        String graphResult = doPost(Consts.FALCON_GRAPH_HISTORY_URL, params,ContentType.APPLICATION_JSON);
         if (StringUtils.isBlank(graphResult) || graphResult.contains("<!DOCTYPE HTML>")) {
             logger.warn("http post doesn't return expected result. url: {}, params: {}, contentType: {}",
-                    graphHistoryURL, params, ContentType.APPLICATION_JSON);
+                    Consts.FALCON_GRAPH_HISTORY_URL, params, ContentType.APPLICATION_JSON);
             return Collections.emptyList();
         }
 
@@ -124,31 +84,32 @@ public class FalconUtils {
     }
 
     /**
-     * 获取endpoint下的counter
-     * @param endpoint
+     * 查询counters
+     * @param endpoints
      * @param query
+     * @param limit
      * @return
      */
-    public static List<String> getCounters(String endpoint, String query) {
-        Pair<String, String> key = new Pair<>(endpoint, query);
-        try {
-            return countersInEndpointCache.get(key);
-        } catch (ExecutionException e) {
-            logger.error("countersInEndpointCache get failed. key: {}", key, e);
+    public static List<String> getCounters(List<String> endpoints, String query, int limit) {
+        String params = generateCountersReqParam(endpoints, query, limit);
+        String countersResult = doPost(Consts.FALCON_COUNTRERS_URL, params, ContentType.APPLICATION_FORM_URLENCODED);
+        if (StringUtils.isBlank(countersResult) || countersResult.contains("<!DOCTYPE HTML>")) {
+            logger.warn("http post doesn't return expected result. url: {}, params: {}, contentType: {}",
+                    Consts.FALCON_COUNTRERS_URL, params, ContentType.APPLICATION_FORM_URLENCODED);
+            return Collections.emptyList();
         }
-        return Collections.emptyList();
-    }
-
-    private static String generateCountersReqParam(List<String> endpoints, String query, int limit) {
-        JSONArray array = new JSONArray();
-        array.addAll(endpoints);
-        StringBuilder params = new StringBuilder().append("endpoints=").append(array.toJSONString());
-
-        if (StringUtils.isNotBlank(query)) {
-            params.append("&q=").append(query);
+        JSONObject jsonObject = JSONObject.parseObject(countersResult);
+        JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return Collections.emptyList();
         }
-        params.append("&limit=").append(limit);
-        return params.toString();
+        List<String> counters = new ArrayList<>(data.size());
+        for (int i = 0; i < data.size(); i++) {
+            JSONArray subData = data.getJSONArray(i);
+            String counter = subData.getString(0);
+            counters.add(counter);
+        }
+        return counters;
     }
 
     private static String generateGraphHistoryReqParam(String endpoint, List<String> counters, long start, long end, String samplingWay) {
@@ -184,6 +145,18 @@ public class FalconUtils {
         array.add(obj);
         params.put("endpoint_counters", array);
         return params.toJSONString();
+    }
+
+    private static String generateCountersReqParam(List<String> endpoints, String query, int limit) {
+        JSONArray array = new JSONArray();
+        array.addAll(endpoints);
+        StringBuilder params = new StringBuilder().append("endpoints=").append(array.toJSONString());
+
+        if (StringUtils.isNotBlank(query)) {
+            params.append("&q=").append(query);
+        }
+        params.append("&limit=").append(limit);
+        return params.toString();
     }
 
     private static String doPost(String url, String params, ContentType contentType) {

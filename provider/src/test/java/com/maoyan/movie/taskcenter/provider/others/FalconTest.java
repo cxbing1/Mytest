@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.provider.others;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.maoyan.movie.taskcenter.common.util.Consts;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.ClientProtocolException;
@@ -22,8 +23,6 @@ import java.io.IOException;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 public class FalconTest {
-
-    private static final String graphHistoryURL = "http://query.falcon.vip.sankuai.com:9966/graph/history";
     private static Logger logger = LoggerFactory.getLogger(FalconTest.class);
 
     /**
@@ -37,7 +36,7 @@ public class FalconTest {
      */
     public static String getGraphHistoryData(String hostname, String counter, long start, long end, String samplingWay) {
         String params = generateGraphHistoryReqParam(hostname, counter, start, end, samplingWay);
-        String graphResult = doPost(graphHistoryURL, params);
+        String graphResult = doPost(Consts.FALCON_GRAPH_HISTORY_URL, params);
         return graphResult;
     }
 

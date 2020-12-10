@@ -5,10 +5,15 @@ import com.github.rholder.retry.Retryer;
 import com.github.rholder.retry.RetryerBuilder;
 import com.github.rholder.retry.StopStrategies;
 import com.google.common.base.Preconditions;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.maoyan.movie.monitor.Monitor;
 import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
 import com.maoyan.movie.taskcenter.common.util.FalconUtils;
+import static com.maoyan.movie.taskcenter.common.util.FalconUtils.MAX_COUNTERS_LIMIT;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorChartData;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorDotData;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorLineData;
@@ -25,7 +30,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import javafx.util.Pair;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -41,16 +48,29 @@ import org.springframework.stereotype.Service;
  * @Date 2020/11/24 下午4:30
  * @Email wuwenliang02@maoyan.com
  */
-@Service("falconMonitorBizImpl")
-public class FalconMonitorBizImpl implements ITaskCenterMonitorBiz {
+@Service("taskCenterMonitorBiz")
+public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(FalconMonitorBizImpl.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(TaskCenterMonitorBizImpl.class);
 
     @Resource
     private Monitor monitor;
 
     @Value("${monitor.falcon.endpoint}")
     private String falconEndpoint;
+
+    /**
+     * key为endpoint+metric的键值对
+     */
+    private LoadingCache<Pair<String, String>, List<String>> countersInEndpointCache = CacheBuilder.newBuilder()
+            .expireAfterWrite(60, TimeUnit.SECONDS)
+            .maximumSize(1000)
+            .build(new CacheLoader<Pair<String, String>, List<String>>() {
+                @Override
+                public List<String> load(Pair<String, String> key) throws Exception {
+                    return FalconUtils.getCounters(Lists.newArrayList(key.getKey()), key.getValue(), MAX_COUNTERS_LIMIT);
+                }
+            });
 
     @Override
     public boolean reportMonitorData(MonitorReportData reportData) {
@@ -104,7 +124,7 @@ public class FalconMonitorBizImpl implements ITaskCenterMonitorBiz {
         result.setGroupBy(queryParam.getGroupBy());
 
         // 1.查询metric所有的counters，本地缓存
-        List<String> counters = FalconUtils.getCounters(falconEndpoint, metric);
+        List<String> counters = getCounters(falconEndpoint, metric);
         if (CollectionUtils.isEmpty(counters)) {
             return result;
         }
@@ -156,7 +176,7 @@ public class FalconMonitorBizImpl implements ITaskCenterMonitorBiz {
         Preconditions.checkArgument(StringUtils.isNotBlank(metric), "metric cannot be blank");
 
         // 查询metric所有的counters
-        List<String> counters = FalconUtils.getCounters(falconEndpoint, metric);
+        List<String> counters = getCounters(falconEndpoint, metric);
         if (CollectionUtils.isEmpty(counters)) {
             return Collections.emptyMap();
         }
@@ -184,7 +204,6 @@ public class FalconMonitorBizImpl implements ITaskCenterMonitorBiz {
         Map<String, List<FalconGraphData.FalconDotData>> groupGraphData = new HashMap<>();
         for (FalconGraphData graphData : graphDataList) {
             String dataCounter = graphData.getCounter();
-            String dataMetric = FalconUtils.getMetricFromCounter(dataCounter);
             Map<String, String> dataTags = Collections.emptyMap();
             try {
                 dataTags = FalconUtils.getTagsFromCounter(dataCounter);
@@ -206,10 +225,10 @@ public class FalconMonitorBizImpl implements ITaskCenterMonitorBiz {
                     mergeGraph(graphData.getValues(), totalGraphDataInCurrentTag);
                 }
             } else {
-                List<FalconGraphData.FalconDotData> unknownTagGraphData = groupGraphData.get("UNKNOWN");
+                List<FalconGraphData.FalconDotData> unknownTagGraphData = groupGraphData.get("ALL");
                 if (unknownTagGraphData == null) {
                     unknownTagGraphData = graphData.getValues();
-                    groupGraphData.put("UNKNOWN", unknownTagGraphData);
+                    groupGraphData.put("ALL", unknownTagGraphData);
                 } else {
                     mergeGraph(graphData.getValues(), unknownTagGraphData);
                 }
@@ -229,5 +248,21 @@ public class FalconMonitorBizImpl implements ITaskCenterMonitorBiz {
             }
             indexInTotalList++;
         }
+    }
+
+    /**
+     * 获取endpoint下的counter
+     * @param endpoint
+     * @param query
+     * @return
+     */
+    private List<String> getCounters(String endpoint, String query) {
+        Pair<String, String> key = new Pair<>(endpoint, query);
+        try {
+            return countersInEndpointCache.get(key);
+        } catch (ExecutionException e) {
+            LOGGER.error("countersInEndpointCache get failed. key: {}", key, e);
+        }
+        return Collections.emptyList();
     }
 }

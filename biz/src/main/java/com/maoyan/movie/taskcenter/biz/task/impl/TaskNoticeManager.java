@@ -44,7 +44,7 @@ class TaskNoticeManager {
     @Resource
     private ICustomMQService customMQService;
     @Resource
-    private ITaskCenterMonitorBiz falconMonitorBizImpl;
+    private ITaskCenterMonitorBiz taskCenterMonitorBiz;
 
     /**
      * 通知任务完成的消息以及条件进度更新的消息
@@ -122,7 +122,7 @@ class TaskNoticeManager {
                     break;
             }
             dimensionsMap.put("subscriber", subscriber);
-            boolean success = falconMonitorBizImpl.reportMonitorData(
+            boolean success = taskCenterMonitorBiz.reportMonitorData(
                     new MonitorReportData(monitorType, processContext.getCurrentTask(), dimensionsMap));
             if (!success) {
                 LOGGER.error("reportMonitorData failed, task: {}, monitorType: {}, dimensionsMap: {}",
