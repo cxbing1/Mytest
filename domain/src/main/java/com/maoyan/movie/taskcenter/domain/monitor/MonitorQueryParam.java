@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.domain.monitor;
 
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 查询监控数据的参数
@@ -25,7 +26,7 @@ public class MonitorQueryParam {
     /**
      * 匹配的维度数据
      */
-    private Map<String, String> matchDimensionsMap;
+    private Map<String, Set<String>> matchDimensionsMap;
 
     /**
      * 分组的维度
@@ -44,7 +45,7 @@ public class MonitorQueryParam {
      */
     private Long endTimestamp;
 
-    public MonitorQueryParam(Task task, TaskCenterMonitorTypeEnum monitorType, Map<String, String> matchDimensionsMap, String groupBy, Long startTimestamp, Long endTimestamp) {
+    public MonitorQueryParam(Task task, TaskCenterMonitorTypeEnum monitorType, Map<String, Set<String>> matchDimensionsMap, String groupBy, Long startTimestamp, Long endTimestamp) {
         this.task = task;
         this.monitorType = monitorType;
         this.matchDimensionsMap = matchDimensionsMap;
@@ -61,7 +62,7 @@ public class MonitorQueryParam {
         return monitorType;
     }
 
-    public Map<String, String> getMatchDimensionsMap() {
+    public Map<String, Set<String>> getMatchDimensionsMap() {
         return matchDimensionsMap;
     }
 
