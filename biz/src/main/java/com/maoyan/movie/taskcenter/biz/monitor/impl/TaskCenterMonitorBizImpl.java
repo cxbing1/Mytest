@@ -222,7 +222,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
                     totalGraphDataInCurrentTag = graphData.getValues();
                     groupGraphData.put(dataTagValue, totalGraphDataInCurrentTag);
                 } else {
-                    mergeGraph(graphData.getValues(), totalGraphDataInCurrentTag);
+                    groupGraphData.put(dataTagValue, mergeGraph(graphData.getValues(), totalGraphDataInCurrentTag));
                 }
             } else {
                 List<FalconGraphData.FalconDotData> unknownTagGraphData = groupGraphData.get("ALL");
@@ -230,7 +230,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
                     unknownTagGraphData = graphData.getValues();
                     groupGraphData.put("ALL", unknownTagGraphData);
                 } else {
-                    mergeGraph(graphData.getValues(), unknownTagGraphData);
+                    groupGraphData.put("ALL", mergeGraph(graphData.getValues(), unknownTagGraphData));
                 }
             }
         }
