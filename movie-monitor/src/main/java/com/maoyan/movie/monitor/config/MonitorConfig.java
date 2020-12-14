@@ -8,11 +8,16 @@ import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Properties;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * monitor config
  */
 public class MonitorConfig {
+
+	public static final Logger LOGGER = LoggerFactory.getLogger(MonitorConfig.class);
+
 	public static final String DFT_CONFIG_FILE_NAME = "monitor.properties";
 
 	public static final String MULTI_PROPS_SEPERATOR = ",";// 分隔符
@@ -30,6 +35,14 @@ public class MonitorConfig {
 			props.load(is);
 		} catch (IOException e) {
 			throw new RuntimeException("MonitorConfig failed to read " + filename, e);
+		} finally {
+			if (is != null) {
+				try {
+					is.close();
+				} catch (IOException e) {
+					LOGGER.error("close MonitorConfig InputStream failed", e);
+				}
+			}
 		}
 		MonitorConfig config = new MonitorConfig(props);
 		return config;
