@@ -131,16 +131,16 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
 
         // 2.根据查询参数筛选counters
         Map<String, Set<String>> matchDimensionsMap = queryParam.getMatchDimensionsMap();
-        List<String> matchRules = matchDimensionsMap.entrySet().stream().flatMap((entry) -> {
-            String key = entry.getKey();
-            return entry.getValue().stream().map(value -> key + "=" + value);
-        }).collect(Collectors.toList());
-        Task task = queryParam.getTask();
-        matchRules.add("taskId=" + task.getId());
+        if (CollectionUtils.isEmpty(matchDimensionsMap.get("taskId"))) {
+            Task task = queryParam.getTask();
+            matchDimensionsMap.put("taskId", Sets.newHashSet(String.valueOf(task.getId())));
+        }
         List<String> matchCounters = counters.stream().filter(counter -> {
             Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
-            List<String> counterRules = tagsFromCounter.entrySet().stream().map(enrty -> enrty.getKey() + "=" + enrty.getValue()).collect(Collectors.toList());
-            return counterRules.containsAll(matchRules);
+            return tagsFromCounter.entrySet().stream().allMatch(entry -> {
+                Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
+                return matchValues == null || matchValues.contains(entry.getValue());
+            });
         }).collect(Collectors.toList());
 
         // 3.查询监控数据
