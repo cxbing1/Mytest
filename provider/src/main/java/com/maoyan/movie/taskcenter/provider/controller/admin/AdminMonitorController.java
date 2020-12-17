@@ -110,8 +110,9 @@ public class AdminMonitorController {
             List<String> tagValues = Lists.newArrayList(entry.getValue());
             if (tagValues.stream().allMatch(StringUtils::isNumeric)) {
                 tagValues.sort(Comparator.comparingLong(Long::parseLong));
+            } else {
+                tagValues.sort(String::compareTo);
             }
-            tagValues.sort(String::compareTo);
             return tagValues;
         }));
         return ApiResponse.buildSuccess(sortedResult);
