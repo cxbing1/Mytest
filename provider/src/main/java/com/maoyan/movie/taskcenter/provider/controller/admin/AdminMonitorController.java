@@ -9,6 +9,7 @@ import com.maoyan.movie.taskcenter.domain.monitor.MonitorQueryParam;
 import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -107,6 +108,9 @@ public class AdminMonitorController {
         Map<String, Set<String>> monitorDimensions = taskCenterMonitorBiz.getMonitorDimensions(TaskCenterMonitorTypeEnum.getByCode(monitorType));
         Map<String, List<String>> sortedResult = monitorDimensions.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, entry -> {
             List<String> tagValues = Lists.newArrayList(entry.getValue());
+            if (tagValues.stream().allMatch(StringUtils::isNumeric)) {
+                tagValues.sort(Comparator.comparingLong(Long::parseLong));
+            }
             tagValues.sort(String::compareTo);
             return tagValues;
         }));
