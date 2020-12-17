@@ -27,7 +27,7 @@
         <movie-number-sdk.version>1.0.1</movie-number-sdk.version>
         <movie-marketing-thrift.version>1.5.10-video-assign-SNAPSHOT</movie-marketing-thrift.version>
         <movie-oceanus-sdk.version>1.5.0</movie-oceanus-sdk.version>
-        <mafka-client.version>3.2.2</mafka-client.version>
+        <mafka-client.version>3.3.3</mafka-client.version>
     </properties>
 
     <dependencyManagement>
