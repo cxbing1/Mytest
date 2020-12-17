@@ -131,16 +131,16 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
 
         // 2.根据查询参数筛选counters
         Map<String, Set<String>> matchDimensionsMap = queryParam.getMatchDimensionsMap();
-        List<String> matchRules = matchDimensionsMap.entrySet().stream().flatMap((entry) -> {
-            String key = entry.getKey();
-            return entry.getValue().stream().map(value -> key + "=" + value);
-        }).collect(Collectors.toList());
-        Task task = queryParam.getTask();
-        matchRules.add("taskId=" + task.getId());
+        if (CollectionUtils.isEmpty(matchDimensionsMap.get("taskId"))) {
+            Task task = queryParam.getTask();
+            matchDimensionsMap.put("taskId", Sets.newHashSet(String.valueOf(task.getId())));
+        }
         List<String> matchCounters = counters.stream().filter(counter -> {
             Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
-            List<String> counterRules = tagsFromCounter.entrySet().stream().map(enrty -> enrty.getKey() + "=" + enrty.getValue()).collect(Collectors.toList());
-            return counterRules.containsAll(matchRules);
+            return tagsFromCounter.entrySet().stream().allMatch(entry -> {
+                Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
+                return matchValues == null || matchValues.contains(entry.getValue());
+            });
         }).collect(Collectors.toList());
 
         // 3.查询监控数据
@@ -222,7 +222,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
                     totalGraphDataInCurrentTag = graphData.getValues();
                     groupGraphData.put(dataTagValue, totalGraphDataInCurrentTag);
                 } else {
-                    mergeGraph(graphData.getValues(), totalGraphDataInCurrentTag);
+                    groupGraphData.put(dataTagValue, mergeGraph(graphData.getValues(), totalGraphDataInCurrentTag));
                 }
             } else {
                 List<FalconGraphData.FalconDotData> unknownTagGraphData = groupGraphData.get("ALL");
@@ -230,24 +230,54 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
                     unknownTagGraphData = graphData.getValues();
                     groupGraphData.put("ALL", unknownTagGraphData);
                 } else {
-                    mergeGraph(graphData.getValues(), unknownTagGraphData);
+                    groupGraphData.put("ALL", mergeGraph(graphData.getValues(), unknownTagGraphData));
                 }
             }
         }
         return groupGraphData;
     }
 
-    private void mergeGraph(List<FalconGraphData.FalconDotData> currentGraphData, List<FalconGraphData.FalconDotData> totalGraphDataInCurrentTag) {
-        int indexInTotalList = 0;
-        for (FalconGraphData.FalconDotData currentDotData : currentGraphData) {
-            FalconGraphData.FalconDotData dotDataInTotalList = totalGraphDataInCurrentTag.get(indexInTotalList);
-            if (currentDotData.getTimestamp().equals(dotDataInTotalList.getTimestamp())) {
-                dotDataInTotalList.setValue(dotDataInTotalList.getValue() + currentDotData.getValue());
-            } else if (currentDotData.getTimestamp() < dotDataInTotalList.getTimestamp()) {
-                totalGraphDataInCurrentTag.add(indexInTotalList, currentDotData);
-            }
-            indexInTotalList++;
+    /**
+     * 两个列表必须有序
+     * @param graph1
+     * @param graph2
+     */
+    private List<FalconGraphData.FalconDotData> mergeGraph(List<FalconGraphData.FalconDotData> graph1, List<FalconGraphData.FalconDotData> graph2) {
+        boolean graph1IsEmpty = CollectionUtils.isEmpty(graph1);
+        boolean graph2IsEmpty = CollectionUtils.isEmpty(graph2);
+        if (graph1IsEmpty && graph2IsEmpty) {
+            return Collections.emptyList();
         }
+        if (graph1IsEmpty) {
+            return graph2;
+        }
+        if (graph2IsEmpty) {
+            return graph1;
+        }
+        List<FalconGraphData.FalconDotData> finalGraphData = Lists.newArrayListWithCapacity(graph1.size() + graph2.size());
+        int graph1Index = 0;
+        int graph2Index = 0;
+        while (graph1Index < graph1.size() && graph2Index < graph2.size()) {
+            FalconGraphData.FalconDotData graph1DotData = graph1.get(graph1Index);
+            FalconGraphData.FalconDotData graph2DotData = graph2.get(graph2Index);
+            if (graph1DotData.getTimestamp() < graph2DotData.getTimestamp()) {
+                finalGraphData.add(graph1DotData);
+                graph1Index++;
+            } else if (graph1DotData.getTimestamp() > graph2DotData.getTimestamp()) {
+                finalGraphData.add(graph2DotData);
+                graph2Index++;
+            } else {
+                finalGraphData.add(new FalconGraphData.FalconDotData(graph1DotData.getTimestamp(), graph1DotData.getValue() + graph2DotData.getValue()));
+                graph1Index++;
+                graph2Index++;
+            }
+        }
+        if (graph1Index < graph1.size()) {
+            finalGraphData.addAll(graph1.subList(graph1Index, graph1.size()));
+        } else if (graph2Index < graph2.size()) {
+            finalGraphData.addAll(graph2.subList(graph2Index, graph2.size()));
+        }
+        return finalGraphData;
     }
 
     /**
