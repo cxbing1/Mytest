@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONException;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
 import com.maoyan.movie.taskcenter.biz.support.IUserEventAdapter;
 import com.maoyan.movie.taskcenter.domain.event.Event;
+import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.user.behavior.export.model.UserEventMsg;
@@ -23,6 +24,7 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
     @Resource
     private ITaskCenterApp taskCenterApp;
 
+    @Override
     public void process(String userEventParam) {
         try {
             processFromMQ(userEventParam);
@@ -38,7 +40,7 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
             return false;
         }
         Event event = taskCenterApp.getEventByBehaviorEvent(userEventMsg.getEventId(), userEventMsg.getSubEventId());
-        if (event == null) {
+        if (event == null || event.getStatus() != EventStatusEnum.ONLINE) {
             // 只处理配置了映射关系的事件
             return false;
         }
