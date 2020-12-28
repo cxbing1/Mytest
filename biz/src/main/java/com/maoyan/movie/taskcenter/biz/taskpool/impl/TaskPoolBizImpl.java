@@ -150,7 +150,10 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
     private void unlock(long userId, String lockId) {
         StoreKey storeKey = new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("processuserevent:lock:%d", userId));
         try {
-            redisClient.delete(storeKey);
+            if (!redisClient.compareAndDelete(storeKey, lockId)) {
+                Cat.logEvent(Consts.LOCK_USER_CAT_LOG_EVENT_TYPE, Consts.UNLOCK_USER_FAILED_CAT_LOG_EVENT_NAME, "1", "userId=" + userId);
+                LOGGER.error("unlock failed, compareAndDelete return false, userId: {}, lockId: {}", userId, lockId);
+            }
         } catch (StoreTimeoutException e) {
             // delay to clear it if set successful and key matched
             Cat.logEvent("Business", "clearLock.scheduled.unlock");
