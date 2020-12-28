@@ -1,20 +1,26 @@
 package com.maoyan.movie.taskcenter.biz.support.impl;
 
 import com.alibaba.fastjson.JSONException;
+import com.dianping.cat.Cat;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
 import com.maoyan.movie.taskcenter.biz.support.IUserEventAdapter;
+import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.user.behavior.export.model.UserEventMsg;
 import javax.annotation.Resource;
 
 import com.maoyan.movie.user.behavior.export.util.AbstractUserEventProcessor;
 import com.maoyan.movie.user.behavior.export.util.ProcessorContext;
+import deps.redis.clients.util.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service("userEventAdapter")
 public class UserEventAdapter extends AbstractUserEventProcessor implements IUserEventAdapter {
@@ -65,7 +71,11 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
                 userEventMsg.getClientAppKey(),
                 userEventMsg.getExtInfo()
         );
-        taskCenterApp.processUserEvent(userEvent);
+        List<UserTaskProcessResult> userTaskProcessResults = taskCenterApp.processUserEvent(userEvent);
+        String catEventName = CollectionUtils.isEmpty(userTaskProcessResults) ?
+                Consts.CAT_EVENT_NAME_EVENT_RESULT_0 :
+                Consts.CAT_EVENT_NAME_EVENT_RESULT_PREFIX + userTaskProcessResults.size();
+        Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS, catEventName);
 
         return false;
     }

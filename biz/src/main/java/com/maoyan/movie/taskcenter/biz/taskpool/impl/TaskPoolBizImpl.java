@@ -10,6 +10,7 @@ import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
+import com.maoyan.movie.taskcenter.common.mcc.MccConfig;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.domain.event.Event;
@@ -67,9 +68,13 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
             return null;
         }
 
-        // 用户加锁
-        String lockId = String.format("%d|%d|%s", System.currentTimeMillis(), event.getUserId(), NetUtil.getLocalAddress().getHostAddress());
-        lock(event.getUserId(), lockId);
+        // 用户加锁，使用MCC控制开关，如果只有mq流程，则无并发不需要分布式锁，如果有业务方接入了接口，则可能需要分布式锁；
+        // 默认开启，如果遇到性能瓶颈，且无并发场景，可以尝试关闭
+        String lockId = null;
+        if (MccConfig.enableProcessUserEventLock) {
+            lockId = String.format("%d|%d|%s", System.currentTimeMillis(), event.getUserId(), NetUtil.getLocalAddress().getHostAddress());
+            lock(event.getUserId(), lockId);
+        }
 
         try {
             List<UserTaskProcessResult> resultList = Lists.newArrayListWithCapacity(relatedTasks.size());
@@ -85,7 +90,9 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
             }
             return resultList.isEmpty() ? null : resultList;
         } finally {
-            unlock(event.getUserId(), lockId);
+            if (MccConfig.enableProcessUserEventLock) {
+                unlock(event.getUserId(), lockId);
+            }
         }
     }
 
