@@ -3,6 +3,8 @@ package com.maoyan.movie.taskcenter.biz.taskpool.impl;
 import com.dianping.cat.Cat;
 import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
+import com.dianping.squirrel.common.exception.StoreException;
+import com.dianping.squirrel.common.exception.StoreTimeoutException;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.Uninterruptibles;
@@ -16,9 +18,10 @@ import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 
 import java.util.Date;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
+
+import com.meituan.dorado.common.util.NetUtil;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -27,10 +30,22 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.List;
 
+/**
+ * 任务池服务；包括任务池的查找和调度
+ * @author yangying14
+ */
 @Service("taskPoolBiz")
 public class TaskPoolBizImpl implements ITaskPoolBiz {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TaskPoolBizImpl.class);
+
+    private static ScheduledExecutorService delayClearLockExecutor = new ScheduledThreadPoolExecutor(1, new ThreadPoolExecutor.AbortPolicy());
+
+
+    private static final int MAX_RETRY_LOCK_NUM = 10;
+    private static final int MAX_LOCK_TIMEOUT_SECONDS = 60;
+    private static final int CLEAR_TASK_DELAYED = 5;
+    private static final int MAX_RETRY_COUNT = MAX_LOCK_TIMEOUT_SECONDS / 5 + 1;
 
     @Resource
     private ITaskBiz taskBiz;
@@ -53,7 +68,8 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
         }
 
         // 用户加锁
-        lock(event.getUserId());
+        String lockId = String.format("%d|%d|%s", System.currentTimeMillis(), event.getUserId(), NetUtil.getLocalAddress().getHostAddress());
+        lock(event.getUserId(), lockId);
 
         try {
             List<UserTaskProcessResult> resultList = Lists.newArrayListWithCapacity(relatedTasks.size());
@@ -69,8 +85,81 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
             }
             return resultList.isEmpty() ? null : resultList;
         } finally {
-            unlock(event.getUserId());
+            unlock(event.getUserId(), lockId);
         }
+    }
+
+    /**
+     * 清理分布式锁的任务
+     * 该任务用于缓解偶发redis异常导致锁遗留在redis中的问题，自然情况下，被遗留的锁在redis超时时间后失效，该任务用于提前
+     * 发现和失效该锁，可以缓解异常情况下，计算用户事件阻塞的问题
+     */
+    private class ClearLockTask implements Runnable {
+
+        private int retryNum = 0;
+        private String lockId = null;
+        private StoreKey storeKey = null;
+
+        public ClearLockTask(StoreKey storeKey, String lockId) {
+            this.storeKey = storeKey;
+            this.lockId = lockId;
+        }
+
+        @Override
+        public void run() {
+            try {
+                // 成功：清理了
+                // 失败：key不存在了，或key的value已经不是我们的lockId了，当作已经完工
+                Cat.logEvent("Business", "clearLock.run");
+                redisClient.compareAndDelete(storeKey, lockId);
+                Cat.logEvent("Business", "clearLock.success");
+            } catch (StoreException e) {
+                Cat.logEvent("Business", "clearLock.failed");
+                // 未知原因，导致清理失败了
+                this.retryNum++;
+                if (this.retryNum < MAX_RETRY_COUNT) {
+                    Cat.logEvent("Business", "clearLock.retrying");
+                    scheduleClearTask(this);
+                }
+            } catch (Exception e) {
+                LOGGER.error("ClearLockTask failed, unknown reason, lockId: {}, retryNum: {}", this.lockId, this.retryNum, e);
+                Cat.logEvent("Business", "clearLock.failed.unknown");
+            }
+        }
+    }
+
+    private void lock(long userId, final String lockId) {
+        StoreKey storeKey = new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("processuserevent:lock:%d", userId));
+        try {
+            for (int i = 0; i < MAX_RETRY_LOCK_NUM; i++) {
+                boolean locked = redisClient.setnx(storeKey, lockId, MAX_LOCK_TIMEOUT_SECONDS);
+                if (locked) {
+                    return;
+                }
+                Cat.logEvent(Consts.LOCK_USER_CAT_LOG_EVENT_TYPE, Consts.LOCK_USER_FAILED_CAT_LOG_EVENT_NAME, "0", "userId=" + userId);
+                Uninterruptibles.sleepUninterruptibly(100, TimeUnit.MILLISECONDS);
+            }
+            throw new RuntimeException("处理用户事件繁忙，稍后再试，userId: " + userId);
+        } catch (StoreTimeoutException e) {
+            // delay to clear it if set successful and key matched
+            Cat.logEvent("Business", "clearLock.scheduled.lock");
+            scheduleClearTask(new ClearLockTask(storeKey, lockId));
+        }
+    }
+
+    private void unlock(long userId, String lockId) {
+        StoreKey storeKey = new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("processuserevent:lock:%d", userId));
+        try {
+            redisClient.delete(storeKey);
+        } catch (StoreTimeoutException e) {
+            // delay to clear it if set successful and key matched
+            Cat.logEvent("Business", "clearLock.scheduled.unlock");
+            scheduleClearTask(new ClearLockTask(storeKey, lockId));
+        }
+    }
+
+    private void scheduleClearTask(ClearLockTask t) {
+        delayClearLockExecutor.schedule(t, CLEAR_TASK_DELAYED, TimeUnit.SECONDS);
     }
 
     @Override
@@ -87,7 +176,7 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
     }
 
     @Override
-    public List<Task> getRunnintTaskByRelatedEvent(Event event) {
+    public List<Task> getRunningTaskByRelatedEvent(Event event) {
         return eventTaskMapperManager.getRunningTaskByRelatedEvent(event);
     }
 
@@ -100,19 +189,4 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
         return eventTaskMapperManager.getRelatedTasksByUserEvent(userEvent);
     }
 
-    private void lock(long userId) {
-        for (int i = 0; i < 10; i++) {
-            boolean locked = redisClient.setnx(new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("processuserevent:lock:%d", userId)), StringUtils.EMPTY, 60);
-            if (locked) {
-                return;
-            }
-            Cat.logEvent(Consts.LOCK_USER_CAT_LOG_EVENT_TYPE, Consts.LOCK_USER_FAILED_CAT_LOG_EVENT_NAME, "0", "userId=" + userId);
-            Uninterruptibles.sleepUninterruptibly(100, TimeUnit.MILLISECONDS);
-        }
-        throw new RuntimeException("处理用户事件繁忙，稍后再试，userId: " + userId);
-    }
-
-    private void unlock(long userId) {
-        redisClient.delete(new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("processuserevent:lock:%d", userId)));
-    }
 }
