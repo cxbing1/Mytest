@@ -139,7 +139,7 @@ public class EventBizImpl implements IEventBiz {
 
     private void validateOnlineTasksNotExist(Event event) {
         // 需要关联的任务都已下线，才能删除事件
-        List<Task> runnintTaskList = taskPoolBiz.getRunnintTaskByRelatedEvent(event);
+        List<Task> runnintTaskList = taskPoolBiz.getRunningTaskByRelatedEvent(event);
         Preconditions.checkArgument(CollectionUtils.isEmpty(runnintTaskList),
                 "仍有在线任务依赖该事件，不能删除该事件:\n" +
                         StringUtils.join(
