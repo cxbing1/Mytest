@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.service.support.notice.impl;
 
 import com.google.common.base.Preconditions;
 import com.google.common.cache.*;
+import com.maoyan.movie.taskcenter.domain.support.exceptions.SendNoticeException;
 import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.notice.TaskProgressNotice;
 import com.maoyan.movie.taskcenter.export.notice.enums.TUserTaskProgressStatusEnum;
@@ -163,7 +164,8 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
         } catch (Exception e) {
             LOGGER.error("send thrift notice failed, msg: {}, remoteAppkey: {}, remoteServerPort: {}, timeout: {}",
                     userTaskProgressNotice, remoteAppkey, remotePort, timeout, e);
-            throw new RuntimeException(e);
+            throw new SendNoticeException(String.format("send thrift notice failed, msg: %s, remoteAppkey: %s, remoteServerPort: %d, timeout: %d",
+                    userTaskProgressNotice, remoteAppkey, remotePort, timeout), e);
         }
     }
 
