@@ -147,6 +147,7 @@ public class CustomMQServiceImpl implements ICustomMQService {
         } catch (Exception e) {
             LOGGER.error("send custom mq notice failed, msg: {}, customMqNotice: {}",
                     taskProgressNotice, customMqNotice, e);
+            throw new RuntimeException(e);
         }
     }
 

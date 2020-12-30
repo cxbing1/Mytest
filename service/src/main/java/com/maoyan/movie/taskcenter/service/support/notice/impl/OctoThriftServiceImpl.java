@@ -163,6 +163,7 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
         } catch (Exception e) {
             LOGGER.error("send thrift notice failed, msg: {}, remoteAppkey: {}, remoteServerPort: {}, timeout: {}",
                     userTaskProgressNotice, remoteAppkey, remotePort, timeout, e);
+            throw new RuntimeException(e);
         }
     }
 

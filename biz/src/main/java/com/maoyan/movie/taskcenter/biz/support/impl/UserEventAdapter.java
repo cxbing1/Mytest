@@ -45,9 +45,14 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
         if (userEventMsg.getEventId() <= 0) {
             return false;
         }
+        // 只处理配置了映射关系的事件
         Event event = taskCenterApp.getEventByBehaviorEvent(userEventMsg.getEventId(), userEventMsg.getSubEventId());
-        if (event == null || event.getStatus() != EventStatusEnum.ONLINE) {
-            // 只处理配置了映射关系的事件
+        if (event == null) {
+            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT, Consts.CAT_EVENT_NAME_EVENT_NO_MATCH);
+            return false;
+        }
+        Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT, event.getStatus().name());
+        if (event.getStatus() != EventStatusEnum.ONLINE) {
             return false;
         }
 

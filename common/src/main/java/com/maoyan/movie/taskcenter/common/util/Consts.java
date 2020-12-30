@@ -24,6 +24,12 @@ public class Consts {
     public static final String CAT_EVENT_NAME_EVENT_RESULT_0 = "MafkaEventResultNum-0";
     public static final String CAT_EVENT_NAME_EVENT_RESULT_PREFIX = "MafkaEventResultNum-";
 
+    public static final String CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT = "Business.MqUserEvent";
+    public static final String CAT_EVENT_NAME_EVENT_NO_MATCH = "MafkaEventNoMatch";
+    public static final String CAT_EVENT_NAME_EVENT_MATCHED_ONLINE = "MafkaEventMatchedOnline";
+    public static final String CAT_EVENT_NAME_EVENT_MATCHED_OFFLINE = "MafkaEventMatchedOffline";
+    public static final String CAT_EVENT_NAME_EVENT_MATCHED_NEW = "MafkaEventMatchedNew";
+
     // 资产融合报警大象群组ID
     public static final long MERGE_ASSET_ALERT_XM_GROUP_ID = 64360801862L;
 

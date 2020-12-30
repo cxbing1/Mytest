@@ -86,6 +86,7 @@ class TaskNoticeManager {
                     monitorTaskNotice(taskProgressCompletedStatusChanged, conditionProgressValueChanged, processContext, processResult, taskNotice);
                 } catch (Exception e) {
                     LOGGER.error("notifyCompletedTask failed, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice, e);
+                    throw new RuntimeException(e);
                 }
             }
         }
