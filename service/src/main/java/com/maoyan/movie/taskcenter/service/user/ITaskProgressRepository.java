@@ -106,6 +106,16 @@ public interface ITaskProgressRepository {
     TaskUserProgress getProgressByIdempotentRecord(long userId, int taskId, int bizType, String idempotentKey);
 
     /**
+     * 查询是否有用户进度记录
+     * @param userId
+     * @param taskId
+     * @param bizType
+     * @param bizId
+     * @return
+     */
+    boolean existRelatedRecord(long userId, int taskId, int bizType, String bizId);
+
+    /**
      * 获取某个用户所有的任务进度
      * @param userId 用户ID
      * @return

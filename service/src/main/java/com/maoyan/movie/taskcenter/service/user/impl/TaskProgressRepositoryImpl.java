@@ -1,6 +1,5 @@
 package com.maoyan.movie.taskcenter.service.user.impl;
 
-import com.dianping.zebra.shard.api.ShardDataSourceHelper;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
@@ -19,7 +18,6 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressP
 import com.maoyan.movie.taskcenter.service.support.ILeafService;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -250,6 +248,13 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             return null;
         }
         return squirrelTransactionBindingCacheService.getCache(Pair.of(recordPO.getTaskProgressId(), userId), progressCacheFn);
+    }
+
+    @Override
+    public boolean existRelatedRecord(long userId, int taskId, int bizType, String bizId) {
+        int bizIdCrc32 = EncodeUtils.getCrc32(bizId);
+        int id = taskConditionUserProgressRecordDAO.getUserRecordIdByBizId(userId, taskId, bizType, bizId, bizIdCrc32);
+        return id > 0;
     }
 
     @Override
