@@ -5,6 +5,7 @@ import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
 import com.google.common.cache.*;
 import com.google.common.util.concurrent.Uninterruptibles;
+import com.maoyan.movie.taskcenter.domain.support.exceptions.SendNoticeException;
 import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.notice.TaskProgressNotice;
 import com.maoyan.movie.taskcenter.service.support.mafka.CustomizePartitioner;
@@ -147,6 +148,7 @@ public class CustomMQServiceImpl implements ICustomMQService {
         } catch (Exception e) {
             LOGGER.error("send custom mq notice failed, msg: {}, customMqNotice: {}",
                     taskProgressNotice, customMqNotice, e);
+            throw new SendNoticeException(String.format("send custom mq notice failed, msg: %s, customMqNotice: %s", taskProgressNotice, customMqNotice), e);
         }
     }
 

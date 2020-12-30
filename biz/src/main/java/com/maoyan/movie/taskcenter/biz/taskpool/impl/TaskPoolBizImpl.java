@@ -117,20 +117,20 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
             try {
                 // 成功：清理了
                 // 失败：key不存在了，或key的value已经不是我们的lockId了，当作已经完工
-                Cat.logEvent("Business", "clearLock.run");
+                Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_LOCK_USER, "clearLock.run");
                 redisClient.compareAndDelete(storeKey, lockId);
-                Cat.logEvent("Business", "clearLock.success");
+                Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_LOCK_USER, "clearLock.success");
             } catch (StoreException e) {
-                Cat.logEvent("Business", "clearLock.failed");
+                Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_LOCK_USER, "clearLock.failed");
                 // 未知原因，导致清理失败了
                 this.retryNum++;
                 if (this.retryNum < MAX_RETRY_COUNT) {
-                    Cat.logEvent("Business", "clearLock.retrying");
+                    Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_LOCK_USER, "clearLock.retrying");
                     scheduleClearTask(this);
                 }
             } catch (Exception e) {
                 LOGGER.error("ClearLockTask failed, unknown reason, lockId: {}, retryNum: {}", this.lockId, this.retryNum, e);
-                Cat.logEvent("Business", "clearLock.failed.unknown");
+                Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_LOCK_USER, "clearLock.failed.unknown");
             }
         }
     }
@@ -143,13 +143,13 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
                 if (locked) {
                     return;
                 }
-                Cat.logEvent(Consts.LOCK_USER_CAT_LOG_EVENT_TYPE, Consts.LOCK_USER_FAILED_CAT_LOG_EVENT_NAME, "0", "userId=" + userId);
+                Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_LOCK_USER, Consts.LOCK_USER_FAILED_CAT_LOG_EVENT_NAME, "0", "userId=" + userId);
                 Uninterruptibles.sleepUninterruptibly(100, TimeUnit.MILLISECONDS);
             }
             throw new RuntimeException("处理用户事件繁忙，稍后再试，userId: " + userId);
         } catch (StoreTimeoutException e) {
             // delay to clear it if set successful and key matched
-            Cat.logEvent("Business", "clearLock.scheduled.lock");
+            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_LOCK_USER, "clearLock.scheduled.lock");
             scheduleClearTask(new ClearLockTask(storeKey, lockId));
         }
     }
@@ -158,12 +158,12 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
         StoreKey storeKey = new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("processuserevent:lock:%d", userId));
         try {
             if (!redisClient.compareAndDelete(storeKey, lockId)) {
-                Cat.logEvent(Consts.LOCK_USER_CAT_LOG_EVENT_TYPE, Consts.UNLOCK_USER_FAILED_CAT_LOG_EVENT_NAME, "1", "userId=" + userId);
+                Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_LOCK_USER, Consts.UNLOCK_USER_FAILED_CAT_LOG_EVENT_NAME, "1", "userId=" + userId);
                 LOGGER.error("unlock failed, compareAndDelete return false, userId: {}, lockId: {}", userId, lockId);
             }
         } catch (StoreTimeoutException e) {
             // delay to clear it if set successful and key matched
-            Cat.logEvent("Business", "clearLock.scheduled.unlock");
+            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_LOCK_USER, "clearLock.scheduled.unlock");
             scheduleClearTask(new ClearLockTask(storeKey, lockId));
         }
     }

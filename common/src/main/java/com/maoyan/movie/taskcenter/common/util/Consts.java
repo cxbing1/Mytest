@@ -13,16 +13,18 @@ public class Consts {
 
     public static final String ILLEGAL_ARGUMENT_NAME = "IllegalArgument";
 
-    public static final String LOCK_USER_CAT_LOG_EVENT_TYPE = "LockUser";
+    public static final String CAT_EVENT_TYPE_BUSINESS = "Business";
+    public static final String CAT_EVENT_TYPE_BUSINESS_LOCK_USER = "Business.LockUser";
+    public static final String CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT = "Business.MqUserEvent";
 
     public static final String LOCK_USER_FAILED_CAT_LOG_EVENT_NAME = "LockUser.Failed";
 
     public static final String UNLOCK_USER_FAILED_CAT_LOG_EVENT_NAME = "UnlockUser.Failed";
 
-    public static final String CAT_EVENT_TYPE_BUSINESS = "Business";
-
     public static final String CAT_EVENT_NAME_EVENT_RESULT_0 = "MafkaEventResultNum-0";
     public static final String CAT_EVENT_NAME_EVENT_RESULT_PREFIX = "MafkaEventResultNum-";
+
+    public static final String CAT_EVENT_NAME_EVENT_NO_MATCH = "MafkaEventNoMatch";
 
     // 资产融合报警大象群组ID
     public static final long MERGE_ASSET_ALERT_XM_GROUP_ID = 64360801862L;
