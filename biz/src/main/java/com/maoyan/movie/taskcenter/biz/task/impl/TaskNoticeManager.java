@@ -5,6 +5,7 @@ import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorReportData;
 import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
+import com.maoyan.movie.taskcenter.domain.support.exceptions.SendNoticeException;
 import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
@@ -84,9 +85,12 @@ class TaskNoticeManager {
                             break;
                     }
                     monitorTaskNotice(taskProgressCompletedStatusChanged, conditionProgressValueChanged, processContext, processResult, taskNotice);
+                } catch (SendNoticeException e) {
+                    LOGGER.error("notifyCompletedTask failed(SendNoticeException), taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice, e);
+                    throw e;
                 } catch (Exception e) {
                     LOGGER.error("notifyCompletedTask failed, taskId: {}, notice: {}", processContext.getCurrentTask().getId(), taskNotice, e);
-                    throw new RuntimeException(e);
+                    throw new SendNoticeException(e);
                 }
             }
         }
