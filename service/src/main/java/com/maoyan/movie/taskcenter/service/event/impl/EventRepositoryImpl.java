@@ -15,6 +15,7 @@ import com.maoyan.movie.taskcenter.domain.event.support.SearchEventRequest;
 import com.maoyan.movie.taskcenter.service.event.IEventRepository;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.assertj.core.util.Sets;
@@ -30,6 +31,8 @@ import java.util.stream.Collectors;
 public class EventRepositoryImpl implements IEventRepository {
 
     private static final List<String> EMPTY_LIST = Lists.newArrayList();
+
+    private static final Integer ZERO = 0;
 
     @Resource
     private IEventDAO eventDAO;
@@ -74,7 +77,9 @@ public class EventRepositoryImpl implements IEventRepository {
 
         @Override
         public Integer get(Pair<Integer, Integer> behaviorTypePair) {
-            return eventDAO.getByBehaviorEvent(behaviorTypePair.getLeft(), behaviorTypePair.getRight());
+            // 如果查询到没有匹配的事件ID，则返回0而非null，这样可以写入0至缓存中，后续的查询都能提速；但响应的，管理后台的添加、上线等操作，
+            // 都要清理0的缓存
+            return ObjectUtils.defaultIfNull(eventDAO.getByBehaviorEvent(behaviorTypePair.getLeft(), behaviorTypePair.getRight()), ZERO);
         }
 
         @Override
