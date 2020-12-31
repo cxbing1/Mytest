@@ -54,18 +54,7 @@ public class TaskCenterAppImpl implements ITaskCenterApp {
 
     @Override
     public List<Task> getTaskByTags(int tagId, String tagKey, boolean isRunningOnly) {
-        SearchTaskRequest searchTaskRequest = new SearchTaskRequest();
-        searchTaskRequest.setTagId(tagId);
-        if (tagKey != null) {
-            searchTaskRequest.setTagKey(tagKey);
-        }
-        if (isRunningOnly) {
-            searchTaskRequest.setOnlineStatus(TaskStatusEnum.ONLINE.getCode());
-            Date now = new Date();
-            searchTaskRequest.setStartTimeBefore(now);
-            searchTaskRequest.setEndTimeAfterEqual(now);
-        }
-        return taskBiz.searchTaskList(searchTaskRequest);
+        return taskBiz.getTaskByTags(tagId, tagKey, isRunningOnly);
     }
 
     @Override

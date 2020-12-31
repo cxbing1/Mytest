@@ -38,6 +38,15 @@ public interface ITaskBiz {
     Task getTaskDetail(int taskId);
 
     /**
+     * 获取标签相关的任务
+     * @param tagId 标签id
+     * @param tagKey 标签副键
+     * @param isRunningOnly 是否仅查询运行中的任务
+     * @return 任务列表
+     */
+    List<Task> getTaskByTags(int tagId, String tagKey, boolean isRunningOnly);
+
+    /**
      * 搜索任务ID列表
      * 警告：无高效索引，仅用于低频率场景(管理后台等)！
      *
