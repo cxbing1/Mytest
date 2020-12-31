@@ -123,7 +123,7 @@ public interface ITaskProgressRepository {
      * @param idempotentKey
      * @return
      */
-    boolean existUserConditionRecordByIdempotentKey(long userId, int taskId, int bizType, String idempotentKey);
+    boolean isUserConditionRecordExistedByIdempotentKey(long userId, int taskId, int bizType, String idempotentKey);
 
     /**
      * 获取某个用户所有的任务进度

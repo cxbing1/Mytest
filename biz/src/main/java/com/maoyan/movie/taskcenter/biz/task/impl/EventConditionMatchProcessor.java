@@ -118,7 +118,7 @@ public class EventConditionMatchProcessor {
             return false;
         }
 
-        boolean isConditionRecordExisted = taskProgressRepository.existUserConditionRecordByIdempotentKey(userEvent.getUserId(),
+        boolean isConditionRecordExisted = taskProgressRepository.isUserConditionRecordExistedByIdempotentKey(userEvent.getUserId(),
                 condition.getTaskId(), eventId, userEventIdempotentKey);
         return !isConditionRecordExisted;
     }
