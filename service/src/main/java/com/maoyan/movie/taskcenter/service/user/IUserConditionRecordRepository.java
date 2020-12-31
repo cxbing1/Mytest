@@ -83,6 +83,26 @@ public interface IUserConditionRecordRepository {
     UserRecord getIdempotentUserRecord(long userId, int taskId, int conditionId, String idempotentKey);
 
     /**
+     * 查询是否存在一个用户记录
+     * @param userId 用户ID
+     * @param taskId 任务ID
+     * @param conditionId 条件ID
+     * @param uniqueKey 记录的唯一键
+     * @return
+     */
+    boolean isUserRecordExisted(long userId, int taskId, int conditionId, String uniqueKey);
+
+    /**
+     * 查询是否存在一个幂等值相同的用户记录
+     * @param userId 用户ID
+     * @param taskId 任务ID
+     * @param conditionId 条件ID
+     * @param idempotentKey 记录的幂等值
+     * @return
+     */
+    boolean isUserRecordExistedByIdempotentKey(long userId, int taskId, int conditionId, String idempotentKey);
+
+    /**
      * 获取用户的所有记录
      * @param userId 用户ID
      * @return

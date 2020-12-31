@@ -14,8 +14,6 @@ import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditio
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventIdempotenceMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
 import javax.annotation.Resource;
@@ -120,12 +118,9 @@ public class EventConditionMatchProcessor {
             return false;
         }
 
-        TaskUserProgress taskProgress = taskProgressRepository.getProgressByIdempotentRecord(userEvent.getUserId(),
+        boolean isConditionRecordExisted = taskProgressRepository.existUserConditionRecordByIdempotentKey(userEvent.getUserId(),
                 condition.getTaskId(), eventId, userEventIdempotentKey);
-        if (taskProgress != null) {
-            return false;
-        }
-        return true;
+        return !isConditionRecordExisted;
     }
 
     /**
@@ -147,11 +142,8 @@ public class EventConditionMatchProcessor {
             return false;
         }
 
-        UserRecord userRecord = userConditionRecordRepository.getIdempotentUserRecord(userEvent.getUserId(),
+        boolean isRecordExisted = userConditionRecordRepository.isUserRecordExistedByIdempotentKey(userEvent.getUserId(),
                 condition.getTaskId(), condition.getId(), userEventIdempotentKey);
-        if (userRecord != null) {
-            return false;
-        }
-        return true;
+        return !isRecordExisted;
     }
 }

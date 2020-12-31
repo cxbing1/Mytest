@@ -251,10 +251,17 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     }
 
     @Override
-    public boolean existRelatedRecord(long userId, int taskId, int bizType, String bizId) {
+    public boolean isUserConditionRecordExisted(long userId, int taskId, int bizType, String bizId) {
         int bizIdCrc32 = EncodeUtils.getCrc32(bizId);
-        int id = taskConditionUserProgressRecordDAO.getUserRecordIdByBizId(userId, taskId, bizType, bizId, bizIdCrc32);
-        return id > 0;
+        Integer userRecordId = taskConditionUserProgressRecordDAO.getUserRecordIdByBizId(userId, taskId, bizType, bizId, bizIdCrc32);
+        return userRecordId != null && userRecordId > 0;
+    }
+
+    @Override
+    public boolean existUserConditionRecordByIdempotentKey(long userId, int taskId, int bizType, String idempotentKey) {
+        int idempotentKeyCrc32 = EncodeUtils.getCrc32(idempotentKey);
+        Integer userRecordId = taskConditionUserProgressRecordDAO.getUserRecordIdByIdempotentKey(userId, taskId, bizType, idempotentKey, idempotentKeyCrc32);
+        return userRecordId != null && userRecordId > 0;
     }
 
     @Override

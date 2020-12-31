@@ -147,6 +147,20 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
     }
 
     @Override
+    public boolean isUserRecordExisted(long userId, int taskId, int conditionId, String uniqueKey) {
+        int uniqueKeyCrc32 = EncodeUtils.getCrc32(uniqueKey);
+        Integer userRecordId = userEventDAO.getUserRecordId(userId, taskId, conditionId, uniqueKey, uniqueKeyCrc32);
+        return userRecordId != null && userRecordId > 0;
+    }
+
+    @Override
+    public boolean isUserRecordExistedByIdempotentKey(long userId, int taskId, int conditionId, String idempotentKey) {
+        int idempotentKeyCrc32 = EncodeUtils.getCrc32(idempotentKey);
+        Integer userRecordId = userEventDAO.getUserRecordIdByIdempotentKey(userId, taskId, conditionId, idempotentKey, idempotentKeyCrc32);
+        return userRecordId != null && userRecordId > 0;
+    }
+
+    @Override
     public List<UserRecord> getUserRecord(long userId) {
         List<UserRecordPO> poList = userEventDAO.getUserAllRecord(userId);
         if (poList == null) {
@@ -164,9 +178,9 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
                 sourceUserRecord.getValueCount(), sourceUserRecord.getTimestamp(),
                 sourceUserRecord.getEventTime(), sourceUserRecord.getIdempotentKey(),
                 sourceUserRecord.getSourceExtInfo());
-        UserRecord existedUserRecord = getUserRecord(destUserRecord.getUserId(),
+        boolean isRecordExisted = isUserRecordExisted(destUserRecord.getUserId(),
                 destUserRecord.getTaskId(), destUserRecord.getConditionId(), destUserRecord.getUniqueKey());
-        if (existedUserRecord == null) {
+        if (!isRecordExisted) {
             add(destUserRecord);
         }
         remove(Lists.newArrayList(sourceUserRecord));

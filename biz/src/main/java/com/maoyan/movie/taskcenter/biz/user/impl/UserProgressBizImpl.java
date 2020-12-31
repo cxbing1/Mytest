@@ -231,6 +231,11 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         return taskProgressRepository.getProgressByRelatedRecord(userId, taskId, bizType, bizId);
     }
 
+    @Override
+    public boolean isUserConditionRecordExisted(long userId, int taskId, int bizType, String bizId) {
+        return taskProgressRepository.isUserConditionRecordExisted(userId, taskId, bizType, bizId);
+    }
+
     /**
      * 能否为用户开启该任务的新进度
      * @param userId

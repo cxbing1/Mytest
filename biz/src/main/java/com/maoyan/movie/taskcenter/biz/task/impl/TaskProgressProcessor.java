@@ -213,9 +213,9 @@ class TaskProgressProcessor {
         TaskCondition condition = targetConditionPair.getCondition();
 
         // 检查，事件是否已处理过
-        TaskUserProgress usedInProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(),
+        boolean isConditionRecordExisted = userProgressBiz.isUserConditionRecordExisted(context.getUserId(),
                 task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
-        if (usedInProgress != null) {
+        if (isConditionRecordExisted) {
             return null;
         }
 
@@ -288,8 +288,8 @@ class TaskProgressProcessor {
     // 检查是否处理过该事件 TODO 有BUG，去重时，未能查到该任务的所有记录，仅查询了当前单个周期
     // 注：回滚事件不会走到这里；
     private boolean isRecordExist(TaskProgressContext context, Task task, TaskCondition condition, final UserRecord userRecord) {
-        UserRecord existRecord = userConditionRecordRepository.getUserRecord(context.getUserId(), task.getId(), condition.getId(), userRecord.getUniqueKey());
-        if (existRecord != null) {
+        boolean isRecordExisted = userConditionRecordRepository.isUserRecordExisted(context.getUserId(), task.getId(), condition.getId(), userRecord.getUniqueKey());
+        if (isRecordExisted) {
             return true;
         }
 
@@ -580,9 +580,9 @@ class TaskProgressProcessor {
      */
     private UserTaskProcessResult tryIncreaseStaticProgress(TaskProgressContext context, Task task) {
         // userId+channelId+eventId+bizId找到事件对应的条件进度和任务进度
-        TaskUserProgress targetTaskUserProgress = userProgressBiz.getProgressByRelatedRecord(context.getUserId(),
+        boolean isConditionRecordExisted = userProgressBiz.isUserConditionRecordExisted(context.getUserId(),
                 task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
-        if (targetTaskUserProgress != null) {
+        if (isConditionRecordExisted) {
             return null;
         }
         // 查找一个可继续使用的、未达成的进度
