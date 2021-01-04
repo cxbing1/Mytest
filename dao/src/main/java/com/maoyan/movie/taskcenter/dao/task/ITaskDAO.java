@@ -92,7 +92,7 @@ public interface ITaskDAO {
     @Update("UPDATE task SET deleted = 1, last_updater_mis=#{lastUpdaterMis} WHERE id = #{id}")
     void delete(TaskPO taskPO);
 
-    @Select("SELECT * FROM task WHERE id=#{id} AND deleted = 0")
+    @Select("SELECT * FROM task WHERE id = #{id} AND deleted = 0")
     @Results(value = {
             @Result(column = "task_notice_list", property = "taskNoticeList", typeHandler = TaskNoticeWrapperHandler.class)
     })

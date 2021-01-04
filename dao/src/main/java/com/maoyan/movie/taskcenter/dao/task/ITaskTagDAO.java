@@ -31,7 +31,7 @@ public interface ITaskTagDAO {
     @Update("DELETE FROM task_tag WHERE id = #{id}")
     void delete(@Param("id") int id);
 
-    @Select("SELECT * FROM task_tag WHERE id=#{id}")
+    @Select("SELECT * FROM task_tag WHERE id = #{id}")
     TaskTagPO getById(@Param("id") int id);
 
     @Select("SELECT task_id FROM task_tag WHERE tag_id = #{tagId}")

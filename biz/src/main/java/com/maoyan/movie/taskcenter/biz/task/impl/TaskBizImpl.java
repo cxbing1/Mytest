@@ -45,7 +45,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.assertj.core.util.Lists;
 import org.slf4j.Logger;
@@ -113,7 +112,7 @@ public class TaskBizImpl implements ITaskBiz {
         Preconditions.checkArgument(oldTask != null, "任务不存在");
         checkAdminMis(oldTask, mis);
         if (!forceUpdate) {
-            checkDangerousChangeds(task, oldTask);
+            checkDangerousChanges(task, oldTask);
         }
         checkTags(task);
         task.setCreatorMis(oldTask.getCreatorMis());
@@ -125,7 +124,7 @@ public class TaskBizImpl implements ITaskBiz {
         updateTaskByTagCache(task);
     }
 
-    private void checkDangerousChangeds(Task task, Task oldTask) {
+    private void checkDangerousChanges(Task task, Task oldTask) {
         if (oldTask.getOnlineStatus() == TaskStatusEnum.ONLINE) {
             // 检查任务自身属性
             Preconditions.checkArgument(oldTask.getRepeatablePeriodType() == task.getRepeatablePeriodType(),
