@@ -44,6 +44,7 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
     protected boolean onBeforeProcessAllUserEvent(ProcessorContext context, UserEventMsg userEventMsg) {
 
         if (userEventMsg.getEventId() <= 0) {
+            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT, "event.invalidEventId", "0", "eventId="+userEventMsg.getEventId());
             return false;
         }
         final long startTime = System.currentTimeMillis();

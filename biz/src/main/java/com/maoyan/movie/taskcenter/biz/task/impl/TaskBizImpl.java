@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
+import com.dianping.cat.Cat;
 import com.dianping.cat.util.MetricHelper;
 import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
@@ -12,6 +13,7 @@ import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
+import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.common.util.TransactionUtils;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.event.Event;
@@ -391,6 +393,8 @@ public class TaskBizImpl implements ITaskBiz {
 
     private UserTaskProcessResult processTaskProgress(Task task, TaskProgressContext currentProgressContext) {
         if (isSkippingProdEnv(task, currentProgressContext.getUserId())) {
+            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
+                    "task.skipProd", "0", "eventId="+currentProgressContext.getMatchedEvent().getId()+"taskId="+task.getId());
             return null;
         }
 

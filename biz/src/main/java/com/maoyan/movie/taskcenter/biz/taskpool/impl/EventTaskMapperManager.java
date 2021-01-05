@@ -1,7 +1,9 @@
 package com.maoyan.movie.taskcenter.biz.taskpool.impl;
 
+import com.dianping.cat.Cat;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
+import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
@@ -43,15 +45,18 @@ class EventTaskMapperManager {
      */
     List<Task> getRelatedTasksByUserEvent(UserEvent userEvent, Event event) {
         if (event == null || event.getStatus() != EventStatusEnum.ONLINE) {
+            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT, "event.nullOrNotOnline", "0", "eventId="+userEvent.getEventId());
             return null;
         }
         if (CollectionUtils.isNotEmpty(event.getServiceAppkeyList())) {
             if (!event.getServiceAppkeyList().contains(userEvent.getSourceAppkey())) {
+                Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT, "event.invalidSourceAppkey", "0", "eventId="+userEvent.getEventId());
                 return null;
             }
         }
         List<Integer> taskIdList = eventTaskMapRepository.getTasksByEvent(event.getId());
         if (taskIdList == null) {
+            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT, "event.noRelatedTask", "0", "eventId="+userEvent.getEventId());
             return null;
         }
         // 读取当前进行中的任务，检查进行中状态，防止上游任务下线流程的不及时同步问题

@@ -1,8 +1,10 @@
 package com.maoyan.movie.taskcenter.biz.user.impl;
 
+import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
+import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
@@ -112,7 +114,10 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         Date time = new Date(progressAtTime);
         Preconditions.checkArgument(taskBiz.isTaskRunning(task, time), "任务不在运行中");
 
-        if (calculateCanProcessNewProgress(userId, task, time) != CanStartNewStatusEnum.CAN) {
+        CanStartNewStatusEnum canStgatus = calculateCanProcessNewProgress(userId, task, time);
+        if (canStgatus != CanStartNewStatusEnum.CAN) {
+            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
+                    "task.noValidProgress."+canStgatus, "0", "taskId="+task.getId());
             return null;
         }
 
@@ -132,13 +137,15 @@ public class UserProgressBizImpl implements IUserProgressBiz {
             }
         }
 
-        // 检查任务是否为自动开始的 TODO 待测试
+        // 检查任务是否为自动开始的
         // 任务是否自动开启的逻辑，现在由于比较简单，耦合在这里，以后如果这部分逻辑变复杂，应该将自动和手动开启的管理和查找，提炼至
         // ITaskPoolBiz中，这里只留下直接开启新进度的逻辑，不判断是否自动领取
         if (task.isAutoStart()) {
             // 没有已开始且未完成的，而且没有超过最大数，生成一个新的
             return newTaskProgress(userId, channelId, task.getId(), new Date(progressAtTime));
         } else {
+            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
+                    "task.noValidProgress.notAutoStart", "0", "taskId="+task.getId());
             return null;
         }
     }
