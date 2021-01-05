@@ -47,7 +47,7 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT, "event.invalidEventId", "0", "eventId="+userEventMsg.getEventId());
             return false;
         }
-        final long startTime = System.currentTimeMillis();
+        final long startTimeNano = System.nanoTime();
         // 只处理配置了映射关系的事件
         final Event event = taskCenterApp.getEventByBehaviorEventWithCache(userEventMsg.getEventId(), userEventMsg.getSubEventId());
         if (event == null) {
@@ -84,7 +84,7 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
                 Consts.CAT_EVENT_NAME_EVENT_RESULT_0 :
                 Consts.CAT_EVENT_NAME_EVENT_RESULT_PREFIX + userTaskProcessResults.size();
         Transaction catTransaction = Cat.newTransaction(Consts.CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT_RESULT, catEventName);
-        catTransaction.setDurationStart(startTime);
+        catTransaction.setDurationStart(startTimeNano);
         catTransaction.complete();
 
         return false;
