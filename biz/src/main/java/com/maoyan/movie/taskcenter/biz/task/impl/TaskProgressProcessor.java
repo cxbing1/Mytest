@@ -681,7 +681,7 @@ class TaskProgressProcessor {
                 String currentValueStr = context.getSourceExtInfo().get("currentValue");
                 Preconditions.checkArgument(StringUtils.isNotBlank(currentValueStr) && StringUtils.isNumeric(currentValueStr),
                         "currentValue in event extInfo must be number format");
-                Long currentValue = Long.valueOf(currentValueStr);
+                long currentValue = Long.parseLong(currentValueStr);
                 Preconditions.checkArgument(currentValue >= 0, "currentValue must not be negative");
 
                 newValue = eventValue;

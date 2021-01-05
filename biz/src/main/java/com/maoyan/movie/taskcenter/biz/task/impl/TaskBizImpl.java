@@ -380,8 +380,7 @@ public class TaskBizImpl implements ITaskBiz {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public UserTaskProcessResult processTaskByEvent(Task task, UserEvent userEvent) {
-        Event event = userEventBiz.getMatchedEventByType(userEvent);
+    public UserTaskProcessResult processTaskByEvent(Task task, UserEvent userEvent, Event event) {
         return processTaskProgress(task, TaskProgressContext.createFromUserEvent(task, userEvent, event));
     }
 

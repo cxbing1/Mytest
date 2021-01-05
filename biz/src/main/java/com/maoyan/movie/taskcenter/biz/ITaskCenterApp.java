@@ -22,14 +22,15 @@ public interface ITaskCenterApp {
      * @param behaviorSubEventId
      * @return
      */
-    Event getEventByBehaviorEvent(int behaviorEventId, int behaviorSubEventId);
+    Event getEventByBehaviorEventWithCache(int behaviorEventId, int behaviorSubEventId);
 
     /**
      * 处理新的用户事件
-     * @param event
+     * @param userEvent 用户事件
+     * @param event 事件
      * @return 事件处理后更新了的任务信息
      */
-    List<UserTaskProcessResult> processUserEvent(UserEvent event);
+    List<UserTaskProcessResult> processUserEvent(UserEvent userEvent, Event event);
 
     /**
      * 获取任务的详细内容

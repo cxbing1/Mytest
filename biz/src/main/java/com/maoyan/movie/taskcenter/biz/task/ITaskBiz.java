@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.biz.task;
 
+import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
@@ -113,7 +114,7 @@ public interface ITaskBiz {
     /**
      * 尝试通过事件计算任务
      */
-    UserTaskProcessResult processTaskByEvent(Task task, UserEvent event);
+    UserTaskProcessResult processTaskByEvent(Task task, UserEvent userEvent, Event event);
 
     /**
      * 计算用户的未完成的动态任务进度，一个时间点仅存在一个

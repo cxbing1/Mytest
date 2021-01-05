@@ -61,38 +61,33 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
     private RedisStoreClient redisClient;
 
     @Override
-    public List<UserTaskProcessResult> processUserEvent(UserEvent event) {
+    public List<UserTaskProcessResult> processUserEvent(UserEvent userEvent, Event event) {
         // 与用户事件静态相关的任务
-        List<Task> relatedTasks = getRelatedRunningTasksByUserEvent(event);
+        List<Task> relatedTasks = getRelatedRunningTasksByUserEvent(userEvent, event);
         if (CollectionUtils.isEmpty(relatedTasks)) {
             return null;
         }
 
         // 用户加锁，使用MCC控制开关，如果只有mq流程，则无并发不需要分布式锁，如果有业务方接入了接口，则可能需要分布式锁；
         // 默认开启，如果遇到性能瓶颈，且无并发场景，可以尝试关闭
-        String lockId = null;
-        if (MccConfig.enableProcessUserEventLock) {
-            lockId = String.format("%d|%d|%s", System.currentTimeMillis(), event.getUserId(), NetUtil.getLocalAddress().getHostAddress());
-            lock(event.getUserId(), lockId);
-        }
+        String lockId = String.format("%d|%d|%s", System.currentTimeMillis(), userEvent.getUserId(), NetUtil.getLocalAddress().getHostAddress());
+        lock(userEvent.getUserId(), lockId);
 
         try {
             List<UserTaskProcessResult> resultList = Lists.newArrayListWithCapacity(relatedTasks.size());
             for (Task task : relatedTasks) {
                 try {
-                    UserTaskProcessResult result = taskBiz.processTaskByEvent(task, event);
+                    UserTaskProcessResult result = taskBiz.processTaskByEvent(task, userEvent, event);
                     if (result != null) {
                         resultList.add(result);
                     }
                 } catch (IllegalArgumentException e) {
-                    LOGGER.warn("processTaskByEvent failed, wrong argument, taskId: {}, event: {}", task.getId(), event, e);
+                    LOGGER.warn("processTaskByEvent failed, wrong argument, taskId: {}, event: {}", task.getId(), userEvent, e);
                 }
             }
             return resultList.isEmpty() ? null : resultList;
         } finally {
-            if (MccConfig.enableProcessUserEventLock) {
-                unlock(event.getUserId(), lockId);
-            }
+            unlock(userEvent.getUserId(), lockId);
         }
     }
 
@@ -190,13 +185,13 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
         return eventTaskMapperManager.getRunningTaskByRelatedEvent(event);
     }
 
-    private List<Task> getRelatedRunningTasksByUserEvent(UserEvent userEvent) {
+    private List<Task> getRelatedRunningTasksByUserEvent(UserEvent userEvent, Event event) {
         /*
         关于手动领取和自动领取的任务；
         1、现在直接用事件和任务的关联关系；
         2、如果以后要扩展领取功能，需要在这里做查询，现在由于逻辑比较简单，已经耦合在查找用户进度的逻辑中
          */
-        return eventTaskMapperManager.getRelatedTasksByUserEvent(userEvent);
+        return eventTaskMapperManager.getRelatedTasksByUserEvent(userEvent, event);
     }
 
 }

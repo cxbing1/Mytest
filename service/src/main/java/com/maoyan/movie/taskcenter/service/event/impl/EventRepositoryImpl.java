@@ -147,15 +147,15 @@ public class EventRepositoryImpl implements IEventRepository {
     }
 
     @Override
-    public Event getByBehaviorEvent(int behaviorEventId, int behaviorSubEventId) {
+    public int getByBehaviorEvent(int behaviorEventId, int behaviorSubEventId) {
         if (behaviorEventId == 0) {
-            return null;
+            return 0;
         }
         Integer eventId = squirrelTransactionBindingCacheService.getCache(Pair.of(behaviorEventId, behaviorSubEventId), behaviorTypeEventCacheFn);
-        if (eventId == null || eventId <= 0) {
-            return null;
+        if (eventId == null) {
+            return 0;
         }
-        return getById(eventId);
+        return eventId;
     }
 
     @Override

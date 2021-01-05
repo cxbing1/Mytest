@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.biz.taskpool.impl;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.event.Event;
+import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
@@ -40,18 +41,16 @@ class EventTaskMapperManager {
      * @param userEvent
      * @return
      */
-    List<Task> getRelatedTasksByUserEvent(UserEvent userEvent) {
-        // 读取与用户事件类型匹配的任务，从一个事件映射器中检查
-        Event matchedEvent = userEventBiz.getMatchedEventByType(userEvent);
-        if (matchedEvent == null) {
+    List<Task> getRelatedTasksByUserEvent(UserEvent userEvent, Event event) {
+        if (event == null || event.getStatus() != EventStatusEnum.ONLINE) {
             return null;
         }
-        if (CollectionUtils.isNotEmpty(matchedEvent.getServiceAppkeyList())) {
-            if (!matchedEvent.getServiceAppkeyList().contains(userEvent.getSourceAppkey())) {
+        if (CollectionUtils.isNotEmpty(event.getServiceAppkeyList())) {
+            if (!event.getServiceAppkeyList().contains(userEvent.getSourceAppkey())) {
                 return null;
             }
         }
-        List<Integer> taskIdList = eventTaskMapRepository.getTasksByEvent(matchedEvent.getId());
+        List<Integer> taskIdList = eventTaskMapRepository.getTasksByEvent(event.getId());
         if (taskIdList == null) {
             return null;
         }

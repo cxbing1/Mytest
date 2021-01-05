@@ -1,8 +1,13 @@
 package com.maoyan.movie.taskcenter.provider.thrift;
 
+import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
+import com.maoyan.movie.taskcenter.biz.event.IEventBiz;
 import com.maoyan.movie.taskcenter.common.executor.BizExecutor;
+import com.maoyan.movie.taskcenter.common.util.Consts;
+import com.maoyan.movie.taskcenter.domain.event.Event;
+import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
@@ -49,6 +54,8 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TaskCenterRemoteServiceImpl.class);
 
+    @Resource
+    private IEventBiz eventBiz;
     @Resource
     private ITaskCenterApp taskCenterApp;
 
@@ -257,6 +264,15 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             LOGGER.info("[inputEvent] thrift user event: {}", request.getUserEvent());
 
             long timestamp = tUserEvent.getTimestamp() > 0 ? tUserEvent.getTimestamp(): System.currentTimeMillis();
+            Event event = eventBiz.getWithCache(tUserEvent.getEventId());
+            if (event == null) {
+                Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_THRIFT_USER_EVENT, Consts.CAT_EVENT_NAME_EVENT_NO_MATCH);
+                return response;
+            }
+            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_THRIFT_USER_EVENT, event.getStatus().name());
+            if (event.getStatus() != EventStatusEnum.ONLINE) {
+                return response;
+            }
             UserEvent userEvent = new UserEvent(tUserEvent.getEventId(),
                     tUserEvent.getUserId(),
                     tUserEvent.getChannelId(),
@@ -268,7 +284,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
                     UserEventStatusEnum.getByCode(tUserEvent.getStatus().getCode()),
                     ClientInfoUtil.getClientAppKey(),
                     tUserEvent.getExtInfo());
-            List<UserTaskProcessResult> userTaskProcessResults = taskCenterApp.processUserEvent(userEvent);
+            List<UserTaskProcessResult> userTaskProcessResults = taskCenterApp.processUserEvent(userEvent, event);
 
             if (userTaskProcessResults != null) {
                 TAddUserEventResult data = new TAddUserEventResult();
