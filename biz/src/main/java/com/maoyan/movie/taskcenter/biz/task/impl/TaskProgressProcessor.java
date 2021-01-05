@@ -160,7 +160,7 @@ class TaskProgressProcessor {
 
         if (!taskBiz.isTaskRunning(task, new Date(context.getEventTime()))) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.notRunning", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                    "task.notRunning", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
 
@@ -213,7 +213,7 @@ class TaskProgressProcessor {
         if (targetConditionPair == null || targetConditionPair.getCondition() == null) {
             // 没有可用的条件
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.dynamicNoTargetConditionPair", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                    "task.dynamicNoTargetConditionPair", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
         TaskCondition condition = targetConditionPair.getCondition();
@@ -223,7 +223,7 @@ class TaskProgressProcessor {
                 task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
         if (usedInProgress != null) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.dynamicRecordProcessed", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                    "task.dynamicRecordProcessed", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
 
@@ -232,7 +232,7 @@ class TaskProgressProcessor {
         // null：没有可用的进度，或进度已经是完成了的
         if (taskUserProgress == null) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.dynamicNoValidNewProcess", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                    "task.dynamicNoValidNewProcess", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
 
@@ -250,12 +250,12 @@ class TaskProgressProcessor {
         }
         if (userRecord == null) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.dynamicNoNewRecord", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                    "task.dynamicNoNewRecord", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
         if (isRecordExist(context, task, condition, userRecord)) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.dynamicRecordExist", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                    "task.dynamicRecordExist", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
         // 查重复
@@ -598,7 +598,7 @@ class TaskProgressProcessor {
                 task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
         if (targetTaskUserProgress != null) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.recordProcessed", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                    "task.recordProcessed", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
         // 查找一个可继续使用的、未达成的进度
@@ -616,7 +616,7 @@ class TaskProgressProcessor {
         if (targetConditionPair == null) {
             // 没有可用的条件，包括：没有匹配的条件，有序条件组合中还没到达匹配的条件
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.noTargetConditionPair", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                    "task.noTargetConditionPair", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
         Preconditions.checkArgument(targetConditionPair.getCondition() != null, "target condition cannot be null");
@@ -628,7 +628,7 @@ class TaskProgressProcessor {
         if (targetConditionProgress != null) {
             if (targetConditionProgress.isFinished()) {
                 Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                        "task.conditionFinished0", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                        "task.conditionFinished0", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
                 return null;
             }
         }
@@ -642,7 +642,7 @@ class TaskProgressProcessor {
         // 1、检测该条件是否已达成
         if (targetConditionProgress.isFinished()) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.conditionFinished1", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                    "task.conditionFinished1", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
 
@@ -651,7 +651,7 @@ class TaskProgressProcessor {
         if (StringUtils.isNotBlank(context.getCurrentUserDataUniqueId())) {
             if (targetConditionProgress.getRelatedBizRecordMap().containsKey(new TaskConditionUserProgressRecordKey(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId()))) {
                 Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                        "task.bizRecordProcessed", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                        "task.bizRecordProcessed", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
                 return null;
             }
         }
@@ -777,7 +777,7 @@ class TaskProgressProcessor {
         // 检查任务配置与事件参数
         if (!check(context, task, rollbackStrategy)) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.rollbackCheckFailed", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                    "task.rollbackCheckFailed", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
         // userId+channelId+eventId+bizId找到事件对应的条件进度和任务进度
@@ -785,7 +785,7 @@ class TaskProgressProcessor {
                 task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
         if (targetTaskUserProgress == null) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.rollbackNoRelatedRecord", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                    "task.rollbackNoRelatedRecord", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
         TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, targetTaskUserProgress, true);
@@ -793,7 +793,7 @@ class TaskProgressProcessor {
         // 回滚前数据的检查
         if (!checkTaskProgress(context, task, targetTaskUserProgress, targetConditionPair, rollbackStrategy)) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.rollbackCheckProgressFailed", "0", "eventId="+context.getMatchedEvent().getId()+"taskId="+task.getId());
+                    "task.rollbackCheckProgressFailed", "0", "eventId="+context.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
 

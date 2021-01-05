@@ -394,7 +394,7 @@ public class TaskBizImpl implements ITaskBiz {
     private UserTaskProcessResult processTaskProgress(Task task, TaskProgressContext currentProgressContext) {
         if (isSkippingProdEnv(task, currentProgressContext.getUserId())) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.skipProd", "0", "eventId="+currentProgressContext.getMatchedEvent().getId()+"taskId="+task.getId());
+                    "task.skipProd", "0", "eventId="+currentProgressContext.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
 
