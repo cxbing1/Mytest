@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.biz.support.impl;
 
 import com.alibaba.fastjson.JSONException;
 import com.dianping.cat.Cat;
+import com.dianping.cat.message.Transaction;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
 import com.maoyan.movie.taskcenter.biz.support.IUserEventAdapter;
 import com.maoyan.movie.taskcenter.common.util.Consts;
@@ -43,10 +44,12 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
     protected boolean onBeforeProcessAllUserEvent(ProcessorContext context, UserEventMsg userEventMsg) {
 
         if (userEventMsg.getEventId() <= 0) {
+            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT, "event.invalidEventId", "0", "eventId="+userEventMsg.getEventId());
             return false;
         }
+        final long startTimeNano = System.nanoTime();
         // 只处理配置了映射关系的事件
-        Event event = taskCenterApp.getEventByBehaviorEvent(userEventMsg.getEventId(), userEventMsg.getSubEventId());
+        final Event event = taskCenterApp.getEventByBehaviorEventWithCache(userEventMsg.getEventId(), userEventMsg.getSubEventId());
         if (event == null) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT, Consts.CAT_EVENT_NAME_EVENT_NO_MATCH);
             return false;
@@ -76,11 +79,13 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
                 userEventMsg.getClientAppKey(),
                 userEventMsg.getExtInfo()
         );
-        List<UserTaskProcessResult> userTaskProcessResults = taskCenterApp.processUserEvent(userEvent);
+        List<UserTaskProcessResult> userTaskProcessResults = taskCenterApp.processUserEvent(userEvent, event);
         String catEventName = CollectionUtils.isEmpty(userTaskProcessResults) ?
                 Consts.CAT_EVENT_NAME_EVENT_RESULT_0 :
                 Consts.CAT_EVENT_NAME_EVENT_RESULT_PREFIX + userTaskProcessResults.size();
-        Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS, catEventName);
+        Transaction catTransaction = Cat.newTransaction(Consts.CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT_RESULT, catEventName);
+        catTransaction.setDurationStart(startTimeNano);
+        catTransaction.complete();
 
         return false;
     }

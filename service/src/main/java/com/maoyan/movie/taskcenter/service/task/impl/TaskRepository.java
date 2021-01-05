@@ -71,7 +71,7 @@ public class TaskRepository implements ITaskRepository {
 
         @Override
         public int timeOut() {
-            return 30 * MinuteUnit;
+            return 180 * MinuteUnit;
         }
     };
 

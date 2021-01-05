@@ -1,13 +1,20 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
+import com.dianping.cat.Cat;
 import com.dianping.cat.util.MetricHelper;
+import com.dianping.squirrel.client.StoreKey;
+import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
+import com.google.common.base.Strings;
 import com.google.common.collect.Maps;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
+import com.maoyan.movie.taskcenter.common.util.CacheConsts;
+import com.maoyan.movie.taskcenter.common.util.Consts;
+import com.maoyan.movie.taskcenter.common.util.TransactionUtils;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
@@ -41,6 +48,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.assertj.core.util.Lists;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -69,6 +77,8 @@ public class TaskBizImpl implements ITaskBiz {
     private IUserEventBiz userEventBiz;
     @Resource
     private ITaskCenterMonitorBiz taskCenterMonitorBiz;
+    @Resource
+    private RedisStoreClient redisClient;
 
     @Override
     @Transactional
@@ -79,6 +89,22 @@ public class TaskBizImpl implements ITaskBiz {
         task.setLastUpdaterMis(mis);
         taskRepository.add(task);
         taskPoolBiz.updateTaskRelations(task, false);
+        updateTaskByTagCache(task);
+    }
+
+    private void updateTaskByTagCache(Task task) {
+        if (CollectionUtils.isEmpty(task.getTaskTagList())) {
+            List<StoreKey> storeKeyList = Lists.newArrayList();
+            task.getTaskTagList().forEach(taskTag -> {
+                storeKeyList.add(getTaskByTagsCacheKey(taskTag.getTagId(), StringUtils.EMPTY, true));
+                storeKeyList.add(getTaskByTagsCacheKey(taskTag.getTagId(), StringUtils.EMPTY, false));
+                if (StringUtils.isNotBlank(taskTag.getTagKey())) {
+                    storeKeyList.add(getTaskByTagsCacheKey(taskTag.getTagId(), taskTag.getTagKey(), true));
+                    storeKeyList.add(getTaskByTagsCacheKey(taskTag.getTagId(), taskTag.getTagKey(), false));
+                }
+            });
+            TransactionUtils.appendAfterCommit(() -> redisClient.multiDelete(storeKeyList));
+        }
     }
 
     @Override
@@ -88,16 +114,19 @@ public class TaskBizImpl implements ITaskBiz {
         Preconditions.checkArgument(oldTask != null, "任务不存在");
         checkAdminMis(oldTask, mis);
         if (!forceUpdate) {
-            checkDangerousChangeds(task, oldTask);
+            checkDangerousChanges(task, oldTask);
         }
         checkTags(task);
         task.setCreatorMis(oldTask.getCreatorMis());
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
         taskPoolBiz.updateTaskRelations(task, false);
+        // 这是个简单的写法，可以更细致的比较那些变更了的标签，无改变的不需要清理
+        updateTaskByTagCache(oldTask);
+        updateTaskByTagCache(task);
     }
 
-    private void checkDangerousChangeds(Task task, Task oldTask) {
+    private void checkDangerousChanges(Task task, Task oldTask) {
         if (oldTask.getOnlineStatus() == TaskStatusEnum.ONLINE) {
             // 检查任务自身属性
             Preconditions.checkArgument(oldTask.getRepeatablePeriodType() == task.getRepeatablePeriodType(),
@@ -191,6 +220,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setLastUpdaterMis(mis);
         taskRepository.remove(task);
         taskPoolBiz.updateTaskRelations(task, true);
+        updateTaskByTagCache(task);
     }
 
     @Override
@@ -204,6 +234,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
         taskPoolBiz.updateTaskRelations(task, false);
+        updateTaskByTagCache(task);
     }
 
     @Override
@@ -217,6 +248,7 @@ public class TaskBizImpl implements ITaskBiz {
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
         taskPoolBiz.updateTaskRelations(task, false);
+        updateTaskByTagCache(task);
     }
 
     @Override
@@ -227,6 +259,61 @@ public class TaskBizImpl implements ITaskBiz {
     @Override
     public Task getTaskDetail(int taskId) {
         return taskRepository.getById(taskId);
+    }
+
+    @Override
+    public List<Task> getTaskByTags(int tagId, String tagKey, boolean isRunningOnly) {
+        // 获取缓存，可为空数组
+        StoreKey storeKey = getTaskByTagsCacheKey(tagId, Strings.nullToEmpty(tagKey), isRunningOnly);
+        List<Task> tasks = redisClient.get(storeKey);
+        if (tasks != null) {
+            return tasks;
+        }
+
+        SearchTaskRequest searchTaskRequest = new SearchTaskRequest();
+        searchTaskRequest.setTagId(tagId);
+        if (tagKey != null) {
+            searchTaskRequest.setTagKey(tagKey);
+        }
+        tasks = taskRepository.searchTaskList(searchTaskRequest);
+        // 一般的超时，半小时
+        Date deadline = null;
+        if (isRunningOnly) {
+            Date earliestTaskEndTime = null;
+            if (CollectionUtils.isNotEmpty(tasks)) {
+                tasks = tasks.stream().filter(this::isTaskRunning).collect(Collectors.toList());
+                if (CollectionUtils.isNotEmpty(tasks)) {
+                    for (Task t : tasks) {
+                        if (t.getEndTime() != null) {
+                            if (earliestTaskEndTime == null || t.getEndTime().getTime() < earliestTaskEndTime.getTime()) {
+                                earliestTaskEndTime = t.getEndTime();
+                            }
+                        }
+                    }
+                }
+            }
+            // 仅运行中的，将最近一个要结束的任务时间作为超时
+            if (earliestTaskEndTime != null) {
+                deadline = earliestTaskEndTime;
+            }
+        }
+        if (tasks == null) {
+            tasks = Collections.emptyList();
+        }
+        // put cache
+        int timeout = 1800;
+        if (deadline != null) {
+            timeout = (int)Math.min(timeout,(deadline.getTime() - System.currentTimeMillis()) / 1000);
+        }
+        if (timeout > 2) {
+            redisClient.set(storeKey, tasks, timeout);
+        }
+
+        return tasks;
+    }
+
+    private StoreKey getTaskByTagsCacheKey(int tagId, String tagKey, boolean isRunningOnly) {
+        return new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("taskByTags:%d_%s_%d", tagId, tagKey, isRunningOnly ? 1 : 0));
     }
 
     @Override
@@ -295,8 +382,7 @@ public class TaskBizImpl implements ITaskBiz {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public UserTaskProcessResult processTaskByEvent(Task task, UserEvent userEvent) {
-        Event event = userEventBiz.getMatchedEventByType(userEvent);
+    public UserTaskProcessResult processTaskByEvent(Task task, UserEvent userEvent, Event event) {
         return processTaskProgress(task, TaskProgressContext.createFromUserEvent(task, userEvent, event));
     }
 
@@ -307,6 +393,8 @@ public class TaskBizImpl implements ITaskBiz {
 
     private UserTaskProcessResult processTaskProgress(Task task, TaskProgressContext currentProgressContext) {
         if (isSkippingProdEnv(task, currentProgressContext.getUserId())) {
+            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
+                    "task.skipProd", "0", "eventId="+currentProgressContext.getMatchedEvent().getId()+"&taskId="+task.getId());
             return null;
         }
 

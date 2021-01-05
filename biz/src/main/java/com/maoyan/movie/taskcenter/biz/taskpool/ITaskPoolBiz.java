@@ -17,9 +17,10 @@ public interface ITaskPoolBiz {
     /**
      * 计算用户事件
      * @param userEvent 用户事件
+     * @param event 事件
      * @return 计算用户事件后，进度发生变化的所有任务的处理结果
      */
-    List<UserTaskProcessResult> processUserEvent(UserEvent userEvent);
+    List<UserTaskProcessResult> processUserEvent(UserEvent userEvent, Event event);
 
     /**
      * 获取进行中的父任务列表
