@@ -2,9 +2,15 @@ package com.maoyan.movie.taskcenter.service.support.notice.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.dianping.cat.Cat;
+import com.dianping.cat.message.Transaction;
 import com.google.common.base.Preconditions;
-import com.google.common.cache.*;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
+import com.google.common.cache.RemovalListener;
+import com.google.common.cache.RemovalNotification;
 import com.google.common.util.concurrent.Uninterruptibles;
+import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.domain.support.exceptions.SendNoticeException;
 import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.notice.TaskProgressNotice;
@@ -13,17 +19,15 @@ import com.maoyan.movie.taskcenter.service.support.notice.ICustomMQService;
 import com.meituan.mafka.client.MafkaClient;
 import com.meituan.mafka.client.consumer.ConsumerConstants;
 import com.meituan.mafka.client.producer.IProducerProcessor;
+import java.util.Objects;
+import java.util.Properties;
+import java.util.concurrent.TimeUnit;
+import javax.annotation.PreDestroy;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import javax.annotation.PreDestroy;
-import java.util.Objects;
-import java.util.Properties;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * @author yangying14
@@ -134,21 +138,40 @@ public class CustomMQServiceImpl implements ICustomMQService {
         Preconditions.checkArgument(StringUtils.isNotBlank(customMqNotice.getNamespace()), "customMQNotice.namespace cannot be blank");
         Preconditions.checkArgument(StringUtils.isNotBlank(customMqNotice.getTopic()), "customMQNotice.getTopic cannot be blank");
 
-        String appkey = StringUtils.isBlank(customMqNotice.getAppkey()) ? this.localAppKey : customMqNotice.getAppkey();
+        IProducerProcessor<String, String> producer = getProducer(taskProgressNotice, customMqNotice);
 
-        int producerSliceIndex = getNoticeSliceIndex(taskProgressNotice);
-
-        CustomProducerKey customProducerKey = new CustomProducerKey(customMqNotice.getTopic(), customMqNotice.getNamespace(), appkey, producerSliceIndex);
+        Transaction transactionSend = Cat.newTransaction(Consts.CAT_EVENT_TYPE_BUSINESS, "IProducerProcessor.sendMessage");
         try {
-            long getProducerStart = System.currentTimeMillis();
-            IProducerProcessor<String, String> producer = customProducerLoadingCache.get(customProducerKey);
-            Cat.newCompletedTransactionWithDuration("Business", "getMQProducer", System.currentTimeMillis() - getProducerStart);
-            LOGGER.info("customMQService.send record, notice: {}, slice: {}, config: {}, producer: {}", taskProgressNotice, producerSliceIndex, customMqNotice, producer);
+            transactionSend.addData("userId", taskProgressNotice.getUserId());
+            transactionSend.addData("taskId", taskProgressNotice.getTaskId());
             producer.sendMessage(JSON.toJSONString(taskProgressNotice), taskProgressNotice.getUserId());
+            transactionSend.setStatus(Transaction.SUCCESS);
         } catch (Exception e) {
+            transactionSend.setStatus(e);
             LOGGER.error("send custom mq notice failed, msg: {}, customMqNotice: {}",
                     taskProgressNotice, customMqNotice, e);
             throw new SendNoticeException(String.format("send custom mq notice failed, msg: %s, customMqNotice: %s", taskProgressNotice, customMqNotice), e);
+        } finally {
+            transactionSend.complete();
+        }
+    }
+
+    private IProducerProcessor<String, String> getProducer(TaskProgressNotice taskProgressNotice,
+                                                            CustomMQNotice customMqNotice) {
+        Transaction transactionGet = Cat.newTransaction(Consts.CAT_EVENT_TYPE_BUSINESS, "getMQProducer");
+        try {
+            int producerSliceIndex = getNoticeSliceIndex(taskProgressNotice);
+            String appkey = StringUtils.isBlank(customMqNotice.getAppkey()) ? this.localAppKey : customMqNotice.getAppkey();
+            CustomProducerKey customProducerKey = new CustomProducerKey(customMqNotice.getTopic(), customMqNotice.getNamespace(), appkey, producerSliceIndex);
+            IProducerProcessor<String, String> producer = customProducerLoadingCache.get(customProducerKey);
+            LOGGER.info("customMQService.send record, notice: {}, slice: {}, config: {}, producer: {}", taskProgressNotice, producerSliceIndex, customMqNotice, producer);
+            transactionGet.setStatus(Transaction.SUCCESS);
+            return producer;
+        } catch (Exception e) {
+            transactionGet.setStatus(e);
+            throw new RuntimeException(e);
+        } finally {
+            transactionGet.complete();
         }
     }
 
