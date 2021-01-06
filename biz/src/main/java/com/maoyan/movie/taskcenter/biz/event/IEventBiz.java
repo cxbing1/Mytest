@@ -20,9 +20,21 @@ public interface IEventBiz {
 
     void offlineEvent(int eventId, String mis);
 
-    Event getById(int eventId);
+    /**
+     * 查询事件，无本地缓存
+     * @param eventId 事件ID
+     * @return 事件
+     */
+    Event getWithoutCache(int eventId);
 
-    Event getByBehaviorEvent(int behaviorEventId, int behaviorSubEventId);
+    /**
+     * 查询事件，内部带有数分钟的本地缓存
+     * @param eventId 事件ID
+     * @return 事件，可能是本地缓存的过期事件
+     */
+    Event getWithCache(int eventId);
+
+    Event getByBehaviorEventWithCache(int behaviorEventId, int behaviorSubEventId);
 
     List<Event> getAllOnlineEvents();
 

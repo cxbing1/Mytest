@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.biz.task;
 
+import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
@@ -36,6 +37,15 @@ public interface ITaskBiz {
 
     @Deprecated
     Task getTaskDetail(int taskId);
+
+    /**
+     * 获取标签相关的任务
+     * @param tagId 标签id
+     * @param tagKey 标签副键
+     * @param isRunningOnly 是否仅查询运行中的任务
+     * @return 任务列表
+     */
+    List<Task> getTaskByTags(int tagId, String tagKey, boolean isRunningOnly);
 
     /**
      * 搜索任务ID列表
@@ -104,7 +114,7 @@ public interface ITaskBiz {
     /**
      * 尝试通过事件计算任务
      */
-    UserTaskProcessResult processTaskByEvent(Task task, UserEvent event);
+    UserTaskProcessResult processTaskByEvent(Task task, UserEvent userEvent, Event event);
 
     /**
      * 计算用户的未完成的动态任务进度，一个时间点仅存在一个

@@ -2,6 +2,8 @@ package com.maoyan.movie.taskcenter.biz.support.impl;
 
 import com.alibaba.fastjson.JSONException;
 import com.dianping.cat.Cat;
+import com.dianping.cat.message.Transaction;
+import com.dianping.cat.message.internal.DefaultTransaction;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
 import com.maoyan.movie.taskcenter.biz.support.IUserEventAdapter;
 import com.maoyan.movie.taskcenter.common.util.Consts;
@@ -43,10 +45,11 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
     protected boolean onBeforeProcessAllUserEvent(ProcessorContext context, UserEventMsg userEventMsg) {
 
         if (userEventMsg.getEventId() <= 0) {
+            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT, "event.invalidEventId", "0", "eventId="+userEventMsg.getEventId());
             return false;
         }
         // 只处理配置了映射关系的事件
-        Event event = taskCenterApp.getEventByBehaviorEvent(userEventMsg.getEventId(), userEventMsg.getSubEventId());
+        final Event event = taskCenterApp.getEventByBehaviorEventWithCache(userEventMsg.getEventId(), userEventMsg.getSubEventId());
         if (event == null) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT, Consts.CAT_EVENT_NAME_EVENT_NO_MATCH);
             return false;
@@ -56,31 +59,42 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
             return false;
         }
 
-        int count = userEventMsg.getCount();
-        if (count == 0) {
-            // 短时间内的兼容，长期应该要求上游传入count
-            count = userEventMsg.isRollback() ? -1 : 1;
+        Transaction catTransaction = Cat.newTransaction(Consts.CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT_RESULT, Consts.CAT_EVENT_NAME_EVENT_RESULT);
+        try {
+            int count = userEventMsg.getCount();
+            if (count == 0) {
+                // 短时间内的兼容，长期应该要求上游传入count
+                count = userEventMsg.isRollback() ? -1 : 1;
+            }
+            if (userEventMsg.getTimestamp() <= 0) {
+                userEventMsg.setTimestamp(System.currentTimeMillis());
+            }
+            UserEvent userEvent = new UserEvent(event.getId(),
+                    userEventMsg.getUserId(),
+                    userEventMsg.getChannelId(),
+                    userEventMsg.getBizId(),
+                    count,
+                    userEventMsg.getTimestamp(),
+                    userEventMsg.getEventTime() > 0 ? userEventMsg.getEventTime() : userEventMsg.getTimestamp(),
+                    userEventMsg.isRollback(),
+                    UserEventStatusEnum.getByCode(userEventMsg.getStatus()),
+                    userEventMsg.getClientAppKey(),
+                    userEventMsg.getExtInfo()
+            );
+            List<UserTaskProcessResult> userTaskProcessResults = taskCenterApp.processUserEvent(userEvent, event);
+            String catEventName = CollectionUtils.isEmpty(userTaskProcessResults) ?
+                    Consts.CAT_EVENT_NAME_EVENT_RESULT_0 :
+                    Consts.CAT_EVENT_NAME_EVENT_RESULT_PREFIX + userTaskProcessResults.size();
+            if (catTransaction instanceof DefaultTransaction) {
+                ((DefaultTransaction)catTransaction).setName(catEventName);
+            }
+            catTransaction.addData("resultSize", userTaskProcessResults == null ? 0 : userTaskProcessResults.size());
+            catTransaction.setStatus("0");
+        } catch (Exception e) {
+            catTransaction.setStatus(e.getMessage());
+        } finally {
+            catTransaction.complete();
         }
-        if (userEventMsg.getTimestamp() <= 0) {
-            userEventMsg.setTimestamp(System.currentTimeMillis());
-        }
-        UserEvent userEvent = new UserEvent(event.getId(),
-                userEventMsg.getUserId(),
-                userEventMsg.getChannelId(),
-                userEventMsg.getBizId(),
-                count,
-                userEventMsg.getTimestamp(),
-                userEventMsg.getEventTime() > 0 ? userEventMsg.getEventTime() : userEventMsg.getTimestamp(),
-                userEventMsg.isRollback(),
-                UserEventStatusEnum.getByCode(userEventMsg.getStatus()),
-                userEventMsg.getClientAppKey(),
-                userEventMsg.getExtInfo()
-        );
-        List<UserTaskProcessResult> userTaskProcessResults = taskCenterApp.processUserEvent(userEvent);
-        String catEventName = CollectionUtils.isEmpty(userTaskProcessResults) ?
-                Consts.CAT_EVENT_NAME_EVENT_RESULT_0 :
-                Consts.CAT_EVENT_NAME_EVENT_RESULT_PREFIX + userTaskProcessResults.size();
-        Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS, catEventName);
 
         return false;
     }

@@ -9,15 +9,12 @@ import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -38,13 +35,13 @@ public class TaskCenterAppImpl implements ITaskCenterApp {
     private IEventBiz eventBiz;
 
     @Override
-    public Event getEventByBehaviorEvent(int behaviorEventId, int behaviorSubEventId) {
-        return eventBiz.getByBehaviorEvent(behaviorEventId, behaviorSubEventId);
+    public Event getEventByBehaviorEventWithCache(int behaviorEventId, int behaviorSubEventId) {
+        return eventBiz.getByBehaviorEventWithCache(behaviorEventId, behaviorSubEventId);
     }
 
     @Override
-    public List<UserTaskProcessResult> processUserEvent(UserEvent userEvent) {
-        return taskPoolBiz.processUserEvent(userEvent);
+    public List<UserTaskProcessResult> processUserEvent(UserEvent userEvent, Event event) {
+        return taskPoolBiz.processUserEvent(userEvent, event);
     }
 
     @Override
@@ -54,18 +51,7 @@ public class TaskCenterAppImpl implements ITaskCenterApp {
 
     @Override
     public List<Task> getTaskByTags(int tagId, String tagKey, boolean isRunningOnly) {
-        SearchTaskRequest searchTaskRequest = new SearchTaskRequest();
-        searchTaskRequest.setTagId(tagId);
-        if (tagKey != null) {
-            searchTaskRequest.setTagKey(tagKey);
-        }
-        if (isRunningOnly) {
-            searchTaskRequest.setOnlineStatus(TaskStatusEnum.ONLINE.getCode());
-            Date now = new Date();
-            searchTaskRequest.setStartTimeBefore(now);
-            searchTaskRequest.setEndTimeAfterEqual(now);
-        }
-        return taskBiz.searchTaskList(searchTaskRequest);
+        return taskBiz.getTaskByTags(tagId, tagKey, isRunningOnly);
     }
 
     @Override

@@ -42,9 +42,9 @@ public interface IEventRepository {
      * 目前先定了一对一绑定，不可重复绑定
      * @param behaviorEventId 事件服务中的类型ID
      * @param behaviorSubEventId 事件服务中的子类型ID
-     * @return
+     * @return 事件ID
      */
-    Event getByBehaviorEvent(int behaviorEventId, int behaviorSubEventId);
+    int getByBehaviorEvent(int behaviorEventId, int behaviorSubEventId);
 
     /**
      * 获取所有已上线的事件

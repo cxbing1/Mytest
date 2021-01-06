@@ -57,7 +57,7 @@ public class AdminEventController {
     @RequestMapping(value = "/delete.json", method = RequestMethod.POST)
     public ApiResponse deleteEvent(@RequestParam("loginMis") String loginMis,
                                    @RequestParam("eventId") int eventId) throws IOException {
-        Event event = eventBiz.getById(eventId);
+        Event event = eventBiz.getWithoutCache(eventId);
         Preconditions.checkArgument(event != null, "事件不存在");
         eventBiz.removeEvent(eventId, loginMis);
         adminLogService.addLog(loginMis, String.valueOf(eventId), event.getName(), event.toString(), IAdminLogService.EVENT_DELETE, IAdminLogService.PLATFORM_EVENT);
@@ -66,7 +66,7 @@ public class AdminEventController {
 
     @RequestMapping(value = "/detail.json", method = RequestMethod.GET)
     public ApiResponse getEventDetail(@RequestParam("eventId") int eventId) throws IOException {
-        Event event = eventBiz.getById(eventId);
+        Event event = eventBiz.getWithoutCache(eventId);
         return ApiResponse.buildSuccess(new EventVO(event));
     }
 
@@ -78,7 +78,7 @@ public class AdminEventController {
         Preconditions.checkArgument(statusEnum != null, "错误的事件状态");
         Preconditions.checkArgument(statusEnum != EventStatusEnum.NOT_ONLINE && statusEnum != EventStatusEnum.DELETED,
                 "不正确的状态值");
-        Event event = eventBiz.getById(eventId);
+        Event event = eventBiz.getWithoutCache(eventId);
         Preconditions.checkArgument(event != null, "事件不存在");
         if (statusEnum == EventStatusEnum.ONLINE) {
             eventBiz.onlineEvent(eventId, loginMis);

@@ -3,7 +3,7 @@ package com.maoyan.movie.taskcenter.common.mcc;
 import com.sankuai.meituan.config.annotation.MtConfig;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.Arrays;
+import java.util.*;
 
 public class MccConfig {
 
@@ -33,8 +33,8 @@ public class MccConfig {
     }
 
     /**
-     * 是否启用处理事件的用户锁
+     * 需要清理掉本地缓存非活跃事件的ID列表，用于在紧急情况下，更新不活跃事件的本地缓存
      */
-    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "enableProcessUserEventLock")
-    public volatile static boolean enableProcessUserEventLock = true;
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearEventLocalCache", converter = ListIntegerConverter.class)
+    public volatile static List<Integer> clearEventLocalCache = Collections.emptyList();
 }
