@@ -38,8 +38,6 @@ public class CustomMQServiceImpl implements ICustomMQService {
 
     public static final Logger LOGGER = LoggerFactory.getLogger(CustomMQServiceImpl.class);
 
-    private static final long SLICE_NUM = 8L;
-
     @Value("${oceanus_appkey}")
     private String localAppKey;
 
@@ -51,13 +49,10 @@ public class CustomMQServiceImpl implements ICustomMQService {
 
         private String appkey;
 
-        private int sliceIndex;
-
-        CustomProducerKey(String topic, String namespace, String appkey, int sliceIndex) {
+        CustomProducerKey(String topic, String namespace, String appkey) {
             this.topic = topic;
             this.namespace = namespace;
             this.appkey = appkey;
-            this.sliceIndex = sliceIndex;
         }
 
         String getTopic() {
@@ -74,18 +69,17 @@ public class CustomMQServiceImpl implements ICustomMQService {
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) return true;
-            if (o == null || getClass() != o.getClass()) return false;
+            if (this == o) { return true; }
+            if (o == null || getClass() != o.getClass()) { return false; }
             CustomProducerKey that = (CustomProducerKey) o;
-            return sliceIndex == that.sliceIndex &&
-                    Objects.equals(topic, that.topic) &&
+            return Objects.equals(topic, that.topic) &&
                     Objects.equals(namespace, that.namespace) &&
                     Objects.equals(appkey, that.appkey);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(topic, namespace, appkey, sliceIndex);
+            return Objects.hash(topic, namespace, appkey);
         }
 
         @Override
@@ -94,7 +88,6 @@ public class CustomMQServiceImpl implements ICustomMQService {
                     "topic='" + topic + '\'' +
                     ", namespace='" + namespace + '\'' +
                     ", appkey='" + appkey + '\'' +
-                    ", sliceIndex=" + sliceIndex +
                     '}';
         }
     }
@@ -125,6 +118,11 @@ public class CustomMQServiceImpl implements ICustomMQService {
                            properties.setProperty(ConsumerConstants.MafkaBGNamespace, customProducerKey.getNamespace());
                            // 设置生产者appkey
                            properties.setProperty(ConsumerConstants.MafkaClientAppkey, customProducerKey.getAppkey());
+                           //新增参数，设置同步生产连接池的大小,最大值为64
+                           // 任务中心目前消费partition数量是24*4=96，最小机器数是3，即96/3=32，由于mafka内部是预创建方式，不适合太大；
+                           // 另外考虑到mafka可能不再允许增加更多的partition了，所以96可能是上限，如果以后机器数更多，则32是个浪费的，可以
+                           // 以后再观察效果并调整。
+                           properties.setProperty(ConsumerConstants.SYNC_PRODUCER_POOL_SIZE, "32");
                            //添加自己写的partitioner
                            properties.put("partitioner.class", CustomizePartitioner.class.getName());
 
@@ -160,11 +158,10 @@ public class CustomMQServiceImpl implements ICustomMQService {
                                                             CustomMQNotice customMqNotice) {
         Transaction transactionGet = Cat.newTransaction(Consts.CAT_EVENT_TYPE_BUSINESS, "getMQProducer");
         try {
-            int producerSliceIndex = getNoticeSliceIndex(taskProgressNotice);
             String appkey = StringUtils.isBlank(customMqNotice.getAppkey()) ? this.localAppKey : customMqNotice.getAppkey();
-            CustomProducerKey customProducerKey = new CustomProducerKey(customMqNotice.getTopic(), customMqNotice.getNamespace(), appkey, producerSliceIndex);
+            CustomProducerKey customProducerKey = new CustomProducerKey(customMqNotice.getTopic(), customMqNotice.getNamespace(), appkey);
             IProducerProcessor<String, String> producer = customProducerLoadingCache.get(customProducerKey);
-            LOGGER.info("customMQService.send record, notice: {}, slice: {}, config: {}, producer: {}", taskProgressNotice, producerSliceIndex, customMqNotice, producer);
+            LOGGER.info("customMQService.send record, notice: {}, config: {}, producer: {}", taskProgressNotice, customMqNotice, producer);
             transactionGet.setStatus(Transaction.SUCCESS);
             return producer;
         } catch (Exception e) {
@@ -173,10 +170,6 @@ public class CustomMQServiceImpl implements ICustomMQService {
         } finally {
             transactionGet.complete();
         }
-    }
-
-    private int getNoticeSliceIndex(TaskProgressNotice taskProgressNotice) {
-        return (int)(taskProgressNotice.getUserId() % SLICE_NUM);
     }
 
     @PreDestroy
