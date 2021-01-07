@@ -144,6 +144,16 @@ public interface IUserProgressBiz {
      */
     TaskUserProgress getProgressByRelatedRecord(long userId, int taskId, int bizType, String bizId);
 
+    /**
+     * 查询是否存在用户进度记录
+     * @param userId
+     * @param taskId
+     * @param bizType
+     * @param bizId
+     * @return
+     */
+    boolean isUserConditionRecordExisted(long userId, int taskId, int bizType, String bizId);
+
 //    /**
 //     * 获取已完成的用户任务进度的总数
 //     * @param userId

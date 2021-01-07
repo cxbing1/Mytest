@@ -69,4 +69,10 @@ public interface ITaskConditionUserProgressRecordDAO {
 
     @Select("SELECT * FROM user_task_condition_progress_record WHERE user_id = #{userId} AND task_id = #{taskId} AND biz_type = #{bizType} AND idempotent_key = #{idempotentKey} AND idempotent_key_crc32 = #{idempotentKeyCrc32} LIMIT 1")
     TaskConditionUserProgressRecordPO getUserRecordByIdempotentKey(@Param("userId") long userId, @Param("taskId") int taskId, @Param("bizType") int bizType, @Param("idempotentKey") String idempotentKey, @Param("idempotentKeyCrc32") int idempotentKeyCrc32);
+
+    @Select("SELECT id FROM user_task_condition_progress_record WHERE user_id = #{userId} AND task_id = #{taskId} AND biz_type = #{bizType} AND biz_id = #{bizId} AND biz_id_crc32 = #{bizIdCrc32} LIMIT 1")
+    Integer getUserRecordIdByBizId(@Param("userId") long userId, @Param("taskId") int taskId, @Param("bizType") int bizType, @Param("bizId") String bizId, @Param("bizIdCrc32") int bizIdCrc32);
+
+    @Select("SELECT id FROM user_task_condition_progress_record WHERE user_id = #{userId} AND task_id = #{taskId} AND biz_type = #{bizType} AND idempotent_key = #{idempotentKey} AND idempotent_key_crc32 = #{idempotentKeyCrc32} LIMIT 1")
+    Integer getUserRecordIdByIdempotentKey(@Param("userId") long userId, @Param("taskId") int taskId, @Param("bizType") int bizType, @Param("idempotentKey") String idempotentKey, @Param("idempotentKeyCrc32") int idempotentKeyCrc32);
 }
