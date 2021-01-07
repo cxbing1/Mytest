@@ -93,7 +93,7 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     private void updateTaskByTagCache(Task task) {
-        if (CollectionUtils.isEmpty(task.getTaskTagList())) {
+        if (CollectionUtils.isNotEmpty(task.getTaskTagList())) {
             List<StoreKey> storeKeyList = Lists.newArrayList();
             task.getTaskTagList().forEach(taskTag -> {
                 storeKeyList.add(getTaskByTagsCacheKey(taskTag.getTagId(), StringUtils.EMPTY, true));
