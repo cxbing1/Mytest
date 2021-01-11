@@ -58,6 +58,10 @@ public interface ITaskConditionUserProgressRecordDAO {
     @Update({"UPDATE user_task_condition_progress_record SET ",
             "task_progress_id = #{taskProgressId}, ",
             "task_condition_progress_id = #{taskConditionProgressId}, ",
+            "biz_type = #{bizType}, ",
+            "biz_id = #{bizId}, ",
+            "biz_id_crc32 = #{bizIdCrc32}, ",
+            "progress_count = #{progressCount} ",
             "WHERE id = #{id} AND user_id = #{userId}"})
     int update(TaskConditionUserProgressRecordPO taskUserProgressRecordPO);
 
