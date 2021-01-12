@@ -94,7 +94,7 @@ class TaskRewardRepository {
             if (r != null) {
                 r.setId(t.getId());
             } else {
-                LOGGER.error("found no reward by TaskRewardPO in map because hashCode problem, should be fixed later po: {}, hashCode", t, t.hashCode());
+                LOGGER.error("found no reward by TaskRewardPO in map because hashCode problem, should be fixed later po: {}, hashCode: {}", t, t.hashCode());
             }
         });
 
