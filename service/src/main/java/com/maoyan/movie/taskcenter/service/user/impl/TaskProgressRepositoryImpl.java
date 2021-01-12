@@ -18,14 +18,6 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressP
 import com.maoyan.movie.taskcenter.service.support.ILeafService;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.Month;
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
 import org.apache.commons.lang3.StringUtils;
@@ -35,6 +27,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service("taskProgressRepository")
 public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
@@ -80,7 +77,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         }
     };
 
-    // 比较器：条件ID
+    // 比较器：条件进度ID
     private static final Equator<TaskConditionUserProgressPO> EQUATOR_CONDITION_PROGRESS_ID = new Equator<TaskConditionUserProgressPO>() {
         @Override
         public boolean equate(TaskConditionUserProgressPO o1, TaskConditionUserProgressPO o2) {
@@ -91,6 +88,38 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         @Override
         public int hash(TaskConditionUserProgressPO o) {
             return Objects.hash(o.getTaskConditionProgressId());
+        }
+    };
+
+    // 比较器：条件进度的内容
+    private static final Equator<TaskConditionUserProgressPO> EQUATOR_CONDITION_PROGRESS = new Equator<TaskConditionUserProgressPO>() {
+        @Override
+        public boolean equate(TaskConditionUserProgressPO o1, TaskConditionUserProgressPO o2) {
+            if (o1 == o2) { return true; }
+            return o1.getTaskConditionProgressId() == o2.getTaskConditionProgressId() &&
+                    o1.getTaskId() == o2.getTaskId() &&
+                    o1.getTaskProgressId() == o2.getTaskProgressId() &&
+                    o1.getUserId() == o2.getUserId() &&
+                    o1.getChannelId() == o2.getChannelId() &&
+                    o1.getTaskConditionId() == o2.getTaskConditionId() &&
+                    o1.getCurrent() == o2.getCurrent() &&
+                    o1.getFinished() == o2.getFinished() &&
+                    Objects.equals(o1.getFinishedTime(), o2.getFinishedTime())
+                    ;
+        }
+
+        @Override
+        public int hash(TaskConditionUserProgressPO o) {
+            return Objects.hash(o.getTaskConditionProgressId(),
+                    o.getTaskId(),
+                    o.getTaskProgressId(),
+                    o.getUserId(),
+                    o.getChannelId(),
+                    o.getTaskConditionId(),
+                    o.getCurrent(),
+                    o.getFinished(),
+                    o.getFinishedTime()
+            );
         }
     };
 
@@ -431,11 +460,13 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
         // 改
         List<TaskConditionUserProgressPO> updateList = (List<TaskConditionUserProgressPO>) CollectionUtils.retainAll(newList, oldList, EQUATOR_CONDITION_PROGRESS_ID);
-        updateList.forEach(t -> {
-            taskConditionUserProgressDAO.update(t);
+        for (TaskConditionUserProgressPO t : updateList) {
+            if (oldList.stream().noneMatch(p -> EQUATOR_CONDITION_PROGRESS.equate(t, p))) {
+                taskConditionUserProgressDAO.update(t);
+            }
             TaskConditionUserProgress conditionProgress = progressIdMap.get(t.getTaskConditionProgressId());
             saveConditionProgressRecordList(t, Lists.newArrayList(conditionProgress.getRelatedBizRecordMap().values()));
-        });
+        }
     }
 
     // 保存条件进度的记录列表，只增删，没有修改
