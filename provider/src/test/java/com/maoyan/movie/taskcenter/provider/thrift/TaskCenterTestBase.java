@@ -62,7 +62,9 @@ public class TaskCenterTestBase {
             Assert.assertEquals("addUserEvent wrong, isTaskConditionProgressNewFinishedStatus: " + addProgress1, expectConditionProgressNewFinished, addProgress1.isTaskConditionProgressNewFinishedStatus());
             Assert.assertEquals("addUserEvent wrong, getTaskConditionProgressOldValue: " + addProgress1, expectConditionProgressOldValue, addProgress1.getTaskConditionProgressOldValue());
             Assert.assertEquals("addUserEvent wrong, getTaskConditionProgressNewValue: " + addProgress1, expectConditionProgressNewValue, addProgress1.getTaskConditionProgressNewValue());
-            Assert.assertEquals("addUserEvent wrong, getTaskConditionProgressTargetValue: " + addProgress1, expectConditionTargetValue, addProgress1.getTaskConditionProgressTargetValue());
+            if (expectConditionTargetValue > 0) {
+                Assert.assertEquals("addUserEvent wrong, getTaskConditionProgressTargetValue: " + addProgress1, expectConditionTargetValue, addProgress1.getTaskConditionProgressTargetValue());
+            }
 
         } else {
             Assert.assertTrue("addUserEvent resp wrong, expect not contain taskId " + taskId + ", resp: " + addResp,
@@ -112,7 +114,9 @@ public class TaskCenterTestBase {
         } else {
             Assert.assertNotNull("conditionProgress wrong: not null", cp1);
             Assert.assertEquals("conditionProgress wrong: currentValue", expectConditionProgressValue, cp1.getCurrentValue());
-            Assert.assertEquals("conditionProgress wrong: targetValue", expectConditionProgressTargetValue, cp1.getTargetValue());
+            if (expectConditionProgressTargetValue > 0) {
+                Assert.assertEquals("conditionProgress wrong: targetValue", expectConditionProgressTargetValue, cp1.getTargetValue());
+            }
             Assert.assertEquals("conditionProgress wrong: isFinished", expectedConditionProgressFinished, cp1.isFinished());
             if (expectedConditionProgressBizId != null) {
                 Assert.assertTrue("conditionProgress wrong: contain bizId",
@@ -129,8 +133,10 @@ public class TaskCenterTestBase {
             Assert.assertEquals("progress not equal: id", expectedProgressId, getProgress.getTaskProgressId());
         }
         Assert.assertEquals("progress wrong: finished", expectProgressFinished, getProgress.isFinished());
-        int count = getProgress.getConditionProgressMap() != null ? getProgress.getConditionProgressMap().size() : 0;
-        Assert.assertEquals("progress wrong: conditionProgressMap count", expectConditionProgressCount, count);
+        if (expectConditionProgressCount > 0) {
+            int count = getProgress.getConditionProgressMap() != null ? getProgress.getConditionProgressMap().size() : 0;
+            Assert.assertEquals("progress wrong: conditionProgressMap count", expectConditionProgressCount, count);
+        }
         if (getProgress.isFinished()) {
             Assert.assertTrue("progress wrong: finishedTime", getProgress.getFinishedTime() > 0);
         } else {
