@@ -46,7 +46,7 @@ public class TaskCenterStaticProgressTest extends TaskCenterTestBase {
     // 测试任务，测试-静态进度-1*2
     private static final TaskParam testTaskParam67 = new TaskParam(
             67,
-            1,
+            2,
             new int[]{153, 154},
             49,
             new Date(2020 - 1900, 6, 28, 16, 8, 5).getTime(),
@@ -57,7 +57,7 @@ public class TaskCenterStaticProgressTest extends TaskCenterTestBase {
     // 测试任务，测试-静态进度-2*1
     private static final TaskParam testTaskParam68 = new TaskParam(
             68,
-            1,
+            3,
             new int[]{155},
             49,
             new Date(2020 - 1900, 6, 28, 16, 8, 5).getTime(),
@@ -68,7 +68,7 @@ public class TaskCenterStaticProgressTest extends TaskCenterTestBase {
     // 测试任务，测试-静态进度-3*1
     private static final TaskParam testTaskParam69 = new TaskParam(
             69,
-            1,
+            4,
             new int[]{156},
             49,
             new Date(2020 - 1900, 6, 28, 16, 8, 5).getTime(),
@@ -79,7 +79,7 @@ public class TaskCenterStaticProgressTest extends TaskCenterTestBase {
     // 测试任务，测试-静态进度-2*2
     private static final TaskParam testTaskParam70 = new TaskParam(
             70,
-            1,
+            5,
             new int[]{157, 158},
             49,
             new Date(2020 - 1900, 6, 28, 16, 8, 5).getTime(),
@@ -90,7 +90,7 @@ public class TaskCenterStaticProgressTest extends TaskCenterTestBase {
     // 测试任务，测试-静态进度-3*2
     private static final TaskParam testTaskParam71 = new TaskParam(
             71,
-            1,
+            6,
             new int[]{159, 160},
             49,
             new Date(2020 - 1900, 6, 28, 16, 8, 5).getTime(),

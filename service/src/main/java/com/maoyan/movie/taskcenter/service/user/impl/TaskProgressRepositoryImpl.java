@@ -18,13 +18,11 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressP
 import com.maoyan.movie.taskcenter.service.support.ILeafService;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Month;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
@@ -54,7 +52,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     @Resource
     private ILeafService leafService;
 
-    private static final Date INIT_EVENT_TIME = new Date(2000, 1, 1); // 数据库新增的eventTime列，默认值1970-1-1
+    private static final Date INIT_EVENT_TIME = new Date(2000 - 1900, 1, 1); // 数据库新增的eventTime列，默认值1970-1-1
 
     /**
      * 进度ID+用户ID->进度
@@ -96,30 +94,16 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         }
     };
 
-    private static final Equator<TaskConditionUserProgressRecordPO> EQUATOR_CONDITION_PROGRESS_RECORD = new Equator<TaskConditionUserProgressRecordPO>() {
+    private static final Equator<TaskConditionUserProgressRecordPO> EQUATOR_CONDITION_PROGRESS_RECORD_ID = new Equator<TaskConditionUserProgressRecordPO>() {
         @Override
         public boolean equate(TaskConditionUserProgressRecordPO o1, TaskConditionUserProgressRecordPO o2) {
             if (o1 == o2) { return true; }
-            return o1.getId() == o2.getId() &&
-                    o1.getUserId() == o2.getUserId() &&
-                    o1.getChannelId() == o2.getChannelId() &&
-                    o1.getTaskId() == o2.getTaskId() &&
-                    o1.getTaskProgressId() == o2.getTaskProgressId() &&
-                    o1.getTaskConditionProgressId() == o2.getTaskConditionProgressId() &&
-                    o1.getBizType() == o2.getBizType() &&
-                    o1.getBizIdCrc32() == o2.getBizIdCrc32() &&
-                    o1.getProgressCount() == o2.getProgressCount() &&
-                    o1.getIdempotentKeyCrc32() == o2.getIdempotentKeyCrc32() &&
-                    Objects.equals(o1.getBizId(), o2.getBizId()) &&
-                    Objects.equals(o1.getEventTime(), o2.getEventTime()) &&
-                    Objects.equals(o1.getIdempotentKey(), o2.getIdempotentKey());
+            return o1.getId() == o2.getId();
         }
 
         @Override
         public int hash(TaskConditionUserProgressRecordPO o) {
-            return Objects.hash(o.getId(), o.getUserId(), o.getChannelId(), o.getTaskId(), o.getTaskProgressId(),
-                    o.getTaskConditionProgressId(), o.getBizType(), o.getBizId(), o.getBizIdCrc32(),
-                    o.getProgressCount(), o.getEventTime(), o.getIdempotentKey(), o.getIdempotentKeyCrc32());
+            return Objects.hash(o.getId());
         }
     };
 
@@ -464,12 +448,11 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             recordList = Lists.newArrayList();
         }
 
-        Map<TaskConditionUserProgressRecordPO, TaskConditionUserProgressRecord> poToEntityMap = new HashMap<>();
+        // 重要：newList与recordList中的元素数量、顺序，必须完全一样，后面要用数组索引实现互相映射！！！
         List<TaskConditionUserProgressRecordPO> newList = Lists.newArrayListWithCapacity(recordList.size());
         recordList.forEach(r -> {
             TaskConditionUserProgressRecordPO po = transformConditionProgressRecordToPO(conditionProgressPO, r);
             newList.add(po);
-            poToEntityMap.put(po, r);
         });
 
         List<TaskConditionUserProgressRecordPO> oldList = taskConditionUserProgressRecordDAO.getUserRecordInConditionProgress(conditionProgressPO.getTaskConditionProgressId(), conditionProgressPO.getUserId());
@@ -478,20 +461,27 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         }
 
         // 增
-        List<TaskConditionUserProgressRecordPO> addList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.removeAll(newList, oldList, EQUATOR_CONDITION_PROGRESS_RECORD);
-        addList.forEach(t -> {
-            taskConditionUserProgressRecordDAO.add(t);
-            TaskConditionUserProgressRecord entity = poToEntityMap.get(t);
-            entity.setId(t.getId());
-        });
+        for (int i = 0; i < newList.size(); i++) {
+            TaskConditionUserProgressRecordPO r = newList.get(i);
+            if (r.getId() == 0) {
+                taskConditionUserProgressRecordDAO.add(r);
+                TaskConditionUserProgressRecord entity = recordList.get(i);
+                entity.setId(r.getId());
+            }
+        }
 
         // 删
-        List<TaskConditionUserProgressRecordPO> deleteList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.removeAll(oldList, newList, EQUATOR_CONDITION_PROGRESS_RECORD);
+        List<TaskConditionUserProgressRecordPO> deleteList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.removeAll(oldList, newList, EQUATOR_CONDITION_PROGRESS_RECORD_ID);
         deleteList.forEach(t -> {
             taskConditionUserProgressRecordDAO.delete(t);
         });
 
-        // 改(不需要，前面已经比较了所有字段，完全相等就不需要更新了)
+        // 改
+        List<TaskConditionUserProgressRecordPO> updateList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.retainAll(newList, oldList, EQUATOR_CONDITION_PROGRESS_RECORD_ID);
+        updateList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.removeAll(updateList, oldList);
+        updateList.forEach(t -> {
+            taskConditionUserProgressRecordDAO.update(t);
+        });
     }
 
     private TaskConditionUserProgressPO transformConditionProgressToPO(TaskUserProgress taskUserProgress, TaskConditionUserProgress progress) {
