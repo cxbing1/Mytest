@@ -16,6 +16,7 @@ public class Consts {
     public static final String CAT_EVENT_TYPE_BUSINESS = "Business";
     public static final String CAT_EVENT_TYPE_BUSINESS_LOCK_USER = "Business.LockUser";
     public static final String CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT = "Business.MqUserEvent";
+    public static final String CAT_EVENT_TYPE_BUSINESS_MQ_EVENT = "Business.EventFromMQ";
     public static final String CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT_RESULT = "Business.MqUserEventResult";
     public static final String CAT_EVENT_TYPE_BUSINESS_THRIFT_USER_EVENT = "Business.ThriftUserEvent";
     public static final String CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT = "Business.QuitPoint";
