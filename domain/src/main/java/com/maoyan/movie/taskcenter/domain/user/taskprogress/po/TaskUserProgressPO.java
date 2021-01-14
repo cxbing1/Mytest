@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.domain.user.taskprogress.po;
 
 import java.util.Date;
+import java.util.Objects;
 
 public class TaskUserProgressPO {
 
@@ -102,5 +103,24 @@ public class TaskUserProgressPO {
 
     public void setUpdated(Date updated) {
         this.updated = updated;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) { return true; }
+        if (o == null || getClass() != o.getClass()) { return false; }
+        TaskUserProgressPO that = (TaskUserProgressPO) o;
+        return taskProgressId == that.taskProgressId &&
+                taskId == that.taskId &&
+                userId == that.userId &&
+                channelId == that.channelId &&
+                finished == that.finished &&
+                Objects.equals(createdTime, that.createdTime) &&
+                Objects.equals(finishedTime, that.finishedTime);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(taskProgressId, taskId, userId, channelId, createdTime, finished, finishedTime);
     }
 }
