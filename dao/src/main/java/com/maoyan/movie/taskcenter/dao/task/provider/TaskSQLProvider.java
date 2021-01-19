@@ -40,7 +40,7 @@ public class TaskSQLProvider {
             }
         }
         if (StringUtils.isNotBlank(searchTaskRequest.getName())) {
-            sql.WHERE("name LIKE '%" + searchTaskRequest.getName() + "%'");
+            sql.WHERE("name LIKE concat('%', #{name}, '%')");
         }
         if (searchTaskRequest.getOnlineStatus() != null && searchTaskRequest.getOnlineStatus() >= 0) {
             sql.WHERE("online_status = #{onlineStatus}");
@@ -65,13 +65,13 @@ public class TaskSQLProvider {
         }
 
         if (StringUtils.isNotBlank(searchTaskRequest.getAdminMis())) {
-            sql.WHERE("admin_mis_list LIKE '%" + searchTaskRequest.getAdminMis() + "%'");
+            sql.WHERE("admin_mis_list LIKE concat('%', #{adminMis}, '%')");
         }
         if (StringUtils.isNotBlank(searchTaskRequest.getCreatorMis())) {
-            sql.WHERE("creator_mis LIKE '%" + searchTaskRequest.getCreatorMis() + "%'");
+            sql.WHERE("creator_mis LIKE concat('%', #{creatorMis}, '%')");
         }
         if (StringUtils.isNotBlank(searchTaskRequest.getUpdaterMis())) {
-            sql.WHERE("last_updater_mis LIKE '%" + searchTaskRequest.getUpdaterMis() + "%'");
+            sql.WHERE("last_updater_mis LIKE concat('%', #{updaterMis}, '%')");
         }
 
         return sql.toString();

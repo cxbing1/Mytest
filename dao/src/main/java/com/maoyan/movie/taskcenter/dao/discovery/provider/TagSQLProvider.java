@@ -34,14 +34,14 @@ public class TagSQLProvider {
             sql.WHERE("id = #{tagId}");
         }
         if (StringUtils.isNotBlank(searchTagRequest.getName())) {
-            sql.WHERE("name LIKE '%" + searchTagRequest.getName() + "%'");
+            sql.WHERE("name LIKE concat('%', #{name}, '%')");
         }
 
         if (StringUtils.isNotBlank(searchTagRequest.getCreatorMis())) {
-            sql.WHERE("creator_mis LIKE '%" + searchTagRequest.getCreatorMis() + "%'");
+            sql.WHERE("creator_mis LIKE concat('%', #{creatorMis}, '%')");
         }
         if (StringUtils.isNotBlank(searchTagRequest.getUpdaterMis())) {
-            sql.WHERE("updater_mis LIKE '%" + searchTagRequest.getUpdaterMis() + "%'");
+            sql.WHERE("updater_mis LIKE concat('%', #{updaterMis}, '%')");
         }
 
         if (!isSelectCount) {
