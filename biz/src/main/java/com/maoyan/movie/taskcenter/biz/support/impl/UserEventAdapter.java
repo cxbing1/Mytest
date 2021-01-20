@@ -59,6 +59,8 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
             return false;
         }
 
+        Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_MQ_EVENT, "eventId-" + event.getId());
+
         Transaction catTransaction = Cat.newTransaction(Consts.CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT_RESULT, Consts.CAT_EVENT_NAME_EVENT_RESULT);
         try {
             int count = userEventMsg.getCount();

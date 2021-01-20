@@ -114,10 +114,10 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         Date time = new Date(progressAtTime);
         Preconditions.checkArgument(taskBiz.isTaskRunning(task, time), "任务不在运行中");
 
-        CanStartNewStatusEnum canStgatus = calculateCanProcessNewProgress(userId, task, time);
-        if (canStgatus != CanStartNewStatusEnum.CAN) {
+        CanStartNewStatusEnum canStatus = calculateCanProcessNewProgress(userId, task, time);
+        if (canStatus != CanStartNewStatusEnum.CAN) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.noValidProgress."+canStgatus, "0", "taskId="+task.getId());
+                    "task.noValidProgress."+canStatus, "0", "taskId="+task.getId());
             return null;
         }
 

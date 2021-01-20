@@ -23,6 +23,8 @@ public class Producer {
         properties.setProperty(ConsumerConstants.MafkaBGNamespace, "maoyan");
         // 设置生产者appkey
         properties.setProperty(ConsumerConstants.MafkaClientAppkey, producerClientKey);
+        // 线程池大小
+        properties.setProperty(ConsumerConstants.SYNC_PRODUCER_POOL_SIZE, "32");
         //添加自己写的partitioner
         properties.put("partitioner.class", CustomizePartitioner.class.getName());
 
@@ -33,7 +35,8 @@ public class Producer {
         try {
             producerProcessor.sendMessage(data);
         } catch (Exception e) {
-            LOGGER.error(e.getMessage(), e);
+            LOGGER.error("sendMessage failed, msg: {}", data, e);
+            throw new RuntimeException(e);
         }
     }
 
@@ -41,7 +44,8 @@ public class Producer {
         try {
             producerProcessor.sendMessage(data, partKey);
         } catch (Exception e) {
-            LOGGER.error(e.getMessage(), e);
+            LOGGER.error("sendMessage failed, msg: {}", data, e);
+            throw new RuntimeException(e);
         }
     }
 }

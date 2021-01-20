@@ -41,7 +41,7 @@ public class EventSQLProvider {
             sql.WHERE("id = #{eventId}");
         }
         if (StringUtils.isNotBlank(searchEventRequest.getName())) {
-            sql.WHERE(String.format("(name LIKE '%%%s%%' OR short_name LIKE '%%%s%%')", searchEventRequest.getName(), searchEventRequest.getName()));
+            sql.WHERE("(name LIKE concat('%', #{name}, '%') OR short_name LIKE concat('%', #{name}, '%'))");
         }
         if (searchEventRequest.getBehaviorEventId() != null && searchEventRequest.getBehaviorEventId() >= 0) {
             sql.WHERE("behavior_event_id = #{behaviorEventId}");
@@ -56,16 +56,16 @@ public class EventSQLProvider {
         }
 
         if (StringUtils.isNotBlank(searchEventRequest.getAdminMis())) {
-            sql.WHERE("admin_mis_list LIKE '%" + searchEventRequest.getAdminMis() + "%'");
+            sql.WHERE("admin_mis_list LIKE concat('%', #{adminMis}, '%')");
         }
         if (StringUtils.isNotBlank(searchEventRequest.getServiceAppkey())) {
-            sql.WHERE("service_appkey_list LIKE '%" + searchEventRequest.getServiceAppkey() + "%'");
+            sql.WHERE("service_appkey_list LIKE concat('%', #{serviceAppkey}, '%')");
         }
         if (StringUtils.isNotBlank(searchEventRequest.getCreatorMis())) {
-            sql.WHERE("creator_mis LIKE '%" + searchEventRequest.getCreatorMis() + "%'");
+            sql.WHERE("creator_mis LIKE concat('%', #{creatorMis}, '%')");
         }
         if (StringUtils.isNotBlank(searchEventRequest.getUpdaterMis())) {
-            sql.WHERE("updater_mis LIKE '%" + searchEventRequest.getUpdaterMis() + "%'");
+            sql.WHERE("updater_mis LIKE concat('%', #{updaterMis}, '%')");
         }
     }
 }
