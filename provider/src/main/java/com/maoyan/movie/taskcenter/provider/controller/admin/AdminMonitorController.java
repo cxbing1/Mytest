@@ -117,4 +117,24 @@ public class AdminMonitorController {
         }));
         return ApiResponse.buildSuccess(sortedResult);
     }
+
+    /**
+     * 自由查询监控的元数据
+     *
+     * @return
+     */
+    @RequestMapping(value = "free/dimension/metas.json", method = RequestMethod.GET)
+    public ApiResponse getFreeMonitorDimensionMetas(@Param("endpoint") String endpoint, @Param("metric") String metric) {
+        Map<String, Set<String>> monitorDimensions = taskCenterMonitorBiz.getFreeMonitorDimensions(endpoint, metric);
+        Map<String, List<String>> sortedResult = monitorDimensions.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, entry -> {
+            List<String> tagValues = Lists.newArrayList(entry.getValue());
+            if (tagValues.stream().allMatch(StringUtils::isNumeric)) {
+                tagValues.sort(Comparator.comparingLong(Long::parseLong));
+            } else {
+                tagValues.sort(String::compareTo);
+            }
+            return tagValues;
+        }));
+        return ApiResponse.buildSuccess(sortedResult);
+    }
 }

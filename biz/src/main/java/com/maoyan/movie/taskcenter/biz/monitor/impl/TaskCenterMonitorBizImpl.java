@@ -9,11 +9,13 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.maoyan.movie.monitor.Monitor;
 import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
 import com.maoyan.movie.taskcenter.common.util.FalconUtils;
 import static com.maoyan.movie.taskcenter.common.util.FalconUtils.MAX_COUNTERS_LIMIT;
+import static com.maoyan.movie.taskcenter.common.util.FalconUtils.MAX_POINTERS_LIMIT;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorChartData;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorDotData;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorLineData;
@@ -123,30 +125,41 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
         result.setChartName(monitorType.getTitle());
         result.setGroupBy(queryParam.getGroupBy());
 
-        // 1.查询metric所有的counters，本地缓存
-        List<String> counters = getCounters(falconEndpoint, metric);
-        if (CollectionUtils.isEmpty(counters)) {
+        // 0.查询符合条件的endpoint
+        List<String> completeEndpoints = getEndpoints(falconEndpoint);
+        if (CollectionUtils.isEmpty(completeEndpoints)) {
             return result;
         }
 
-        // 2.根据查询参数筛选counters
-        Map<String, Set<String>> matchDimensionsMap = queryParam.getMatchDimensionsMap();
-        if (CollectionUtils.isEmpty(matchDimensionsMap.get("taskId"))) {
-            Task task = queryParam.getTask();
-            matchDimensionsMap.put("taskId", Sets.newHashSet(String.valueOf(task.getId())));
+        // 1.查询有效的counters
+        Map<String, List<String>> endpointCountersMap = Maps.newHashMapWithExpectedSize(completeEndpoints.size());
+        for (String completeEndpoint : completeEndpoints) {
+            // 1.1.查询metric所有的counters，本地缓存
+            List<String> counters = getCounters(completeEndpoint, metric);
+            if (CollectionUtils.isEmpty(counters)) {
+                continue;
+            }
+
+            // 1.2.根据查询参数筛选counters
+            Map<String, Set<String>> matchDimensionsMap = queryParam.getMatchDimensionsMap();
+            if (CollectionUtils.isEmpty(matchDimensionsMap.get("taskId"))) {
+                Task task = queryParam.getTask();
+                matchDimensionsMap.put("taskId", Sets.newHashSet(String.valueOf(task.getId())));
+            }
+            List<String> matchCounters = counters.stream().filter(counter -> {
+                Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
+                return tagsFromCounter.entrySet().stream().allMatch(entry -> {
+                    Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
+                    return matchValues == null || matchValues.contains(entry.getValue());
+                });
+            }).collect(Collectors.toList());
+            endpointCountersMap.put(completeEndpoint, matchCounters);
         }
-        List<String> matchCounters = counters.stream().filter(counter -> {
-            Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
-            return tagsFromCounter.entrySet().stream().allMatch(entry -> {
-                Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
-                return matchValues == null || matchValues.contains(entry.getValue());
-            });
-        }).collect(Collectors.toList());
 
         // 3.查询监控数据
         Long startTimestamp = queryParam.getStartTimestamp();
         Long endTimestamp = queryParam.getEndTimestamp();
-        List<FalconGraphData> graphDataList = FalconUtils.getGraphHistoryData(falconEndpoint, matchCounters, startTimestamp, endTimestamp, "AVERAGE");
+        List<FalconGraphData> graphDataList = FalconUtils.getGraphHistoryData(endpointCountersMap, startTimestamp, endTimestamp, "AVERAGE");
 
         // 4.以分组维度来聚合数据
         Map<String, List<FalconGraphData.FalconDotData>> groupGraphData = groupGraphData(queryParam, graphDataList);
@@ -175,8 +188,46 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
         String metric = FalconConfigInfoEnum.getMetric(monitorType);
         Preconditions.checkArgument(StringUtils.isNotBlank(metric), "metric cannot be blank");
 
+        List<String> completeEndpoints = getEndpoints(falconEndpoint);
+        if (CollectionUtils.isEmpty(completeEndpoints)) {
+            return Collections.emptyMap();
+        }
         // 查询metric所有的counters
-        List<String> counters = getCounters(falconEndpoint, metric);
+        List<String> counters = Lists.newArrayList();
+        for (String completeEndpoint : completeEndpoints) {
+            // 查询metric所有的counters
+            counters.addAll(getCounters(completeEndpoint, metric));
+        }
+
+        // counters中所有的tags作一个聚合
+        Map<String, Set<String>> result = new HashMap<>(counters.size());
+        for (String counter : counters) {
+            Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
+            for (Map.Entry<String, String> entry : tagsFromCounter.entrySet()) {
+                Set<String> tagValues = result.get(entry.getKey());
+                if (tagValues == null) {
+                    tagValues = Sets.newHashSet(entry.getValue());
+                    result.put(entry.getKey(), tagValues);
+                } else {
+                    tagValues.add(entry.getValue());
+                }
+            }
+        }
+
+        return result;
+    }
+
+    @Override
+    public Map<String, Set<String>> getFreeMonitorDimensions(String endpoint, String metric) {
+        List<String> completeEndpoints = getEndpoints(endpoint);
+        if (CollectionUtils.isEmpty(completeEndpoints)) {
+            return Collections.emptyMap();
+        }
+        List<String> counters = Lists.newArrayList();
+        for (String completeEndpoint : completeEndpoints) {
+            // 查询metric所有的counters
+            counters.addAll(getCounters(completeEndpoint, metric));
+        }
         if (CollectionUtils.isEmpty(counters)) {
             return Collections.emptyMap();
         }
@@ -278,6 +329,15 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
             finalGraphData.addAll(graph2.subList(graph2Index, graph2.size()));
         }
         return finalGraphData;
+    }
+
+    /**
+     * 获取endpoint
+     * @param falconEndpoint
+     * @return
+     */
+    private List<String> getEndpoints(String falconEndpoint) {
+        return FalconUtils.getEndpoints(falconEndpoint, MAX_POINTERS_LIMIT);
     }
 
     /**

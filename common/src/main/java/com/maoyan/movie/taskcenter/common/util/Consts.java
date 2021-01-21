@@ -38,6 +38,9 @@ public class Consts {
     // falcon图表历史数据URL
     public static final String FALCON_GRAPH_HISTORY_URL = "http://query.falcon.vip.sankuai.com:9966/graph/history";
 
+    // 从falcon查询endpoints
+    public static final String FALCON_ENDPOINTS_URL = "http://d.falcon.sankuai.com/api/endpoints";
+
     // 从falcon查询counters
     public static final String FALCON_COUNTRERS_URL = "http://d.falcon.sankuai.com/api/counters";
 }

@@ -36,4 +36,10 @@ public interface ITaskCenterMonitorBiz {
      * @return
      */
     Map<String, Set<String>> getMonitorDimensions(TaskCenterMonitorTypeEnum monitorType);
+
+    /**
+     * 自由查询对应的监控维度
+     * @return
+     */
+    Map<String, Set<String>> getFreeMonitorDimensions(String endpoint, String metric);
 }
