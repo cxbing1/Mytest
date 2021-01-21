@@ -65,7 +65,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
      * key为endpoint+metric的键值对
      */
     private LoadingCache<Pair<String, String>, List<String>> countersInEndpointCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(60, TimeUnit.SECONDS)
+            .expireAfterWrite(30, TimeUnit.MINUTES)
             .maximumSize(10000)
             .build(new CacheLoader<Pair<String, String>, List<String>>() {
                 @Override
