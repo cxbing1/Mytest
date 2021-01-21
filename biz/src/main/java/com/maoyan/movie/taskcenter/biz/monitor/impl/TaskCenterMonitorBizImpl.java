@@ -66,7 +66,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
      */
     private LoadingCache<Pair<String, String>, List<String>> countersInEndpointCache = CacheBuilder.newBuilder()
             .expireAfterWrite(60, TimeUnit.SECONDS)
-            .maximumSize(1000)
+            .maximumSize(10000)
             .build(new CacheLoader<Pair<String, String>, List<String>>() {
                 @Override
                 public List<String> load(Pair<String, String> key) throws Exception {
