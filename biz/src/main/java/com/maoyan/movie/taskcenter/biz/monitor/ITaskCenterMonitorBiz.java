@@ -38,8 +38,14 @@ public interface ITaskCenterMonitorBiz {
     Map<String, Set<String>> getMonitorDimensions(TaskCenterMonitorTypeEnum monitorType);
 
     /**
-     * 自由查询对应的监控维度
+     * 通用查询监控的数据
      * @return
      */
-    Map<String, Set<String>> getFreeMonitorDimensions(String endpoint, String metric);
+    MonitorChartData queryCustomMonitorData(String endpoint, String metric, Map<String, Set<String>> matchDimensionsMap, String groupBy, Long startTimestamp, Long endTimestamp);
+
+    /**
+     * 通用查询对应的监控维度
+     * @return
+     */
+    Map<String, Set<String>> getCustomMonitorDimensions(String endpoint, String metric);
 }

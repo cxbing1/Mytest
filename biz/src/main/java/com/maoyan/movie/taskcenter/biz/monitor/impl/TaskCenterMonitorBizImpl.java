@@ -162,7 +162,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
         List<FalconGraphData> graphDataList = FalconUtils.getGraphHistoryData(endpointCountersMap, startTimestamp, endTimestamp, "AVERAGE");
 
         // 4.以分组维度来聚合数据
-        Map<String, List<FalconGraphData.FalconDotData>> groupGraphData = groupGraphData(queryParam, graphDataList);
+        Map<String, List<FalconGraphData.FalconDotData>> groupGraphData = groupGraphData(queryParam.getGroupBy(), graphDataList);
 
         List<MonitorLineData> lineDataList = groupGraphData.entrySet()
                 .stream()
@@ -218,7 +218,62 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
     }
 
     @Override
-    public Map<String, Set<String>> getFreeMonitorDimensions(String endpoint, String metric) {
+    public MonitorChartData queryCustomMonitorData(String endpoint, String metric, Map<String, Set<String>> matchDimensionsMap, String groupBy, Long startTimestamp, Long endTimestamp) {
+        MonitorChartData result = new MonitorChartData();
+        result.setGroupBy(groupBy);
+
+        // 0.查询符合条件的endpoint
+        List<String> completeEndpoints = getEndpoints(endpoint);
+        if (CollectionUtils.isEmpty(completeEndpoints)) {
+            return result;
+        }
+
+        // 1.查询有效的counters
+        Map<String, List<String>> endpointCountersMap = Maps.newHashMapWithExpectedSize(completeEndpoints.size());
+        for (String completeEndpoint : completeEndpoints) {
+            // 1.1.查询metric所有的counters，本地缓存
+            List<String> counters = getCounters(completeEndpoint, metric);
+            if (CollectionUtils.isEmpty(counters)) {
+                continue;
+            }
+
+            // 1.2.根据查询参数筛选counters
+            List<String> matchCounters = counters.stream().filter(counter -> {
+                Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
+                return tagsFromCounter.entrySet().stream().allMatch(entry -> {
+                    Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
+                    return matchValues == null || matchValues.contains(entry.getValue());
+                });
+            }).collect(Collectors.toList());
+            endpointCountersMap.put(completeEndpoint, matchCounters);
+        }
+
+        // 3.查询监控数据
+        List<FalconGraphData> graphDataList = FalconUtils.getGraphHistoryData(endpointCountersMap, startTimestamp, endTimestamp, "AVERAGE");
+
+        // 4.以分组维度来聚合数据
+        Map<String, List<FalconGraphData.FalconDotData>> groupGraphData = groupGraphData(groupBy, graphDataList);
+
+        List<MonitorLineData> lineDataList = groupGraphData.entrySet()
+                .stream()
+                .map(entry -> {
+                    List<FalconGraphData.FalconDotData> value = entry.getValue();
+                    List<MonitorDotData> dots = value.stream().map(d ->
+                            new MonitorDotData(d.getTimestamp(), d.getValue())).collect(Collectors.toList());
+
+                    MonitorLineData monitorLineData = new MonitorLineData();
+                    monitorLineData.setTitle(entry.getKey());
+                    monitorLineData.setDots(dots);
+                    return monitorLineData;
+                }).collect(Collectors.toList());
+
+        result.setLineDataList(lineDataList);
+
+        return result;
+    }
+
+    @Override
+    public Map<String, Set<String>> getCustomMonitorDimensions(String endpoint, String metric) {
         List<String> completeEndpoints = getEndpoints(endpoint);
         if (CollectionUtils.isEmpty(completeEndpoints)) {
             return Collections.emptyMap();
@@ -250,8 +305,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
         return result;
     }
 
-    private Map<String, List<FalconGraphData.FalconDotData>> groupGraphData(MonitorQueryParam queryParam, List<FalconGraphData> graphDataList) {
-        String groupByDimension = queryParam.getGroupBy();
+    private Map<String, List<FalconGraphData.FalconDotData>> groupGraphData(String groupByDimension, List<FalconGraphData> graphDataList) {
         Map<String, List<FalconGraphData.FalconDotData>> groupGraphData = new HashMap<>();
         for (FalconGraphData graphData : graphDataList) {
             String dataCounter = graphData.getCounter();

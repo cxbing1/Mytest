@@ -119,13 +119,54 @@ public class AdminMonitorController {
     }
 
     /**
-     * 自由查询监控的元数据
+     * 通用查询监控图表数据
+     * @param dimensionValuesString
+     * @param groupBy
+     * @param startTime 开始时间，毫秒数
+     * @param endTime 结束时间，毫秒数
+     * @return
+     */
+    @RequestMapping(value = "custom/chart/data.json", method = RequestMethod.GET)
+    public ApiResponse getCustomMonitorChartData(@RequestParam("endpoint") String endpoint,
+                                               @RequestParam("metric") String metric,
+                                               @RequestParam(value = "dimensionValues", required = false, defaultValue = "") String dimensionValuesString,
+                                               @RequestParam(value = "groupBy", required = false, defaultValue = "") String groupBy,
+                                               @RequestParam("startTime") Long startTime,
+                                               @RequestParam("endTime") Long endTime) {
+        Map<String, Set<String>> matchDimensionsMap = new HashMap<>();
+        if (StringUtils.isNotBlank(dimensionValuesString)) {
+            String[] dimensionValuesStringArray = dimensionValuesString.split(";");
+            for (String dimensionValues : dimensionValuesStringArray) {
+                int index = StringUtils.indexOf(dimensionValues, "=");
+                if (index < 0) {
+                    continue;
+                }
+                String key = dimensionValues.substring(0, index);
+                String values = dimensionValues.substring(index + 1);
+                String[] valueArray = values.split(",");
+                for (String value : valueArray) {
+                    Set<String> matchDimensionValues = matchDimensionsMap.get(key);
+                    if (CollectionUtils.isEmpty(matchDimensionValues)) {
+                        matchDimensionsMap.put(key, Sets.newHashSet(value));
+                    } else {
+                        matchDimensionValues.add(value);
+                    }
+                }
+            }
+        }
+        MonitorChartData monitorChartData = taskCenterMonitorBiz.queryCustomMonitorData(endpoint, metric,
+                matchDimensionsMap, groupBy, startTime / 1000, endTime / 1000);
+        return ApiResponse.buildSuccess(monitorChartData);
+    }
+
+    /**
+     * 通用查询监控的元数据
      *
      * @return
      */
-    @RequestMapping(value = "free/dimension/metas.json", method = RequestMethod.GET)
-    public ApiResponse getFreeMonitorDimensionMetas(@Param("endpoint") String endpoint, @Param("metric") String metric) {
-        Map<String, Set<String>> monitorDimensions = taskCenterMonitorBiz.getFreeMonitorDimensions(endpoint, metric);
+    @RequestMapping(value = "custom/dimension/metas.json", method = RequestMethod.GET)
+    public ApiResponse getCustomMonitorDimensionMetas(@Param("endpoint") String endpoint, @Param("metric") String metric) {
+        Map<String, Set<String>> monitorDimensions = taskCenterMonitorBiz.getCustomMonitorDimensions(endpoint, metric);
         Map<String, List<String>> sortedResult = monitorDimensions.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, entry -> {
             List<String> tagValues = Lists.newArrayList(entry.getValue());
             if (tagValues.stream().allMatch(StringUtils::isNumeric)) {
