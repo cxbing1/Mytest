@@ -41,7 +41,7 @@ public class FalconUtils {
 
     private static Logger logger = LoggerFactory.getLogger(FalconUtils.class);
 
-    public static final int MAX_POINTERS_LIMIT = 100;
+    public static final int MAX_POINTERS_LIMIT = 1000;
 
     public static final int MAX_COUNTERS_LIMIT = 5000;
 
@@ -126,13 +126,12 @@ public class FalconUtils {
         if (data == null) {
             return Collections.emptyList();
         }
-        List<String> counters = new ArrayList<>(data.size());
+        List<String> endpoints = new ArrayList<>(data.size());
         for (int i = 0; i < data.size(); i++) {
-            JSONArray subData = data.getJSONArray(i);
-            String counter = subData.getString(0);
-            counters.add(counter);
+            String endpoint = data.getString(i);
+            endpoints.add(endpoint);
         }
-        return counters;
+        return endpoints;
     }
 
     /**
