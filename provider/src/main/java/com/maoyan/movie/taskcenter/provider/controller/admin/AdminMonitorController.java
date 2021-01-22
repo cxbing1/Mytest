@@ -176,6 +176,7 @@ public class AdminMonitorController {
             }
             return tagValues;
         }));
+        sortedResult.remove("cityId");
         return ApiResponse.buildSuccess(sortedResult);
     }
 }
