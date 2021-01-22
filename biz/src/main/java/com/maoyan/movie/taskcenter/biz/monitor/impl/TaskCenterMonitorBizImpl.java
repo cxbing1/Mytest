@@ -156,13 +156,34 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
             endpointCountersMap.put(completeEndpoint, matchCounters);
         }
 
-        // 3.查询监控数据
+        // 2.查询监控数据
         Long startTimestamp = queryParam.getStartTimestamp();
         Long endTimestamp = queryParam.getEndTimestamp();
         List<FalconGraphData> graphDataList = FalconUtils.getGraphHistoryData(endpointCountersMap, startTimestamp, endTimestamp, "AVERAGE");
 
-        // 4.以分组维度来聚合数据
+        // 3.以分组维度来聚合数据
         Map<String, List<FalconGraphData.FalconDotData>> groupGraphData = groupGraphData(queryParam.getGroupBy(), graphDataList);
+
+        // 4.补充不同线的0值数据点
+        List<Long> totalTimestamp = groupGraphData.values().stream()
+                .flatMap(graphData -> graphData.stream().map(FalconGraphData.FalconDotData::getTimestamp))
+                .distinct()
+                .sorted(Long::compareTo)
+                .collect(Collectors.toList());
+        for (int i = 0; i < totalTimestamp.size(); i++) {
+            Long timestamp = totalTimestamp.get(i);
+            int finalIndex = i;
+            groupGraphData.values().forEach(graphData -> {
+                if (finalIndex > graphData.size() - 1) {
+                    graphData.add(new FalconGraphData.FalconDotData(timestamp, 0D));
+                } else {
+                    FalconGraphData.FalconDotData dotData = graphData.get(finalIndex);
+                    if (dotData.getTimestamp() > timestamp) {
+                        graphData.add(finalIndex, new FalconGraphData.FalconDotData(timestamp, 0D));
+                    }
+                }
+            });
+        }
 
         List<MonitorLineData> lineDataList = groupGraphData.entrySet()
                 .stream()
@@ -248,11 +269,32 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
             endpointCountersMap.put(completeEndpoint, matchCounters);
         }
 
-        // 3.查询监控数据
+        // 2.查询监控数据
         List<FalconGraphData> graphDataList = FalconUtils.getGraphHistoryData(endpointCountersMap, startTimestamp, endTimestamp, "AVERAGE");
 
-        // 4.以分组维度来聚合数据
+        // 3.以分组维度来聚合数据
         Map<String, List<FalconGraphData.FalconDotData>> groupGraphData = groupGraphData(groupBy, graphDataList);
+
+        // 4.补充不同线的0值数据点
+        List<Long> totalTimestamp = groupGraphData.values().stream()
+                .flatMap(graphData -> graphData.stream().map(FalconGraphData.FalconDotData::getTimestamp))
+                .distinct()
+                .sorted(Long::compareTo)
+                .collect(Collectors.toList());
+        for (int i = 0; i < totalTimestamp.size(); i++) {
+            Long timestamp = totalTimestamp.get(i);
+            int finalIndex = i;
+            groupGraphData.values().forEach(graphData -> {
+                if (finalIndex > graphData.size() - 1) {
+                    graphData.add(new FalconGraphData.FalconDotData(timestamp, 0D));
+                } else {
+                    FalconGraphData.FalconDotData dotData = graphData.get(finalIndex);
+                    if (dotData.getTimestamp() > timestamp) {
+                        graphData.add(finalIndex, new FalconGraphData.FalconDotData(timestamp, 0D));
+                    }
+                }
+            });
+        }
 
         List<MonitorLineData> lineDataList = groupGraphData.entrySet()
                 .stream()
@@ -305,6 +347,12 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
         return result;
     }
 
+    /**
+     * 分组聚合出图线数据
+     * @param groupByDimension 分组维度，例如channelId
+     * @param graphDataList 所有的点
+     * @return key是分组的值，例如1、70001，为一条线；value是线上的所有点数据，保持有序
+     */
     private Map<String, List<FalconGraphData.FalconDotData>> groupGraphData(String groupByDimension, List<FalconGraphData> graphDataList) {
         Map<String, List<FalconGraphData.FalconDotData>> groupGraphData = new HashMap<>();
         for (FalconGraphData graphData : graphDataList) {
@@ -343,7 +391,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
     }
 
     /**
-     * 两个列表必须有序
+     * 两个列表必须有序，返回有序列表
      * @param graph1
      * @param graph2
      */
