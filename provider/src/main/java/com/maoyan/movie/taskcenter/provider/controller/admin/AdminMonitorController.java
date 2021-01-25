@@ -33,8 +33,6 @@ public class AdminMonitorController {
 
     private static Logger LOGGER = LoggerFactory.getLogger(AdminMonitorController.class);
 
-    private static final String FALCON_URL = "http://query.falcon.vip.sankuai.com:9966/graph/history";
-
     @Value("${monitor.falcon.endpoint}")
     private String falconEndpoint;
 
