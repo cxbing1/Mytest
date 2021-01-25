@@ -320,7 +320,8 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
         if (CollectionUtils.isEmpty(completeEndpoints)) {
             return Collections.emptyMap();
         }
-        List<String> counters = Lists.newArrayList();
+
+        List<String> counters = getCounters(completeEndpoints, metric);
         for (String completeEndpoint : completeEndpoints) {
             // 查询metric所有的counters
             counters.addAll(getCounters(completeEndpoint, metric));
@@ -445,16 +446,27 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
     /**
      * 获取endpoint下的counter
      * @param endpoint
-     * @param query
+     * @param metric
      * @return
      */
-    private List<String> getCounters(String endpoint, String query) {
-        Pair<String, String> key = new Pair<>(endpoint, query);
+    private List<String> getCounters(String endpoint, String metric) {
+        Pair<String, String> key = new Pair<>(endpoint, metric);
         try {
             return countersInEndpointCache.get(key);
         } catch (ExecutionException e) {
             LOGGER.error("countersInEndpointCache get failed. key: {}", key, e);
         }
         return Collections.emptyList();
+    }
+
+    /**
+     * 获取endpoints下的counter
+     * @param endpoints
+     * @param metric
+     * @return
+     */
+    private List<String> getCounters(List<String> endpoints, String metric) {
+        List<String> counters = FalconUtils.getCounters(endpoints, metric, MAX_COUNTERS_LIMIT);
+        return counters;
     }
 }
