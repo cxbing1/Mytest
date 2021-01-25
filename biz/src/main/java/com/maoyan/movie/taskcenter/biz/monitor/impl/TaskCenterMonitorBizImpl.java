@@ -322,10 +322,6 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
         }
 
         List<String> counters = getCounters(completeEndpoints, metric);
-        for (String completeEndpoint : completeEndpoints) {
-            // 查询metric所有的counters
-            counters.addAll(getCounters(completeEndpoint, metric));
-        }
         if (CollectionUtils.isEmpty(counters)) {
             return Collections.emptyMap();
         }
