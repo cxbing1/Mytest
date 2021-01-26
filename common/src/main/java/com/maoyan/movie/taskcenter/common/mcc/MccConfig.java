@@ -1,10 +1,10 @@
 package com.maoyan.movie.taskcenter.common.mcc;
 
 import com.sankuai.meituan.config.annotation.MtConfig;
-import java.util.regex.Pattern;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import org.apache.commons.lang3.StringUtils;
-
-import java.util.*;
 
 public class MccConfig {
 
@@ -38,16 +38,4 @@ public class MccConfig {
      */
     @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearEventLocalCache", converter = ListIntegerConverter.class)
     public volatile static List<Integer> clearEventLocalCache = Collections.emptyList();
-
-    /**
-     * 任务中心监控endpoint的查询参数
-     */
-    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "taskcenterMonitorEndpointQuery")
-    public volatile static String taskcenterMonitorEndpointQuery = "movie-taskcenter";
-
-    /**
-     * 任务中心监控endpoint的过滤，采用正则表达式Pattern
-     */
-    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "taskcenterMonitorEndpointFilterPattern", converter = RegexPatternConverter.class)
-    public volatile static Pattern taskcenterMonitorEndpointFilterPattern = null;
 }
