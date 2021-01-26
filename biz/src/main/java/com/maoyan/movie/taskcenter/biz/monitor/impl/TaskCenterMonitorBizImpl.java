@@ -11,8 +11,11 @@ import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.common.util.concurrent.ListenableFutureTask;
 import com.maoyan.movie.monitor.Monitor;
 import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
+import com.maoyan.movie.taskcenter.common.executor.BizExecutor;
 import com.maoyan.movie.taskcenter.common.util.FalconUtils;
 import static com.maoyan.movie.taskcenter.common.util.FalconUtils.MAX_COUNTERS_LIMIT;
 import static com.maoyan.movie.taskcenter.common.util.FalconUtils.MAX_POINTERS_LIMIT;
@@ -67,13 +70,20 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
      * key为endpoint+metric的键值对
      */
     private LoadingCache<Pair<String, String>, List<String>> countersInEndpointCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(15, TimeUnit.MINUTES)
+            .expireAfterWrite(24, TimeUnit.HOURS)
             .refreshAfterWrite(3, TimeUnit.MINUTES)
             .maximumSize(1000)
             .build(new CacheLoader<Pair<String, String>, List<String>>() {
                 @Override
                 public List<String> load(Pair<String, String> key) throws Exception {
                     return FalconUtils.getCounters(Lists.newArrayList(key.getLeft()), key.getRight(), MAX_COUNTERS_LIMIT);
+                }
+
+                @Override
+                public ListenableFuture<List<String>> reload(Pair<String, String> key, List<String> oldValue) throws Exception {
+                    ListenableFutureTask<List<String>> task = ListenableFutureTask.create(() -> load(key));
+                    BizExecutor.getThreadPool().execute(task);
+                    return task;
                 }
             });
 
