@@ -25,6 +25,7 @@ import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
 import com.maoyan.movie.taskcenter.domain.monitor.falcon.FalconConfigInfoEnum;
 import com.maoyan.movie.taskcenter.domain.monitor.falcon.FalconGraphData;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -415,7 +416,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
                 finalGraphData.add(graph2DotData);
                 graph2Index++;
             } else {
-                finalGraphData.add(new FalconGraphData.FalconDotData(graph1DotData.getTimestamp(), graph1DotData.getValue() + graph2DotData.getValue()));
+                finalGraphData.add(new FalconGraphData.FalconDotData(graph1DotData.getTimestamp(), new BigDecimal(graph1DotData.getValue()).add(new BigDecimal(graph2DotData.getValue())).doubleValue()));
                 graph1Index++;
                 graph2Index++;
             }
