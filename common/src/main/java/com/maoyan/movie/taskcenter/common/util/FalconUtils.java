@@ -89,7 +89,7 @@ public class FalconUtils {
 
     /**
      * 获取一个机器某项指标的Falcon图历史数据
-     * @param endpointCountersMap
+     * @param endpointCountersMap key为endpoint，value为counters
      * @param start
      * @param end
      * @param samplingWay
@@ -328,18 +328,21 @@ public class FalconUtils {
     }
 
     public static Map<String, String> getTagsFromCounter(String counter) throws IllegalArgumentException {
-        Preconditions.checkNotNull(counter);
+        if (StringUtils.isBlank(counter)) {
+            return Collections.emptyMap();
+        }
         int index = StringUtils.indexOf(counter, "/");
         if (index == -1) {
             return Collections.emptyMap();
         }
-        String tagsString = counter.substring(index + 1, counter.length());
+        String tagsString = counter.substring(index + 1);
         String[] tagStringArray = tagsString.split(",");
         Map<String, String> tagsMap = new HashMap<>(tagStringArray.length);
         for (String tagString : tagStringArray) {
             String[] tagKeyAndValue = tagString.split("=");
-            Preconditions.checkArgument(tagKeyAndValue.length == 2);
-            tagsMap.put(tagKeyAndValue[0], tagKeyAndValue[1]);
+            if (tagKeyAndValue.length == 2 && tagKeyAndValue[0] != null && tagKeyAndValue[1] != null && !"null".equals(tagKeyAndValue[1])) {
+                tagsMap.put(tagKeyAndValue[0], tagKeyAndValue[1]);
+            }
         }
         return tagsMap;
     }

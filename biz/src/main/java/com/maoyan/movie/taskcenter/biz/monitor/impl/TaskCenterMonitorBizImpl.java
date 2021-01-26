@@ -34,10 +34,11 @@ import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-import javafx.util.Pair;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.ImmutablePair;
+import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -65,12 +66,13 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
      * key为endpoint+metric的键值对
      */
     private LoadingCache<Pair<String, String>, List<String>> countersInEndpointCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(30, TimeUnit.MINUTES)
-            .maximumSize(10000)
+            .expireAfterWrite(15, TimeUnit.MINUTES)
+            .refreshAfterWrite(3, TimeUnit.MINUTES)
+            .maximumSize(1000)
             .build(new CacheLoader<Pair<String, String>, List<String>>() {
                 @Override
                 public List<String> load(Pair<String, String> key) throws Exception {
-                    return FalconUtils.getCounters(Lists.newArrayList(key.getKey()), key.getValue(), MAX_COUNTERS_LIMIT);
+                    return FalconUtils.getCounters(Lists.newArrayList(key.getLeft()), key.getRight(), MAX_COUNTERS_LIMIT);
                 }
             });
 
@@ -214,11 +216,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
             return Collections.emptyMap();
         }
         // 查询metric所有的counters
-        List<String> counters = Lists.newArrayList();
-        for (String completeEndpoint : completeEndpoints) {
-            // 查询metric所有的counters
-            counters.addAll(getCounters(completeEndpoint, metric));
-        }
+        List<String> counters = getCountersWithoutCache(completeEndpoints, metric);
 
         // counters中所有的tags作一个聚合
         Map<String, Set<String>> result = new HashMap<>(counters.size());
@@ -321,7 +319,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
             return Collections.emptyMap();
         }
 
-        List<String> counters = getCounters(completeEndpoints, metric);
+        List<String> counters = getCountersWithoutCache(completeEndpoints, metric);
         if (CollectionUtils.isEmpty(counters)) {
             return Collections.emptyMap();
         }
@@ -446,7 +444,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
      * @return
      */
     private List<String> getCounters(String endpoint, String metric) {
-        Pair<String, String> key = new Pair<>(endpoint, metric);
+        Pair<String, String> key = new ImmutablePair<>(endpoint, metric);
         try {
             return countersInEndpointCache.get(key);
         } catch (ExecutionException e) {
@@ -461,8 +459,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
      * @param metric
      * @return
      */
-    private List<String> getCounters(List<String> endpoints, String metric) {
-        List<String> counters = FalconUtils.getCounters(endpoints, metric, MAX_COUNTERS_LIMIT);
-        return counters;
+    private List<String> getCountersWithoutCache(List<String> endpoints, String metric) {
+        return FalconUtils.getCounters(endpoints, metric, MAX_COUNTERS_LIMIT);
     }
 }
