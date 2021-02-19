@@ -1,5 +1,7 @@
 package com.maoyan.movie.taskcenter.biz.monitor.impl;
 
+import com.dianping.cat.Cat;
+import com.dianping.cat.message.Transaction;
 import com.github.rholder.retry.RetryException;
 import com.github.rholder.retry.Retryer;
 import com.github.rholder.retry.RetryerBuilder;
@@ -360,6 +362,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
      * @return key是分组的值，例如1、70001，为一条线；value是线上的所有点数据，保持有序
      */
     private Map<String, List<FalconGraphData.FalconDotData>> groupGraphData(String groupByDimension, List<FalconGraphData> graphDataList) {
+        Transaction transaction = Cat.newTransaction("Business.Monitor", "groupGraphData");
         Map<String, List<FalconGraphData.FalconDotData>> groupGraphData = new HashMap<>();
         for (FalconGraphData graphData : graphDataList) {
             String dataCounter = graphData.getCounter();
@@ -393,6 +396,8 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
                 }
             }
         }
+        transaction.setSuccessStatus();
+        transaction.complete();
         return groupGraphData;
     }
 
@@ -455,11 +460,16 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
      * @return
      */
     private List<String> getCounters(String endpoint, String metric) {
+        Transaction getCountersTransaction = Cat.newTransaction("Business.Monitor", "getCounters");
         Pair<String, String> key = new ImmutablePair<>(endpoint, metric);
         try {
-            return countersInEndpointCache.get(key);
+            List<String> counters = countersInEndpointCache.get(key);
+            getCountersTransaction.setSuccessStatus();
+            return counters;
         } catch (ExecutionException e) {
             LOGGER.error("countersInEndpointCache get failed. key: {}", key, e);
+        } finally {
+            getCountersTransaction.complete();
         }
         return Collections.emptyList();
     }

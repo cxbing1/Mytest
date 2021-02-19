@@ -1,5 +1,7 @@
 package com.maoyan.movie.taskcenter.provider.controller.admin;
 
+import com.dianping.cat.Cat;
+import com.dianping.cat.message.Transaction;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
@@ -131,30 +133,36 @@ public class AdminMonitorController {
                                                @RequestParam(value = "groupBy", required = false, defaultValue = "") String groupBy,
                                                @RequestParam("startTime") Long startTime,
                                                @RequestParam("endTime") Long endTime) {
-        Map<String, Set<String>> matchDimensionsMap = new HashMap<>();
-        if (StringUtils.isNotBlank(dimensionValuesString)) {
-            String[] dimensionValuesStringArray = dimensionValuesString.split(";");
-            for (String dimensionValues : dimensionValuesStringArray) {
-                int index = StringUtils.indexOf(dimensionValues, "=");
-                if (index < 0) {
-                    continue;
-                }
-                String key = dimensionValues.substring(0, index);
-                String values = dimensionValues.substring(index + 1);
-                String[] valueArray = values.split(",");
-                for (String value : valueArray) {
-                    Set<String> matchDimensionValues = matchDimensionsMap.get(key);
-                    if (CollectionUtils.isEmpty(matchDimensionValues)) {
-                        matchDimensionsMap.put(key, Sets.newHashSet(value));
-                    } else {
-                        matchDimensionValues.add(value);
+        Transaction transaction = Cat.newTransaction("Business.Monitor", "chart");
+        try {
+            Map<String, Set<String>> matchDimensionsMap = new HashMap<>();
+            if (StringUtils.isNotBlank(dimensionValuesString)) {
+                String[] dimensionValuesStringArray = dimensionValuesString.split(";");
+                for (String dimensionValues : dimensionValuesStringArray) {
+                    int index = StringUtils.indexOf(dimensionValues, "=");
+                    if (index < 0) {
+                        continue;
+                    }
+                    String key = dimensionValues.substring(0, index);
+                    String values = dimensionValues.substring(index + 1);
+                    String[] valueArray = values.split(",");
+                    for (String value : valueArray) {
+                        Set<String> matchDimensionValues = matchDimensionsMap.get(key);
+                        if (CollectionUtils.isEmpty(matchDimensionValues)) {
+                            matchDimensionsMap.put(key, Sets.newHashSet(value));
+                        } else {
+                            matchDimensionValues.add(value);
+                        }
                     }
                 }
             }
+            MonitorChartData monitorChartData = taskCenterMonitorBiz.queryCustomMonitorData(endpoint, metric,
+                    matchDimensionsMap, groupBy, startTime / 1000, endTime / 1000);
+            transaction.setSuccessStatus();
+            return ApiResponse.buildSuccess(monitorChartData);
+        } finally {
+            transaction.complete();
         }
-        MonitorChartData monitorChartData = taskCenterMonitorBiz.queryCustomMonitorData(endpoint, metric,
-                matchDimensionsMap, groupBy, startTime / 1000, endTime / 1000);
-        return ApiResponse.buildSuccess(monitorChartData);
     }
 
     /**
