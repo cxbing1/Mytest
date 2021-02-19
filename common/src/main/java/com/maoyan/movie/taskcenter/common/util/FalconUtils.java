@@ -156,25 +156,33 @@ public class FalconUtils {
      * @return
      */
     public static List<String> getCounters(List<String> endpoints, String query, int limit) {
-        String params = generateCountersReqParam(endpoints, query, limit);
-        String countersResult = doPost(Consts.FALCON_COUNTRERS_URL, params, ContentType.APPLICATION_FORM_URLENCODED);
-        if (StringUtils.isBlank(countersResult) || countersResult.contains("<!DOCTYPE HTML>")) {
-            logger.warn("http post doesn't return expected result. url: {}, params: {}, contentType: {}",
-                    Consts.FALCON_COUNTRERS_URL, params, ContentType.APPLICATION_FORM_URLENCODED);
-            return Collections.emptyList();
+        Transaction getCountersHttpTransaction = Cat.newTransaction("Business.Monitor", "getCountersHttp");
+        try {
+            String params = generateCountersReqParam(endpoints, query, limit);
+            String countersResult = doPost(Consts.FALCON_COUNTRERS_URL, params, ContentType.APPLICATION_FORM_URLENCODED);
+            if (StringUtils.isBlank(countersResult) || countersResult.contains("<!DOCTYPE HTML>")) {
+                logger.warn("http post doesn't return expected result. url: {}, params: {}, contentType: {}",
+                        Consts.FALCON_COUNTRERS_URL, params, ContentType.APPLICATION_FORM_URLENCODED);
+                getCountersHttpTransaction.setStatus("failed");
+                return Collections.emptyList();
+            }
+            JSONObject jsonObject = JSONObject.parseObject(countersResult);
+            JSONArray data = jsonObject.getJSONArray("data");
+            if (data == null) {
+                getCountersHttpTransaction.setSuccessStatus();
+                return Collections.emptyList();
+            }
+            List<String> counters = new ArrayList<>(data.size());
+            for (int i = 0; i < data.size(); i++) {
+                JSONArray subData = data.getJSONArray(i);
+                String counter = subData.getString(0);
+                counters.add(counter);
+            }
+            getCountersHttpTransaction.setSuccessStatus();
+            return counters;
+        } finally {
+            getCountersHttpTransaction.complete();
         }
-        JSONObject jsonObject = JSONObject.parseObject(countersResult);
-        JSONArray data = jsonObject.getJSONArray("data");
-        if (data == null) {
-            return Collections.emptyList();
-        }
-        List<String> counters = new ArrayList<>(data.size());
-        for (int i = 0; i < data.size(); i++) {
-            JSONArray subData = data.getJSONArray(i);
-            String counter = subData.getString(0);
-            counters.add(counter);
-        }
-        return counters;
     }
 
     private static String generateGraphHistoryReqParam(String endpoint, List<String> counters, long start, long end, String samplingWay) {
