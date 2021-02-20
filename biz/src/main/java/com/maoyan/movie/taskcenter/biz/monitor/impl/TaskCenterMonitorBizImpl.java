@@ -83,6 +83,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
 
                 @Override
                 public ListenableFuture<List<String>> reload(Pair<String, String> key, List<String> oldValue) throws Exception {
+                    LOGGER.info("reload counters, key: {}", key);
                     ListenableFutureTask<List<String>> task = ListenableFutureTask.create(() -> load(key));
                     BizExecutor.getThreadPool().execute(task);
                     return task;
