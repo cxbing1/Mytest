@@ -39,6 +39,9 @@ public class TTaskCondition {
     @Comments("目标数量")
     private int targetNum;
 
+    @Comments("条件ID")
+    private int conditionId;
+
     @ThriftField(1)
     public int getSort() {
         return sort;
@@ -139,6 +142,16 @@ public class TTaskCondition {
         this.targetNum = targetNum;
     }
 
+    @ThriftField(11)
+    public int getConditionId() {
+        return conditionId;
+    }
+
+    @ThriftField
+    public void setConditionId(int conditionId) {
+        this.conditionId = conditionId;
+    }
+
     @Override
     public String toString() {
         return "TTaskCondition{" +
@@ -152,6 +165,7 @@ public class TTaskCondition {
                 ", eventDetail=" + eventDetail +
                 ", subTaskDetail=" + subTaskDetail +
                 ", targetNum=" + targetNum +
+                ", conditionId=" + conditionId +
                 '}';
     }
 }
