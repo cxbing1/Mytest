@@ -28,7 +28,7 @@ public interface ITaskCenterMonitorBiz {
      * @param queryParam
      * @return
      */
-    MonitorChartData queryMonitorData(MonitorQueryParam queryParam) throws InterruptedException;
+    MonitorChartData queryMonitorData(MonitorQueryParam queryParam);
 
     /**
      * 根据监控类型查询对应的监控维度
