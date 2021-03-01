@@ -152,30 +152,28 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
             Runnable runnable = () -> {
                 // 1.1.查询metric所有的counters，本地缓存
                 List<String> counters = getCounters(completeEndpoint, metric);
-                if (CollectionUtils.isEmpty(counters)) {
-                    return;
+                if (CollectionUtils.isNotEmpty(counters)) {
+                    // 1.2.根据查询参数筛选counters
+                    Map<String, Set<String>> matchDimensionsMap = queryParam.getMatchDimensionsMap();
+                    if (CollectionUtils.isEmpty(matchDimensionsMap.get("taskId"))) {
+                        Task task = queryParam.getTask();
+                        matchDimensionsMap.put("taskId", Sets.newHashSet(String.valueOf(task.getId())));
+                    }
+                    List<String> matchCounters = counters.stream().filter(counter -> {
+                        Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
+                        return tagsFromCounter.entrySet().stream().allMatch(entry -> {
+                            Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
+                            return matchValues == null || matchValues.contains(entry.getValue());
+                        });
+                    }).collect(Collectors.toList());
+                    endpointCountersMap.put(completeEndpoint, matchCounters);
                 }
-
-                // 1.2.根据查询参数筛选counters
-                Map<String, Set<String>> matchDimensionsMap = queryParam.getMatchDimensionsMap();
-                if (CollectionUtils.isEmpty(matchDimensionsMap.get("taskId"))) {
-                    Task task = queryParam.getTask();
-                    matchDimensionsMap.put("taskId", Sets.newHashSet(String.valueOf(task.getId())));
-                }
-                List<String> matchCounters = counters.stream().filter(counter -> {
-                    Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
-                    return tagsFromCounter.entrySet().stream().allMatch(entry -> {
-                        Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
-                        return matchValues == null || matchValues.contains(entry.getValue());
-                    });
-                }).collect(Collectors.toList());
-                endpointCountersMap.put(completeEndpoint, matchCounters);
                 countDownLatch.countDown();
             };
             BizExecutor.getThreadPool().execute(runnable);
         }
         try {
-            countDownLatch.await();
+            countDownLatch.await(2000, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             LOGGER.error("getCounters thread error", e);
         }
@@ -276,25 +274,23 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
             Runnable runnable = () -> {
                 // 1.1.查询metric所有的counters，本地缓存
                 List<String> counters = getCounters(completeEndpoint, metric);
-                if (CollectionUtils.isEmpty(counters)) {
-                    return;
+                if (CollectionUtils.isNotEmpty(counters)) {
+                    // 1.2.根据查询参数筛选counters
+                    List<String> matchCounters = counters.stream().filter(counter -> {
+                        Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
+                        return tagsFromCounter.entrySet().stream().allMatch(entry -> {
+                            Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
+                            return matchValues == null || matchValues.contains(entry.getValue());
+                        });
+                    }).collect(Collectors.toList());
+                    endpointCountersMap.put(completeEndpoint, matchCounters);
                 }
-
-                // 1.2.根据查询参数筛选counters
-                List<String> matchCounters = counters.stream().filter(counter -> {
-                    Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
-                    return tagsFromCounter.entrySet().stream().allMatch(entry -> {
-                        Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
-                        return matchValues == null || matchValues.contains(entry.getValue());
-                    });
-                }).collect(Collectors.toList());
-                endpointCountersMap.put(completeEndpoint, matchCounters);
                 countDownLatch.countDown();
             };
             BizExecutor.getThreadPool().execute(runnable);
         }
         try {
-            countDownLatch.await();
+            countDownLatch.await(2000, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             LOGGER.error("getCounters thread error", e);
         }
