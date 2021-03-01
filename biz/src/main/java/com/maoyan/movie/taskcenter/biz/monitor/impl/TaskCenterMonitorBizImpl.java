@@ -11,7 +11,6 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
@@ -37,6 +36,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -72,9 +73,9 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
      * key为endpoint+metric的键值对
      */
     private LoadingCache<Pair<String, String>, List<String>> countersInEndpointCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(24, TimeUnit.HOURS)
+            .expireAfterWrite(7, TimeUnit.DAYS)
             .refreshAfterWrite(3, TimeUnit.MINUTES)
-            .maximumSize(1000)
+            .maximumSize(5000)
             .build(new CacheLoader<Pair<String, String>, List<String>>() {
                 @Override
                 public List<String> load(Pair<String, String> key) throws Exception {
@@ -148,28 +149,38 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
         }
 
         // 1.查询有效的counters
-        Map<String, List<String>> endpointCountersMap = Maps.newHashMapWithExpectedSize(completeEndpoints.size());
+        Map<String, List<String>> endpointCountersMap = new ConcurrentHashMap<>(completeEndpoints.size());
+        CountDownLatch countDownLatch = new CountDownLatch(completeEndpoints.size());
         for (String completeEndpoint : completeEndpoints) {
-            // 1.1.查询metric所有的counters，本地缓存
-            List<String> counters = getCounters(completeEndpoint, metric);
-            if (CollectionUtils.isEmpty(counters)) {
-                continue;
-            }
+            Runnable runnable = () -> {
+                // 1.1.查询metric所有的counters，本地缓存
+                List<String> counters = getCounters(completeEndpoint, metric);
+                if (CollectionUtils.isEmpty(counters)) {
+                    return;
+                }
 
-            // 1.2.根据查询参数筛选counters
-            Map<String, Set<String>> matchDimensionsMap = queryParam.getMatchDimensionsMap();
-            if (CollectionUtils.isEmpty(matchDimensionsMap.get("taskId"))) {
-                Task task = queryParam.getTask();
-                matchDimensionsMap.put("taskId", Sets.newHashSet(String.valueOf(task.getId())));
-            }
-            List<String> matchCounters = counters.stream().filter(counter -> {
-                Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
-                return tagsFromCounter.entrySet().stream().allMatch(entry -> {
-                    Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
-                    return matchValues == null || matchValues.contains(entry.getValue());
-                });
-            }).collect(Collectors.toList());
-            endpointCountersMap.put(completeEndpoint, matchCounters);
+                // 1.2.根据查询参数筛选counters
+                Map<String, Set<String>> matchDimensionsMap = queryParam.getMatchDimensionsMap();
+                if (CollectionUtils.isEmpty(matchDimensionsMap.get("taskId"))) {
+                    Task task = queryParam.getTask();
+                    matchDimensionsMap.put("taskId", Sets.newHashSet(String.valueOf(task.getId())));
+                }
+                List<String> matchCounters = counters.stream().filter(counter -> {
+                    Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
+                    return tagsFromCounter.entrySet().stream().allMatch(entry -> {
+                        Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
+                        return matchValues == null || matchValues.contains(entry.getValue());
+                    });
+                }).collect(Collectors.toList());
+                endpointCountersMap.put(completeEndpoint, matchCounters);
+                countDownLatch.countDown();
+            };
+            BizExecutor.getThreadPool().execute(runnable);
+        }
+        try {
+            countDownLatch.await();
+        } catch (InterruptedException e) {
+            LOGGER.error("getCounters thread error", e);
         }
 
         // 2.查询监控数据
@@ -262,23 +273,33 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
         }
 
         // 1.查询有效的counters
-        Map<String, List<String>> endpointCountersMap = Maps.newHashMapWithExpectedSize(completeEndpoints.size());
+        Map<String, List<String>> endpointCountersMap = new ConcurrentHashMap<>(completeEndpoints.size());
+        CountDownLatch countDownLatch = new CountDownLatch(completeEndpoints.size());
         for (String completeEndpoint : completeEndpoints) {
-            // 1.1.查询metric所有的counters，本地缓存
-            List<String> counters = getCounters(completeEndpoint, metric);
-            if (CollectionUtils.isEmpty(counters)) {
-                continue;
-            }
+            Runnable runnable = () -> {
+                // 1.1.查询metric所有的counters，本地缓存
+                List<String> counters = getCounters(completeEndpoint, metric);
+                if (CollectionUtils.isEmpty(counters)) {
+                    return;
+                }
 
-            // 1.2.根据查询参数筛选counters
-            List<String> matchCounters = counters.stream().filter(counter -> {
-                Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
-                return tagsFromCounter.entrySet().stream().allMatch(entry -> {
-                    Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
-                    return matchValues == null || matchValues.contains(entry.getValue());
-                });
-            }).collect(Collectors.toList());
-            endpointCountersMap.put(completeEndpoint, matchCounters);
+                // 1.2.根据查询参数筛选counters
+                List<String> matchCounters = counters.stream().filter(counter -> {
+                    Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
+                    return tagsFromCounter.entrySet().stream().allMatch(entry -> {
+                        Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
+                        return matchValues == null || matchValues.contains(entry.getValue());
+                    });
+                }).collect(Collectors.toList());
+                endpointCountersMap.put(completeEndpoint, matchCounters);
+                countDownLatch.countDown();
+            };
+            BizExecutor.getThreadPool().execute(runnable);
+        }
+        try {
+            countDownLatch.await();
+        } catch (InterruptedException e) {
+            LOGGER.error("getCounters thread error", e);
         }
 
         // 2.查询监控数据
