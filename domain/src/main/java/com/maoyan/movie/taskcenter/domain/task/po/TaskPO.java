@@ -10,6 +10,8 @@ public class TaskPO {
 
     private int id;
 
+    private String gid;
+
     private String name;
 
     private int onlineStatus;
@@ -66,6 +68,14 @@ public class TaskPO {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public String getGid() {
+        return gid;
+    }
+
+    public void setGid(String gid) {
+        this.gid = gid;
     }
 
     public String getName() {
@@ -272,6 +282,7 @@ public class TaskPO {
     public String toString() {
         return "TaskPO{" +
                 "id=" + id +
+                ", gid='" + gid + '\'' +
                 ", name='" + name + '\'' +
                 ", onlineStatus=" + onlineStatus +
                 ", startTime=" + startTime +

@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.provider.thrift;
 
 import com.dianping.cat.Cat;
+import com.dianping.zebra.util.StringUtils;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
 import com.maoyan.movie.taskcenter.biz.event.IEventBiz;
@@ -47,6 +48,7 @@ import java.util.concurrent.Future;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -82,18 +84,27 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     @Override
     public TGetTaskListResponse getTaskList(TGetTaskListRequest request) {
         TGetTaskListResponse response = new TGetTaskListResponse();
-        if (CollectionUtils.isEmpty(request.getTaskIdList())) {
+        if (CollectionUtils.isEmpty(request.getTaskIdList()) && CollectionUtils.isEmpty(request.getTaskGidList())) {
             response.setData(Collections.emptyList());
             response.setSuccess(true);
             return response;
         }
-        List<TTask> taskList = new ArrayList<>(request.getTaskIdList().size());
+        List<TTask> taskList = new ArrayList<>();
         try {
-            List<Future<Task>> getTaskFutureList = request.getTaskIdList().stream()
-                    .map(taskId -> BizExecutor.getThreadPool().submit(() -> taskCenterApp.getTask(taskId)))
-                    .collect(Collectors.toList());
-            for (Future<Task> future : getTaskFutureList) {
-                taskList.add(Transformer.buildTTask(future.get()));
+            List<Future<Task>> getTaskFutureList = null;
+            if (CollectionUtils.isNotEmpty(request.getTaskIdList())) {
+                getTaskFutureList = request.getTaskIdList().stream()
+                        .map(taskId -> BizExecutor.getThreadPool().submit(() -> taskCenterApp.getTask(taskId)))
+                        .collect(Collectors.toList());
+            } else if (CollectionUtils.isNotEmpty(request.getTaskGidList())) {
+                getTaskFutureList = request.getTaskGidList().stream()
+                        .map(gid -> BizExecutor.getThreadPool().submit(() -> taskCenterApp.getTask(gid)))
+                        .collect(Collectors.toList());
+            }
+            if (getTaskFutureList != null) {
+                for (Future<Task> future : getTaskFutureList) {
+                    taskList.add(Transformer.buildTTask(future.get()));
+                }
             }
             response.setData(taskList);
             response.setSuccess(true);
@@ -134,10 +145,16 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     public TStartUserTaskProgressResponse startUserTaskProgress(TStartUserTaskProgressRequest request) {
         TStartUserTaskProgressResponse response = new TStartUserTaskProgressResponse();
         try {
-            Preconditions.checkArgument(request != null && request.getTaskId() > 0 && request.getUserId() > 0 && request.getChannelId() >= 0,
-                    "请求参数无效: " + request);
+            Preconditions.checkArgument(request != null,
+                    "请求参数无效: request不能为null" + request);
+            Preconditions.checkArgument(request.getTaskId() > 0 || StringUtils.isNotBlank(request.getGid()),
+                    "请求参数无效: 需要有效的taskId或gid" + request);
+            Preconditions.checkArgument(request.getUserId() > 0 && request.getChannelId() >= 0,
+                    "请求参数无效: userId或channelId无效" + request);
 
-            Task task = taskCenterApp.getTask(request.getTaskId());
+            final Task task = request.getTaskId() > 0 ?
+                    taskCenterApp.getTask(request.getTaskId()) :
+                    taskCenterApp.getTask(request.getGid());
 
             TaskUserProgress taskUserProgress = taskCenterApp.startTaskProgress(request.getUserId(), request.getChannelId(), task);
             response.setData(Transformer.buildTaskProgress(task, taskUserProgress));
@@ -157,11 +174,16 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     public TGetUserTaskProgressResponse getUserTaskProgress(TGetUserTaskProgressRequest request) {
         TGetUserTaskProgressResponse response = new TGetUserTaskProgressResponse();
         try {
-            Preconditions.checkArgument(request != null && request.getTaskId() > 0 &&
-                            request.getUserId() > 0 && request.getChannelId() >= 0 && request.getProgressAtTime() >= 0,
-                    "请求参数无效: " + request);
+            Preconditions.checkArgument(request != null,
+                    "请求参数无效: request不能为null" + request);
+            Preconditions.checkArgument(request.getTaskId() > 0 || StringUtils.isNotBlank(request.getGid()),
+                    "请求参数无效: 需要有效的taskId或gid" + request);
+            Preconditions.checkArgument(request.getUserId() > 0 && request.getChannelId() >= 0 && request.getProgressAtTime() >= 0,
+                    "请求参数无效: userId或channelId或progressAtTime无效" + request);
 
-            final Task task = taskCenterApp.getTask(request.getTaskId());
+            final Task task = request.getTaskId() > 0 ?
+                    taskCenterApp.getTask(request.getTaskId()) :
+                    taskCenterApp.getTask(request.getGid());
             List<TaskUserProgress> progressList = taskCenterApp.getProgressList(
                     request.getUserId(), request.getChannelId(), task,
                     request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis());
@@ -189,53 +211,41 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     public TGetUserTaskProgressListResponse getUserTaskProgressList(TGetUserTaskProgressListRequest request) {
         TGetUserTaskProgressListResponse response = new TGetUserTaskProgressListResponse();
         try {
-            Preconditions.checkArgument(request != null && request.getTaskIdList() != null &&
-                            request.getUserId() > 0 && request.getChannelId() >= 0 && request.getProgressAtTime() >= 0,
+            Preconditions.checkArgument(request != null,
+                    "请求参数无效: request不能为null" + request);
+            Preconditions.checkArgument(request.getUserId() > 0 && request.getChannelId() >= 0 && request.getProgressAtTime() >= 0,
                     "请求参数无效: " + request);
-            if (CollectionUtils.isEmpty(request.getTaskIdList())) {
+            if (CollectionUtils.isEmpty(request.getTaskIdList()) && CollectionUtils.isEmpty(request.getTaskGidList())) {
                 response.setData(Collections.emptyMap());
                 response.setSuccess(true);
                 return response;
             }
-            Preconditions.checkArgument(request.getTaskIdList().stream().allMatch(id -> id > 0), "请求参数无效: " + request);
 
-            Map<Integer, List<TUserTaskProgress>> taskProgressMap = new HashMap<>(request.getTaskIdList().size());
-            Map<Integer, Task> taskMap = request.getTaskIdList().stream()
-                    .map(taskId -> taskCenterApp.getTask(taskId))
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toMap(Task::getId, t -> t));
-
-            List<Future<List<TaskUserProgress>>> getTaskProgressFutureList = request.getTaskIdList().stream()
-                    .map(taskId -> {
-                        try {
-                            Task task = taskMap.get(taskId);
-                            if (task == null) {
-                                return null;
-                            }
-                            return BizExecutor.getThreadPool().submit(() -> taskCenterApp.getProgressList(
-                                    request.getUserId(), request.getChannelId(), task,
-                                    request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis()));
-                        } catch (Exception e) {
-                            LOGGER.error("getUserTaskProgressList.getProgressList failed, taskId: {}, userId: {}, time: {}",
-                                    taskId, request.getUserId(), request.getProgressAtTime(), e);
-                            throw e;
-                        }
-                    })
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toList());
-            for (Future<List<TaskUserProgress>> future : getTaskProgressFutureList) {
-                List<TaskUserProgress> progressList = future.get();
-                if (CollectionUtils.isNotEmpty(progressList)) {
-                    int taskId = progressList.get(0).getTaskId();
-                    Task task = taskMap.get(taskId);
-                    Preconditions.checkNotNull(task, "task cannot be null");
-                    List<TUserTaskProgress> tProgressList = progressList.stream().
-                            map(progress -> Transformer.buildTaskProgress(task, progress)).
-                            collect(Collectors.toList());
-                    taskProgressMap.put(taskId, tProgressList);
-                }
+            if (CollectionUtils.isNotEmpty(request.getTaskIdList())) {
+                Preconditions.checkArgument(request.getTaskIdList().stream().allMatch(id -> id > 0), "请求参数无效: taskId <= 0" + request);
             }
-            response.setData(taskProgressMap);
+            if (CollectionUtils.isNotEmpty(request.getTaskGidList())) {
+                Preconditions.checkArgument(request.getTaskGidList().stream().allMatch(StringUtils::isNotBlank), "请求参数无效: gid空" + request);
+            }
+
+            Map<Integer, Task> taskMap = new HashMap<>();
+            List<Integer> taskIdList = new ArrayList<>();
+            fillTasks(request.getTaskIdList(), request.getTaskGidList(), taskMap, taskIdList);
+
+            Map<Integer, List<TUserTaskProgress>> taskProgressMap = buildUserTaskProgressMap(request, taskMap, taskIdList);
+            if (CollectionUtils.isNotEmpty(request.getTaskIdList())) {
+                response.setData(taskProgressMap);
+            } else if (CollectionUtils.isNotEmpty(request.getTaskGidList())) {
+                Map<String, List<TUserTaskProgress>> dataMap = new HashMap<>(taskProgressMap.size());
+                taskProgressMap.forEach((taskId, progressMap) -> {
+                    Task task = taskMap.get(taskId);
+                    if (task != null) {
+                        String gid = task.getGid();
+                        dataMap.put(gid, progressMap);
+                    }
+                });
+                response.setDataMap(dataMap);
+            }
             response.setSuccess(true);
         } catch (IllegalArgumentException e) {
             LOGGER.warn("getUserTaskProgressList failed, request: {}", request, e);
@@ -248,6 +258,73 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             response.setError(new Error(ErrorCodeEnum.SERVER_ERROR, e.getMessage()));
         }
         return response;
+    }
+
+    /**
+     * 查询任务并填充任务map和任务ID列表
+     * @param taskIdList 任务taskId列表，输入
+     * @param taskGidList  任务gid列表，输入
+     * @param outputTaskMap 待填充任务Map，输出
+     * @param outputTaskIdList 待填充任务taskId列表，输出
+     */
+    private void fillTasks(final List<Integer> taskIdList, final List<String> taskGidList,
+                           Map<Integer, Task> outputTaskMap, List<Integer> outputTaskIdList) {
+        if (CollectionUtils.isNotEmpty(taskIdList)) {
+            outputTaskIdList.addAll(taskIdList);
+            for (Integer taskId : taskIdList) {
+                Task task = taskCenterApp.getTask(taskId);
+                if (task != null) {
+                    outputTaskMap.put(taskId, task);
+                }
+            }
+        } else if (CollectionUtils.isNotEmpty(taskGidList)) {
+            for (String gid : taskGidList) {
+                Task task = taskCenterApp.getTask(gid);
+                if (task != null) {
+                    outputTaskIdList.add(task.getId());
+                    outputTaskMap.put(task.getId(), task);
+                }
+            }
+        }
+    }
+
+    @NotNull
+    private Map<Integer, List<TUserTaskProgress>> buildUserTaskProgressMap(TGetUserTaskProgressListRequest request,
+                                                                           Map<Integer, Task> taskMap,
+                                                                           List<Integer> taskIdList) throws InterruptedException, ExecutionException {
+        List<Future<List<TaskUserProgress>>> getTaskProgressFutureList;
+        Map<Integer, List<TUserTaskProgress>> taskProgressMap = new HashMap<>();
+        if (taskMap != null && !taskMap.isEmpty()) {
+            getTaskProgressFutureList = new ArrayList<>();
+            for (Integer taskId : taskIdList) {
+                try {
+                    Task task = taskMap.get(taskId);
+                    if (task != null) {
+                        Future<List<TaskUserProgress>> future = BizExecutor.getThreadPool().submit(() -> taskCenterApp.getProgressList(
+                                request.getUserId(), request.getChannelId(), task,
+                                request.getProgressAtTime() > 0 ? request.getProgressAtTime() : System.currentTimeMillis()));
+                        getTaskProgressFutureList.add(future);
+                    }
+                } catch (Exception e) {
+                    LOGGER.error("getUserTaskProgressList.getProgressList failed, taskId: {}, userId: {}, time: {}",
+                            taskId, request.getUserId(), request.getProgressAtTime(), e);
+                    throw e;
+                }
+            }
+            for (Future<List<TaskUserProgress>> future : getTaskProgressFutureList) {
+                List<TaskUserProgress> progressList = future.get();
+                if (CollectionUtils.isNotEmpty(progressList)) {
+                    int taskId = progressList.get(0).getTaskId();
+                    Task task = taskMap.get(taskId);
+                    Preconditions.checkNotNull(task, "task cannot be null");
+                    List<TUserTaskProgress> tProgressList = progressList.stream().
+                            map(progress -> Transformer.buildTaskProgress(task, progress)).
+                            collect(Collectors.toList());
+                    taskProgressMap.put(taskId, tProgressList);
+                }
+            }
+        }
+        return taskProgressMap;
     }
 
     @Override

@@ -30,6 +30,8 @@ public interface ITaskBiz {
 
     Task getTask(int taskId);
 
+    Task getTask(String gid);
+
     /**
      * 是否在线上环境跳过该用户的任务处理
      */

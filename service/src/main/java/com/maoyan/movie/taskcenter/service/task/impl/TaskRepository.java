@@ -30,12 +30,17 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service("taskRepository")
 public class TaskRepository implements ITaskRepository {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TaskRepository.class);
+
+    private static final Pattern GID_PATTERN = Pattern.compile("^[0-9a-zA-Z_]+$");
+    private static final Pattern MIS_PATTERN = Pattern.compile("^[a-z]+[0-9]*$");
 
     @Resource
     private ITaskDAO taskDAO;
@@ -75,16 +80,47 @@ public class TaskRepository implements ITaskRepository {
         }
     };
 
+    // 任务唯一ID->任务
+    private ISquirrelTransactionBindingCacheService.Fn<String, Task> taskGidCacheFn = new ISquirrelTransactionBindingCacheService.Fn<String, Task>() {
+        @Override
+        public String category() {
+            return CacheConsts.CATEGORY_TASKCENTER;
+        }
+
+        @Override
+        public String key(String gid) {
+            return "task:gid:"+gid;
+        }
+
+        @Override
+        public Task get(String gid) {
+            return getFromDB(gid);
+        }
+
+        @Override
+        public int timeOut() {
+            return 180 * MinuteUnit;
+        }
+    };
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void add(Task task) {
         validate(task);
         TaskPO taskPO = transformToPO(task);
+        validateGid(taskPO);
         taskDAO.add(taskPO);
         task.setId(taskPO.getId());
         taskConditionRepository.save(task.getId(), task.getConditionComposer());
         taskRewardRepository.save(task.getId(), task.getRewardList());
         taskTagRepository.save(task.getId(), task.getTaskTagList());
+    }
+
+    private void validateGid(TaskPO taskPO) {
+        if (StringUtils.isNotBlank(taskPO.getGid())) {
+            Integer existTaskId = taskDAO.getByGid(taskPO.getGid());
+            Preconditions.checkArgument(existTaskId == null || existTaskId <= 0, "任务唯一ID已被占用，任务ID: %d", existTaskId);
+        }
     }
 
     @Override
@@ -94,6 +130,7 @@ public class TaskRepository implements ITaskRepository {
         validate(task);
         TaskPO taskPO = transformToPO(task);
         Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() == 0, "任务不存在");
+        validateGid(taskPO);
         taskDAO.update(taskPO);
         taskConditionRepository.save(task.getId(), task.getConditionComposer());
         taskRewardRepository.save(task.getId(), task.getRewardList());
@@ -119,6 +156,11 @@ public class TaskRepository implements ITaskRepository {
         return squirrelTransactionBindingCacheService.getCache(taskId, taskCacheFn);
     }
 
+    @Override
+    public Task getById(String gid) {
+        return squirrelTransactionBindingCacheService.getCache(gid, taskGidCacheFn);
+    }
+
     private Task getFromDB(int taskId) {
         TaskPO taskPO = taskDAO.get(taskId);
         if (taskPO == null || taskPO.getDeleted() != 0) {
@@ -129,6 +171,14 @@ public class TaskRepository implements ITaskRepository {
         List<TaskTag> taskTagList = taskTagRepository.getTaskTagList(taskId);
 
         return buildTask(taskPO, taskRewardList, taskConditionComposer, taskTagList);
+    }
+
+    private Task getFromDB(String gid) {
+        Integer taskId = taskDAO.getByGid(gid);
+        if (taskId == null || taskId <= 0) {
+            return null;
+        }
+        return getFromDB(taskId);
     }
 
     // 合并任务ID小工具，直接使用第一个非空列表，然后并集合并
@@ -222,9 +272,12 @@ public class TaskRepository implements ITaskRepository {
     private void validate(Task task) {
 
         Preconditions.checkArgument(task != null, "任务不能为空");
+        if (StringUtils.isNotBlank(task.getGid())) {
+            Preconditions.checkArgument(GID_PATTERN.matcher(task.getGid()).matches(), "任务唯一ID无效，仅支持字母、数字、下划线");
+        }
         Preconditions.checkArgument(StringUtils.isNotBlank(task.getName()), "任务名不能为空");
 
-        Preconditions.checkArgument(task.getOnlineStatus() != null, "无效的任务上线状态: {}", task.getOnlineStatus());
+        Preconditions.checkArgument(task.getOnlineStatus() != null, "无效的任务上线状态: %s", task.getOnlineStatus());
         Preconditions.checkArgument(task.getStartTime() != null, "任务上线时间不能为空");
         Preconditions.checkArgument(task.getEndTime() == null || task.getEndTime().getTime() == 0 || task.getEndTime().after(task.getStartTime()),
                 "任务结束时间必须为空或晚于开始时间");
@@ -235,6 +288,7 @@ public class TaskRepository implements ITaskRepository {
         Preconditions.checkArgument(adminMisSet.size() >= 2, "任务管理员至少包含2人");
         adminMisSet.forEach(mis -> {
             Preconditions.checkArgument(StringUtils.isNotBlank(mis), "任务管理员不能包含空白mis");
+            Preconditions.checkArgument(MIS_PATTERN.matcher(mis).matches(), "任务管理员无效，仅支持字母数字: %s", mis);
         });
         task.setAdminMisList(Lists.newArrayList(adminMisSet));
 
@@ -267,6 +321,7 @@ public class TaskRepository implements ITaskRepository {
     private Task transformFromPO(TaskPO taskPO) {
         Task task = new Task();
         task.setId(taskPO.getId());
+        task.setGid(taskPO.getGid());
         task.setName(taskPO.getName());
         task.setOnlineStatus(TaskStatusEnum.getByCode(taskPO.getOnlineStatus()));
         task.setStartTime(taskPO.getStartTime());
@@ -299,6 +354,7 @@ public class TaskRepository implements ITaskRepository {
         TaskPO taskPO = new TaskPO();
 
         taskPO.setId(task.getId());
+        taskPO.setGid(task.getGid());
         taskPO.setName(StringUtils.defaultIfEmpty(task.getName(), ""));
         taskPO.setOnlineStatus(task.getOnlineStatus().getCode());
         taskPO.setStartTime(task.getStartTime());

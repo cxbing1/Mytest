@@ -50,6 +50,11 @@ public class TaskCenterAppImpl implements ITaskCenterApp {
     }
 
     @Override
+    public Task getTask(String gid) {
+        return taskBiz.getTask(gid);
+    }
+
+    @Override
     public List<Task> getTaskByTags(int tagId, String tagKey, boolean isRunningOnly) {
         return taskBiz.getTaskByTags(tagId, tagKey, isRunningOnly);
     }
