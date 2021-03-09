@@ -126,7 +126,8 @@ struct TTaskCondition {
   7:  TTaskConditionTypeEnum type, //条件类型
   8:  TTaskConditionEventDetail eventDetail, //条件类型相关的基类
   9:  TTaskConditionSubTaskDetail subTaskDetail, //条件类型相关的基类
-  10:  i32 targetNum //目标数量
+  10:  i32 targetNum, //目标数量
+  11:  i32 conditionId //条件ID
 }
 //条件组合容器
 struct TTaskConditionComposer {
