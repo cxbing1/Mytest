@@ -19,7 +19,11 @@ public enum ExpressionTypeEnum {
     // 模糊匹配
     CONTAINS(6, "模糊匹配"),
     // 包含
-    IN(7, "包含");
+    IN(7, "包含"),
+    // 非模糊匹配
+    NOT_CONTAINS(8, "非模糊匹配"),
+    // 不包含
+    NOT_IN(9, "不包含");
 
     ExpressionTypeEnum(int code, String name) {
         this.code = code;
