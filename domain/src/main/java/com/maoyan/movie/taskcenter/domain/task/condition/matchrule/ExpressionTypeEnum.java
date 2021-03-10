@@ -16,14 +16,14 @@ public enum ExpressionTypeEnum {
     GREATER_THAN_OR_EQUAL(4, "大于等于"),
     // 小于等于
     LESS_THAN_OR_EQUAL(5, "小于等于"),
-    // 模糊匹配
-    CONTAINS(6, "模糊匹配"),
     // 包含
-    IN(7, "包含"),
-    // 非模糊匹配
-    NOT_CONTAINS(8, "非模糊匹配"),
+    CONTAINS(6, "包含"),
+    // 属于
+    IN(7, "属于"),
     // 不包含
-    NOT_IN(9, "不包含");
+    NOT_CONTAINS(8, "不包含"),
+    // 不属于
+    NOT_IN(9, "不属于");
 
     ExpressionTypeEnum(int code, String name) {
         this.code = code;
