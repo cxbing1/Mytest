@@ -245,6 +245,97 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
                 return executeExpressionContains(eventParamType, userValue);
             case IN:
                 return executeExpressionIn(eventParamType, userValue);
+            case NOT_CONTAINS:
+                return executeExpressionNotContains(eventParamType, userValue);
+            case NOT_IN:
+                return executeExpressionNotIn(eventParamType, userValue);
+            default:
+                return false;
+        }
+    }
+
+    private boolean executeExpressionNotIn(EventParamTypeEnum eventParamType, String userValue) {
+        if (userValue == null || value == null) {
+            return false;
+        }
+        userValue = userValue.trim();
+        value = value.trim();
+        // 传入的格式支持[a,b,c]和a,b,c两种
+        if (value.startsWith("[") && value.endsWith("]")) {
+            value = value.substring(1, value.length() - 1);
+        }
+        String[] configValueArray = value.split(",");
+
+        switch (eventParamType) {
+            case STRING:
+                for (String singleRuleValue : configValueArray) {
+                    if (singleRuleValue.equals(userValue)) {
+                        return false;
+                    }
+                }
+                return true;
+            case LONG:
+                try {
+                    Long userLongValue = NumberUtils.createLong(userValue);
+                    for (String singleConfigValue : configValueArray) {
+                        try {
+                            Long singleLongValue = NumberUtils.createLong(singleConfigValue);
+                            if (userLongValue.equals(singleLongValue)) {
+                                return false;
+                            }
+                        } catch (NumberFormatException ignored) {
+
+                        }
+                    }
+                    return true;
+                } catch (NumberFormatException e) {
+                    for (String singleConfigValue : configValueArray) {
+                        if (singleConfigValue.equals(userValue)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                }
+            case DOUBLE:
+                try {
+                    BigDecimal userDecimalValue = NumberUtils.createBigDecimal(userValue);
+                    for (String singleRuleValue : configValueArray) {
+                        try {
+                            BigDecimal singleDecimalValue = NumberUtils.createBigDecimal(singleRuleValue);
+                            if (userDecimalValue.equals(singleDecimalValue)) {
+                                return false;
+                            }
+                        } catch (NumberFormatException ignored) {
+
+                        }
+                    }
+                    return true;
+                } catch (NumberFormatException e) {
+                    for (String singleRuleValue : configValueArray) {
+                        if (singleRuleValue.equals(userValue)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                }
+            case NOT_SUPPORTE:
+            default:
+                return false;
+        }
+    }
+
+    private boolean executeExpressionNotContains(EventParamTypeEnum eventParamType, String userValue) {
+        if (userValue == null || value == null) {
+            return false;
+        }
+        userValue = userValue.trim();
+        value = value.trim();
+        switch (eventParamType) {
+            case STRING:
+                return !userValue.contains(value);
+            case LONG:
+            case DOUBLE:
+            case NOT_SUPPORTE:
             default:
                 return false;
         }
