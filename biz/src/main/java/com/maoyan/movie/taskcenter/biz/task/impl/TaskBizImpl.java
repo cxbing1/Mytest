@@ -46,6 +46,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
+import org.apache.commons.collections.MapUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.assertj.core.util.Lists;
@@ -405,6 +406,8 @@ public class TaskBizImpl implements ITaskBiz {
             monitorTaskResult(task, currentProgressContext, currentProcessResult);
             onMetricTaskResult(task, currentProgressContext, currentProcessResult);
 
+            onMetricTaskSpamReason(task, currentProgressContext, currentProcessResult);
+
             // 任务完成后的后续处理
             taskPostCompleteProcessor.postProcessTaskProgress(currentProgressContext, currentProcessResult);
 
@@ -425,6 +428,29 @@ public class TaskBizImpl implements ITaskBiz {
             }
         }
         return currentProcessResult;
+    }
+
+    // 记下任务进度发生回滚时的风控原因
+    private void onMetricTaskSpamReason(Task task, TaskProgressContext currentProgressContext, UserTaskProcessResult currentProcessResult) {
+        try {
+            if (currentProcessResult.isProgressCompletedOldStatus() && !currentProcessResult.isProgressCompletedNewStatus()) {
+                Object currentUserData = currentProgressContext.getCurrentUserData();
+                if (currentUserData instanceof UserEvent) {
+                    UserEvent userEvent = (UserEvent) currentUserData;
+                    String spamReason = MapUtils.getString(userEvent.getExtInfo(), "_spamReason");
+                    if (StringUtils.isNotBlank(spamReason)) {
+                        MetricHelper.build()
+                                .name("taskSpamReason")
+                                .tag("taskId", String.valueOf(task.getId()))
+                                .tag("channelId", String.valueOf(currentProgressContext.getChannelId()))
+                                .tag("spamReason", spamReason)
+                                .count();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            LOGGER.error("onMetricTaskSpamReason error, taskId: {}, context: {}, result: {}", task.getId(), currentProgressContext, currentProcessResult, e);
+        }
     }
 
     private void monitorTaskResult(Task task, TaskProgressContext progressContext, UserTaskProcessResult processResult) {
