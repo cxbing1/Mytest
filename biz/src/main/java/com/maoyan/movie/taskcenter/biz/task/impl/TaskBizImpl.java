@@ -430,15 +430,15 @@ public class TaskBizImpl implements ITaskBiz {
         return currentProcessResult;
     }
 
-    // 记下任务进度发生回滚时的风控原因
+    // 记下任务进度发生回滚时的事件的风控原因
     private void onMetricTaskSpamReason(Task task, TaskProgressContext currentProgressContext, UserTaskProcessResult currentProcessResult) {
         try {
-            if (currentProcessResult.isProgressCompletedOldStatus() && !currentProcessResult.isProgressCompletedNewStatus()) {
+            if (currentProcessResult.getTaskConditionProgressNewValue() < currentProcessResult.getTaskConditionProgressOldValue()) {
                 Object currentUserData = currentProgressContext.getCurrentUserData();
                 if (currentUserData instanceof UserEvent) {
                     UserEvent userEvent = (UserEvent) currentUserData;
-                    String spamReason = MapUtils.getString(userEvent.getExtInfo(), "_spamReason");
-                    if (StringUtils.isNotBlank(spamReason)) {
+                    String spamReason = MapUtils.getString(userEvent.getExtInfo(), Consts.USER_EVENT_EXT_INFO_CUSTOM_KEY_SPAM_REASON);
+                    if (userEvent.isRollbackMsg() && StringUtils.isNotBlank(spamReason)) {
                         MetricHelper.build()
                                 .name("taskSpamReason")
                                 .tag("taskId", String.valueOf(task.getId()))

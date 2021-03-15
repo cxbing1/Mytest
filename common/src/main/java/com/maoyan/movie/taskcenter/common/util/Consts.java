@@ -43,4 +43,9 @@ public class Consts {
 
     // 从falcon查询counters
     public static final String FALCON_COUNTRERS_URL = "http://d.falcon.sankuai.com/api/counters";
+
+    /**
+     * 用户事件extInfo里通用的key：风控原因
+     */
+    public static final String USER_EVENT_EXT_INFO_CUSTOM_KEY_SPAM_REASON = "_spamReason";
 }
