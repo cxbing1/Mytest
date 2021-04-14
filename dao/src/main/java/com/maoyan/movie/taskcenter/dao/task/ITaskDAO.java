@@ -100,4 +100,7 @@ public interface ITaskDAO {
 
     @SelectProvider(type = TaskSQLProvider.class, method = "searchEventIdList")
     List<Integer> searchTaskList(SearchTaskRequest searchTaskRequest);
+
+    @Select("SELECT * FROM task")
+    List<TaskPO> getAll();
 }

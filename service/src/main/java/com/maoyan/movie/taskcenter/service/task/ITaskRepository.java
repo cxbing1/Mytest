@@ -45,4 +45,10 @@ public interface ITaskRepository {
      * 单独的或整体优化过的搜索服务
      */
     int searchTaskCount(SearchTaskRequest searchTaskRequest);
+
+
+    /**
+     * 将任务表中的AdminMis列表同步到任务权限表中
+     */
+    void syncTaskToPermission();
 }

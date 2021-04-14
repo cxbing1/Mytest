@@ -50,6 +50,9 @@ public class TaskRepository implements ITaskRepository {
     private TaskTagRepository taskTagRepository;
 
     @Resource
+    private TaskPermissionsRepository taskPermissionsRepository;
+
+    @Resource
     private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
 
     // 任务ID->任务
@@ -82,6 +85,7 @@ public class TaskRepository implements ITaskRepository {
         TaskPO taskPO = transformToPO(task);
         taskDAO.add(taskPO);
         task.setId(taskPO.getId());
+        taskPermissionsRepository.save(task.getId(), task.getAdminMisList());
         taskConditionRepository.save(task.getId(), task.getConditionComposer());
         taskRewardRepository.save(task.getId(), task.getRewardList());
         taskTagRepository.save(task.getId(), task.getTaskTagList());
@@ -95,6 +99,7 @@ public class TaskRepository implements ITaskRepository {
         TaskPO taskPO = transformToPO(task);
         Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() == 0, "任务不存在");
         taskDAO.update(taskPO);
+        taskPermissionsRepository.save(task.getId(), task.getAdminMisList());
         taskConditionRepository.save(task.getId(), task.getConditionComposer());
         taskRewardRepository.save(task.getId(), task.getRewardList());
         taskTagRepository.save(task.getId(), task.getTaskTagList());
@@ -108,6 +113,7 @@ public class TaskRepository implements ITaskRepository {
         TaskPO taskPO = transformToPO(task);
         Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() == 0, "任务不存在");
         taskDAO.delete(taskPO);
+        taskPermissionsRepository.save(task.getId(), null);
         taskConditionRepository.save(task.getId(), null);
         taskRewardRepository.save(task.getId(), null);
         taskTagRepository.save(task.getId(), null);
@@ -127,8 +133,9 @@ public class TaskRepository implements ITaskRepository {
         TaskConditionComposer taskConditionComposer = taskConditionRepository.load(taskId);
         List<TaskReward> taskRewardList = taskRewardRepository.load(taskId);
         List<TaskTag> taskTagList = taskTagRepository.getTaskTagList(taskId);
+        List<String> adminMisList = taskPermissionsRepository.getAdminMisList(taskId);
 
-        return buildTask(taskPO, taskRewardList, taskConditionComposer, taskTagList);
+        return buildTask(taskPO, taskRewardList, taskConditionComposer, taskTagList, adminMisList);
     }
 
     // 合并任务ID小工具，直接使用第一个非空列表，然后并集合并
@@ -170,6 +177,10 @@ public class TaskRepository implements ITaskRepository {
         if (searchTaskRequest.isValidTag()) {
             List<Integer> idByTag = taskTagRepository.getTaskIdByTag(searchTaskRequest.getTagId(), searchTaskRequest.getTagKey());
             mergeTaskIds.merge(idByTag);
+        }
+        if (StringUtils.isNotBlank(searchTaskRequest.getAdminMis())) {
+            List<Integer> idByAdminMis = taskPermissionsRepository.getTaskIdByAdminMis(searchTaskRequest.getAdminMis());
+            mergeTaskIds.merge(idByAdminMis);
         }
         if (searchTaskRequest.isValidBasic() || searchTaskRequest.isAll()) {
             // 优化：如果tag已经查到了一些内容，则把他们加进下面的查询中，能够利用到主键索引
@@ -219,6 +230,15 @@ public class TaskRepository implements ITaskRepository {
         return idList == null ? 0 : idList.size();
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void syncTaskToPermission() {
+        List<TaskPO> taskList = taskDAO.getAll();
+        for (TaskPO taskPO : taskList) {
+            taskPermissionsRepository.save(taskList.get(0).getId(), JSON.parseArray(taskList.get(0).getAdminMisList(), String.class));
+        }
+    }
+
     private void validate(Task task) {
 
         Preconditions.checkArgument(task != null, "任务不能为空");
@@ -261,6 +281,19 @@ public class TaskRepository implements ITaskRepository {
         task.setRewardList(taskRewardList);
         task.setConditionComposer(taskConditionComposer);
         task.setTaskTagList(taskTagList);
+        return task;
+    }
+
+    private Task buildTask(TaskPO taskPO, List<TaskReward> taskRewardList,
+                           TaskConditionComposer taskConditionComposer,
+                           List<TaskTag> taskTagList, List<String> adminMisList) {
+        Task task = transformFromPO(taskPO);
+        task.setRewardList(taskRewardList);
+        task.setConditionComposer(taskConditionComposer);
+        task.setTaskTagList(taskTagList);
+        if (CollectionUtils.isNotEmpty(adminMisList)) {
+            task.setAdminMisList(adminMisList);
+        }
         return task;
     }
 
