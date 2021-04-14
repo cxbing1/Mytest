@@ -74,7 +74,9 @@ public class TaskPermissionsRepository {
         List<TaskPermissionsPO> newPermissionsList = Lists.newArrayList();
         if (adminMisList != null) {
             for (String adminMis : adminMisList) {
-                TaskPermissionsPO taskPermissionsPO = transformToPO(taskId, adminMis);
+                TaskPermissionsPO taskPermissionsPO = new TaskPermissionsPO();
+                taskPermissionsPO.setTaskId(taskId);
+                taskPermissionsPO.setAdminMis(adminMis);
                 newPermissionsList.add(taskPermissionsPO);
             }
         }
@@ -102,11 +104,4 @@ public class TaskPermissionsRepository {
         return taskPermissionsDAO.getTaskIdListByAdminMis(adminMis);
     }
 
-
-    private TaskPermissionsPO transformToPO(int taskId, String adminMis) {
-        TaskPermissionsPO taskPermissionsPO = new TaskPermissionsPO();
-        taskPermissionsPO.setTaskId(taskId);
-        taskPermissionsPO.setAdminMis(adminMis);
-        return taskPermissionsPO;
-    }
 }

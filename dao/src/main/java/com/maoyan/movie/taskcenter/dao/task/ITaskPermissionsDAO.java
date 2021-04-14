@@ -38,7 +38,7 @@ public interface ITaskPermissionsDAO {
     @Select("SELECT admin_mis FROM task_permissions WHERE task_id = #{taskId}")
     List<String> getAdminMisListByTask(@Param("taskId") int taskId);
 
-    @Select("SELECT * FROM task_permissions WHERE task_id = #{taskId} and admin_mis= #{adminMis}")
+    @Select("SELECT * FROM task_permissions WHERE task_id = #{taskId} and admin_mis= #{adminMis} LIMIT 1")
     TaskPermissionsPO getByTaskIdAndAdminMis(@Param("taskId") int taskId, @Param("adminMis") String adminMis);
 
     @Select("SELECT * FROM task_permissions WHERE task_id = #{taskId}")
