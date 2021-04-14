@@ -89,12 +89,7 @@ public class TaskPermissionsRepository {
             taskPermissionsDAO.delete(taskPermissionsPO.getId());
         });
 
-        List<TaskPermissionsPO> updateList = (List<TaskPermissionsPO>) CollectionUtils.retainAll(oldPermissionsList, newPermissionsList, EQUATOR_RELATION_ID);
-        updateList.forEach(taskPermissionsPO -> {
-            taskPermissionsDAO.update(taskPermissionsPO);
-        });
-
-        if (added || CollectionUtils.isNotEmpty(deleteList) || CollectionUtils.isNotEmpty(updateList)) {
+        if (added || CollectionUtils.isNotEmpty(deleteList)) {
             squirrelTransactionBindingCacheService.evict(taskId, taskToAdminMisListFn);
         }
     }

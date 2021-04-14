@@ -32,7 +32,7 @@ public interface ITaskPermissionsDAO {
     @Select("SELECT * FROM task_permissions WHERE id = #{id}")
     TaskPermissionsPO getById(@Param("id") int id);
 
-    @Select("SELECT task_id FROM task_permissions WHERE admin_mis = #{adminMis}")
+    @Select("SELECT task_id FROM task_permissions WHERE admin_mis LIKE concat('%', #{adminMis}, '%')")
     List<Integer> getTaskIdListByAdminMis(@Param("adminMis") String adminMis);
 
     @Select("SELECT admin_mis FROM task_permissions WHERE task_id = #{taskId}")

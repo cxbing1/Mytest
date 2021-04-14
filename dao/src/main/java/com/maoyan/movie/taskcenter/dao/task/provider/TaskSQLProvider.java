@@ -64,9 +64,6 @@ public class TaskSQLProvider {
             sql.WHERE("(end_time IS NOT null AND end_time < #{endTimeBefore})");
         }
 
-        if (StringUtils.isNotBlank(searchTaskRequest.getAdminMis())) {
-            sql.WHERE("admin_mis_list LIKE concat('%', #{adminMis}, '%')");
-        }
         if (StringUtils.isNotBlank(searchTaskRequest.getCreatorMis())) {
             sql.WHERE("creator_mis LIKE concat('%', #{creatorMis}, '%')");
         }

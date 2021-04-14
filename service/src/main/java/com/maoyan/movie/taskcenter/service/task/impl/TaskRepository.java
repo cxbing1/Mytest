@@ -235,7 +235,7 @@ public class TaskRepository implements ITaskRepository {
     public void syncTaskToPermission() {
         List<TaskPO> taskList = taskDAO.getAll();
         for (TaskPO taskPO : taskList) {
-            taskPermissionsRepository.save(taskList.get(0).getId(), JSON.parseArray(taskList.get(0).getAdminMisList(), String.class));
+            taskPermissionsRepository.save(taskPO.getId(), JSON.parseArray(taskPO.getAdminMisList(), String.class));
         }
     }
 
