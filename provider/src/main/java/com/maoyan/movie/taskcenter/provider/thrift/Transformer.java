@@ -67,6 +67,7 @@ class Transformer {
 
                 composer.getTaskConditionList().forEach(condition -> {
                     TTaskCondition tCondition = new TTaskCondition();
+                    tCondition.setConditionId(condition.getId());
                     tCondition.setSort(condition.getSort());
                     tCondition.setTitle(condition.getTitle());
                     tCondition.setSubTitle(condition.getTitle());

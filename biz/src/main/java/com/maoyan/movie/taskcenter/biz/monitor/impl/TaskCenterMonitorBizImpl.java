@@ -1,5 +1,7 @@
 package com.maoyan.movie.taskcenter.biz.monitor.impl;
 
+import com.dianping.cat.Cat;
+import com.dianping.cat.message.Transaction;
 import com.github.rholder.retry.RetryException;
 import com.github.rholder.retry.Retryer;
 import com.github.rholder.retry.RetryerBuilder;
@@ -9,7 +11,6 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
@@ -35,6 +36,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -70,9 +73,9 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
      * key为endpoint+metric的键值对
      */
     private LoadingCache<Pair<String, String>, List<String>> countersInEndpointCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(24, TimeUnit.HOURS)
+            .expireAfterWrite(7, TimeUnit.DAYS)
             .refreshAfterWrite(3, TimeUnit.MINUTES)
-            .maximumSize(1000)
+            .maximumSize(5000)
             .build(new CacheLoader<Pair<String, String>, List<String>>() {
                 @Override
                 public List<String> load(Pair<String, String> key) throws Exception {
@@ -81,6 +84,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
 
                 @Override
                 public ListenableFuture<List<String>> reload(Pair<String, String> key, List<String> oldValue) throws Exception {
+                    LOGGER.info("reload counters, key: {}", key);
                     ListenableFutureTask<List<String>> task = ListenableFutureTask.create(() -> load(key));
                     BizExecutor.getThreadPool().execute(task);
                     return task;
@@ -145,28 +149,36 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
         }
 
         // 1.查询有效的counters
-        Map<String, List<String>> endpointCountersMap = Maps.newHashMapWithExpectedSize(completeEndpoints.size());
+        Map<String, List<String>> endpointCountersMap = new ConcurrentHashMap<>(completeEndpoints.size());
+        CountDownLatch countDownLatch = new CountDownLatch(completeEndpoints.size());
         for (String completeEndpoint : completeEndpoints) {
-            // 1.1.查询metric所有的counters，本地缓存
-            List<String> counters = getCounters(completeEndpoint, metric);
-            if (CollectionUtils.isEmpty(counters)) {
-                continue;
-            }
-
-            // 1.2.根据查询参数筛选counters
-            Map<String, Set<String>> matchDimensionsMap = queryParam.getMatchDimensionsMap();
-            if (CollectionUtils.isEmpty(matchDimensionsMap.get("taskId"))) {
-                Task task = queryParam.getTask();
-                matchDimensionsMap.put("taskId", Sets.newHashSet(String.valueOf(task.getId())));
-            }
-            List<String> matchCounters = counters.stream().filter(counter -> {
-                Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
-                return tagsFromCounter.entrySet().stream().allMatch(entry -> {
-                    Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
-                    return matchValues == null || matchValues.contains(entry.getValue());
-                });
-            }).collect(Collectors.toList());
-            endpointCountersMap.put(completeEndpoint, matchCounters);
+            Runnable runnable = () -> {
+                // 1.1.查询metric所有的counters，本地缓存
+                List<String> counters = getCounters(completeEndpoint, metric);
+                if (CollectionUtils.isNotEmpty(counters)) {
+                    // 1.2.根据查询参数筛选counters
+                    Map<String, Set<String>> matchDimensionsMap = queryParam.getMatchDimensionsMap();
+                    if (CollectionUtils.isEmpty(matchDimensionsMap.get("taskId"))) {
+                        Task task = queryParam.getTask();
+                        matchDimensionsMap.put("taskId", Sets.newHashSet(String.valueOf(task.getId())));
+                    }
+                    List<String> matchCounters = counters.stream().filter(counter -> {
+                        Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
+                        return tagsFromCounter.entrySet().stream().allMatch(entry -> {
+                            Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
+                            return matchValues == null || matchValues.contains(entry.getValue());
+                        });
+                    }).collect(Collectors.toList());
+                    endpointCountersMap.put(completeEndpoint, matchCounters);
+                }
+                countDownLatch.countDown();
+            };
+            BizExecutor.getThreadPool().execute(runnable);
+        }
+        try {
+            countDownLatch.await(2000, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            LOGGER.error("getCounters thread error", e);
         }
 
         // 2.查询监控数据
@@ -259,23 +271,31 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
         }
 
         // 1.查询有效的counters
-        Map<String, List<String>> endpointCountersMap = Maps.newHashMapWithExpectedSize(completeEndpoints.size());
+        Map<String, List<String>> endpointCountersMap = new ConcurrentHashMap<>(completeEndpoints.size());
+        CountDownLatch countDownLatch = new CountDownLatch(completeEndpoints.size());
         for (String completeEndpoint : completeEndpoints) {
-            // 1.1.查询metric所有的counters，本地缓存
-            List<String> counters = getCounters(completeEndpoint, metric);
-            if (CollectionUtils.isEmpty(counters)) {
-                continue;
-            }
-
-            // 1.2.根据查询参数筛选counters
-            List<String> matchCounters = counters.stream().filter(counter -> {
-                Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
-                return tagsFromCounter.entrySet().stream().allMatch(entry -> {
-                    Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
-                    return matchValues == null || matchValues.contains(entry.getValue());
-                });
-            }).collect(Collectors.toList());
-            endpointCountersMap.put(completeEndpoint, matchCounters);
+            Runnable runnable = () -> {
+                // 1.1.查询metric所有的counters，本地缓存
+                List<String> counters = getCounters(completeEndpoint, metric);
+                if (CollectionUtils.isNotEmpty(counters)) {
+                    // 1.2.根据查询参数筛选counters
+                    List<String> matchCounters = counters.stream().filter(counter -> {
+                        Map<String, String> tagsFromCounter = FalconUtils.getTagsFromCounter(counter);
+                        return tagsFromCounter.entrySet().stream().allMatch(entry -> {
+                            Set<String> matchValues = matchDimensionsMap.get(entry.getKey());
+                            return matchValues == null || matchValues.contains(entry.getValue());
+                        });
+                    }).collect(Collectors.toList());
+                    endpointCountersMap.put(completeEndpoint, matchCounters);
+                }
+                countDownLatch.countDown();
+            };
+            BizExecutor.getThreadPool().execute(runnable);
+        }
+        try {
+            countDownLatch.await(2000, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            LOGGER.error("getCounters thread error", e);
         }
 
         // 2.查询监控数据
@@ -360,6 +380,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
      * @return key是分组的值，例如1、70001，为一条线；value是线上的所有点数据，保持有序
      */
     private Map<String, List<FalconGraphData.FalconDotData>> groupGraphData(String groupByDimension, List<FalconGraphData> graphDataList) {
+        Transaction transaction = Cat.newTransaction("Business.Monitor", "groupGraphData");
         Map<String, List<FalconGraphData.FalconDotData>> groupGraphData = new HashMap<>();
         for (FalconGraphData graphData : graphDataList) {
             String dataCounter = graphData.getCounter();
@@ -393,6 +414,8 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
                 }
             }
         }
+        transaction.setSuccessStatus();
+        transaction.complete();
         return groupGraphData;
     }
 
@@ -455,11 +478,16 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
      * @return
      */
     private List<String> getCounters(String endpoint, String metric) {
+        Transaction getCountersTransaction = Cat.newTransaction("Business.Monitor", "getCounters");
         Pair<String, String> key = new ImmutablePair<>(endpoint, metric);
         try {
-            return countersInEndpointCache.get(key);
+            List<String> counters = countersInEndpointCache.get(key);
+            getCountersTransaction.setSuccessStatus();
+            return counters;
         } catch (ExecutionException e) {
             LOGGER.error("countersInEndpointCache get failed. key: {}", key, e);
+        } finally {
+            getCountersTransaction.complete();
         }
         return Collections.emptyList();
     }
