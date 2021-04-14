@@ -25,7 +25,7 @@ public class TaskPermissionsRepository {
     @Resource
     private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
 
-    // 比较器：条件ID
+    // 比较器：比较AdminMis
     private static final Equator<TaskPermissionsPO> EQUATOR_ADMIN_MIS = new Equator<TaskPermissionsPO>() {
         @Override
         public boolean equate(TaskPermissionsPO o1, TaskPermissionsPO o2) {
