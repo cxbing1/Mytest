@@ -14,7 +14,7 @@ public interface ITaskPermissionsDAO {
             ")",
             "VALUES(",
             "#{taskId}, ",
-            "#{adminMis}, ",
+            "#{adminMis}",
             ")"
     })
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
@@ -22,7 +22,7 @@ public interface ITaskPermissionsDAO {
 
     @Update({"UPDATE task_permissions SET ",
             "task_id = #{taskId}, ",
-            "admin_mis = #{adminMis}, ",
+            "admin_mis = #{adminMis}",
             "WHERE id = #{id}"})
     void update(TaskPermissionsPO taskPermissionsPO);
 
