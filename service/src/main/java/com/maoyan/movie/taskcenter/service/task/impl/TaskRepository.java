@@ -119,7 +119,7 @@ public class TaskRepository implements ITaskRepository {
     private void validateGid(TaskPO taskPO) {
         if (StringUtils.isNotBlank(taskPO.getGid())) {
             Integer existTaskId = taskDAO.getByGid(taskPO.getGid());
-            Preconditions.checkArgument(existTaskId == null || existTaskId <= 0, "任务唯一ID已被占用，任务ID: %d", existTaskId);
+            Preconditions.checkArgument(existTaskId == null || existTaskId <= 0, "任务唯一ID已被占用，任务ID: %s", existTaskId);
         }
     }
 
@@ -141,9 +141,10 @@ public class TaskRepository implements ITaskRepository {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void remove(Task task) {
+        Preconditions.checkArgument(task != null, "任务不能为null");
         Preconditions.checkArgument(task.getId() > 0, "任务ID必须大于0");
         TaskPO taskPO = transformToPO(task);
-        Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() == 0, "任务不存在");
+        Preconditions.checkArgument(taskPO.getDeleted() == 0, "任务不存在或已删除了");
         taskDAO.delete(taskPO);
         taskConditionRepository.save(task.getId(), null);
         taskRewardRepository.save(task.getId(), null);
