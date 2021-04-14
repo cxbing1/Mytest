@@ -66,7 +66,7 @@ public class TaskPermissionsRepository {
         Preconditions.checkArgument(taskId > 0, "任务ID无效");
 
         List<TaskPermissionsPO> oldPermissionsList = taskPermissionsDAO.getListByTaskId(taskId);
-        if (oldPermissionsList != null) {
+        if (oldPermissionsList == null) {
             oldPermissionsList = Collections.emptyList();
         }
 
