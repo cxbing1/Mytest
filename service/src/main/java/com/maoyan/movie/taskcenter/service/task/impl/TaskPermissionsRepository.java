@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.service.task.impl;
 
 
+import com.alibaba.druid.util.StringUtils;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.task.ITaskPermissionsDAO;
@@ -25,16 +26,16 @@ public class TaskPermissionsRepository {
     private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
 
     // 比较器：条件ID
-    private static final Equator<TaskPermissionsPO> EQUATOR_RELATION_ID = new Equator<TaskPermissionsPO>() {
+    private static final Equator<TaskPermissionsPO> EQUATOR_ADMIN_MIS = new Equator<TaskPermissionsPO>() {
         @Override
         public boolean equate(TaskPermissionsPO o1, TaskPermissionsPO o2) {
             if (o1 == o2) return true;
-            return o1.getId() == o2.getId();
+            return StringUtils.equals(o1.getAdminMis(), o2.getAdminMis());
         }
 
         @Override
         public int hash(TaskPermissionsPO o) {
-            return Objects.hash(o.getId());
+            return Objects.hash(o.getAdminMis());
         }
     };
 
@@ -71,25 +72,24 @@ public class TaskPermissionsRepository {
         }
 
         List<TaskPermissionsPO> newPermissionsList = Lists.newArrayList();
-        boolean added = false;
         if (adminMisList != null) {
             for (String adminMis : adminMisList) {
-                TaskPermissionsPO taskPermissionsPO = taskPermissionsDAO.getByTaskIdAndAdminMis(taskId, adminMis);
-                if (taskPermissionsPO == null) {
-                    taskPermissionsPO = transformToPO(taskId, adminMis);
-                    taskPermissionsDAO.add(taskPermissionsPO);
-                    added = true;
-                }
+                TaskPermissionsPO taskPermissionsPO = transformToPO(taskId, adminMis);
                 newPermissionsList.add(taskPermissionsPO);
             }
         }
 
-        List<TaskPermissionsPO> deleteList = (List<TaskPermissionsPO>) CollectionUtils.removeAll(oldPermissionsList, newPermissionsList, EQUATOR_RELATION_ID);
+        List<TaskPermissionsPO> addList = (List<TaskPermissionsPO>) CollectionUtils.removeAll(newPermissionsList, oldPermissionsList, EQUATOR_ADMIN_MIS);
+        addList.forEach(taskPermissionsPO -> {
+            taskPermissionsDAO.add(taskPermissionsPO);
+        });
+
+        List<TaskPermissionsPO> deleteList = (List<TaskPermissionsPO>) CollectionUtils.removeAll(oldPermissionsList, newPermissionsList, EQUATOR_ADMIN_MIS);
         deleteList.forEach(taskPermissionsPO -> {
             taskPermissionsDAO.delete(taskPermissionsPO.getId());
         });
 
-        if (added || CollectionUtils.isNotEmpty(deleteList)) {
+        if (CollectionUtils.isNotEmpty(addList) || CollectionUtils.isNotEmpty(deleteList)) {
             squirrelTransactionBindingCacheService.evict(taskId, taskToAdminMisListFn);
         }
     }

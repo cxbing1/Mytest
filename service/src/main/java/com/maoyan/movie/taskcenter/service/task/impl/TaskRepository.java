@@ -276,16 +276,6 @@ public class TaskRepository implements ITaskRepository {
 
     private Task buildTask(TaskPO taskPO, List<TaskReward> taskRewardList,
                            TaskConditionComposer taskConditionComposer,
-                           List<TaskTag> taskTagList) {
-        Task task = transformFromPO(taskPO);
-        task.setRewardList(taskRewardList);
-        task.setConditionComposer(taskConditionComposer);
-        task.setTaskTagList(taskTagList);
-        return task;
-    }
-
-    private Task buildTask(TaskPO taskPO, List<TaskReward> taskRewardList,
-                           TaskConditionComposer taskConditionComposer,
                            List<TaskTag> taskTagList, List<String> adminMisList) {
         Task task = transformFromPO(taskPO);
         task.setRewardList(taskRewardList);
