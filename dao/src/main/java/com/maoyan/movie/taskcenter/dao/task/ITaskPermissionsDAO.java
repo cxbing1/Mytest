@@ -10,7 +10,7 @@ public interface ITaskPermissionsDAO {
 
     @Insert({"INSERT INTO task_permissions(",
             "task_id, ",
-            "admin_mis, ",
+            "admin_mis",
             ")",
             "VALUES(",
             "#{taskId}, ",
