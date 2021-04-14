@@ -1,7 +1,6 @@
 package com.maoyan.movie.taskcenter.service.task.impl;
 
 
-import com.alibaba.druid.util.StringUtils;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.task.ITaskPermissionsDAO;
@@ -9,6 +8,7 @@ import com.maoyan.movie.taskcenter.domain.task.po.TaskPermissionsPO;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
+import org.apache.commons.lang.StringUtils;
 import org.assertj.core.util.Lists;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
