@@ -281,9 +281,7 @@ public class TaskRepository implements ITaskRepository {
         task.setRewardList(taskRewardList);
         task.setConditionComposer(taskConditionComposer);
         task.setTaskTagList(taskTagList);
-        if (CollectionUtils.isNotEmpty(adminMisList)) {
-            task.setAdminMisList(adminMisList);
-        }
+        task.setAdminMisList(adminMisList);
         return task;
     }
 

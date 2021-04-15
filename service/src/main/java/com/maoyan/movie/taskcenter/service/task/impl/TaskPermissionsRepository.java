@@ -17,7 +17,7 @@ import javax.annotation.Resource;
 import java.util.*;
 
 @Service("taskPermissionsRespository")
-public class TaskPermissionsRepository {
+class TaskPermissionsRepository {
 
     @Resource
     private ITaskPermissionsDAO taskPermissionsDAO;
