@@ -48,7 +48,9 @@ public class TaskPO {
 
     private String customParam; // 业务自定义参数
 
-    private String adminMisList; // 管理员mis列表
+    // 管理员mis列表，弃用，已替换为单独的权限表
+    @Deprecated
+    private String adminMisList;
 
     private String envSetting; // 环境设置
 
