@@ -111,7 +111,6 @@ public class TaskRepository implements ITaskRepository {
     public void add(Task task) {
         validate(task);
         TaskPO taskPO = transformToPO(task);
-        validateGid(taskPO);
         taskDAO.add(taskPO);
         task.setId(taskPO.getId());
         taskPermissionsRepository.save(task.getId(), task.getAdminMisList());
@@ -120,21 +119,13 @@ public class TaskRepository implements ITaskRepository {
         taskTagRepository.save(task.getId(), task.getTaskTagList());
     }
 
-    private void validateGid(TaskPO taskPO) {
-        if (StringUtils.isNotBlank(taskPO.getGid())) {
-            Integer existTaskId = taskDAO.getByGid(taskPO.getGid());
-            Preconditions.checkArgument(existTaskId == null || existTaskId <= 0, "任务唯一ID已被占用，任务ID: %s", existTaskId);
-        }
-    }
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void update(Task task) {
         Preconditions.checkArgument(task.getId() > 0, "任务ID必须大于0");
         validate(task);
         TaskPO taskPO = transformToPO(task);
-        Preconditions.checkArgument(taskPO != null && taskPO.getDeleted() == 0, "任务不存在");
-        validateGid(taskPO);
+        Preconditions.checkArgument(taskPO.getDeleted() == 0, "任务不存在");
         taskDAO.update(taskPO);
         taskPermissionsRepository.save(task.getId(), task.getAdminMisList());
         taskConditionRepository.save(task.getId(), task.getConditionComposer());
@@ -295,6 +286,8 @@ public class TaskRepository implements ITaskRepository {
         Preconditions.checkArgument(task != null, "任务不能为空");
         if (StringUtils.isNotBlank(task.getGid())) {
             Preconditions.checkArgument(GID_PATTERN.matcher(task.getGid()).matches(), "任务唯一ID无效，仅支持字母、数字、下划线");
+            Integer existTaskId = taskDAO.getByGid(task.getGid());
+            Preconditions.checkArgument(existTaskId == null || task.getId() == existTaskId, "任务唯一ID已被占用，任务ID: %s", existTaskId);
         }
         Preconditions.checkArgument(StringUtils.isNotBlank(task.getName()), "任务名不能为空");
 

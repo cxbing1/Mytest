@@ -13,7 +13,9 @@ import java.util.List;
 public class SearchTaskRequest {
 
     private List<Integer> taskIdList;             // 任务ID列表
+    private List<String> taskGidList;             // 任务唯一ID列表
     private String name;                // 任务名称
+    private String titleOrSubTitle;     // 标题或副标题
     private Integer onlineStatus;       // 上线状态
     private Integer tagId;              // 标签ID
     private String tagKey;              // 标签key
@@ -37,7 +39,9 @@ public class SearchTaskRequest {
     // 检查搜索条件是否合法：任务基本信息
     public boolean isAll() {
         return taskIdList == null &&
+                taskGidList == null &&
                 name == null &&
+                titleOrSubTitle == null &&
                 onlineStatus == null &&
                 tagId == null &&
                 tagKey == null &&
@@ -55,7 +59,9 @@ public class SearchTaskRequest {
     // 检查搜索条件是否合法：任务基本信息
     public boolean isValidBasic() {
         return taskIdList != null ||
+                taskGidList != null ||
                 name != null ||
+                titleOrSubTitle != null ||
                 onlineStatus != null ||
                 createTimeAfterEqual != null ||
                 createTimeBefore != null ||
@@ -81,12 +87,28 @@ public class SearchTaskRequest {
         this.taskIdList = taskIdList;
     }
 
+    public List<String> getTaskGidList() {
+        return taskGidList;
+    }
+
+    public void setTaskGidList(List<String> taskGidList) {
+        this.taskGidList = taskGidList;
+    }
+
     public String getName() {
         return name;
     }
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getTitleOrSubTitle() {
+        return titleOrSubTitle;
+    }
+
+    public void setTitleOrSubTitle(String titleOrSubTitle) {
+        this.titleOrSubTitle = titleOrSubTitle;
     }
 
     public Integer getOnlineStatus() {
@@ -205,7 +227,9 @@ public class SearchTaskRequest {
     public String toString() {
         return "SearchTaskRequest{" +
                 "taskIdList=" + taskIdList +
+                ", taskGidList=" + taskGidList +
                 ", name='" + name + '\'' +
+                ", titleOrSubTitle='" + titleOrSubTitle + '\'' +
                 ", onlineStatus=" + onlineStatus +
                 ", tagId=" + tagId +
                 ", tagKey='" + tagKey + '\'' +

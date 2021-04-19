@@ -112,7 +112,9 @@ public class AdminTaskController {
     @RequestMapping(value = "list.json", method = RequestMethod.GET)
     public ApiResponse getTaskList(@ModelAttribute("loginMis") String loginMis,
                                    @RequestParam(value = "taskId", required = false, defaultValue = "-1") int taskId,
+                                   @RequestParam(value = "gid", required = false, defaultValue = "") String gid,
                                    @RequestParam(value = "name", required = false, defaultValue = "") String name,
+                                   @RequestParam(value = "title", required = false, defaultValue = "") String title,
                                    @RequestParam(value = "onlineStatus", required = false, defaultValue = "-1") int onlineStatus,
                                    @RequestParam(value = "createTimeAfterEqual", required = false, defaultValue = "-1") long createTimeAfterEqual,
                                    @RequestParam(value = "createTimeBefore", required = false, defaultValue = "-1") long createTimeBefore,
@@ -131,8 +133,14 @@ public class AdminTaskController {
         if (taskId > 0) {
             request.setTaskIdList(Lists.newArrayList(taskId));
         }
+        if (StringUtils.isNotBlank(gid)) {
+            request.setTaskGidList(Lists.newArrayList(gid));
+        }
         if (StringUtils.isNotBlank(name)) {
             request.setName(name);
+        }
+        if (StringUtils.isNotBlank(title)) {
+            request.setTitleOrSubTitle(title);
         }
         if (onlineStatus >= 0) {
             request.setOnlineStatus(onlineStatus);
