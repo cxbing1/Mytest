@@ -230,14 +230,6 @@ public class TaskRepository implements ITaskRepository {
         return idList == null ? 0 : idList.size();
     }
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void syncTaskToPermission() {
-        List<TaskPO> taskList = taskDAO.getAll();
-        for (TaskPO taskPO : taskList) {
-            taskPermissionsRepository.save(taskPO.getId(), JSON.parseArray(taskPO.getAdminMisList(), String.class));
-        }
-    }
 
     private void validate(Task task) {
 
