@@ -180,7 +180,7 @@ public class AdminTaskController {
             request.setUpdaterMis(updaterMis);
         }
         if (mineOnly == 1) {
-            request.setMineMis(StringUtils.isNotBlank(updaterMis) ? loginMis : "_notLoginMis_");
+            request.setMineMis(StringUtils.isNotBlank(loginMis) ? loginMis : "_notLoginMis_");
         }
         offset = Math.max(0, offset);
         request.setOffset(offset);
