@@ -125,6 +125,7 @@ public class AdminTaskController {
                                    @RequestParam(value = "adminMis", required = false, defaultValue = "") String adminMis,
                                    @RequestParam(value = "creatorMis", required = false, defaultValue = "") String creatorMis,
                                    @RequestParam(value = "updaterMis", required = false, defaultValue = "") String updaterMis,
+                                   @RequestParam(value = "mineOnly", required = false, defaultValue = "0") int mineOnly,
                                    @RequestParam(value = "tagId", required = false, defaultValue = "0") int tagId,
                                    @RequestParam(value = "tagKey", required = false, defaultValue = "") String tagKey,
                                    @RequestParam(value = "offset", required = false, defaultValue = "0") int offset,
@@ -177,6 +178,9 @@ public class AdminTaskController {
         }
         if (StringUtils.isNotBlank(updaterMis)) {
             request.setUpdaterMis(updaterMis);
+        }
+        if (mineOnly == 1) {
+            request.setMineMis(StringUtils.isNotBlank(updaterMis) ? loginMis : "_notLoginMis_");
         }
         offset = Math.max(0, offset);
         request.setOffset(offset);

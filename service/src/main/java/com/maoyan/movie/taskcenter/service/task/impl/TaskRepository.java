@@ -220,6 +220,10 @@ public class TaskRepository implements ITaskRepository {
             List<Integer> idByTag = taskTagRepository.getTaskIdByTag(searchTaskRequest.getTagId(), searchTaskRequest.getTagKey());
             mergeTaskIds.merge(idByTag);
         }
+        if (StringUtils.isNotBlank(searchTaskRequest.getMineMis())) {
+            List<Integer> idByMineMis = taskPermissionsRepository.getTaskIdByAdminMis(searchTaskRequest.getMineMis());
+            mergeTaskIds.merge(idByMineMis);
+        }
         if (StringUtils.isNotBlank(searchTaskRequest.getAdminMis())) {
             List<Integer> idByAdminMis = taskPermissionsRepository.getTaskIdByAdminMis(searchTaskRequest.getAdminMis());
             mergeTaskIds.merge(idByAdminMis);

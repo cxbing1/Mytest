@@ -28,6 +28,7 @@ public class SearchTaskRequest {
     private String adminMis;            // 管理员mis
     private String creatorMis;          // 创建人mis
     private String updaterMis;          // 最后更新人mis
+    private String mineMis;             // 我的mis
     private Integer offset;
     private Integer limit;
 
@@ -53,7 +54,8 @@ public class SearchTaskRequest {
                 endTimeBefore == null &&
                 adminMis == null &&
                 creatorMis == null &&
-                updaterMis == null;
+                updaterMis == null &&
+                mineMis == null;
     }
     
     // 检查搜索条件是否合法：任务基本信息
@@ -71,7 +73,8 @@ public class SearchTaskRequest {
                 endTimeBefore != null ||
                 adminMis != null ||
                 creatorMis != null ||
-                updaterMis != null;
+                updaterMis != null ||
+                mineMis != null;
     }
 
     // 检查搜索条件是否合法：标签
@@ -207,6 +210,14 @@ public class SearchTaskRequest {
         this.updaterMis = updaterMis;
     }
 
+    public String getMineMis() {
+        return mineMis;
+    }
+
+    public void setMineMis(String mineMis) {
+        this.mineMis = mineMis;
+    }
+
     public Integer getOffset() {
         return offset;
     }
@@ -242,6 +253,7 @@ public class SearchTaskRequest {
                 ", adminMis='" + adminMis + '\'' +
                 ", creatorMis='" + creatorMis + '\'' +
                 ", updaterMis='" + updaterMis + '\'' +
+                ", mineMis='" + mineMis + '\'' +
                 ", offset=" + offset +
                 ", limit=" + limit +
                 '}';
