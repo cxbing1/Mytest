@@ -39,7 +39,7 @@ public class TaskRepository implements ITaskRepository {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TaskRepository.class);
 
-    private static final Pattern GID_PATTERN = Pattern.compile("^[0-9a-zA-Z_]+$");
+    private static final Pattern GID_PATTERN = Pattern.compile("^[0-9a-zA-Z_-]+$");
     private static final Pattern MIS_PATTERN = Pattern.compile("^[a-z]+[0-9]*$");
 
     @Resource
@@ -285,7 +285,7 @@ public class TaskRepository implements ITaskRepository {
 
         Preconditions.checkArgument(task != null, "任务不能为空");
         if (StringUtils.isNotBlank(task.getGid())) {
-            Preconditions.checkArgument(GID_PATTERN.matcher(task.getGid()).matches(), "任务唯一ID无效，仅支持字母、数字、下划线");
+            Preconditions.checkArgument(GID_PATTERN.matcher(task.getGid()).matches(), "任务唯一ID无效，仅支持字母、数字、横线和下划线");
             Integer existTaskId = taskDAO.getByGid(task.getGid());
             Preconditions.checkArgument(existTaskId == null || task.getId() == existTaskId, "任务唯一ID已被占用，任务ID: %s", existTaskId);
         }
