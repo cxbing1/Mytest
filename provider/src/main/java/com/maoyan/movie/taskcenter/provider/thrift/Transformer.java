@@ -38,6 +38,7 @@ class Transformer {
         Preconditions.checkArgument(task != null, "任务不能为空");
         TTask tTask = new TTask();
         tTask.setId(task.getId());
+        tTask.setGid(task.getGid());
         tTask.setName(task.getName());
         tTask.setOnlineStatus(TTaskStatusEnum.getByCode(task.getOnlineStatus().getCode()));
         tTask.setStartTime(task.getStartTime().getTime());

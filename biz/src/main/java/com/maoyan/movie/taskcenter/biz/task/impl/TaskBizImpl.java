@@ -257,6 +257,11 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
+    public Task getTask(String gid) {
+        return taskRepository.getById(gid);
+    }
+
+    @Override
     public Task getTaskDetail(int taskId) {
         return taskRepository.getById(taskId);
     }

@@ -156,6 +156,7 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
             req.setUserId(userTaskProgressNotice.getUserId());
             req.setChannelId(userTaskProgressNotice.getChannelId());
             req.setTaskId(userTaskProgressNotice.getTaskId());
+            req.setTaskGid(userTaskProgressNotice.getTaskGid());
             req.setProgressId(userTaskProgressNotice.getProgressId());
             req.setStatus(TUserTaskProgressStatusEnum.getByCode(userTaskProgressNotice.getProgressStatus()));
             req.setTimestamp(userTaskProgressNotice.getTimestamp());

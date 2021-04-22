@@ -1,9 +1,9 @@
 package com.maoyan.movie.taskcenter.common.mcc;
 
 import com.alibaba.fastjson.JSON;
-import com.dianping.zebra.util.StringUtils;
 import com.sankuai.meituan.config.exception.MtConfigException;
 import com.sankuai.meituan.config.function.MtConfigConverter;
+import org.apache.commons.lang3.StringUtils;
 
 import java.lang.reflect.Field;
 import java.util.Collections;

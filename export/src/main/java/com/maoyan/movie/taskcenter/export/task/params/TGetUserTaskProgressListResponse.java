@@ -19,9 +19,14 @@ public class TGetUserTaskProgressListResponse {
     private Error error;
 
     /**
-     * 任务进度
+     * 任务进度，key：taskId
      */
     private Map<Integer, List<TUserTaskProgress>> data;
+
+    /**
+     * 任务进度，key：gid
+     */
+    private Map<String, List<TUserTaskProgress>> dataMap;
 
     @ThriftField(1)
     public boolean isSuccess() {
@@ -53,12 +58,23 @@ public class TGetUserTaskProgressListResponse {
         this.data = data;
     }
 
+    @ThriftField(4)
+    public Map<String, List<TUserTaskProgress>> getDataMap() {
+        return dataMap;
+    }
+
+    @ThriftField
+    public void setDataMap(Map<String, List<TUserTaskProgress>> dataMap) {
+        this.dataMap = dataMap;
+    }
+
     @Override
     public String toString() {
         return "TGetUserTaskProgressListResponse{" +
                 "success=" + success +
                 ", error=" + error +
                 ", data=" + data +
+                ", dataMap=" + dataMap +
                 '}';
     }
 }

@@ -17,6 +17,8 @@ public class TaskVO {
 
     private int id; // 任务ID
 
+    private String gid; // 任务唯一ID，由业务配置
+
     private String name; // 任务名称
 
     private int onlineStatus; // 上线状态，0：新建未上线，1：未上线，2：已上线
@@ -75,6 +77,14 @@ public class TaskVO {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public String getGid() {
+        return gid;
+    }
+
+    public void setGid(String gid) {
+        this.gid = gid;
     }
 
     public String getName() {
@@ -296,6 +306,7 @@ public class TaskVO {
         if (!isClone) {
             this.id = task.getId();
         }
+        this.gid = task.getGid();
         this.name = task.getName();
         this.onlineStatus = task.getOnlineStatus().getCode();
         this.startTime = task.getStartTime().getTime();
@@ -351,6 +362,7 @@ public class TaskVO {
         Task task = new Task();
 
         task.setId(this.id);
+        task.setGid(this.gid);
         task.setName(this.name);
         task.setOnlineStatus(TaskStatusEnum.getByCode(this.onlineStatus));
         task.setStartTime(new Date(this.startTime));

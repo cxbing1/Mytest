@@ -10,6 +10,9 @@ public class TGetUserTaskProgressRequest {
     @Comments("任务ID")
     private int taskId;
 
+    @Comments("任务唯一ID")
+    private String gid;
+
     @Comments("用户ID")
     private long userId;
 
@@ -28,6 +31,17 @@ public class TGetUserTaskProgressRequest {
 
     public TGetUserTaskProgressRequest(int taskId, long userId, int channelId, long progressAtTime) {
         this.taskId = taskId;
+        this.userId = userId;
+        this.channelId = channelId;
+        this.progressAtTime = progressAtTime;
+    }
+
+    public TGetUserTaskProgressRequest(String gid, long userId, int channelId) {
+        this(gid, userId, channelId, 0);
+    }
+
+    public TGetUserTaskProgressRequest(String gid, long userId, int channelId, long progressAtTime) {
+        this.gid = gid;
         this.userId = userId;
         this.channelId = channelId;
         this.progressAtTime = progressAtTime;
@@ -73,10 +87,21 @@ public class TGetUserTaskProgressRequest {
         this.progressAtTime = progressAtTime;
     }
 
+    @ThriftField(5)
+    public String getGid() {
+        return gid;
+    }
+
+    @ThriftField
+    public void setGid(String gid) {
+        this.gid = gid;
+    }
+
     @Override
     public String toString() {
         return "TGetUserTaskProgressRequest{" +
                 "taskId=" + taskId +
+                ", gid=" + gid +
                 ", userId=" + userId +
                 ", channelId=" + channelId +
                 ", progressAtTime=" + progressAtTime +

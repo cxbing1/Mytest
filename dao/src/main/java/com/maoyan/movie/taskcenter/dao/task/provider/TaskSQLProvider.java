@@ -39,8 +39,39 @@ public class TaskSQLProvider {
                 sql.WHERE(b.toString());
             }
         }
+        if (searchTaskRequest.getTaskGidList() != null && !searchTaskRequest.getTaskGidList().isEmpty()) {
+            if (searchTaskRequest.getTaskGidList().size() == 1) {
+                String gid = searchTaskRequest.getTaskGidList().get(0);
+                if (StringUtils.isNotBlank(gid)) {
+                    sql.WHERE("gid LIKE '%" + gid + "%'");
+                }
+            } else {
+                StringBuilder b = new StringBuilder();
+                b.append("gid in (");
+                boolean empty = true;
+                for (int i = 0; i < searchTaskRequest.getTaskGidList().size(); i++) {
+                    String gid = searchTaskRequest.getTaskGidList().get(i);
+                    if (StringUtils.isBlank(gid)) {
+                        continue;
+                    }
+                    if (empty) {
+                        empty = false;
+                    } else {
+                        b.append(", ");
+                    }
+                    b.append("'");
+                    b.append(gid);
+                    b.append("'");
+                }
+                b.append(")");
+                sql.WHERE(b.toString());
+            }
+        }
         if (StringUtils.isNotBlank(searchTaskRequest.getName())) {
             sql.WHERE("name LIKE concat('%', #{name}, '%')");
+        }
+        if (StringUtils.isNotBlank(searchTaskRequest.getTitleOrSubTitle())) {
+            sql.WHERE("(title LIKE concat('%', #{titleOrSubTitle}, '%') OR sub_title LIKE concat('%', #{titleOrSubTitle}, '%'))");
         }
         if (searchTaskRequest.getOnlineStatus() != null && searchTaskRequest.getOnlineStatus() >= 0) {
             sql.WHERE("online_status = #{onlineStatus}");
@@ -64,9 +95,6 @@ public class TaskSQLProvider {
             sql.WHERE("(end_time IS NOT null AND end_time < #{endTimeBefore})");
         }
 
-        if (StringUtils.isNotBlank(searchTaskRequest.getAdminMis())) {
-            sql.WHERE("admin_mis_list LIKE concat('%', #{adminMis}, '%')");
-        }
         if (StringUtils.isNotBlank(searchTaskRequest.getCreatorMis())) {
             sql.WHERE("creator_mis LIKE concat('%', #{creatorMis}, '%')");
         }

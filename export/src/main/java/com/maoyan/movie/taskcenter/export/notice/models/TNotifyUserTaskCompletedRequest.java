@@ -32,6 +32,9 @@ public class TNotifyUserTaskCompletedRequest {
     @Comments("通知的附加参数")
     private Map<String, String> customParams;
 
+    @Comments("任务唯一ID")
+    private String taskGid;
+
     @ThriftField(1)
     public long getUserId() {
         return userId;
@@ -102,12 +105,23 @@ public class TNotifyUserTaskCompletedRequest {
         this.customParams = customParams;
     }
 
+    @ThriftField(8)
+    public String getTaskGid() {
+        return taskGid;
+    }
+
+    @ThriftField
+    public void setTaskGid(String taskGid) {
+        this.taskGid = taskGid;
+    }
+
     @Override
     public String toString() {
         return "TNotifyUserTaskCompletedRequest{" +
                 "userId=" + userId +
                 ", channelId=" + channelId +
                 ", taskId=" + taskId +
+                ", taskGid=" + taskGid +
                 ", progressId=" + progressId +
                 ", status=" + status +
                 ", timestamp=" + timestamp +

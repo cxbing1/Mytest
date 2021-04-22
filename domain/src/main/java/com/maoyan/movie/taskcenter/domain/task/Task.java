@@ -22,6 +22,11 @@ public class Task implements Serializable {
     private int id;
 
     /**
+     * 任务唯一ID，由业务进行配置
+     */
+    private String gid;
+
+    /**
      *  任务名称
      */
     private String name;
@@ -162,6 +167,14 @@ public class Task implements Serializable {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public String getGid() {
+        return gid;
+    }
+
+    public void setGid(String gid) {
+        this.gid = gid;
     }
 
     public String getName() {
@@ -376,6 +389,7 @@ public class Task implements Serializable {
     public String toString() {
         return "Task{" +
                 "id=" + id +
+                ", gid='" + gid + '\'' +
                 ", name='" + name + '\'' +
                 ", onlineStatus=" + onlineStatus +
                 ", startTime=" + startTime +

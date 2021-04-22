@@ -24,6 +24,11 @@ public class TaskProgressNotice {
     private int taskId;
 
     /**
+     * 任务唯一ID
+     */
+    private String taskGid;
+
+    /**
      * 任务进度ID
      */
     private long progressId;
@@ -76,6 +81,14 @@ public class TaskProgressNotice {
 
     public void setTaskId(int taskId) {
         this.taskId = taskId;
+    }
+
+    public String getTaskGid() {
+        return taskGid;
+    }
+
+    public void setTaskGid(String taskGid) {
+        this.taskGid = taskGid;
     }
 
     public long getProgressId() {
@@ -132,6 +145,7 @@ public class TaskProgressNotice {
                 "userId=" + userId +
                 ", channelId=" + channelId +
                 ", taskId=" + taskId +
+                ", taskGid=" + taskGid +
                 ", progressId=" + progressId +
                 ", progressStatus=" + progressStatus +
                 ", conditionId=" + conditionId +

@@ -34,8 +34,15 @@ public interface ITaskCenterApp {
 
     /**
      * 获取任务的详细内容
+     * @param taskId 任务ID
      */
     Task getTask(int taskId);
+
+    /**
+     * 获取任务的详细内容
+     * @param gid 任务唯一ID
+     */
+    Task getTask(String gid);
 
     /**
      * 通过标签获取任务的详细内容

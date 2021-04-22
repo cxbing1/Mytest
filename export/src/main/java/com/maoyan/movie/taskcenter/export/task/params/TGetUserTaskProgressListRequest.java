@@ -2,6 +2,8 @@ package com.maoyan.movie.taskcenter.export.task.params;
 
 import com.facebook.swift.codec.ThriftField;
 import com.facebook.swift.codec.ThriftStruct;
+import com.maoyan.thrift.generator.utils.Comments;
+
 import java.util.List;
 
 /**
@@ -15,7 +17,11 @@ public class TGetUserTaskProgressListRequest {
     /**
      * 任务ID
      */
+    @Comments("任务ID列表")
     private List<Integer> taskIdList;
+
+    @Comments("任务唯一ID列表")
+    private List<String> taskGidList;
 
     /**
      * 用户ID
@@ -43,6 +49,18 @@ public class TGetUserTaskProgressListRequest {
 
     public TGetUserTaskProgressListRequest(List<Integer> taskIdList, long userId, int channelId, long progressAtTime) {
         this.taskIdList = taskIdList;
+        this.userId = userId;
+        this.channelId = channelId;
+        this.progressAtTime = progressAtTime;
+    }
+
+    public TGetUserTaskProgressListRequest(List<Integer> taskIdList, List<String> taskGidList, long userId, int channelId) {
+        this(taskIdList, taskGidList, userId, channelId, 0);
+    }
+
+    public TGetUserTaskProgressListRequest(List<Integer> taskIdList, List<String> taskGidList, long userId, int channelId, long progressAtTime) {
+        this.taskIdList = taskIdList;
+        this.taskGidList = taskGidList;
         this.userId = userId;
         this.channelId = channelId;
         this.progressAtTime = progressAtTime;
@@ -88,10 +106,21 @@ public class TGetUserTaskProgressListRequest {
         this.progressAtTime = progressAtTime;
     }
 
+    @ThriftField(5)
+    public List<String> getTaskGidList() {
+        return taskGidList;
+    }
+
+    @ThriftField
+    public void setTaskGidList(List<String> taskGidList) {
+        this.taskGidList = taskGidList;
+    }
+
     @Override
     public String toString() {
         return "TGetUserTaskProgressListRequest{" +
                 "taskIdList=" + taskIdList +
+                ", taskGidList=" + taskGidList +
                 ", userId=" + userId +
                 ", channelId=" + channelId +
                 ", progressAtTime=" + progressAtTime +

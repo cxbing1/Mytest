@@ -157,6 +157,7 @@ class TaskNoticeManager {
         userTaskProgressNotice.setUserId(processContext.getUserId());
         userTaskProgressNotice.setChannelId(processContext.getChannelId());
         userTaskProgressNotice.setTaskId(processContext.getCurrentTask().getId());
+        userTaskProgressNotice.setTaskGid(processContext.getCurrentTask().getGid());
         userTaskProgressNotice.setProgressId(processResult.getTaskProgressId());
         int status = 0;
         if (processResult.isProgressCompletedNewStatus()) {

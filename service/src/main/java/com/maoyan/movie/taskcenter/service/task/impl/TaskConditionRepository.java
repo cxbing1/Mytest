@@ -93,7 +93,7 @@ class TaskConditionRepository {
                         for (EventConditionMatchRule rule : condition.getEventConditionMatchRules()) {
                             Preconditions.checkArgument(rule != null, "条件的规则列表不能包含空");
                             Preconditions.checkArgument(rule.getType() != null, "不正确的条件规则类型");
-                            Preconditions.checkArgument(rule.shouldProcessEventType(event), "条件规则%s不能处理事件ID=%d", rule.getType().getName(), event.getId());
+                            Preconditions.checkArgument(rule.shouldProcessEventType(event), "条件规则%s不能处理事件ID=%s", rule.getType().getName(), event.getId());
                             Preconditions.checkArgument(ruleTypeCount.get(rule.getType()) == null || ruleTypeCount.get(rule.getType()) == 0,
                                     "条件%s的规则类型【%s】不能同时填多个", condition.getTitle(), rule.getType().getName());
                             if (ruleTypeCount.get(rule.getType()) != null) {
@@ -198,7 +198,7 @@ class TaskConditionRepository {
      */
     TaskConditionComposer load(int taskId) {
         TaskConditionComposerPO composerPO = taskConditionComposerDAO.getByTaskId(taskId);
-        Preconditions.checkArgument(composerPO != null, "条件不能为空，任务ID: %d", taskId);
+        Preconditions.checkArgument(composerPO != null, "条件不能为空，任务ID: %s", taskId);
 
         List<TaskConditionPO> taskConditionPOList = taskConditionDAO.getByComposerId(composerPO.getId());
         List<TaskCondition> taskConditionList = Lists.newArrayList();
@@ -276,7 +276,7 @@ class TaskConditionRepository {
         } else if (TaskConditionTypeEnum.SUB_TASK.getCode() == taskConditionPO.getType()) {
             detail = JSON.parseObject(taskConditionPO.getDetail(), TaskConditionSubTaskDetail.class);
         }
-        Preconditions.checkArgument(detail != null, "无效的条件详情, 任务ID: %d, 条件详情: {}", taskConditionPO.getTaskId(), taskConditionPO);
+        Preconditions.checkArgument(detail != null, "无效的条件详情, 任务ID: %s, 条件详情: %s", taskConditionPO.getTaskId(), taskConditionPO);
         condition.setType(typeEnum);
         condition.setDetail(detail);
         condition.setTargetNum(taskConditionPO.getTargetNum());

@@ -112,7 +112,9 @@ public class AdminTaskController {
     @RequestMapping(value = "list.json", method = RequestMethod.GET)
     public ApiResponse getTaskList(@ModelAttribute("loginMis") String loginMis,
                                    @RequestParam(value = "taskId", required = false, defaultValue = "-1") int taskId,
+                                   @RequestParam(value = "gid", required = false, defaultValue = "") String gid,
                                    @RequestParam(value = "name", required = false, defaultValue = "") String name,
+                                   @RequestParam(value = "title", required = false, defaultValue = "") String title,
                                    @RequestParam(value = "onlineStatus", required = false, defaultValue = "-1") int onlineStatus,
                                    @RequestParam(value = "createTimeAfterEqual", required = false, defaultValue = "-1") long createTimeAfterEqual,
                                    @RequestParam(value = "createTimeBefore", required = false, defaultValue = "-1") long createTimeBefore,
@@ -123,6 +125,7 @@ public class AdminTaskController {
                                    @RequestParam(value = "adminMis", required = false, defaultValue = "") String adminMis,
                                    @RequestParam(value = "creatorMis", required = false, defaultValue = "") String creatorMis,
                                    @RequestParam(value = "updaterMis", required = false, defaultValue = "") String updaterMis,
+                                   @RequestParam(value = "mineOnly", required = false, defaultValue = "0") int mineOnly,
                                    @RequestParam(value = "tagId", required = false, defaultValue = "0") int tagId,
                                    @RequestParam(value = "tagKey", required = false, defaultValue = "") String tagKey,
                                    @RequestParam(value = "offset", required = false, defaultValue = "0") int offset,
@@ -131,8 +134,14 @@ public class AdminTaskController {
         if (taskId > 0) {
             request.setTaskIdList(Lists.newArrayList(taskId));
         }
+        if (StringUtils.isNotBlank(gid)) {
+            request.setTaskGidList(Lists.newArrayList(gid));
+        }
         if (StringUtils.isNotBlank(name)) {
             request.setName(name);
+        }
+        if (StringUtils.isNotBlank(title)) {
+            request.setTitleOrSubTitle(title);
         }
         if (onlineStatus >= 0) {
             request.setOnlineStatus(onlineStatus);
@@ -169,6 +178,9 @@ public class AdminTaskController {
         }
         if (StringUtils.isNotBlank(updaterMis)) {
             request.setUpdaterMis(updaterMis);
+        }
+        if (mineOnly == 1) {
+            request.setMineMis(StringUtils.isNotBlank(loginMis) ? loginMis : "_notLoginMis_");
         }
         offset = Math.max(0, offset);
         request.setOffset(offset);

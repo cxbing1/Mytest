@@ -82,6 +82,9 @@ public class TTask {
     @Comments("业务自定义参数")
     private String customParam;
 
+    @Comments("任务唯一ID")
+    private String gid;
+
     @ThriftField(1)
     public int getId() {
         return id;
@@ -312,6 +315,16 @@ public class TTask {
         this.customParam = customParam;
     }
 
+    @ThriftField(24)
+    public String getGid() {
+        return gid;
+    }
+
+    @ThriftField
+    public void setGid(String gid) {
+        this.gid = gid;
+    }
+
     @Override
     public String toString() {
         return "TTask{" +
@@ -338,6 +351,7 @@ public class TTask {
                 ", created=" + created +
                 ", updated=" + updated +
                 ", customParam='" + customParam + '\'' +
+                ", gid='" + gid + '\'' +
                 '}';
     }
 }

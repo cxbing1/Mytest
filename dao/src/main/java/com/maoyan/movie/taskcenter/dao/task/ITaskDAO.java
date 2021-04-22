@@ -11,7 +11,8 @@ import java.util.List;
 public interface ITaskDAO {
 
     @Insert({"INSERT INTO task",
-            "(name, ",
+            "(gid, ",
+            "name, ",
             "online_status, ",
             "start_time, ",
             "end_time, ",
@@ -36,6 +37,7 @@ public interface ITaskDAO {
             "deleted",
             ")",
             "VALUES(",
+            "#{gid}, ",
             "#{name}, ",
             "#{onlineStatus}, ",
             "#{startTime}, ",
@@ -65,6 +67,7 @@ public interface ITaskDAO {
     int add(TaskPO taskPO);
 
     @Update({"UPDATE task SET ",
+            "gid = #{gid}, ",
             "name = #{name}, ",
             "online_status = #{onlineStatus}, ",
             "start_time = #{startTime}, ",
@@ -98,6 +101,10 @@ public interface ITaskDAO {
     })
     TaskPO get(@Param("id") int id);
 
+    @Select("SELECT id FROM task WHERE gid = #{gid} AND deleted = 0")
+    Integer getByGid(@Param("gid") String gid);
+
     @SelectProvider(type = TaskSQLProvider.class, method = "searchEventIdList")
     List<Integer> searchTaskList(SearchTaskRequest searchTaskRequest);
+
 }

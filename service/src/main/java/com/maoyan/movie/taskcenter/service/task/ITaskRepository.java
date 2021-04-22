@@ -31,6 +31,11 @@ public interface ITaskRepository {
     Task getById(int taskId);
 
     /**
+     * 获取任务
+     */
+    Task getById(String gid);
+
+    /**
      * 搜索任务列表
      * 警告：无高效索引，仅用于低频率场景(管理后台等)！
      * 内部包含两部分的搜索，单独的标签搜索和任务基本信息的搜索；由于性能问题，不考虑无任何条件的全量搜索，如果以后对搜索有强需求，考虑使用
@@ -45,4 +50,6 @@ public interface ITaskRepository {
      * 单独的或整体优化过的搜索服务
      */
     int searchTaskCount(SearchTaskRequest searchTaskRequest);
+
+
 }
