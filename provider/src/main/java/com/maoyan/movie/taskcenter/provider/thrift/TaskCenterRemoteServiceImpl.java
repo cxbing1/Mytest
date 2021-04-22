@@ -1,7 +1,6 @@
 package com.maoyan.movie.taskcenter.provider.thrift;
 
 import com.dianping.cat.Cat;
-import com.dianping.zebra.util.StringUtils;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
 import com.maoyan.movie.taskcenter.biz.event.IEventBiz;
@@ -48,7 +47,7 @@ import java.util.concurrent.Future;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
-import org.jetbrains.annotations.NotNull;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -288,7 +287,6 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
         }
     }
 
-    @NotNull
     private Map<Integer, List<TUserTaskProgress>> buildUserTaskProgressMap(TGetUserTaskProgressListRequest request,
                                                                            Map<Integer, Task> taskMap,
                                                                            List<Integer> taskIdList) throws InterruptedException, ExecutionException {
