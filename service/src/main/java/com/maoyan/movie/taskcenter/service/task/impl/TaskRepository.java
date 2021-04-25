@@ -214,7 +214,18 @@ public class TaskRepository implements ITaskRepository {
         return squirrelTransactionBindingCacheService.getCacheList(idList, taskCacheFn);
     }
 
+    // 其他存在sql注入的字段，都可以在这写检测，比如：
+    // * sql用$
+    // * dao用provider手工拼接字符串而非用#或concat
+    private void validateSearchRequest(SearchTaskRequest searchTaskRequest) {
+        if (CollectionUtils.isNotEmpty(searchTaskRequest.getTaskGidList())) {
+            searchTaskRequest.getTaskGidList().forEach(this::validGid);
+        }
+    }
+
     private List<Integer> searchTaskIds(SearchTaskRequest searchTaskRequest) {
+        validateSearchRequest(searchTaskRequest);
+
         MergeTaskList mergeTaskIds = new MergeTaskList();
         if (searchTaskRequest.isValidTag()) {
             List<Integer> idByTag = taskTagRepository.getTaskIdByTag(searchTaskRequest.getTagId(), searchTaskRequest.getTagKey());
@@ -281,7 +292,7 @@ public class TaskRepository implements ITaskRepository {
 
         Preconditions.checkArgument(task != null, "任务不能为空");
         if (StringUtils.isNotBlank(task.getGid())) {
-            Preconditions.checkArgument(GID_PATTERN.matcher(task.getGid()).matches(), "任务唯一ID无效，仅支持字母、数字、横线和下划线");
+            validGid(task.getGid());
             Integer existTaskId = taskDAO.getByGid(task.getGid());
             Preconditions.checkArgument(existTaskId == null || task.getId() == existTaskId, "任务唯一ID已被占用，任务ID: %s", existTaskId);
         }
@@ -315,6 +326,12 @@ public class TaskRepository implements ITaskRepository {
                 Preconditions.checkArgument(taskNotice != null, "任务的通知列表不能包含空");
                 taskNotice.validate();
             }
+        }
+    }
+
+    private void validGid(String gid) {
+        if (StringUtils.isNotBlank(gid)) {
+            Preconditions.checkArgument(GID_PATTERN.matcher(gid).matches(), "任务唯一ID无效，仅支持字母、数字、横线和下划线");
         }
     }
 
