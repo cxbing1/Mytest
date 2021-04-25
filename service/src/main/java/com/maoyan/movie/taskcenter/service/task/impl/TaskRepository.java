@@ -214,13 +214,40 @@ public class TaskRepository implements ITaskRepository {
         return squirrelTransactionBindingCacheService.getCacheList(idList, taskCacheFn);
     }
 
-    // 其他存在sql注入的字段，都可以在这写检测，比如：
-    // * sql用$
-    // * dao用provider手工拼接字符串而非用#或concat
+    /**
+      * 其他存在sql注入的字段，都可以在这写检测，比如：
+      * * sql用$
+      * * dao用provider手工拼接字符串而非用#或concat
+      * 修复方法除了提前检测，还有：
+      * 1 如果拼接参数是SQL的查询参数都可以使用mybatis的变量占位符的#替换$，包括
+      *   1.将 WHERE `some_field` = '${变量}' 替换为 WHERE `some_field` = #{param}
+      *   2.将 like '%${变量}%' 替换为 like concat('%', #{变量}, '%')
+      *   3.将 like concat('%', ${变量}, '%') 替换成 like concat('%', #{变量}, '%')
+      *   4.将 WHERE `some_field` IN (${变量}) 替换为 WHERE `some_field` IN #{item}
+      * 2 jdbc的预编译，如：
+      *   String sql = "update user set username=? where id = ?";
+      *   PreparedStatement preparedStatement = connection.prepareStatement(sql);
+      *   preparedStatement.setString(1,"Fant.J");
+      *   preparedStatement.setInt(2,27);
+      *   ResultSet resultSet = preparedStatement.executeQuery()
+      * 3 安全工具的检测方法，如：
+      *   1. pom 引入安全SDK依赖 https://km.sankuai.com/page/234776924#id-3.2.2SQL%E6%B3%A8%E5%85%A5
+      *   2. 代码中检查输入的变量的值是否是合法的标识符。
+      *   if (!SecSdk.isValidSqlIdentifier(stringField)) {
+      *       // 危险，可能有SQL注入，
+      *       // return or throw exception
+      *   }
+      * 4 使用安全sdk中的encodeForSQL 方法对输入字符串变量进行SQL注入转义，如：
+      *   String sql = "select * from users where username='"+SecSdk.encodeForSQL(username)+"';";
+      */
     private void validateSearchRequest(SearchTaskRequest searchTaskRequest) {
         if (CollectionUtils.isNotEmpty(searchTaskRequest.getTaskGidList())) {
             searchTaskRequest.getTaskGidList().forEach(this::validGid);
         }
+        validMis(searchTaskRequest.getAdminMis());
+        validMis(searchTaskRequest.getMineMis());
+        validMis(searchTaskRequest.getCreatorMis());
+        validMis(searchTaskRequest.getUpdaterMis());
     }
 
     private List<Integer> searchTaskIds(SearchTaskRequest searchTaskRequest) {
@@ -309,7 +336,7 @@ public class TaskRepository implements ITaskRepository {
         Preconditions.checkArgument(adminMisSet.size() >= 2, "任务管理员至少包含2人");
         adminMisSet.forEach(mis -> {
             Preconditions.checkArgument(StringUtils.isNotBlank(mis), "任务管理员不能包含空白mis");
-            Preconditions.checkArgument(MIS_PATTERN.matcher(mis).matches(), "任务管理员无效，仅支持字母数字: %s", mis);
+            validMis(mis);
         });
         task.setAdminMisList(Lists.newArrayList(adminMisSet));
 
@@ -332,6 +359,12 @@ public class TaskRepository implements ITaskRepository {
     private void validGid(String gid) {
         if (StringUtils.isNotBlank(gid)) {
             Preconditions.checkArgument(GID_PATTERN.matcher(gid).matches(), "任务唯一ID无效，仅支持字母、数字、横线和下划线");
+        }
+    }
+
+    private void validMis(String mis) {
+        if (StringUtils.isNotBlank(mis)) {
+            Preconditions.checkArgument(MIS_PATTERN.matcher(mis).matches(), "任务管理员无效，仅支持字母数字: %s", mis);
         }
     }
 
