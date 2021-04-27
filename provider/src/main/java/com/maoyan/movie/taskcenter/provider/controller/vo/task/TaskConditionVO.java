@@ -20,7 +20,6 @@ public class TaskConditionVO {
     private static final String RULE_BODY = "rule";
 
     private int id; // 条件ID
-    private int sort; // 排序位置
     private String title; // 条件标题
     private String subTitle; // 条件副标题
     private String imageUrl; // 条件图片
@@ -40,14 +39,6 @@ public class TaskConditionVO {
 
     public void setId(int id) {
         this.id = id;
-    }
-
-    public int getSort() {
-        return sort;
-    }
-
-    public void setSort(int sort) {
-        this.sort = sort;
     }
 
     public String getTitle() {
@@ -129,7 +120,6 @@ public class TaskConditionVO {
         if (!isClone) {
             this.id = taskCondition.getId();
         }
-        this.sort = taskCondition.getSort();
         this.title = taskCondition.getTitle();
         this.subTitle = taskCondition.getSubTitle();
         this.imageUrl = taskCondition.getImageUrl();
@@ -156,7 +146,6 @@ public class TaskConditionVO {
     public TaskCondition toTaskCondition() {
         TaskCondition taskCondition = new TaskCondition();
         taskCondition.setId(this.id);
-        taskCondition.setSort(this.sort);
         taskCondition.setTitle(this.title);
         taskCondition.setSubTitle(this.subTitle);
         taskCondition.setImageUrl(this.imageUrl);

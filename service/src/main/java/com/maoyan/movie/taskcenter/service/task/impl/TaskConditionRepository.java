@@ -162,10 +162,12 @@ class TaskConditionRepository {
         if (newConditionList == null) {
             newConditionList = Lists.newArrayList();
         } else {
-            newConditionList.forEach(c -> {
+            for (int i = 0; i < newConditionList.size(); i++) {
+                TaskCondition c = newConditionList.get(i);
                 c.setTaskId(taskId);
                 c.setComposerId(composerId);
-            });
+                c.setSort(i);
+            }
         }
 
         if (oldList == null) {
@@ -220,9 +222,7 @@ class TaskConditionRepository {
     private TaskConditionComposer buildComposer(TaskConditionComposerPO composerPO, List<TaskCondition> taskConditionList) {
         TaskConditionComposer composer = new TaskConditionComposer();
         transformComposerFromPO(composerPO, composer);
-        if (composer.getComposeType() == TaskConditionComposeTypeEnum.ORDER) {
-            taskConditionList.sort(Comparator.comparingInt(TaskCondition::getSort));
-        }
+        taskConditionList.sort(Comparator.comparingInt(TaskCondition::getSort));
         composer.setTaskConditionList(taskConditionList);
         return composer;
     }
