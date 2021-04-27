@@ -9,12 +9,14 @@ import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
+import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.provider.utils.web.Paging;
 import com.maoyan.movie.taskcenter.service.support.ChannelService;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -78,6 +80,9 @@ public class AdminTaskController {
                                      @RequestParam("taskId") int taskId,
                                      @RequestParam(value = "isClone", defaultValue = "0", required = false) int isClone) throws IOException {
         Task task = taskBiz.getTaskDetail(taskId);
+        if (task == null) {
+            throw new BizException(HttpStatus.NOT_FOUND.value(), "任务不存在");
+        }
         TaskVO taskVO = new TaskVO(task, isClone == 1);
         if (CollectionUtils.isNotEmpty(taskVO.getTaskTagList())) {
             taskVO.getTaskTagList().forEach(taskTagVO -> {
