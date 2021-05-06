@@ -63,7 +63,7 @@ public class EventParamConfigVO {
     public EventParamConfigVO(EventParamConfig eventParamConfig) {
         this.key = eventParamConfig.getKey();
         this.type = eventParamConfig.getType().getCode();
-        this.type = eventParamConfig.getBusinessType() == null ? 0 : eventParamConfig.getBusinessType().getCode();
+        this.businessType = eventParamConfig.getBusinessType() == null ? 0 : eventParamConfig.getBusinessType().getCode();
         this.desc = eventParamConfig.getDesc();
 
         if (CollectionUtils.isEmpty(eventParamConfig.getValidValueList())) {
