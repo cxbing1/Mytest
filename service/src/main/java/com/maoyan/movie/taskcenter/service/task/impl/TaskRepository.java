@@ -273,9 +273,8 @@ public class TaskRepository implements ITaskRepository {
                 if (searchTaskRequest.getTaskIdList() == null) {
                     searchTaskRequest.setTaskIdList(Lists.newArrayList(currentTaskList));
                 } else {
-                    Set<Integer> idSet = Sets.newHashSet(searchTaskRequest.getTaskIdList());
-                    idSet.addAll(currentTaskList);
-                    searchTaskRequest.setTaskIdList(Lists.newArrayList(idSet));
+                    List<Integer> crossIdList = (List<Integer>)CollectionUtils.retainAll(searchTaskRequest.getTaskIdList(), currentTaskList);
+                    searchTaskRequest.setTaskIdList(crossIdList);
                 }
             }
             List<Integer> idByBasic = taskDAO.searchTaskList(searchTaskRequest);
