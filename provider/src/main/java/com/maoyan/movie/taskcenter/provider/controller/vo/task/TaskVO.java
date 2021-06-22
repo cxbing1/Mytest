@@ -15,57 +15,83 @@ import java.util.stream.Collectors;
 
 public class TaskVO {
 
-    private int id; // 任务ID
+    // 任务ID
+    private int id;
 
-    private String gid; // 任务唯一ID，由业务配置
+    // 任务唯一ID，由业务配置
+    private String gid;
 
-    private String name; // 任务名称
+    // 任务名称
+    private String name;
 
-    private int onlineStatus; // 上线状态，0：新建未上线，1：未上线，2：已上线
+    // 上线状态，0：新建未上线，1：未上线，2：已上线
+    private int onlineStatus;
 
-    private long startTime; // 任务开始时间
+    // 任务开始时间
+    private long startTime;
 
-    private long endTime; // 任务结束时间
+    // 任务结束时间
+    private long endTime;
 
-    private boolean autoStart; // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
+    // 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
+    private boolean autoStart;
 
-    private int rollbackType; // 任务是否启用进度的回滚机制，0：禁用回滚，1：任务达成前可回滚
+    // 任务是否启用进度的回滚机制，0：禁用回滚，1：任务达成前可回滚
+    private int rollbackType;
 
-    private String title; // 标题
+    // 标题
+    private String title;
 
-    private String subTitle; // 副标题
+    // 副标题
+    private String subTitle;
 
-    private String imageUrl; // 图片链接
+    // 图片链接
+    private String imageUrl;
 
-    private String redirectDesc; // 跳转文案
+    // 跳转文案
+    private String redirectDesc;
 
-    private String redirectUrl; // 跳转链接
+    // 跳转链接
+    private String redirectUrl;
 
-    private int repeatablePeriodType; // 重复完成周期类型
+    // 重复完成周期类型
+    private int repeatablePeriodType;
 
-    private long repeatablePeriod; // 自定义重复周期长度，毫秒，仅repeatablePeriodType=CUSTOM
+    // 自定义重复周期长度，毫秒，仅repeatablePeriodType=CUSTOM
+    private long repeatablePeriod;
 
-    private int repeatableCountInPeriod; // 单周期内可重复完成的次数
+    // 单周期内可重复完成的次数
+    private int repeatableCountInPeriod;
 
-    private int repeatableTotalCount; // 可重复完成的总次数，0：不限制，正数：限制所有周期的次数总和上限
+    // 可重复完成的总次数，0：不限制，正数：限制所有周期的次数总和上限
+    private int repeatableTotalCount;
 
+    // 条件
     private TaskConditionComposerVO conditionComposer;
 
+    // 奖励
     private List<TaskRewardVO> rewardList;
 
+    // 通知
     private List<TaskNoticeVO> taskNoticeList;
 
+    // 标签
     private List<TaskTagVO> taskTagList;
 
-    private String customParam; // 业务自定义参数
+    // 业务自定义参数
+    private String customParam;
 
-    private List<String> adminMisList; // 管理员mis列表
+    // 管理员mis列表
+    private List<String> adminMisList;
 
-    private EnvSettingVO envSetting; // 环境设置
+    // 环境设置
+    private EnvSettingVO envSetting;
 
-    private String creatorMis; // 创建人mis号
+    // 创建人mis号
+    private String creatorMis;
 
-    private String lastUpdaterMis; // 最后更新人mis号
+    // 最后更新人mis号
+    private String lastUpdaterMis;
 
     private Date created;
 
