@@ -700,12 +700,13 @@ class TaskProgressProcessor {
                 newValue = targetConditionProgress.getCurrentValue() + eventValue;
 
             } else if (task.getConditionComposer().getProgressType() == ConditionProgressTypeEnum.EVENT_OVERWRITE) {
-                //UserEvent event = (UserEvent)context.getCurrentUserData();
-                // TODO 参数名应该是配置的：currentValue
-                String currentValueStr = context.getSourceExtInfo().get("currentValue");
-                Preconditions.checkArgument(StringUtils.isNotBlank(currentValueStr) && StringUtils.isNumeric(currentValueStr),
-                        "currentValue in event extInfo must be number format");
-                long currentValue = Long.parseLong(currentValueStr);
+                UserEvent event = (UserEvent)context.getCurrentUserData();
+                long currentValue = event.getValueCount();
+                // TODO 参数名应该是配置的，或者直接用context.getAddConditionProgressCount()
+//                String currentValueStr = context.getSourceExtInfo().get("currentValue");
+//                Preconditions.checkArgument(StringUtils.isNotBlank(currentValueStr) && StringUtils.isNumeric(currentValueStr),
+//                        "currentValue in event extInfo must be number format");
+//                currentValue = Long.parseLong(currentValueStr);
                 Preconditions.checkArgument(currentValue >= 0, "currentValue must not be negative");
 
                 newValue = eventValue;
