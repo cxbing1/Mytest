@@ -1,0 +1,45 @@
+package com.maoyan.movie.taskcenter.biz.app;
+
+import com.maoyan.movie.taskcenter.domain.app.App;
+import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
+import com.maoyan.movie.taskcenter.domain.app.AppTemplate;
+import com.maoyan.movie.taskcenter.domain.app.support.SearchAppTemplateRequest;
+import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
+
+import java.util.List;
+
+public interface IAppBiz {
+    
+    void addApp(App task, String mis);
+
+    void updateApp(App task, String mis, boolean forceUpdate);
+
+    void removeApp(int taskId, String mis);
+
+    void setAppStatus(int taskId, AppStatusEnum appStatus, String mis);
+
+    // TODO 是否仍然使用应用的状态？
+    void setAppTaskStatus(int taskId, AppStatusEnum appStatus, String mis);
+
+    App getApp(int id);
+
+    App getApp(String appId);
+
+    /**
+     * 搜索应用模板的列表
+     * 警告：无高效索引，仅用于低频率场景(管理后台等)！
+     *
+     * @param request
+     * @return
+     */
+    List<AppTemplate> searchTemplateList(SearchAppTemplateRequest request);
+
+    /**
+     * 搜索应用模板数量
+     * 警告：无高效索引，仅用于低频率场景(管理后台等)！
+     * @param request
+     * @return
+     */
+    int searchTaskCount(SearchAppTemplateRequest request);
+}

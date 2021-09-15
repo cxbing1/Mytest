@@ -7,8 +7,6 @@ import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.task.ITaskDAO;
 import com.maoyan.movie.taskcenter.domain.task.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
-import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
-import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskNoticeWrapperPO;
@@ -30,14 +28,13 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service("taskRepository")
-public class TaskRepository implements ITaskRepository {
+public class TaskRepositoryImpl implements ITaskRepository {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(TaskRepository.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(TaskRepositoryImpl.class);
 
     private static final Pattern GID_PATTERN = Pattern.compile("^[0-9a-zA-Z_-]+$");
     private static final Pattern MIS_PATTERN = Pattern.compile("^[a-z]+[0-9]*$");
@@ -132,6 +129,9 @@ public class TaskRepository implements ITaskRepository {
         taskRewardRepository.save(task.getId(), task.getRewardList());
         taskTagRepository.save(task.getId(), task.getTaskTagList());
         squirrelTransactionBindingCacheService.evict(task.getId(), taskCacheFn);
+        if (StringUtils.isNotBlank(task.getGid())) {
+            squirrelTransactionBindingCacheService.evict(task.getGid(), taskGidCacheFn);
+        }
     }
 
     @Override
@@ -214,10 +214,10 @@ public class TaskRepository implements ITaskRepository {
         return squirrelTransactionBindingCacheService.getCacheList(idList, taskCacheFn);
     }
 
-    /**
+    /*
       * 其他存在sql注入的字段，都可以在这写检测，比如：
-      * * sql用$
-      * * dao用provider手工拼接字符串而非用#或concat
+      * 1 sql用$
+      * 2 dao用provider手工拼接字符串而非用#或concat
       * 修复方法除了提前检测，还有：
       * 1 如果拼接参数是SQL的查询参数都可以使用mybatis的变量占位符的#替换$，包括
       *   1.将 WHERE `some_field` = '${变量}' 替换为 WHERE `some_field` = #{param}
