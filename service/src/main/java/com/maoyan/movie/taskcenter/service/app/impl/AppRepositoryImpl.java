@@ -131,7 +131,8 @@ public class AppRepositoryImpl implements IAppRepository {
         return 0;
     }
 
-    private void validate(App app) {
+    @Override
+    public void validate(App app) {
         Preconditions.checkArgument(app != null, "应用不能为空");
         validAppId(app.getAppId());
         Preconditions.checkArgument(StringUtils.isNoneBlank(app.getName()), "应用名称不能为空");

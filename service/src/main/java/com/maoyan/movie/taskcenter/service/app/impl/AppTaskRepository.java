@@ -61,10 +61,8 @@ class AppTaskRepository {
             });
         }
 
-        //Map<AppTaskPO, AppTask> poEntityMap = new HashMap<>();
         List<AppTaskPO> newList = appTaskList.stream().map(t -> {
             AppTaskPO p = transformToPO(t);
-            //poEntityMap.put(p, t);
             return p;
         }).collect(Collectors.toList());
         List<AppTaskPO> oldList = appTaskDAO.getByAppId(innerAppId);
@@ -75,22 +73,17 @@ class AppTaskRepository {
         // 增
         List<AppTaskPO> addList = (List<AppTaskPO>) CollectionUtils.removeAll(newList, oldList, EQUATOR_APP_TASK);
         addList.forEach(t -> {
-            taskRewardDAO.add(t);
-            AppTask r = poEntityMap.get(t);
-            if (r != null) {
-                r.setId(t.getId());
-            } else {
-                LOGGER.error("found no reward by AppTaskPO in map because hashCode problem, should be fixed later po: {}, hashCode: {}", t, t.hashCode());
-            }
+
+            appTaskDAO.add(t);
         });
 
         // 删
-        List<AppTaskPO> deleteList = (List<AppTaskPO>) CollectionUtils.removeAll(oldList, newList, EQUATOR_REWARD_ID);
-        deleteList.forEach(t -> taskRewardDAO.delete(t));
+        List<AppTaskPO> deleteList = (List<AppTaskPO>) CollectionUtils.removeAll(oldList, newList, EQUATOR_APP_TASK);
+        deleteList.forEach(t -> appTaskDAO.delete(t));
 
         // 改
-        List<AppTaskPO> updateList = (List<AppTaskPO>) CollectionUtils.retainAll(newList, oldList, EQUATOR_REWARD_ID);
-        updateList.forEach(t -> taskRewardDAO.update(t));
+        List<AppTaskPO> updateList = (List<AppTaskPO>) CollectionUtils.retainAll(newList, oldList, EQUATOR_APP_TASK);
+        updateList.forEach(t -> appTaskDAO.update(t));
     }
 
     /**
