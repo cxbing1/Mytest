@@ -5,8 +5,9 @@ import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.dao.app.IAppTaskDAO;
 import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.po.AppTaskPO;
+import com.maoyan.movie.taskcenter.service.app.ITaskRepositoryDelegate;
+import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskSrcType;
-import com.maoyan.movie.taskcenter.domain.task.po.TaskRewardPO;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
 import org.slf4j.Logger;
@@ -16,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * 应用任务仓库
@@ -43,61 +43,102 @@ class AppTaskRepository {
 
     @Resource
     private IAppTaskDAO appTaskDAO;
-    
+
+    @Resource
+    private ITaskRepositoryDelegate taskRepositoryDelegate;
+
     /**
      * 保存应用任务信息
      */
     @Transactional(rollbackFor = Exception.class)
-    void save(int innerAppId, List<AppTask> appTaskList) {
+    void save(int innerAppId, List<AppTask> appTaskList, String mis, boolean forceUpdate) {
         Preconditions.checkArgument(innerAppId > 0, "任务ID必须大于0");
 
         // 修改照片列表
         if (appTaskList == null) {
             appTaskList = Lists.newArrayList();
         } else {
-            appTaskList.forEach(appTask -> {
+            for (int i = 0; i < appTaskList.size(); i++) {
+                AppTask appTask = appTaskList.get(i);
+                // 自动维护的sort
+                appTask.setSort(i);
                 appTask.getTask().setSrcType(TaskSrcType.APP_TASK);
                 appTask.getTask().setSrcId(innerAppId);
-            });
+            }
         }
 
-        List<AppTaskPO> newList = appTaskList.stream().map(t -> {
-            AppTaskPO p = transformToPO(t);
-            return p;
-        }).collect(Collectors.toList());
         List<AppTaskPO> oldList = appTaskDAO.getByAppId(innerAppId);
         if (oldList == null) {
             oldList = Collections.emptyList();
         }
 
-        // 增
-        List<AppTaskPO> addList = (List<AppTaskPO>) CollectionUtils.removeAll(newList, oldList, EQUATOR_APP_TASK);
-        addList.forEach(t -> {
-
-            appTaskDAO.add(t);
-        });
+        // 增/改
+        List<AppTaskPO> newList = Lists.newArrayList();
+        for (AppTask appTask : appTaskList) {
+            AppTaskPO po = transformToPO(innerAppId, appTask);
+            boolean found = false;
+            for (AppTaskPO o : oldList) {
+                if (o.getInnerTaskId() == appTask.getTask().getId()) {
+                    taskRepositoryDelegate.updateTask(appTask.getTask(), mis, forceUpdate);
+                    appTaskDAO.update(po);
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                taskRepositoryDelegate.addTask(appTask.getTask(), mis);
+            }
+            newList.add(po);
+        }
 
         // 删
         List<AppTaskPO> deleteList = (List<AppTaskPO>) CollectionUtils.removeAll(oldList, newList, EQUATOR_APP_TASK);
-        deleteList.forEach(t -> appTaskDAO.delete(t));
-
-        // 改
-        List<AppTaskPO> updateList = (List<AppTaskPO>) CollectionUtils.retainAll(newList, oldList, EQUATOR_APP_TASK);
-        updateList.forEach(t -> appTaskDAO.update(t));
+        deleteList.forEach(t -> {
+            taskRepositoryDelegate.removeTask(t.getInnerTaskId(), mis);
+            appTaskDAO.delete(t);
+        });
     }
 
     /**
      * 获取应用相关的任务信息
      */
     List<AppTask> load(int innerAppId) {
-
+        List<AppTaskPO> poList = appTaskDAO.getByAppId(innerAppId);
+        if (CollectionUtils.isEmpty(poList)) {
+            return null;
+        }
+        poList.sort(Comparator.comparingInt(AppTaskPO::getSort));
+        List<AppTask> appTaskList = Lists.newArrayList();
+        poList.forEach(po -> {
+            if (po != null && po.getInnerTaskId() > 0) {
+                Task task = taskRepositoryDelegate.getTask(po.getInnerTaskId());
+                if (task != null) {
+                    AppTask appTask = transformFromPO(po);
+                    appTask.setTask(task);
+                    appTaskList.add(appTask);
+                }
+            }
+        });
+        return appTaskList;
     }
 
-    private AppTaskPO transformToPO(AppTask appTask) {
+    /*
+    现在就一个字段，以后如果AppTask包含更多字段(类似于sort)，就加载这个方法里
+     */
+    private AppTask transformFromPO(AppTaskPO po) {
+        AppTask appTask = new AppTask();
+        appTask.setSort(po.getSort());
+        return appTask;
+    }
+
+    private AppTaskPO transformToPO(int innerAppId, AppTask appTask) {
         if (appTask == null) {
             return null;
         }
         AppTaskPO po = new AppTaskPO();
-        po.setId(appTask.getId());
+        po.setInnerAppId(innerAppId);
+        po.setInnerAppId(appTask.getTask().getId());
+        po.setSort(appTask.getSort());
+        return po;
     }
 }

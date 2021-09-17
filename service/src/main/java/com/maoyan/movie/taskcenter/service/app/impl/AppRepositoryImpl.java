@@ -1,26 +1,37 @@
 package com.maoyan.movie.taskcenter.service.app.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.app.IAppDAO;
 import com.maoyan.movie.taskcenter.domain.app.App;
+import com.maoyan.movie.taskcenter.domain.app.AppParam;
+import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
+import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.po.AppPO;
+import com.maoyan.movie.taskcenter.domain.task.TaskPeriodLengthUnitEnum;
+import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
+import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
+import com.maoyan.movie.taskcenter.service.app.ITaskRepositoryDelegate;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.service.app.IAppRepository;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.bouncycastle.util.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service("appRepository")
 public class AppRepositoryImpl implements IAppRepository {
@@ -86,48 +97,58 @@ public class AppRepositoryImpl implements IAppRepository {
     };
     
     @Override
-    public void add(App app) {
+    public void add(App app, String mis) {
         validate(app);
         AppPO appPO = transformToPO(app);
         appDAO.add(appPO);
         app.setId(appPO.getId());
-        appTaskRepository.save(app.getId(), app.getTaskList());
+        appTaskRepository.save(app.getId(), app.getTaskList(), mis, false);
+        cacheService.evict(app.getAppId(), appCacheFn);
     }
 
     @Override
-    public void update(App app) {
+    public void update(App app, String mis, boolean forceUpdate) {
         Preconditions.checkArgument(app.getId() > 0, "应用ID必须大于0");
         validate(app);
         AppPO appPO = transformToPO(app);
         Preconditions.checkArgument(appPO.getDeleted() == 0, "应用不存在");
         appDAO.update(appPO);
-        appTaskRepository.save(app.getId(), app.getTaskList());
+        appTaskRepository.save(app.getId(), app.getTaskList(), mis, forceUpdate);
         cacheService.evict(app.getId(), appInnerIdCacheFn);
         cacheService.evict(app.getAppId(), appCacheFn);
     }
 
     @Override
-    public void remove(App app) {
-
+    public void remove(App app, String mis) {
+        Preconditions.checkArgument(app != null, "应用不能为null");
+        Preconditions.checkArgument(app.getId() > 0, "应用ID必须大于0");
+        AppPO appPO = transformToPO(app);
+        Preconditions.checkArgument(appPO.getDeleted() == 0, "应用不存在或已删除");
+        appDAO.delete(appPO);
+        appTaskRepository.save(app.getId(), null, mis, false);
+        cacheService.evict(app.getId(), appInnerIdCacheFn);
+        cacheService.evict(app.getAppId(), appCacheFn);
     }
 
     @Override
-    public App getById(int innterAppId) {
-        return null;
+    public App getById(int innerAppId) {
+        return cacheService.getCache(innerAppId, appInnerIdCacheFn);
     }
 
     @Override
     public App getById(String appId) {
-        return null;
+        return cacheService.getCache(appId, appCacheFn);
     }
 
     @Override
     public List<App> searchAppList(SearchAppRequest request) {
+        // TODO
         return null;
     }
 
     @Override
     public int searchAppCount(SearchAppRequest request) {
+        // TODO
         return 0;
     }
 
@@ -202,22 +223,121 @@ public class AppRepositoryImpl implements IAppRepository {
     }
 
     private AppPO transformToPO(App app) {
+        if (app == null) {
+            return null;
+        }
+        AppPO appPO = new AppPO();
+        appPO.setId(app.getId());
+        appPO.setAppId(app.getAppId());
+        appPO.setName(app.getName());
+        appPO.setDescription(app.getDescription());
+        appPO.setChannelIds(formatIntList(app.getChannelList(), "|")); // TODO 改成单独的表
+        appPO.setOnlineStatus(app.getOnlineStatus().getCode());
+        appPO.setTitle(app.getTitle());
+        appPO.setSubTitle(app.getSubTitle());
+        appPO.setImageUrl(app.getImageUrl());
+        appPO.setStartTime(app.getStartTime());
+        appPO.setEndTime(app.getEndTime());
+        appPO.setAutoStart(app.isAutoStart());
+        appPO.setPeriodType(app.getPeriodType().getCode());
+        appPO.setPeriodLength(app.getPeriodLength());
+        appPO.setPeriodLengthUnit(app.getPeriodLengthUnit().getCode());
+        appPO.setPeriodCountIn(app.getPeriodCountIn());
+        appPO.setPeriodCountTotal(app.getPeriodCountTotal());
+        appPO.setAppParamList(JSON.toJSONString(app.getAppParamList()));
+        appPO.setTaskNoticeList(JSON.toJSONString(app.getNoticeList()));
+        appPO.setAdminMisList(formatStringList(app.getAdminMisList(), "|"));
+        appPO.setEnvSetting(JSON.toJSONString(app.getEnvSetting()));
+        appPO.setCreatorMis(app.getCreatorMis());
+        appPO.setLastUpdaterMis(app.getLastUpdaterMis());
+        appPO.setDeleted(0);
+        appPO.setCreated(app.getCreated());
+        appPO.setUpdated(app.getUpdated());
+        return appPO;
+    }
 
+    private String formatIntList(List<Integer> list, String separator) {
+        StringBuilder b = new StringBuilder();
+        b.append(separator);
+        b.append(StringUtils.join(list, separator));
+        b.append(separator);
+        return b.toString();
+    }
+
+    private List<Integer> parseIntList(String listString, String separator) {
+        String[] split = StringUtils.split(listString, separator);
+        return Arrays.stream(split).filter(StringUtils::isNotBlank).map(Integer::parseInt).collect(Collectors.toList());
+    }
+
+    private String formatStringList(List<String> list, String separator) {
+        StringBuilder b = new StringBuilder();
+        b.append(separator);
+        b.append(StringUtils.join(list, separator));
+        b.append(separator);
+        return b.toString();
+    }
+
+    private List<String> parseStringList(String listString, String separator) {
+        String[] split = StringUtils.split(listString, separator);
+        return Arrays.stream(split).filter(StringUtils::isNotBlank).collect(Collectors.toList());
     }
 
     private App transformFromPO(AppPO appPO) {
-
-    }
-
-    private App buildApp() {
-
+        if (appPO == null) {
+            return null;
+        }
+        App app = new App();
+        app.setId(appPO.getId());
+        app.setAppId(appPO.getAppId());
+        app.setName(appPO.getName());
+        app.setDescription(appPO.getDescription());
+        app.setChannelList(parseIntList(appPO.getChannelIds(), "|")); // TODO 改成单独的表
+        app.setOnlineStatus(AppStatusEnum.getByCode(appPO.getOnlineStatus()));
+        app.setTitle(appPO.getTitle());
+        app.setSubTitle(appPO.getSubTitle());
+        app.setImageUrl(appPO.getImageUrl());
+        app.setStartTime(appPO.getStartTime());
+        app.setEndTime(appPO.getEndTime());
+        app.setAutoStart(appPO.isAutoStart());
+        app.setPeriodType(TaskPeriodTypeEnum.getByCode(appPO.getPeriodType()));
+        app.setPeriodLength(appPO.getPeriodLength());
+        app.setPeriodLengthUnit(TaskPeriodLengthUnitEnum.getByCode(appPO.getPeriodLengthUnit()));
+        app.setPeriodCountIn(appPO.getPeriodCountIn());
+        app.setPeriodCountTotal(appPO.getPeriodCountTotal());
+        app.setAppParamList(JSON.parseArray(appPO.getAppParamList(), AppParam.class));
+        app.setNoticeList(JSON.parseArray(appPO.getTaskNoticeList(), TaskNotice.class));
+        app.setAdminMisList(parseStringList(appPO.getAdminMisList(), "|"));
+        app.setEnvSetting(JSON.parseObject(appPO.getEnvSetting(), EnvSetting.class));
+        app.setCreatorMis(appPO.getCreatorMis());
+        app.setLastUpdaterMis(appPO.getLastUpdaterMis());
+        app.setCreated(appPO.getCreated());
+        app.setUpdated(appPO.getUpdated());
+        return app;
     }
 
     private App getFromDB(int innerAppId) {
-
+        AppPO appPO = appDAO.get(innerAppId);
+        if (appPO == null || appPO.getDeleted() == 1) {
+            return null;
+        }
+        List<AppTask> appTasks = appTaskRepository.load(innerAppId);
+        return buildApp(appPO, appTasks);
     }
 
     private App getFromDB(String appId) {
+        Integer innerAppId = appDAO.getByAppId(appId);
+        if (innerAppId == null || innerAppId <= 0) {
+            return null;
+        }
+        return getFromDB(innerAppId);
+    }
 
+    private App buildApp(AppPO appPO, List<AppTask> appTasks) {
+        App app = transformFromPO(appPO);
+        if (app == null) {
+            return app;
+        }
+        app.setTaskList(appTasks);
+        return app;
     }
 }

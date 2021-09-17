@@ -140,7 +140,7 @@ public class TaskRepositoryImpl implements ITaskRepository {
         Preconditions.checkArgument(task != null, "任务不能为null");
         Preconditions.checkArgument(task.getId() > 0, "任务ID必须大于0");
         TaskPO taskPO = transformToPO(task);
-        Preconditions.checkArgument(taskPO.getDeleted() == 0, "任务不存在或已删除了");
+        Preconditions.checkArgument(taskPO.getDeleted() == 0, "任务不存在或已删除");
         taskDAO.delete(taskPO);
         taskPermissionsRepository.save(task.getId(), null);
         taskConditionRepository.save(task.getId(), null);

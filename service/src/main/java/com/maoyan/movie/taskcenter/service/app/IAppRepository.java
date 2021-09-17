@@ -1,7 +1,6 @@
 package com.maoyan.movie.taskcenter.service.app;
 
 import com.maoyan.movie.taskcenter.domain.app.App;
-import com.maoyan.movie.taskcenter.domain.app.support.SaveTaskDelegate;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 
 import java.util.List;
@@ -16,22 +15,22 @@ public interface IAppRepository {
     /**
      * 新增应用
      */
-    void add(App app, SaveTaskDelegate saveTaskDelegate);
+    void add(App app, String mis);
 
     /**
      * 更新应用
      */
-    void update(App app, SaveTaskDelegate saveTaskDelegate);
+    void update(App app, String mis, boolean forceUpdate);
 
     /**
      * 删除
      */
-    void remove(App app, SaveTaskDelegate saveTaskDelegate);
+    void remove(App app, String mis);
 
     /**
      * 获取应用
      */
-    App getById(int innterAppId);
+    App getById(int innerAppId);
 
     /**
      * 获取应用

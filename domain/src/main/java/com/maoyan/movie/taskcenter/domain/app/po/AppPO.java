@@ -1,10 +1,5 @@
 package com.maoyan.movie.taskcenter.domain.app.po;
 
-import com.maoyan.movie.taskcenter.domain.app.AppParam;
-import com.maoyan.movie.taskcenter.domain.app.AppTask;
-import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
-import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
-
 import java.util.Date;
 
 public class AppPO {

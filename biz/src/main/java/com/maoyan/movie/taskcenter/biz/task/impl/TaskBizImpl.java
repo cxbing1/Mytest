@@ -82,7 +82,7 @@ public class TaskBizImpl implements ITaskBiz {
     private RedisStoreClient redisClient;
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void addTask(Task task, String mis) {
         checkTags(task);
         task.setOnlineStatus(TaskStatusEnum.NEW);
@@ -109,7 +109,7 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void updateTask(Task task, String mis, boolean forceUpdate) {
         Task oldTask = taskRepository.getById(task.getId());
         Preconditions.checkArgument(oldTask != null, "任务不存在");
@@ -212,7 +212,7 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void removeTask(int taskId, String mis) {
         Task task = taskRepository.getById(taskId);
         Preconditions.checkArgument(task != null, "任务不存在");

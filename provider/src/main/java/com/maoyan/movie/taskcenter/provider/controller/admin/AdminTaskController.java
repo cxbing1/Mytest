@@ -6,6 +6,7 @@ import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskSrcType;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
@@ -48,6 +49,7 @@ public class AdminTaskController {
     public ApiResponse addTask(@RequestParam("loginMis") String loginMis,
                                @RequestBody TaskVO taskVO) throws IOException {
         Task task = taskVO.toTask();
+        validateSource(task);
         taskBiz.addTask(task, loginMis);
         adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_NEW, IAdminLogService.PLATFORM_TASK);
         return ApiResponse.buildSuccessData("id", task.getId());
@@ -58,6 +60,7 @@ public class AdminTaskController {
                                   @RequestParam(value = "forceUpdate", required = false, defaultValue = "0") int forceUpdate,
                                   @RequestBody TaskVO taskVO) throws IOException {
         Task task = taskVO.toTask();
+        validateSource(task);
         boolean isForce = forceUpdate == 1;
         taskBiz.updateTask(task, loginMis, isForce);
         adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(),
@@ -70,9 +73,15 @@ public class AdminTaskController {
                                   @RequestParam("taskId") int taskId) throws IOException {
         Task task = taskBiz.getTaskDetail(taskId);
         Preconditions.checkArgument(task != null, "任务不存在");
+        validateSource(task);
         taskBiz.removeTask(taskId, loginMis);
         adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_DELETE, IAdminLogService.PLATFORM_TASK);
         return ApiResponse.buildSuccess();
+    }
+
+    private void validateSource(Task task) {
+        Preconditions.checkArgument(task.getSrcType() == null || task.getSrcType() == TaskSrcType.STANDALONE,
+                "仅支持新增或修改独立任务，该任务来源是%s", task.getSrcType().getName());
     }
 
     @RequestMapping(value = "detail.json", method = RequestMethod.GET)
