@@ -1,11 +1,20 @@
 package com.maoyan.movie.taskcenter.provider.controller.admin;
 
+import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.app.IAppBiz;
+import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.domain.app.App;
+import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
+import com.maoyan.movie.taskcenter.domain.discovery.Tag;
+import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.provider.controller.vo.app.AppVO;
+import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
+import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
+import org.apache.commons.collections4.CollectionUtils;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -18,6 +27,8 @@ public class AdminAppController {
     @Resource
     private IAppBiz appBiz;
     @Resource
+    private ITagBiz tagBiz;
+    @Resource
     private IAdminLogService adminLogService;
 
     @RequestMapping(value = "add.json", method = RequestMethod.POST)
@@ -26,19 +37,34 @@ public class AdminAppController {
         AppWithTasks appWithTasks = appVO.toApp();
         appBiz.addApp(appWithTasks, loginMis);
         App app = appWithTasks.getApp();
-        adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(), IAdminLogService.EVENT_NEW, IAdminLogService.PLATFORM_APP);
+        adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
+                IAdminLogService.EVENT_NEW, IAdminLogService.PLATFORM_APP);
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "update.json", method = RequestMethod.POST)
     public ApiResponse updateApp(@RequestParam("loginMis") String loginMis,
+                                 @RequestParam(value = "forceUpdate", required = false, defaultValue = "0") int forceUpdate,
                                  @RequestBody AppVO appVO) throws IOException {
+        AppWithTasks appWithTasks = appVO.toApp();
+        boolean isForce = forceUpdate == 1;
+        appBiz.updateApp(appWithTasks, loginMis, isForce);
+        App app = appWithTasks.getApp();
+        adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
+                isForce ? IAdminLogService.EVENT_EDIT_FORCE : IAdminLogService.EVENT_EDIT, IAdminLogService.PLATFORM_APP);
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "delete.json", method = RequestMethod.POST)
     public ApiResponse deleteApp(@RequestParam("loginMis") String loginMis,
                                  @RequestParam("appId") String appId) throws IOException {
+        AppWithTasks appWithTasks = appBiz.getAppWithTasks(appId);
+        Preconditions.checkArgument(appWithTasks != null, "应用不存在");
+        App app = appWithTasks.getApp();
+        Preconditions.checkArgument(app != null, "应用不存在");
+        appBiz.removeApp(app.getId(), loginMis);
+        adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
+                IAdminLogService.EVENT_DELETE, IAdminLogService.PLATFORM_APP);
         return ApiResponse.buildSuccess();
     }
 
@@ -77,6 +103,23 @@ public class AdminAppController {
     @RequestMapping(value = "detail.json", method = RequestMethod.GET)
     public ApiResponse getApp(@RequestParam("loginMis") String loginMis,
                               @RequestParam("appId") String appId) throws IOException {
+        AppWithTasks appWithTasks = appBiz.getAppWithTasks(appId);
+        if (appWithTasks == null || appWithTasks.getApp() == null) {
+            throw new BizException(HttpStatus.NOT_FOUND.value(), "任务不存在");
+        }
+        AppVO appVO = new AppVO(appWithTasks, false);
+        if (CollectionUtils.isNotEmpty(appVO.getTaskList())) {
+            for (TaskVO taskVO : appVO.getTaskList()) {
+                if (CollectionUtils.isNotEmpty(taskVO.getTaskTagList())) {
+                    taskVO.getTaskTagList().forEach(taskTagVO -> {
+                        Tag tag = tagBiz.getById(taskTagVO.getTagId());
+                        if (tag != null) {
+                            taskTagVO.setTagName(tag.getName());
+                        }
+                    });
+                }
+            }
+        }
         return ApiResponse.buildSuccess();
     }
 }

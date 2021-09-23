@@ -1,16 +1,18 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.domain.app.App;
-import com.maoyan.movie.taskcenter.domain.app.AppParam;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
+import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodLengthUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
-import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.EnvSettingVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskNoticeVO;
+import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
+import org.apache.commons.collections4.CollectionUtils;
 
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -109,6 +111,11 @@ public class AppVO {
      * 应用的变量列表
      */
     private List<AppParamVO> appParamList;
+
+    /**
+     * 任务
+     */
+    private List<TaskVO> taskList;
 
     /**
      * 通知配置列表
@@ -289,6 +296,14 @@ public class AppVO {
         this.appParamList = appParamList;
     }
 
+    public List<TaskVO> getTaskList() {
+        return taskList;
+    }
+
+    public void setTaskList(List<TaskVO> taskList) {
+        this.taskList = taskList;
+    }
+
     public List<TaskNoticeVO> getNoticeList() {
         return noticeList;
     }
@@ -348,7 +363,7 @@ public class AppVO {
     public AppVO() {
     }
 
-    public AppVO(AppWithTasks appWithTasks, boolean isForceUpdate) {
+    public AppVO(AppWithTasks appWithTasks, boolean isClone) {
         App app = appWithTasks.getApp();
         this.id = app.getId();
         this.appId = app.getAppId();
@@ -367,14 +382,17 @@ public class AppVO {
         this.periodLengthUnit = app.getPeriodLengthUnit().getCode();
         this.periodCountIn = app.getPeriodCountIn();
         this.periodCountTotal = app.getPeriodCountTotal();
-        this.appParamList = app.getAppParamList().stream().map(p -> new AppParamVO(p, isForceUpdate)).collect(Collectors.toList());
-        this.noticeList = app.getNoticeList().stream().map(n -> new TaskNoticeVO(n, isForceUpdate)).collect(Collectors.toList());
+        this.appParamList = app.getAppParamList().stream().map(p -> new AppParamVO(p, isClone)).collect(Collectors.toList());
+        this.noticeList = app.getNoticeList().stream().map(n -> new TaskNoticeVO(n, isClone)).collect(Collectors.toList());
         this.adminMisList = app.getAdminMisList();
-        this.envSetting = new EnvSettingVO(app.getEnvSetting(), isForceUpdate);
+        this.envSetting = new EnvSettingVO(app.getEnvSetting(), isClone);
         this.creatorMis = app.getCreatorMis();
         this.lastUpdaterMis = app.getLastUpdaterMis();
         this.created = app.getCreated().getTime();
         this.updated = app.getUpdated().getTime();
+        this.taskList = appWithTasks.getTaskList().stream().
+                map(t -> new TaskVO(t.getTask(), isClone)).
+                collect(Collectors.toList());
     }
 
     public AppWithTasks toApp() {
@@ -399,8 +417,8 @@ public class AppVO {
         app.setPeriodLengthUnit(TaskPeriodLengthUnitEnum.getByCode(this.periodLengthUnit));
         app.setPeriodCountIn(this.periodCountIn);
         app.setPeriodCountTotal(this.periodCountTotal);
-        app.setAppParamList(this.appParamList.stream().map(p -> p.toParam()).collect(Collectors.toList()));
-        app.setNoticeList(this.noticeList.stream().map(n -> n.toTaskNotice()).collect(Collectors.toList()));
+        app.setAppParamList(this.appParamList.stream().map(AppParamVO::toParam).collect(Collectors.toList()));
+        app.setNoticeList(this.noticeList.stream().map(TaskNoticeVO::toTaskNotice).collect(Collectors.toList()));
         app.setAdminMisList(this.adminMisList);
         app.setEnvSetting(this.envSetting.toEnvSetting());
         app.setCreatorMis(this.creatorMis);
@@ -408,7 +426,17 @@ public class AppVO {
         app.setCreated(new Date(this.created));
         app.setUpdated(new Date(this.updated));
 
-        // TODO tasks
+        if (CollectionUtils.isNotEmpty(this.taskList)) {
+            List<AppTask> appTaskList = Lists.newArrayListWithCapacity(this.taskList.size());
+            for (int i = 0; i < this.taskList.size(); i++) {
+                TaskVO taskVO = taskList.get(i);
+                AppTask appTask = new AppTask();
+                appTask.setSort(i);
+                appTask.setTask(taskVO.toTask());
+                appTaskList.add(appTask);
+            }
+            appWithTasks.setTaskList(appTaskList);
+        }
 
         return appWithTasks;
     }

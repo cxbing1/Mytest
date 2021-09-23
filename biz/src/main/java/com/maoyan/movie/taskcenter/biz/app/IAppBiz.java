@@ -27,14 +27,18 @@ public interface IAppBiz {
 
     App getApp(String appId);
 
+    AppWithTasks getAppWithTasks(int id);
+
+    AppWithTasks getAppWithTasks(String appId);
+
     /**
-     * 搜索应用模板的列表
+     * 搜索应用的列表
      * 警告：无高效索引，仅用于低频率场景(管理后台等)！
      *
      * @param request
      * @return
      */
-    List<AppTemplate> searchTemplateList(SearchAppTemplateRequest request);
+    List<AppWithTasks> searchTemplateList(SearchAppTemplateRequest request);
 
     /**
      * 搜索应用模板数量

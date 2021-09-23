@@ -72,6 +72,8 @@ public class AppBizImpl implements IAppBiz {
     @Override
     public void setAppStatus(int appId, AppStatusEnum appStatus, String mis) {
 
+        // app appTask task
+
     }
 
     @Override
@@ -86,17 +88,27 @@ public class AppBizImpl implements IAppBiz {
     }
 
     @Override
-    public App getApp(int id) {
-        return null;
+    public App getApp(int appId) {
+        return appRepository.getAppById(appId);
     }
 
     @Override
     public App getApp(String appId) {
-        return null;
+        return appRepository.getAppById(appId);
     }
 
     @Override
-    public List<AppTemplate> searchTemplateList(SearchAppTemplateRequest request) {
+    public AppWithTasks getAppWithTasks(int appId) {
+        return appRepository.getById(appId);
+    }
+
+    @Override
+    public AppWithTasks getAppWithTasks(String appId) {
+        return appRepository.getById(appId);
+    }
+
+    @Override
+    public List<AppWithTasks> searchTemplateList(SearchAppTemplateRequest request) {
         return null;
     }
 

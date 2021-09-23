@@ -41,4 +41,14 @@ public enum AppParamType {
     public String getName() {
         return name;
     }
+
+
+    public static AppParamType getByName(String name) {
+        for (AppParamType e : values()) {
+            if (e.getName().equals(name)) {
+                return e;
+            }
+        }
+        throw new IllegalArgumentException("invalid AppParamType code: " + name);
+    }
 }

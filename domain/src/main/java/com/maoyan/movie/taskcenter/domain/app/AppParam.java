@@ -70,4 +70,15 @@ public class AppParam {
     public void setValueMovieId(int valueMovieId) {
         this.valueMovieId = valueMovieId;
     }
+
+    @Override
+    public String toString() {
+        return "AppParam{" +
+                "name='" + name + '\'' +
+                ", type=" + type +
+                ", desc='" + desc + '\'' +
+                ", value='" + value + '\'' +
+                ", valueMovieId=" + valueMovieId +
+                '}';
+    }
 }
