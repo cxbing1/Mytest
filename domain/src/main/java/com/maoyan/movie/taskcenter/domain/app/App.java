@@ -107,11 +107,6 @@ public class App implements Serializable {
     private List<AppParam> appParamList;
 
     /**
-     * 任务列表
-     */
-    private List<AppTask> taskList;
-
-    /**
      * 通知配置列表
      */
     private List<TaskNotice> noticeList;
@@ -290,14 +285,6 @@ public class App implements Serializable {
         this.appParamList = appParamList;
     }
 
-    public List<AppTask> getTaskList() {
-        return taskList;
-    }
-
-    public void setTaskList(List<AppTask> taskList) {
-        this.taskList = taskList;
-    }
-
     public List<TaskNotice> getNoticeList() {
         return noticeList;
     }
@@ -352,5 +339,36 @@ public class App implements Serializable {
 
     public void setUpdated(Date updated) {
         this.updated = updated;
+    }
+
+    @Override
+    public String toString() {
+        return "App{" +
+                "id=" + id +
+                ", appId='" + appId + '\'' +
+                ", name='" + name + '\'' +
+                ", description='" + description + '\'' +
+                ", channelList=" + channelList +
+                ", onlineStatus=" + onlineStatus +
+                ", title='" + title + '\'' +
+                ", subTitle='" + subTitle + '\'' +
+                ", imageUrl='" + imageUrl + '\'' +
+                ", startTime=" + startTime +
+                ", endTime=" + endTime +
+                ", autoStart=" + autoStart +
+                ", periodType=" + periodType +
+                ", periodLength=" + periodLength +
+                ", periodLengthUnit=" + periodLengthUnit +
+                ", periodCountIn=" + periodCountIn +
+                ", periodCountTotal=" + periodCountTotal +
+                ", appParamList=" + appParamList +
+                ", noticeList=" + noticeList +
+                ", adminMisList=" + adminMisList +
+                ", envSetting=" + envSetting +
+                ", creatorMis='" + creatorMis + '\'' +
+                ", lastUpdaterMis='" + lastUpdaterMis + '\'' +
+                ", created=" + created +
+                ", updated=" + updated +
+                '}';
     }
 }

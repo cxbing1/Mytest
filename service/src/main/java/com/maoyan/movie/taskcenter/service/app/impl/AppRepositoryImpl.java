@@ -6,10 +6,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.app.IAppDAO;
-import com.maoyan.movie.taskcenter.domain.app.App;
-import com.maoyan.movie.taskcenter.domain.app.AppParam;
-import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
-import com.maoyan.movie.taskcenter.domain.app.AppTask;
+import com.maoyan.movie.taskcenter.domain.app.*;
 import com.maoyan.movie.taskcenter.domain.app.po.AppPO;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodLengthUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
@@ -97,29 +94,35 @@ public class AppRepositoryImpl implements IAppRepository {
     };
     
     @Override
-    public void add(App app, String mis) {
+    public void add(AppWithTasks appWithTasks, String mis) {
+        Preconditions.checkArgument(appWithTasks != null, "应用不能为null");
+        App app = appWithTasks.getApp();
         validate(app);
         AppPO appPO = transformToPO(app);
         appDAO.add(appPO);
         app.setId(appPO.getId());
-        appTaskRepository.save(app.getId(), app.getTaskList(), mis, false);
+        appTaskRepository.save(app.getId(), appWithTasks.getTaskList(), mis, false);
         cacheService.evict(app.getAppId(), appCacheFn);
     }
 
     @Override
-    public void update(App app, String mis, boolean forceUpdate) {
+    public void update(AppWithTasks appWithTasks, String mis, boolean forceUpdate) {
+        Preconditions.checkArgument(appWithTasks != null, "应用不能为null");
+        App app = appWithTasks.getApp();
         Preconditions.checkArgument(app.getId() > 0, "应用ID必须大于0");
         validate(app);
         AppPO appPO = transformToPO(app);
         Preconditions.checkArgument(appPO.getDeleted() == 0, "应用不存在");
         appDAO.update(appPO);
-        appTaskRepository.save(app.getId(), app.getTaskList(), mis, forceUpdate);
+        appTaskRepository.save(app.getId(), appWithTasks.getTaskList(), mis, forceUpdate);
         cacheService.evict(app.getId(), appInnerIdCacheFn);
         cacheService.evict(app.getAppId(), appCacheFn);
     }
 
     @Override
-    public void remove(App app, String mis) {
+    public void remove(AppWithTasks appWithTasks, String mis) {
+        Preconditions.checkArgument(appWithTasks != null, "应用不能为null");
+        App app = appWithTasks.getApp();
         Preconditions.checkArgument(app != null, "应用不能为null");
         Preconditions.checkArgument(app.getId() > 0, "应用ID必须大于0");
         AppPO appPO = transformToPO(app);
@@ -131,17 +134,29 @@ public class AppRepositoryImpl implements IAppRepository {
     }
 
     @Override
-    public App getById(int innerAppId) {
+    public AppWithTasks getById(int innerAppId) {
+        App app = cacheService.getCache(innerAppId, appInnerIdCacheFn);
+        return getAppWithTasks(app);
+    }
+
+    @Override
+    public AppWithTasks getById(String appId) {
+        App app = cacheService.getCache(appId, appCacheFn);
+        return getAppWithTasks(app);
+    }
+
+    @Override
+    public App getAppById(int innerAppId) {
         return cacheService.getCache(innerAppId, appInnerIdCacheFn);
     }
 
     @Override
-    public App getById(String appId) {
+    public App getAppById(String appId) {
         return cacheService.getCache(appId, appCacheFn);
     }
 
     @Override
-    public List<App> searchAppList(SearchAppRequest request) {
+    public List<AppWithTasks> searchAppList(SearchAppRequest request) {
         // TODO
         return null;
     }
@@ -150,6 +165,12 @@ public class AppRepositoryImpl implements IAppRepository {
     public int searchAppCount(SearchAppRequest request) {
         // TODO
         return 0;
+    }
+
+    @Override
+    public void validate(AppWithTasks appWithTasks) {
+        validate(appWithTasks.getApp());
+        validateTasks(appWithTasks.getTaskList());
     }
 
     @Override
@@ -185,11 +206,6 @@ public class AppRepositoryImpl implements IAppRepository {
             });
         }
 
-        if (CollectionUtils.isNotEmpty(app.getTaskList())) {
-            app.getTaskList().forEach(t ->
-                Preconditions.checkArgument(t != null && t.getTask() != null, "应用不能包含null任务"));
-        }
-
         if (CollectionUtils.isNotEmpty(app.getNoticeList())) {
             app.getNoticeList().forEach(n -> {
                 Preconditions.checkArgument(n != null, "应用不能包含null通知");
@@ -219,6 +235,13 @@ public class AppRepositoryImpl implements IAppRepository {
     private void validMis(String mis) {
         if (StringUtils.isNotBlank(mis)) {
             Preconditions.checkArgument(MIS_PATTERN.matcher(mis).matches(), "应用管理员无效，仅支持字母数字: %s", mis);
+        }
+    }
+
+    private void validateTasks(List<AppTask> taskList) {
+        if (CollectionUtils.isNotEmpty(taskList)) {
+            taskList.forEach(t ->
+                    Preconditions.checkArgument(t != null && t.getTask() != null, "应用不能包含null任务"));
         }
     }
 
@@ -320,8 +343,7 @@ public class AppRepositoryImpl implements IAppRepository {
         if (appPO == null || appPO.getDeleted() == 1) {
             return null;
         }
-        List<AppTask> appTasks = appTaskRepository.load(innerAppId);
-        return buildApp(appPO, appTasks);
+        return transformFromPO(appPO);
     }
 
     private App getFromDB(String appId) {
@@ -332,12 +354,8 @@ public class AppRepositoryImpl implements IAppRepository {
         return getFromDB(innerAppId);
     }
 
-    private App buildApp(AppPO appPO, List<AppTask> appTasks) {
-        App app = transformFromPO(appPO);
-        if (app == null) {
-            return app;
-        }
-        app.setTaskList(appTasks);
-        return app;
+    private AppWithTasks getAppWithTasks(App app) {
+        List<AppTask> appTasks = appTaskRepository.load(app.getId());
+        return new AppWithTasks(app, appTasks);
     }
 }

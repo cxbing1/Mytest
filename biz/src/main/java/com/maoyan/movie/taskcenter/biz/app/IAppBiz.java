@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.biz.app;
 import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppTemplate;
+import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppTemplateRequest;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
@@ -11,9 +12,9 @@ import java.util.List;
 
 public interface IAppBiz {
     
-    void addApp(App task, String mis);
+    void addApp(AppWithTasks task, String mis);
 
-    void updateApp(App task, String mis, boolean forceUpdate);
+    void updateApp(AppWithTasks task, String mis, boolean forceUpdate);
 
     void removeApp(int taskId, String mis);
 

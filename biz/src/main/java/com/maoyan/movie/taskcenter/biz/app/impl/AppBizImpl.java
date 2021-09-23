@@ -6,10 +6,8 @@ import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppTemplate;
-import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
-import com.maoyan.movie.taskcenter.service.app.ITaskRepositoryDelegate;
+import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppTemplateRequest;
-import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.service.app.IAppRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -34,39 +32,40 @@ public class AppBizImpl implements IAppBiz {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void addApp(App app, String mis) {
-        app.setOnlineStatus(AppStatusEnum.NEW);
-        app.setCreatorMis(mis);
-        app.setLastUpdaterMis(mis);
-        appRepository.add(app, mis);
+    public void addApp(AppWithTasks appWithTasks, String mis) {
+        // TODO 任务新增了一些可选配置字段，这些字段转移到了应用中，需要修改任务的验证方法
+        appWithTasks.getApp().setOnlineStatus(AppStatusEnum.NEW);
+        appWithTasks.getApp().setCreatorMis(mis);
+        appWithTasks.getApp().setLastUpdaterMis(mis);
+        appRepository.add(appWithTasks, mis);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void updateApp(App app, String mis, boolean forceUpdate) {
-        App oldApp = appRepository.getById(app.getId());
+    public void updateApp(AppWithTasks app, String mis, boolean forceUpdate) {
+        AppWithTasks oldApp = appRepository.getById(app.getApp().getId());
         Preconditions.checkArgument(oldApp != null, "应用不存在");
-        checkAdminMis(oldApp, mis);
+        checkAdminMis(oldApp.getApp(), mis);
         if (!forceUpdate) {
             checkDangerousChanges(app, oldApp);
         }
-        app.setCreatorMis(oldApp.getCreatorMis());
-        app.setLastUpdaterMis(mis);
+        app.getApp().setCreatorMis(oldApp.getApp().getCreatorMis());
+        app.getApp().setLastUpdaterMis(mis);
         appRepository.update(app, mis, forceUpdate);
     }
 
-    private void checkDangerousChanges(App app, App oldApp) {
-
+    private void checkDangerousChanges(AppWithTasks app, AppWithTasks oldApp) {
+        // TODO 根据应用与任务的实际运行逻辑，决定哪些字段是危险字段
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void removeApp(int appId, String mis) {
-        App app = appRepository.getById(appId);
+        AppWithTasks app = appRepository.getById(appId);
         Preconditions.checkArgument(app != null, "应用不存在");
-        Preconditions.checkArgument(app.getOnlineStatus() != AppStatusEnum.ONLINE, "应用删除上线中的任务，必须先谨慎下线");
-        checkAdminMis(app, mis);
-        app.setLastUpdaterMis(mis);
+        Preconditions.checkArgument(app.getApp().getOnlineStatus() != AppStatusEnum.ONLINE, "应用删除上线中的任务，必须先谨慎下线");
+        checkAdminMis(app.getApp(), mis);
+        app.getApp().setLastUpdaterMis(mis);
         appRepository.remove(app, mis);
     }
 
