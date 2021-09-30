@@ -1,0 +1,476 @@
+package com.maoyan.movie.taskcenter.provider.controller.vo.app;
+
+import com.maoyan.movie.taskcenter.domain.app.AppTask;
+import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
+import com.maoyan.movie.taskcenter.provider.controller.vo.task.*;
+import org.apache.commons.collections4.CollectionUtils;
+
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class AppTaskVO {
+
+    // 任务ID
+    private int id;
+
+    // 任务实例ID
+    private int instanceTaskId;
+
+    // 唯一ID，由业务配置
+    private String gid;
+
+    // 任务名称
+    private String name;
+
+    // 上线状态，参见AppStatusEnum
+    private int onlineStatus;
+
+    // 任务开始时间
+    private long startTime;
+
+    // 任务结束时间
+    private long endTime;
+
+    // 用户是否自动领取，null: 未设置，false：用户需要手动领取，true：用户无需手动领取
+    private Boolean autoStart;
+
+    // 任务是否启用进度的回滚机制，0：禁用回滚，1：任务达成前可回滚，参见TaskRollbackTypeEnum
+    private int rollbackType;
+
+    // 标题
+    private String title;
+
+    // 副标题
+    private String subTitle;
+
+    // 图片链接
+    private String imageUrl;
+
+    // 跳转文案
+    private String redirectDesc;
+
+    // 跳转链接
+    private String redirectUrl;
+
+    // 重复完成周期类型
+    private Integer repeatablePeriodType;
+
+    // 自定义重复周期长度，仅repeatablePeriodType=CUSTOM
+    private Long repeatablePeriod;
+
+    // 自定义重复周期长度的单位，参见RepeatedPeriodUnitEnum
+    private Integer repeatablePeriodUnit;
+
+    // 单周期内可重复完成的次数
+    private Integer repeatableCountInPeriod;
+
+    // 可重复完成的总次数，0：不限制，正数：限制所有周期的次数总和上限
+    private Integer repeatableTotalCount;
+
+    /**
+     * 组合类型
+     * 0：无序
+     * 1：有序
+     * 2：任一
+     */
+    private int composeType;
+
+    /**
+     * 进度类型，参照ConditionProgressTypeEnum
+     */
+    private int progressType;
+
+    /**
+     * 连续记录类型，参照ContinuousRecordType
+     */
+    private int continuousRecordType;
+
+    /**
+     * 条件列表，组合形式由composeType确定
+     */
+    private List<AppTaskConditionVO> conditionList;
+
+    // 奖励
+    private List<TaskRewardVO> rewardList;
+
+    // 通知
+    private List<TaskNoticeVO> noticeList;
+
+    // 标签
+    private List<TaskTagVO> tagList;
+
+    // 业务自定义参数
+    private String customParam;
+
+    private Date created;
+
+    private Date updated;
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public int getInstanceTaskId() {
+        return instanceTaskId;
+    }
+
+    public void setInstanceTaskId(int instanceTaskId) {
+        this.instanceTaskId = instanceTaskId;
+    }
+
+    public String getGid() {
+        return gid;
+    }
+
+    public void setGid(String gid) {
+        this.gid = gid;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getOnlineStatus() {
+        return onlineStatus;
+    }
+
+    public void setOnlineStatus(int onlineStatus) {
+        this.onlineStatus = onlineStatus;
+    }
+
+    public long getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(long startTime) {
+        this.startTime = startTime;
+    }
+
+    public long getEndTime() {
+        return endTime;
+    }
+
+    public void setEndTime(long endTime) {
+        this.endTime = endTime;
+    }
+
+    public Boolean getAutoStart() {
+        return autoStart;
+    }
+
+    public void setAutoStart(Boolean autoStart) {
+        this.autoStart = autoStart;
+    }
+
+    public int getRollbackType() {
+        return rollbackType;
+    }
+
+    public void setRollbackType(int rollbackType) {
+        this.rollbackType = rollbackType;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getSubTitle() {
+        return subTitle;
+    }
+
+    public void setSubTitle(String subTitle) {
+        this.subTitle = subTitle;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public String getRedirectDesc() {
+        return redirectDesc;
+    }
+
+    public void setRedirectDesc(String redirectDesc) {
+        this.redirectDesc = redirectDesc;
+    }
+
+    public String getRedirectUrl() {
+        return redirectUrl;
+    }
+
+    public void setRedirectUrl(String redirectUrl) {
+        this.redirectUrl = redirectUrl;
+    }
+
+    public Integer getRepeatablePeriodType() {
+        return repeatablePeriodType;
+    }
+
+    public void setRepeatablePeriodType(Integer repeatablePeriodType) {
+        this.repeatablePeriodType = repeatablePeriodType;
+    }
+
+    public Long getRepeatablePeriod() {
+        return repeatablePeriod;
+    }
+
+    public void setRepeatablePeriod(Long repeatablePeriod) {
+        this.repeatablePeriod = repeatablePeriod;
+    }
+
+    public Integer getRepeatablePeriodUnit() {
+        return repeatablePeriodUnit;
+    }
+
+    public void setRepeatablePeriodUnit(Integer repeatablePeriodUnit) {
+        this.repeatablePeriodUnit = repeatablePeriodUnit;
+    }
+
+    public Integer getRepeatableCountInPeriod() {
+        return repeatableCountInPeriod;
+    }
+
+    public void setRepeatableCountInPeriod(Integer repeatableCountInPeriod) {
+        this.repeatableCountInPeriod = repeatableCountInPeriod;
+    }
+
+    public Integer getRepeatableTotalCount() {
+        return repeatableTotalCount;
+    }
+
+    public void setRepeatableTotalCount(Integer repeatableTotalCount) {
+        this.repeatableTotalCount = repeatableTotalCount;
+    }
+
+    public int getComposeType() {
+        return composeType;
+    }
+
+    public void setComposeType(int composeType) {
+        this.composeType = composeType;
+    }
+
+    public int getProgressType() {
+        return progressType;
+    }
+
+    public void setProgressType(int progressType) {
+        this.progressType = progressType;
+    }
+
+    public int getContinuousRecordType() {
+        return continuousRecordType;
+    }
+
+    public void setContinuousRecordType(int continuousRecordType) {
+        this.continuousRecordType = continuousRecordType;
+    }
+
+    public List<AppTaskConditionVO> getConditionList() {
+        return conditionList;
+    }
+
+    public void setConditionList(List<AppTaskConditionVO> conditionList) {
+        this.conditionList = conditionList;
+    }
+
+    public List<TaskRewardVO> getRewardList() {
+        return rewardList;
+    }
+
+    public void setRewardList(List<TaskRewardVO> rewardList) {
+        this.rewardList = rewardList;
+    }
+
+    public List<TaskNoticeVO> getNoticeList() {
+        return noticeList;
+    }
+
+    public void setNoticeList(List<TaskNoticeVO> noticeList) {
+        this.noticeList = noticeList;
+    }
+
+    public List<TaskTagVO> getTagList() {
+        return tagList;
+    }
+
+    public void setTagList(List<TaskTagVO> tagList) {
+        this.tagList = tagList;
+    }
+
+    public String getCustomParam() {
+        return customParam;
+    }
+
+    public void setCustomParam(String customParam) {
+        this.customParam = customParam;
+    }
+
+    public Date getCreated() {
+        return created;
+    }
+
+    public void setCreated(Date created) {
+        this.created = created;
+    }
+
+    public Date getUpdated() {
+        return updated;
+    }
+
+    public void setUpdated(Date updated) {
+        this.updated = updated;
+    }
+
+    public AppTaskVO() {
+    }
+
+    public AppTaskVO(AppTask task) {
+        this(task, false);
+    }
+
+    public AppTaskVO(AppTask task, boolean isClone) {
+        if (!isClone) {
+            this.id = task.getId();
+            this.instanceTaskId = task.getInstanceTaskId();
+        }
+        this.gid = task.getGid();
+        this.name = task.getName();
+        this.onlineStatus = task.getOnlineStatus().getCode();
+        if (task.getStartTime() != null && task.getStartTime().getTime() > 0) {
+            this.startTime = task.getStartTime().getTime();
+        }
+        if (task.getEndTime() != null && task.getEndTime().getTime() > 0) {
+            this.endTime = task.getEndTime().getTime();
+        }
+        this.autoStart = task.getAutoStart();
+        this.rollbackType = task.getRollbackType().getCode();
+        this.title = task.getTitle();
+        this.subTitle = task.getSubTitle();
+        this.imageUrl = task.getImageUrl();
+        this.redirectDesc = task.getRedirectDesc();
+        this.redirectUrl = task.getRedirectUrl();
+        if (task.getRepeatablePeriodType() != null) {
+            this.repeatablePeriodType = task.getRepeatablePeriodType().getCode();
+        }
+        if (task.getRepeatablePeriod() != null) {
+            this.repeatablePeriod = task.getRepeatablePeriod();
+        }
+        if (task.getRepeatablePeriodUnit() != null) {
+            this.repeatablePeriodUnit = task.getRepeatablePeriodUnit().getCode();
+        }
+        if (task.getRepeatableCountInPeriod() != null) {
+            this.repeatableCountInPeriod = task.getRepeatableCountInPeriod();
+        }
+        if (task.getRepeatableTotalCount() != null) {
+            this.repeatableTotalCount = task.getRepeatableTotalCount();
+        }
+
+        this.composeType = task.getComposeType().getCode();
+        this.progressType = task.getProgressType().getCode();
+        this.continuousRecordType = task.getContinuousRecordType().getCode();
+        if (CollectionUtils.isEmpty(task.getConditionList())) {
+            this.conditionList = Collections.emptyList();
+        } else {
+            this.conditionList = task.getConditionList().stream().map(c -> new AppTaskConditionVO(c, isClone)).collect(Collectors.toList());
+        }
+
+        if (CollectionUtils.isEmpty(task.getRewardList())) {
+            this.rewardList = Collections.emptyList();
+        } else {
+            this.rewardList = task.getRewardList().stream().map(r -> new TaskRewardVO(r, isClone)).collect(Collectors.toList());
+        }
+
+        if (CollectionUtils.isEmpty(task.getNoticeList())) {
+            this.noticeList = Collections.emptyList();
+        } else {
+            this.noticeList = task.getNoticeList().stream().map(n -> new TaskNoticeVO(n, isClone)).collect(Collectors.toList());
+        }
+
+        if (CollectionUtils.isEmpty(task.getTagList())) {
+            this.tagList = Collections.emptyList();
+        } else {
+            this.tagList = task.getTagList().stream().map(t -> new TaskTagVO(t, isClone)).collect(Collectors.toList());
+        }
+
+        this.customParam = task.getCustomParam();
+
+        this.created = task.getCreated();
+        this.updated = task.getUpdated();
+    }
+
+    public AppTask toAppTask() {
+        AppTask task = new AppTask();
+
+        task.setId(this.id);
+        task.setGid(this.gid);
+        task.setName(this.name);
+        task.setOnlineStatus(TaskStatusEnum.getByCode(this.onlineStatus));
+        task.setStartTime(new Date(this.startTime));
+        if (this.endTime > 0) {
+            task.setEndTime(new Date(this.endTime));
+        }
+        task.setAutoStart(this.autoStart);
+        task.setRollbackType(TaskRollbackTypeEnum.getByCode(this.rollbackType));
+        task.setTitle(this.title);
+        task.setSubTitle(this.subTitle);
+        task.setImageUrl(this.imageUrl);
+        task.setRedirectDesc(this.redirectDesc);
+        task.setRedirectUrl(this.redirectUrl);
+        task.setRepeatablePeriodType(TaskPeriodTypeEnum.getByCode(this.repeatablePeriodType));
+        task.setRepeatablePeriod(this.repeatablePeriod);
+        task.setRepeatableCountInPeriod(this.repeatableCountInPeriod);
+        task.setRepeatableTotalCount(this.repeatableTotalCount);
+
+        task.setConditionComposer(this.conditionComposer.toTaskConditionComposer());
+
+        if (CollectionUtils.isNotEmpty(this.rewardList)) {
+            task.setRewardList(this.rewardList.stream().map(TaskRewardVO::toTaskReward).collect(Collectors.toList()));
+        }
+
+        if (CollectionUtils.isNotEmpty(this.noticeList)) {
+            task.setTaskNoticeList(this.noticeList.stream().map(TaskNoticeVO::toTaskNotice).collect(Collectors.toList()));
+        }
+
+        if (CollectionUtils.isNotEmpty(this.tagList)) {
+            task.setTaskTagList(this.tagList.stream().map(TaskTagVO::toTaskTag).collect(Collectors.toList()));
+        }
+
+        task.setCustomParam(this.customParam);
+        if (this.adminMisList != null) {
+            for (int i = 0; i < this.adminMisList.size(); i++) {
+                this.adminMisList.set(i, this.adminMisList.get(i).trim());
+            }
+        }
+        task.setAdminMisList(this.adminMisList);
+        if (this.envSetting != null) {
+            task.setEnvSetting(this.envSetting.toEnvSetting());
+        }
+        task.setCreatorMis(this.creatorMis);
+        task.setLastUpdaterMis(this.lastUpdaterMis);
+        task.setCreated(this.created);
+        task.setUpdated(this.updated);
+
+        return task;
+    }
+}

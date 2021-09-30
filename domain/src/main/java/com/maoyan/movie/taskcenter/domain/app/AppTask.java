@@ -24,6 +24,9 @@ public class AppTask implements Serializable {
 
     private static final long serialVersionUID = -1869727663389659946L;
 
+    /**
+     * ID
+     */
     private int id;
 
     /**
@@ -97,9 +100,14 @@ public class AppTask implements Serializable {
     private TaskPeriodTypeEnum repeatablePeriodType;
 
     /**
-     * 自定义重复周期长度，毫秒，仅repeatablePeriodType=CUSTOM
+     * 自定义重复周期长度，仅repeatablePeriodType=CUSTOM
      */
     private Long repeatablePeriod;
+
+    /**
+     * 自定义重复周期长度的单位
+     */
+    private RepeatedPeriodUnitEnum repeatablePeriodUnit;
 
     /**
      * 单周期内可重复完成的次数
@@ -133,7 +141,7 @@ public class AppTask implements Serializable {
     /**
      * 条件列表，组合形式由composeType确定
      */
-    private List<TaskCondition> taskConditionList;
+    private List<TaskCondition> conditionList;
 
     /**
      * 奖励配置列表
@@ -143,17 +151,17 @@ public class AppTask implements Serializable {
     /**
      * 通知配置列表
      */
-    private List<TaskNotice> taskNoticeList;
+    private List<TaskNotice> noticeList;
+
+    /**
+     * 标签列表
+     */
+    private List<TaskTag> tagList;
 
     /**
      * 业务自定义参数
      */
     private String customParam;
-
-    /**
-     * 标签列表
-     */
-    private List<TaskTag> taskTagList;
 
     /**
      * 创建时间
@@ -293,6 +301,14 @@ public class AppTask implements Serializable {
         this.repeatablePeriod = repeatablePeriod;
     }
 
+    public RepeatedPeriodUnitEnum getRepeatablePeriodUnit() {
+        return repeatablePeriodUnit;
+    }
+
+    public void setRepeatablePeriodUnit(RepeatedPeriodUnitEnum repeatablePeriodUnit) {
+        this.repeatablePeriodUnit = repeatablePeriodUnit;
+    }
+
     public Integer getRepeatableCountInPeriod() {
         return repeatableCountInPeriod;
     }
@@ -333,12 +349,12 @@ public class AppTask implements Serializable {
         this.continuousRecordType = continuousRecordType;
     }
 
-    public List<TaskCondition> getTaskConditionList() {
-        return taskConditionList;
+    public List<TaskCondition> getConditionList() {
+        return conditionList;
     }
 
-    public void setTaskConditionList(List<TaskCondition> taskConditionList) {
-        this.taskConditionList = taskConditionList;
+    public void setConditionList(List<TaskCondition> conditionList) {
+        this.conditionList = conditionList;
     }
 
     public List<TaskReward> getRewardList() {
@@ -349,12 +365,20 @@ public class AppTask implements Serializable {
         this.rewardList = rewardList;
     }
 
-    public List<TaskNotice> getTaskNoticeList() {
-        return taskNoticeList;
+    public List<TaskNotice> getNoticeList() {
+        return noticeList;
     }
 
-    public void setTaskNoticeList(List<TaskNotice> taskNoticeList) {
-        this.taskNoticeList = taskNoticeList;
+    public void setNoticeList(List<TaskNotice> noticeList) {
+        this.noticeList = noticeList;
+    }
+
+    public List<TaskTag> getTagList() {
+        return tagList;
+    }
+
+    public void setTagList(List<TaskTag> tagList) {
+        this.tagList = tagList;
     }
 
     public String getCustomParam() {
@@ -363,14 +387,6 @@ public class AppTask implements Serializable {
 
     public void setCustomParam(String customParam) {
         this.customParam = customParam;
-    }
-
-    public List<TaskTag> getTaskTagList() {
-        return taskTagList;
-    }
-
-    public void setTaskTagList(List<TaskTag> taskTagList) {
-        this.taskTagList = taskTagList;
     }
 
     public Date getCreated() {
@@ -468,16 +484,17 @@ public class AppTask implements Serializable {
                 ", redirectUrl='" + redirectUrl + '\'' +
                 ", repeatablePeriodType=" + repeatablePeriodType +
                 ", repeatablePeriod=" + repeatablePeriod +
+                ", repeatablePeriodUnit=" + repeatablePeriodUnit +
                 ", repeatableCountInPeriod=" + repeatableCountInPeriod +
                 ", repeatableTotalCount=" + repeatableTotalCount +
                 ", composeType=" + composeType +
                 ", progressType=" + progressType +
                 ", continuousRecordType=" + continuousRecordType +
-                ", taskConditionList=" + taskConditionList +
+                ", conditionList=" + conditionList +
                 ", rewardList=" + rewardList +
-                ", taskNoticeList=" + taskNoticeList +
+                ", noticeList=" + noticeList +
+                ", tagList=" + tagList +
                 ", customParam='" + customParam + '\'' +
-                ", taskTagList=" + taskTagList +
                 ", created=" + created +
                 ", updated=" + updated +
                 '}';

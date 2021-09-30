@@ -10,11 +10,11 @@ public class AppTaskPO {
     private int sort;
     private String gid;
     private String name;
-    private int onlineStatus;
+    private Integer onlineStatus;
     private Date startTime;
     private Date endTime;
-    private Integer autoStart;
     private Integer rollbackType;
+    private Integer autoStart;
     private String title;
     private String subTitle;
     private String imageUrl;
@@ -22,16 +22,18 @@ public class AppTaskPO {
     private String redirectUrl;
     private Integer repeatablePeriodType;
     private Long repeatablePeriod;
+    private Integer repeatablePeriodUnit;
     private Integer repeatableCountInPeriod;
     private Integer repeatableTotalCount;
     private int composeType;
     private int progressType;
     private int continuousRecordType;
-    private String taskConditionList;
+    private String conditionList;
     private String rewardList;
-    private String taskNoticeList;
+    private String noticeList;
+    private String tagList;
     private String customParam;
-    private String taskTagList;
+    private int deleted;
     private Date created;
     private Date updated;
 
@@ -83,11 +85,11 @@ public class AppTaskPO {
         this.name = name;
     }
 
-    public int getOnlineStatus() {
+    public Integer getOnlineStatus() {
         return onlineStatus;
     }
 
-    public void setOnlineStatus(int onlineStatus) {
+    public void setOnlineStatus(Integer onlineStatus) {
         this.onlineStatus = onlineStatus;
     }
 
@@ -107,20 +109,20 @@ public class AppTaskPO {
         this.endTime = endTime;
     }
 
-    public Integer getAutoStart() {
-        return autoStart;
-    }
-
-    public void setAutoStart(Integer autoStart) {
-        this.autoStart = autoStart;
-    }
-
     public Integer getRollbackType() {
         return rollbackType;
     }
 
     public void setRollbackType(Integer rollbackType) {
         this.rollbackType = rollbackType;
+    }
+
+    public Integer getAutoStart() {
+        return autoStart;
+    }
+
+    public void setAutoStart(Integer autoStart) {
+        this.autoStart = autoStart;
     }
 
     public String getTitle() {
@@ -179,6 +181,14 @@ public class AppTaskPO {
         this.repeatablePeriod = repeatablePeriod;
     }
 
+    public Integer getRepeatablePeriodUnit() {
+        return repeatablePeriodUnit;
+    }
+
+    public void setRepeatablePeriodUnit(Integer repeatablePeriodUnit) {
+        this.repeatablePeriodUnit = repeatablePeriodUnit;
+    }
+
     public Integer getRepeatableCountInPeriod() {
         return repeatableCountInPeriod;
     }
@@ -219,12 +229,12 @@ public class AppTaskPO {
         this.continuousRecordType = continuousRecordType;
     }
 
-    public String getTaskConditionList() {
-        return taskConditionList;
+    public String getConditionList() {
+        return conditionList;
     }
 
-    public void setTaskConditionList(String taskConditionList) {
-        this.taskConditionList = taskConditionList;
+    public void setConditionList(String conditionList) {
+        this.conditionList = conditionList;
     }
 
     public String getRewardList() {
@@ -235,12 +245,12 @@ public class AppTaskPO {
         this.rewardList = rewardList;
     }
 
-    public String getTaskNoticeList() {
-        return taskNoticeList;
+    public String getNoticeList() {
+        return noticeList;
     }
 
-    public void setTaskNoticeList(String taskNoticeList) {
-        this.taskNoticeList = taskNoticeList;
+    public void setNoticeList(String noticeList) {
+        this.noticeList = noticeList;
     }
 
     public String getCustomParam() {
@@ -251,12 +261,12 @@ public class AppTaskPO {
         this.customParam = customParam;
     }
 
-    public String getTaskTagList() {
-        return taskTagList;
+    public String getTagList() {
+        return tagList;
     }
 
-    public void setTaskTagList(String taskTagList) {
-        this.taskTagList = taskTagList;
+    public void setTagList(String tagList) {
+        this.tagList = tagList;
     }
 
     public Date getCreated() {
@@ -273,5 +283,13 @@ public class AppTaskPO {
 
     public void setUpdated(Date updated) {
         this.updated = updated;
+    }
+
+    public int getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(int deleted) {
+        this.deleted = deleted;
     }
 }

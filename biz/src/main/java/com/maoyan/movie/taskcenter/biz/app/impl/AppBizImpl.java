@@ -74,11 +74,14 @@ public class AppBizImpl implements IAppBiz {
 
         // app appTask task
 
+        // TODO 上下线时同步至任务
+
     }
 
     @Override
     public void setAppTaskStatus(int appId, AppStatusEnum appStatus, String mis) {
 
+        // TODO 上下线时同步至任务
     }
 
     private void checkAdminMis(App app, String mis) {

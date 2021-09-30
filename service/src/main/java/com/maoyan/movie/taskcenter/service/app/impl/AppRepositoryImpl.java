@@ -141,6 +141,9 @@ public class AppRepositoryImpl implements IAppRepository {
 
     @Override
     public AppWithTasks getById(String appId) {
+        if (StringUtils.isBlank(appId)) {
+            return null;
+        }
         App app = cacheService.getCache(appId, appCacheFn);
         return getAppWithTasks(app);
     }
@@ -240,8 +243,14 @@ public class AppRepositoryImpl implements IAppRepository {
 
     private void validateTasks(List<AppTask> taskList) {
         if (CollectionUtils.isNotEmpty(taskList)) {
-            taskList.forEach(t ->
-                    Preconditions.checkArgument(t != null && t.getTask() != null, "应用不能包含null任务"));
+            for (AppTask t : taskList) {
+                Preconditions.checkArgument(t != null, "应用不能包含null任务");
+                Preconditions.checkArgument(t.getComposeType() != null, "任务的条件组合字段不能为null");
+                Preconditions.checkArgument(t.getRollbackType() != null, "任务的回滚类型字段不能为null");
+                Preconditions.checkArgument(t.getProgressType() != null, "任务的进度类型字段不能为null");
+                Preconditions.checkArgument(t.getContinuousRecordType() != null, "任务的连续记录类型字段不能为null");
+                Preconditions.checkArgument(CollectionUtils.isNotEmpty(t.getConditionList()), "任务的条件不能为空");
+            }
         }
     }
 
