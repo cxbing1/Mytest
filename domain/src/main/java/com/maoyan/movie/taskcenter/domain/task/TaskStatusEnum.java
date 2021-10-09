@@ -7,10 +7,11 @@ public enum TaskStatusEnum {
 
     NEW(0, "新建未上线"),
     ONLINE(1, "已上线"),
-    OFFLINE(2, "已下线");
+    OFFLINE(2, "已下线"),
+    ONLINE_STATUS(3, "已上线staging"),;
 
-    private int code;
-    private String name;
+    private final int code;
+    private final String name;
 
     public int getCode() {
         return code;

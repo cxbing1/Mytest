@@ -1,18 +1,14 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 
-import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
-import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodLengthUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.EnvSettingVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskNoticeVO;
-import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
 import org.apache.commons.collections4.CollectionUtils;
 
-import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -115,7 +111,7 @@ public class AppVO {
     /**
      * 任务
      */
-    private List<TaskVO> taskList;
+    private List<AppTaskVO> taskList;
 
     /**
      * 通知配置列表
@@ -296,11 +292,11 @@ public class AppVO {
         this.appParamList = appParamList;
     }
 
-    public List<TaskVO> getTaskList() {
+    public List<AppTaskVO> getTaskList() {
         return taskList;
     }
 
-    public void setTaskList(List<TaskVO> taskList) {
+    public void setTaskList(List<AppTaskVO> taskList) {
         this.taskList = taskList;
     }
 
@@ -391,7 +387,7 @@ public class AppVO {
         this.created = app.getCreated().getTime();
         this.updated = app.getUpdated().getTime();
         this.taskList = appWithTasks.getTaskList().stream().
-                map(t -> new TaskVO(t.getTask(), isClone)).
+                map(t -> new AppTaskVO(t, isClone)).
                 collect(Collectors.toList());
     }
 
@@ -427,15 +423,7 @@ public class AppVO {
         app.setUpdated(new Date(this.updated));
 
         if (CollectionUtils.isNotEmpty(this.taskList)) {
-            List<AppTask> appTaskList = Lists.newArrayListWithCapacity(this.taskList.size());
-            for (int i = 0; i < this.taskList.size(); i++) {
-                TaskVO taskVO = taskList.get(i);
-                AppTask appTask = new AppTask();
-                appTask.setSort(i);
-                appTask.setTask(taskVO.toTask());
-                appTaskList.add(appTask);
-            }
-            appWithTasks.setTaskList(appTaskList);
+            appWithTasks.setTaskList(this.taskList.stream().map(AppTaskVO::toAppTask).collect(Collectors.toList()));
         }
 
         return appWithTasks;

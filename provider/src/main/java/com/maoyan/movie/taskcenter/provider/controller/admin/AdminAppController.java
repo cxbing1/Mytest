@@ -8,6 +8,7 @@ import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.provider.controller.vo.app.AppTaskVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.app.AppVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
 import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
@@ -108,18 +109,22 @@ public class AdminAppController {
             throw new BizException(HttpStatus.NOT_FOUND.value(), "任务不存在");
         }
         AppVO appVO = new AppVO(appWithTasks, false);
+        fillTagNames(appVO);
+        return ApiResponse.buildSuccess();
+    }
+
+    private void fillTagNames(AppVO appVO) {
         if (CollectionUtils.isNotEmpty(appVO.getTaskList())) {
-            for (TaskVO taskVO : appVO.getTaskList()) {
-                if (CollectionUtils.isNotEmpty(taskVO.getTaskTagList())) {
-                    taskVO.getTaskTagList().forEach(taskTagVO -> {
+            appVO.getTaskList().forEach(taskVO -> {
+                if (CollectionUtils.isEmpty(taskVO.getTagList())) {
+                    taskVO.getTagList().forEach(taskTagVO -> {
                         Tag tag = tagBiz.getById(taskTagVO.getTagId());
                         if (tag != null) {
                             taskTagVO.setTagName(tag.getName());
                         }
                     });
                 }
-            }
+            });
         }
-        return ApiResponse.buildSuccess();
     }
 }

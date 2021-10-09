@@ -18,6 +18,8 @@ public interface IAppBiz {
 
     void removeApp(int taskId, String mis);
 
+    List<Task> buildTask(AppWithTasks appWithTasks);
+
     void setAppStatus(int taskId, AppStatusEnum appStatus, String mis);
 
     // TODO 是否仍然使用应用的状态？

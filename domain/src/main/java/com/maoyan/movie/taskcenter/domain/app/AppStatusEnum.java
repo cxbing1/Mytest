@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.domain.app;
 
 /**
  * 应用的状态
+ * 注意要与AppStatusEnum保持一致; TODO 稍后统一为一个，
  * @author yangying14
  */
 public enum AppStatusEnum {
@@ -17,14 +18,14 @@ public enum AppStatusEnum {
     ONLINE(1, "已上线"),
 
     /**
-     * 已上线staging
-     */
-    ONLINE_STAGE(2, "已上线staging"),
-
-    /**
      * 已下线
      */
-    OFFLINE(3, "已下线");
+    OFFLINE(2, "已下线"),
+
+    /**
+     * 已上线staging
+     */
+    ONLINE_STAGE(3, "已上线staging");
 
     private final int code;
 

@@ -1,9 +1,13 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 
+import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppTask;
+import com.maoyan.movie.taskcenter.domain.app.RepeatedPeriodUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.*;
 import org.apache.commons.collections4.CollectionUtils;
 
@@ -71,28 +75,17 @@ public class AppTaskVO {
     // 可重复完成的总次数，0：不限制，正数：限制所有周期的次数总和上限
     private Integer repeatableTotalCount;
 
-    /**
-     * 组合类型
-     * 0：无序
-     * 1：有序
-     * 2：任一
-     */
+    // 组合类型  0：无序 1：有序 2：任一
     private int composeType;
 
-    /**
-     * 进度类型，参照ConditionProgressTypeEnum
-     */
+    // 进度类型，参照ConditionProgressTypeEnum
     private int progressType;
 
-    /**
-     * 连续记录类型，参照ContinuousRecordType
-     */
+    // 连续记录类型，参照ContinuousRecordType
     private int continuousRecordType;
 
-    /**
-     * 条件列表，组合形式由composeType确定
-     */
-    private List<AppTaskConditionVO> conditionList;
+    // 条件列表，组合形式由composeType确定
+    private List<TaskConditionVO> conditionList;
 
     // 奖励
     private List<TaskRewardVO> rewardList;
@@ -286,11 +279,11 @@ public class AppTaskVO {
         this.continuousRecordType = continuousRecordType;
     }
 
-    public List<AppTaskConditionVO> getConditionList() {
+    public List<TaskConditionVO> getConditionList() {
         return conditionList;
     }
 
-    public void setConditionList(List<AppTaskConditionVO> conditionList) {
+    public void setConditionList(List<TaskConditionVO> conditionList) {
         this.conditionList = conditionList;
     }
 
@@ -392,7 +385,7 @@ public class AppTaskVO {
         if (CollectionUtils.isEmpty(task.getConditionList())) {
             this.conditionList = Collections.emptyList();
         } else {
-            this.conditionList = task.getConditionList().stream().map(c -> new AppTaskConditionVO(c, isClone)).collect(Collectors.toList());
+            this.conditionList = task.getConditionList().stream().map(c -> new TaskConditionVO(c, isClone)).collect(Collectors.toList());
         }
 
         if (CollectionUtils.isEmpty(task.getRewardList())) {
@@ -425,7 +418,7 @@ public class AppTaskVO {
         task.setId(this.id);
         task.setGid(this.gid);
         task.setName(this.name);
-        task.setOnlineStatus(TaskStatusEnum.getByCode(this.onlineStatus));
+        task.setOnlineStatus(AppStatusEnum.getByCode(this.onlineStatus));
         task.setStartTime(new Date(this.startTime));
         if (this.endTime > 0) {
             task.setEndTime(new Date(this.endTime));
@@ -439,35 +432,31 @@ public class AppTaskVO {
         task.setRedirectUrl(this.redirectUrl);
         task.setRepeatablePeriodType(TaskPeriodTypeEnum.getByCode(this.repeatablePeriodType));
         task.setRepeatablePeriod(this.repeatablePeriod);
+        task.setRepeatablePeriodUnit(RepeatedPeriodUnitEnum.getByCode(this.repeatablePeriodUnit));
         task.setRepeatableCountInPeriod(this.repeatableCountInPeriod);
         task.setRepeatableTotalCount(this.repeatableTotalCount);
 
-        task.setConditionComposer(this.conditionComposer.toTaskConditionComposer());
+        task.setComposeType(TaskConditionComposeTypeEnum.getByCode(this.composeType));
+        task.setProgressType(ConditionProgressTypeEnum.getByCode(this.progressType));
+        task.setContinuousRecordType(ContinuousRecordType.getByCode(this.continuousRecordType));
+
+        if (CollectionUtils.isEmpty(this.conditionList)) {
+            task.setConditionList(this.conditionList.stream().map(TaskConditionVO::toTaskCondition).collect(Collectors.toList()));
+        }
 
         if (CollectionUtils.isNotEmpty(this.rewardList)) {
             task.setRewardList(this.rewardList.stream().map(TaskRewardVO::toTaskReward).collect(Collectors.toList()));
         }
 
         if (CollectionUtils.isNotEmpty(this.noticeList)) {
-            task.setTaskNoticeList(this.noticeList.stream().map(TaskNoticeVO::toTaskNotice).collect(Collectors.toList()));
+            task.setNoticeList(this.noticeList.stream().map(TaskNoticeVO::toTaskNotice).collect(Collectors.toList()));
         }
 
         if (CollectionUtils.isNotEmpty(this.tagList)) {
-            task.setTaskTagList(this.tagList.stream().map(TaskTagVO::toTaskTag).collect(Collectors.toList()));
+            task.setTagList(this.tagList.stream().map(TaskTagVO::toTaskTag).collect(Collectors.toList()));
         }
 
         task.setCustomParam(this.customParam);
-        if (this.adminMisList != null) {
-            for (int i = 0; i < this.adminMisList.size(); i++) {
-                this.adminMisList.set(i, this.adminMisList.get(i).trim());
-            }
-        }
-        task.setAdminMisList(this.adminMisList);
-        if (this.envSetting != null) {
-            task.setEnvSetting(this.envSetting.toEnvSetting());
-        }
-        task.setCreatorMis(this.creatorMis);
-        task.setLastUpdaterMis(this.lastUpdaterMis);
         task.setCreated(this.created);
         task.setUpdated(this.updated);
 

@@ -93,6 +93,11 @@ public class AdminTaskController {
             throw new BizException(HttpStatus.NOT_FOUND.value(), "任务不存在");
         }
         TaskVO taskVO = new TaskVO(task, isClone == 1);
+        fillTagNames(taskVO);
+        return ApiResponse.buildSuccess(taskVO);
+    }
+
+    private void fillTagNames(TaskVO taskVO) {
         if (CollectionUtils.isNotEmpty(taskVO.getTaskTagList())) {
             taskVO.getTaskTagList().forEach(taskTagVO -> {
                 Tag tag = tagBiz.getById(taskTagVO.getTagId());
@@ -101,7 +106,6 @@ public class AdminTaskController {
                 }
             });
         }
-        return ApiResponse.buildSuccess(taskVO);
     }
 
     @RequestMapping(value = "status.json", method = RequestMethod.POST)
