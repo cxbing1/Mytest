@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.biz.task;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
@@ -24,9 +25,7 @@ public interface ITaskBiz {
 
     void removeTask(int taskId, String mis);
 
-    void onlineTask(int taskId, String mis);
-
-    void offlineTask(int taskId, String mis);
+    void setTaskStatus(Task task, TaskStatusEnum status, String mis);
 
     Task getTask(int taskId);
 

@@ -21,6 +21,7 @@ public interface IAdminLogService {
     String EVENT_EDIT_FORCE = "编辑(强制保存)";
     String EVENT_DELETE = "删除";
     String EVENT_ONLINE = "上线";
+    String EVENT_ONLINE_STAGING = "上线staging";
     String EVENT_OFFLINE = "下线";
 
     /**

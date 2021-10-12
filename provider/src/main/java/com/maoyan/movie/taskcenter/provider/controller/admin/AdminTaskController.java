@@ -113,16 +113,16 @@ public class AdminTaskController {
                                         @RequestParam("taskId") int taskId,
                                         @RequestParam("status") int status) throws IOException {
         TaskStatusEnum statusEnum = TaskStatusEnum.getByCode(status);
-        Preconditions.checkArgument(statusEnum != null, "错误的任务状态");
         Preconditions.checkArgument(statusEnum != TaskStatusEnum.NEW, "不正确的状态值");
         Task task = taskBiz.getTaskDetail(taskId);
         Preconditions.checkArgument(task != null, "任务不存在");
+        taskBiz.setTaskStatus(task, statusEnum, loginMis);
         if (statusEnum == TaskStatusEnum.ONLINE) {
-            taskBiz.onlineTask(taskId, loginMis);
             adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_ONLINE, IAdminLogService.PLATFORM_TASK);
         } else if (statusEnum == TaskStatusEnum.OFFLINE) {
-            taskBiz.offlineTask(taskId, loginMis);
             adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_OFFLINE, IAdminLogService.PLATFORM_TASK);
+        } else if (statusEnum == TaskStatusEnum.ONLINE_STAGING) {
+            adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_ONLINE_STAGING, IAdminLogService.PLATFORM_TASK);
         }
         return ApiResponse.buildSuccess();
     }

@@ -20,10 +20,10 @@ public interface IAppBiz {
 
     List<Task> buildTask(AppWithTasks appWithTasks);
 
-    void setAppStatus(int taskId, AppStatusEnum appStatus, String mis);
+    void setAppStatus(String appId, AppStatusEnum appStatus, String mis);
 
     // TODO 是否仍然使用应用的状态？
-    void setAppTaskStatus(int taskId, AppStatusEnum appStatus, String mis);
+    void setAppTaskStatus(String appId, int appTaskId, AppStatusEnum appStatus, String mis);
 
     App getApp(int id);
 

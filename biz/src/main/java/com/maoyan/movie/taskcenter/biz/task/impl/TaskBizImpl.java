@@ -226,26 +226,11 @@ public class TaskBizImpl implements ITaskBiz {
 
     @Override
     @Transactional
-    public void onlineTask(int taskId, String mis) {
-        Task task = taskRepository.getById(taskId);
+    public void setTaskStatus(Task task, TaskStatusEnum status, String mis) {
         Preconditions.checkArgument(task != null, "任务不存在");
-        Preconditions.checkArgument(task.getOnlineStatus() != TaskStatusEnum.ONLINE, "任务已上线，无需再次上线");
+        Preconditions.checkArgument(task.getOnlineStatus() != status, "任务状态未发生改变");
         checkAdminMis(task, mis);
-        task.setOnlineStatus(TaskStatusEnum.ONLINE);
-        task.setLastUpdaterMis(mis);
-        taskRepository.update(task);
-        taskPoolBiz.updateTaskRelations(task, false);
-        updateTaskByTagCache(task);
-    }
-
-    @Override
-    @Transactional
-    public void offlineTask(int taskId, String mis) {
-        Task task = taskRepository.getById(taskId);
-        Preconditions.checkArgument(task != null, "任务不存在");
-        Preconditions.checkArgument(task.getOnlineStatus() != TaskStatusEnum.OFFLINE, "任务已下线，无需再次下线");
-        checkAdminMis(task, mis);
-        task.setOnlineStatus(TaskStatusEnum.OFFLINE);
+        task.setOnlineStatus(status);
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
         taskPoolBiz.updateTaskRelations(task, false);

@@ -362,18 +362,56 @@ public class AppBizImpl implements IAppBiz {
     }
 
     @Override
-    public void setAppStatus(int appId, AppStatusEnum appStatus, String mis) {
+    @Transactional(rollbackFor = Exception.class)
+    public void setAppStatus(String appId, AppStatusEnum appStatus, String mis) {
+        Preconditions.checkArgument(StringUtils.isBlank(appId), "应用ID不能是空");
+        Preconditions.checkArgument(appStatus != null, "无效的状态参数");
+        Preconditions.checkArgument(StringUtils.isBlank(mis), "操作人mis不能是空");
+        AppWithTasks appWithTasks = appRepository.getById(appId);
+        App app = appWithTasks.getApp();
+        Preconditions.checkArgument(app != null, "应用不存在");
+        Preconditions.checkArgument(app.getOnlineStatus() != appStatus, "应用状态无需改变");
+        app.setOnlineStatus(appStatus);
+        appRepository.update(appWithTasks, mis, false);
 
-        // app appTask task
-
-        // TODO 上下线时同步至任务
-
+        // 同步关联的任务实例的状态，除非应用任务已经单独设置过状态
+        List<AppTask> taskList = appWithTasks.getTaskList();
+        if (taskList != null && appStatus.getTaskStatus() != null) {
+            for (AppTask appTask : taskList) {
+                Preconditions.checkArgument(appTask != null, "应用任务不存在");
+                Preconditions.checkArgument(appTask.getInstanceTaskId() != null && appTask.getInstanceTaskId() > 0, "应用任务未正确绑定实例");
+                if (appTask.getOnlineStatus() == null) {
+                    Task task = taskBiz.getTask(appTask.getInstanceTaskId());
+                    taskBiz.setTaskStatus(task, appStatus.getTaskStatus(), mis);
+                }
+            }
+        }
     }
 
     @Override
-    public void setAppTaskStatus(int appId, AppStatusEnum appStatus, String mis) {
+    public void setAppTaskStatus(String appId, int appTaskId, AppStatusEnum appStatus, String mis) {
+        Preconditions.checkArgument(StringUtils.isBlank(appId), "应用ID不能是空");
+        Preconditions.checkArgument(appStatus != null, "无效的状态参数");
+        Preconditions.checkArgument(StringUtils.isBlank(mis), "操作人mis不能是空");
+        AppWithTasks appWithTasks = appRepository.getById(appId);
+        App app = appWithTasks.getApp();
+        Preconditions.checkArgument(app != null, "应用不存在");
 
-        // TODO 上下线时同步至任务
+        // 同步关联的任务实例的状态，除非应用任务已经单独设置过状态
+        List<AppTask> taskList = appWithTasks.getTaskList();
+        if (taskList != null && appStatus.getTaskStatus() != null) {
+            for (AppTask appTask : taskList) {
+                if (appTask != null && appTask.getId() == appTaskId) {
+                    Preconditions.checkArgument(appTask.getInstanceTaskId() != null && appTask.getInstanceTaskId() > 0, "应用任务未正确绑定实例");
+                    Preconditions.checkArgument(appTask.getOnlineStatus() != appStatus, "应用任务的状态无需改变");
+                    appTask.setOnlineStatus(appStatus);
+                    appRepository.update(appWithTasks, mis, false);
+                    Task task = taskBiz.getTask(appTask.getInstanceTaskId());
+                    taskBiz.setTaskStatus(task, appStatus.getTaskStatus(), mis);
+                    break;
+                }
+            }
+        }
     }
 
     private void checkAdminMis(App app, String mis) {

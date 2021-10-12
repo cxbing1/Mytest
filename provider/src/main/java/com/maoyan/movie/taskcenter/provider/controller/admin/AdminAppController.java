@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.app.IAppBiz;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.domain.app.App;
+import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
@@ -69,24 +70,17 @@ public class AdminAppController {
         return ApiResponse.buildSuccess();
     }
 
-    @RequestMapping(value = "sync/prod.json", method = RequestMethod.POST)
-    public ApiResponse syncToProd(@RequestParam("loginMis") String loginMis,
-                                  @RequestParam("appId") String appId) throws IOException {
-        return ApiResponse.buildSuccess();
-    }
-
-    @RequestMapping(value = "sync/test.json", method = RequestMethod.POST)
-    public ApiResponse syncToTest(@RequestParam("loginMis") String loginMis,
-                                  @RequestParam("appId") String appId) throws IOException {
-        return ApiResponse.buildSuccess();
-    }
-
     @RequestMapping(value = "status.json", method = RequestMethod.POST)
     public ApiResponse updateAppStatus(@RequestParam("loginMis") String loginMis,
                                        @RequestParam("type") int type,
                                        @RequestParam("appId") String appId,
-                                       @RequestParam("taskGid") String taskGid,
+                                       @RequestParam("appTaskId") int appTaskId,
                                        @RequestParam("status") int status) throws IOException {
+        if (type == 0) {
+            appBiz.setAppStatus(appId, AppStatusEnum.getByCode(status), loginMis);
+        } else {
+            appBiz.setAppTaskStatus(appId, appTaskId, AppStatusEnum.getByCode(status), loginMis);
+        }
         return ApiResponse.buildSuccess();
     }
 
@@ -110,6 +104,18 @@ public class AdminAppController {
         }
         AppVO appVO = new AppVO(appWithTasks, false);
         fillTagNames(appVO);
+        return ApiResponse.buildSuccess();
+    }
+
+    @RequestMapping(value = "sync/prod.json", method = RequestMethod.POST)
+    public ApiResponse syncToProd(@RequestParam("loginMis") String loginMis,
+                                  @RequestParam("appId") String appId) throws IOException {
+        return ApiResponse.buildSuccess();
+    }
+
+    @RequestMapping(value = "sync/test.json", method = RequestMethod.POST)
+    public ApiResponse syncToTest(@RequestParam("loginMis") String loginMis,
+                                  @RequestParam("appId") String appId) throws IOException {
         return ApiResponse.buildSuccess();
     }
 
