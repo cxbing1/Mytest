@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppTask;
+import com.maoyan.movie.taskcenter.domain.app.AppTaskCondition;
 import com.maoyan.movie.taskcenter.domain.app.RepeatedPeriodUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
@@ -85,10 +86,10 @@ public class AppTaskVO {
     private int continuousRecordType;
 
     // 条件列表，组合形式由composeType确定
-    private List<TaskConditionVO> conditionList;
+    private List<AppTaskConditionVO> conditionList;
 
     // 奖励
-    private List<TaskRewardVO> rewardList;
+    private List<AppTaskRewardVO> rewardList;
 
     // 通知
     private List<TaskNoticeVO> noticeList;
@@ -279,19 +280,19 @@ public class AppTaskVO {
         this.continuousRecordType = continuousRecordType;
     }
 
-    public List<TaskConditionVO> getConditionList() {
+    public List<AppTaskConditionVO> getConditionList() {
         return conditionList;
     }
 
-    public void setConditionList(List<TaskConditionVO> conditionList) {
+    public void setConditionList(List<AppTaskConditionVO> conditionList) {
         this.conditionList = conditionList;
     }
 
-    public List<TaskRewardVO> getRewardList() {
+    public List<AppTaskRewardVO> getRewardList() {
         return rewardList;
     }
 
-    public void setRewardList(List<TaskRewardVO> rewardList) {
+    public void setRewardList(List<AppTaskRewardVO> rewardList) {
         this.rewardList = rewardList;
     }
 
@@ -385,13 +386,13 @@ public class AppTaskVO {
         if (CollectionUtils.isEmpty(task.getConditionList())) {
             this.conditionList = Collections.emptyList();
         } else {
-            this.conditionList = task.getConditionList().stream().map(c -> new TaskConditionVO(c, isClone)).collect(Collectors.toList());
+            this.conditionList = task.getConditionList().stream().map(c -> new AppTaskConditionVO(c, isClone)).collect(Collectors.toList());
         }
 
         if (CollectionUtils.isEmpty(task.getRewardList())) {
             this.rewardList = Collections.emptyList();
         } else {
-            this.rewardList = task.getRewardList().stream().map(r -> new TaskRewardVO(r, isClone)).collect(Collectors.toList());
+            this.rewardList = task.getRewardList().stream().map(r -> new AppTaskRewardVO(r, isClone)).collect(Collectors.toList());
         }
 
         if (CollectionUtils.isEmpty(task.getNoticeList())) {
@@ -441,11 +442,11 @@ public class AppTaskVO {
         task.setContinuousRecordType(ContinuousRecordType.getByCode(this.continuousRecordType));
 
         if (CollectionUtils.isEmpty(this.conditionList)) {
-            task.setConditionList(this.conditionList.stream().map(TaskConditionVO::toTaskCondition).collect(Collectors.toList()));
+            task.setConditionList(this.conditionList.stream().map(AppTaskConditionVO::toAppTaskCondition).collect(Collectors.toList()));
         }
 
         if (CollectionUtils.isNotEmpty(this.rewardList)) {
-            task.setRewardList(this.rewardList.stream().map(TaskRewardVO::toTaskReward).collect(Collectors.toList()));
+            task.setRewardList(this.rewardList.stream().map(AppTaskRewardVO::toTaskReward).collect(Collectors.toList()));
         }
 
         if (CollectionUtils.isNotEmpty(this.noticeList)) {

@@ -22,7 +22,7 @@ import java.util.Map;
  */
 public class AppTask implements Serializable {
 
-    private static final long serialVersionUID = -1869727663389659946L;
+    private static final long serialVersionUID = -3980559188258827605L;
 
     /**
      * ID
@@ -141,12 +141,12 @@ public class AppTask implements Serializable {
     /**
      * 条件列表，组合形式由composeType确定
      */
-    private List<TaskCondition> conditionList;
+    private List<AppTaskCondition> conditionList;
 
     /**
      * 奖励配置列表
      */
-    private List<TaskReward> rewardList;
+    private List<AppTaskReward> rewardList;
 
     /**
      * 通知配置列表
@@ -349,19 +349,19 @@ public class AppTask implements Serializable {
         this.continuousRecordType = continuousRecordType;
     }
 
-    public List<TaskCondition> getConditionList() {
+    public List<AppTaskCondition> getConditionList() {
         return conditionList;
     }
 
-    public void setConditionList(List<TaskCondition> conditionList) {
+    public void setConditionList(List<AppTaskCondition> conditionList) {
         this.conditionList = conditionList;
     }
 
-    public List<TaskReward> getRewardList() {
+    public List<AppTaskReward> getRewardList() {
         return rewardList;
     }
 
-    public void setRewardList(List<TaskReward> rewardList) {
+    public void setRewardList(List<AppTaskReward> rewardList) {
         this.rewardList = rewardList;
     }
 

@@ -22,6 +22,7 @@ import org.bouncycastle.util.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.Arrays;
@@ -94,6 +95,7 @@ public class AppRepositoryImpl implements IAppRepository {
     };
     
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void add(AppWithTasks appWithTasks, String mis) {
         Preconditions.checkArgument(appWithTasks != null, "应用不能为null");
         App app = appWithTasks.getApp();
@@ -101,11 +103,12 @@ public class AppRepositoryImpl implements IAppRepository {
         AppPO appPO = transformToPO(app);
         appDAO.add(appPO);
         app.setId(appPO.getId());
-        appTaskRepository.save(app.getId(), appWithTasks.getTaskList(), mis, false);
+        appTaskRepository.save(app.getId(), appWithTasks.getTaskList());
         cacheService.evict(app.getAppId(), appCacheFn);
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void update(AppWithTasks appWithTasks, String mis, boolean forceUpdate) {
         Preconditions.checkArgument(appWithTasks != null, "应用不能为null");
         App app = appWithTasks.getApp();
@@ -114,12 +117,22 @@ public class AppRepositoryImpl implements IAppRepository {
         AppPO appPO = transformToPO(app);
         Preconditions.checkArgument(appPO.getDeleted() == 0, "应用不存在");
         appDAO.update(appPO);
-        appTaskRepository.save(app.getId(), appWithTasks.getTaskList(), mis, forceUpdate);
+        appTaskRepository.save(app.getId(), appWithTasks.getTaskList());
         cacheService.evict(app.getId(), appInnerIdCacheFn);
         cacheService.evict(app.getAppId(), appCacheFn);
     }
 
     @Override
+    public void bindTaskInstanceId(App app, List<AppTask> appTaskList) {
+        Preconditions.checkArgument(app != null, "应用不能为null");
+        Preconditions.checkArgument(app.getId() > 0, "应用ID必须大于0");
+        appTaskRepository.bindInstanceId(appTaskList);
+        cacheService.evict(app.getId(), appInnerIdCacheFn);
+        cacheService.evict(app.getAppId(), appCacheFn);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void remove(AppWithTasks appWithTasks, String mis) {
         Preconditions.checkArgument(appWithTasks != null, "应用不能为null");
         App app = appWithTasks.getApp();
@@ -128,7 +141,7 @@ public class AppRepositoryImpl implements IAppRepository {
         AppPO appPO = transformToPO(app);
         Preconditions.checkArgument(appPO.getDeleted() == 0, "应用不存在或已删除");
         appDAO.delete(appPO);
-        appTaskRepository.save(app.getId(), null, mis, false);
+        appTaskRepository.save(app.getId(), null);
         cacheService.evict(app.getId(), appInnerIdCacheFn);
         cacheService.evict(app.getAppId(), appCacheFn);
     }

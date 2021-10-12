@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.service.app;
 
 import com.maoyan.movie.taskcenter.domain.app.App;
+import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 
@@ -27,6 +28,11 @@ public interface IAppRepository {
      * 更新应用
      */
     void update(AppWithTasks appWithTasks, String mis, boolean forceUpdate);
+
+    /**
+     * 绑定应用任务的任务实例ID
+     */
+    void bindTaskInstanceId(App app, List<AppTask> appTaskList);
 
     /**
      * 删除

@@ -130,4 +130,11 @@ public interface ITaskBiz {
     Date calculateTaskThisPeriodStartTime(Task task, long eventTime);
 
     Date calculateTaskThisPeriodEndTime(Task task, long eventTime);
+
+    /**
+     * 获取应用相关的任务
+     * @param appId
+     * @return
+     */
+    List<Task> getTaskByAppId(int appId);
 }

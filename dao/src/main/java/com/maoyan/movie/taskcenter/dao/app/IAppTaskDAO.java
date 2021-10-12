@@ -110,6 +110,9 @@ public interface IAppTaskDAO {
     @Update("DELETE FROM app_task WHERE id = #{id}")
     void delete(AppTaskPO appTaskPO);
 
+    @Update("UPDATE app_task SET instance_task_id = #{instanceTaskId} WHERE id = #{id}")
+    void bindInstanceId(@Param("id") int id, @Param("instanceTaskId") int instanceTaskId);
+
     @Select("SELECT * FROM app_task WHERE inner_app_id = #{innerAppId}")
     List<AppTaskPO> getByAppId(@Param("appId") int appId);
 }

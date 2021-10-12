@@ -313,6 +313,18 @@ public class TaskRepositoryImpl implements ITaskRepository {
         return idList == null ? 0 : idList.size();
     }
 
+    @Override
+    public List<Task> getByAppId(int appId) {
+        SearchTaskRequest searchTaskRequest = new SearchTaskRequest();
+        searchTaskRequest.setSrcType(TaskSrcType.APP_TASK);
+        searchTaskRequest.setSrcId(appId);
+        List<Integer> ids = taskDAO.searchTaskList(searchTaskRequest);
+        if (CollectionUtils.isEmpty(ids)) {
+            return null;
+        }
+        return squirrelTransactionBindingCacheService.getCacheList(ids, taskCacheFn);
+    }
+
 
     private void validate(Task task) {
 

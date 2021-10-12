@@ -82,12 +82,13 @@ public class App implements Serializable {
     private TaskPeriodTypeEnum periodType;
 
     /**
-     * 周期长度
+     * 周期长度，默认单位秒
      */
     private long periodLength;
 
     /**
      * 周期长度的单位
+     * TODO 暂未生效，下期再做
      */
     private TaskPeriodLengthUnitEnum periodLengthUnit;
 

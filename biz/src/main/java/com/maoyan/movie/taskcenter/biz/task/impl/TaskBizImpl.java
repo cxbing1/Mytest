@@ -629,6 +629,11 @@ public class TaskBizImpl implements ITaskBiz {
         }
     }
 
+    @Override
+    public List<Task> getTaskByAppId(int appId) {
+        return taskRepository.getByAppId(appId);
+    }
+
     // 自定义周期类型时，eventTime所在周期的开始时间
     private long getStartTimeForCustomPeriodType(long eventTime, long taskStartTime, long taskPeriodSeconds) {
         // TODO 存在一个闰秒的BUG，晚点修复

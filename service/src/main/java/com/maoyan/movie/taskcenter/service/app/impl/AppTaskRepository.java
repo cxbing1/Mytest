@@ -4,9 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.dao.app.IAppTaskDAO;
-import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
-import com.maoyan.movie.taskcenter.domain.app.AppTask;
-import com.maoyan.movie.taskcenter.domain.app.RepeatedPeriodUnitEnum;
+import com.maoyan.movie.taskcenter.domain.app.*;
 import com.maoyan.movie.taskcenter.domain.app.po.AppTaskPO;
 import com.maoyan.movie.taskcenter.domain.task.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
@@ -58,7 +56,7 @@ class AppTaskRepository {
      * 保存应用任务信息
      */
     @Transactional(rollbackFor = Exception.class)
-    void save(int innerAppId, List<AppTask> appTaskList, String mis, boolean forceUpdate) {
+    void save(int innerAppId, List<AppTask> appTaskList) {
         Preconditions.checkArgument(innerAppId > 0, "任务ID必须大于0");
 
         // 修改照片列表
@@ -91,15 +89,7 @@ class AppTaskRepository {
                 appTaskDAO.add(po);
                 appTask.setId(po.getId());
             }
-            newList.add(po);
         }
-
-        // 删
-        List<AppTaskPO> deleteList = (List<AppTaskPO>) CollectionUtils.removeAll(oldList, newList, EQUATOR_APP_TASK);
-        deleteList.forEach(t -> {
-            //taskRepositoryDelegate.removeTask(t.getInnerTaskId(), mis);
-            appTaskDAO.delete(t);
-        });
     }
 
     /**
@@ -120,6 +110,19 @@ class AppTaskRepository {
             }
         });
         return appTaskList;
+    }
+
+    /**
+     * 保存应用任务信息
+     */
+    @Transactional(rollbackFor = Exception.class)
+    void bindInstanceId(List<AppTask> appTaskList) {
+        // 修改照片列表
+        if (appTaskList != null) {
+            for (AppTask appTask : appTaskList) {
+                appTaskDAO.bindInstanceId(appTask.getId(), appTask.getInstanceTaskId());
+            }
+        }
     }
 
     /*
@@ -149,8 +152,8 @@ class AppTaskRepository {
         appTask.setComposeType(TaskConditionComposeTypeEnum.getByCode(po.getComposeType()));
         appTask.setProgressType(ConditionProgressTypeEnum.getByCode(po.getProgressType()));
         appTask.setContinuousRecordType(ContinuousRecordType.getByCode(po.getContinuousRecordType()));
-        appTask.setConditionList(JSON.parseArray(po.getConditionList(), TaskCondition.class));
-        appTask.setRewardList(JSON.parseArray(po.getRewardList(), TaskReward.class));
+        appTask.setConditionList(JSON.parseArray(po.getConditionList(), AppTaskCondition.class));
+        appTask.setRewardList(JSON.parseArray(po.getRewardList(), AppTaskReward.class));
         appTask.setNoticeList(JSON.parseArray(po.getNoticeList(), TaskNotice.class));
         appTask.setTagList(JSON.parseArray(po.getTagList(), TaskTag.class));
         appTask.setCustomParam(appTask.getCustomParam());
