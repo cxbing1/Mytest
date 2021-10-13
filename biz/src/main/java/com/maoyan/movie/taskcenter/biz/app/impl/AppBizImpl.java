@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.biz.app.IAppBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.app.*;
+import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppTemplateRequest;
 import com.maoyan.movie.taskcenter.domain.task.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
@@ -402,7 +403,7 @@ public class AppBizImpl implements IAppBiz {
                 logEvent = IAdminLogService.EVENT_OFFLINE;
                 break;
         }
-        adminLogService.addLog(mis, String.valueOf(app.getId()), app.getName(), AppWithTasks.toString(),
+        adminLogService.addLog(mis, String.valueOf(app.getId()), app.getName(), appWithTasks.toString(),
                 logEvent, IAdminLogService.PLATFORM_APP);
     }
 
@@ -476,13 +477,13 @@ public class AppBizImpl implements IAppBiz {
     }
 
     @Override
-    public List<AppWithTasks> searchTemplateList(SearchAppTemplateRequest request) {
-        return null;
+    public List<AppWithTasks> searchAppList(SearchAppRequest request) {
+        return appRepository.searchAppList(request);
     }
 
     @Override
-    public int searchTaskCount(SearchAppTemplateRequest request) {
-        return 0;
+    public int searchAppCount(SearchAppRequest request) {
+        return appRepository.searchAppCount(request);
     }
 
 

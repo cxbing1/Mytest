@@ -359,9 +359,14 @@ public class AppVO {
     public AppVO() {
     }
 
+    public AppVO(AppWithTasks appWithTasks) {
+        this(appWithTasks, false);
+    }
     public AppVO(AppWithTasks appWithTasks, boolean isClone) {
         App app = appWithTasks.getApp();
-        this.id = app.getId();
+        if (!isClone) {
+            this.id = app.getId();
+        }
         this.appId = app.getAppId();
         this.name = app.getName();
         this.description = app.getDescription();

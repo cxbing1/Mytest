@@ -97,6 +97,6 @@ public interface IAppDAO {
     @Select("SELECT id FROM app WHERE app_id = #{appId} AND deleted = 0")
     Integer getByAppId(@Param("appId") String appId);
 
-    @SelectProvider(type = AppSQLProvider.class, method = "searchAppList")
-    List<Integer> searchAppList(SearchAppRequest request);
+    @SelectProvider(type = AppSQLProvider.class, method = "searchAppIdList")
+    List<Integer> searchAppIdList(SearchAppRequest request);
 }

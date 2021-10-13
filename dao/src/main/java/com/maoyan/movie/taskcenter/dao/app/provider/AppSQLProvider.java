@@ -1,4 +1,44 @@
 package com.maoyan.movie.taskcenter.dao.app.provider;
 
+import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.jdbc.SQL;
+
 public class AppSQLProvider {
+
+    public String searchAppIdList(SearchAppRequest request) {
+        SQL sql = new SQL();
+        sql.SELECT("id");
+        sql.FROM("app");
+
+        sql.WHERE("deleted = 0");
+
+        if (StringUtils.isNotBlank(request.getAppId())) {
+            sql.WHERE("gid LIKE concat('%', #{appId}, '%')");
+        }
+        if (StringUtils.isNotBlank(request.getName())) {
+            sql.WHERE("name LIKE concat('%', #{name}, '%')");
+        }
+        if (StringUtils.isNotBlank(request.getTitleOrSubTitle())) {
+            sql.WHERE("(title LIKE concat('%', #{titleOrSubTitle}, '%') OR sub_title LIKE concat('%', #{titleOrSubTitle}, '%'))");
+        }
+        if (request.getChannelId() != null && request.getChannelId() >= 0) {
+            sql.WHERE("channel_id LIKE concat('%|', #{channelId}, '|%')");
+        }
+        if (request.getOnlineStatus() != null && request.getOnlineStatus() >= 0) {
+            sql.WHERE("online_status = #{onlineStatus}");
+        }
+        if (StringUtils.isNotBlank(request.getAdminMis())) {
+            sql.WHERE("admin_mis LIKE concat('%|', #{adminMis}, '|%')");
+        }
+        if (StringUtils.isNotBlank(request.getMineMis())) {
+            sql.WHERE("admin_mis LIKE concat('%|', #{mineMis}, '|%')");
+        }
+        if (request.getOffset() != null && request.getLimit() != null &&
+            request.getOffset() >= 0 && request.getLimit() > 0) {
+            sql.WHERE("LIMIT #{offset}, #{limit}");
+        }
+
+        return sql.toString();
+    }
 }

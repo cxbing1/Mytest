@@ -4,6 +4,7 @@ import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppTemplate;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
+import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppTemplateRequest;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
@@ -36,17 +37,12 @@ public interface IAppBiz {
     /**
      * 搜索应用的列表
      * 警告：无高效索引，仅用于低频率场景(管理后台等)！
-     *
-     * @param request
-     * @return
      */
-    List<AppWithTasks> searchTemplateList(SearchAppTemplateRequest request);
+    List<AppWithTasks> searchAppList(SearchAppRequest request);
 
     /**
-     * 搜索应用模板数量
+     * 搜索应用数量
      * 警告：无高效索引，仅用于低频率场景(管理后台等)！
-     * @param request
-     * @return
      */
-    int searchTaskCount(SearchAppTemplateRequest request);
+    int searchAppCount(SearchAppRequest request);
 }

@@ -7,6 +7,7 @@ import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
+import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.provider.controller.vo.app.AppTaskVO;
@@ -15,13 +16,18 @@ import com.maoyan.movie.taskcenter.provider.controller.vo.app.UpdateStatusTypeEn
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
 import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
+import com.maoyan.movie.taskcenter.provider.utils.web.Paging;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/admin/taskcenter/app/")
@@ -98,10 +104,51 @@ public class AdminAppController {
                                   @RequestParam("appId") String appId,
                                   @RequestParam("name") String name,
                                   @RequestParam("title") String title,
-                                  @RequestParam("channelId") int channelId,
+                                  @RequestParam(value = "channelId", defaultValue = "-1") int channelId,
                                   @RequestParam(value = "onlineStatus", defaultValue = "-1") int onlineStatus,
-                                  @RequestParam("adminMis") String adminMis) throws IOException {
-        return ApiResponse.buildSuccessData();
+                                  @RequestParam("adminMis") String adminMis,
+                                  @RequestParam(value = "mineOnly", required = false, defaultValue = "0") int mineOnly,
+                                  @RequestParam(value = "offset", required = false, defaultValue = "0") int offset,
+                                  @RequestParam(value = "limit", required = false, defaultValue = "10") int limit) throws IOException {
+        SearchAppRequest request = new SearchAppRequest();
+        if (StringUtils.isNotBlank(appId)) {
+            request.setAppId(appId);
+        }
+        if (StringUtils.isNotBlank(name)) {
+            request.setName(name);
+        }
+        if (StringUtils.isNotBlank(title)) {
+            request.setTitleOrSubTitle(title);
+        }
+        if (channelId >= 0) {
+            request.setChannelId(channelId);
+        }
+        if (onlineStatus >= 0) {
+            request.setOnlineStatus(onlineStatus);
+        }
+        if (StringUtils.isNotBlank(adminMis)) {
+            request.setAdminMis(adminMis);
+        }
+        if (mineOnly == 1) {
+            request.setMineMis(StringUtils.isNotBlank(loginMis) ? loginMis : "_notLoginMis_");
+        }
+        offset = Math.max(0, offset);
+        request.setOffset(offset);
+        limit = Math.max(0, Math.min(100, limit));
+        request.setLimit(limit);
+
+        List<AppVO> list = null;
+        List<AppWithTasks> appWithTasksList = appBiz.searchAppList(request);
+        int total = appBiz.searchAppCount(request);
+        if (CollectionUtils.isEmpty(appWithTasksList)) {
+            list = Collections.emptyList();
+        } else {
+            list = appWithTasksList.stream().map(AppVO::new).collect(Collectors.toList());
+        }
+
+        ApiResponse response = ApiResponse.buildSuccessData("list", list);
+        response.setPaging(new Paging(offset, limit, total, offset + limit < total));
+        return response;
     }
 
     @RequestMapping(value = "detail.json", method = RequestMethod.GET)

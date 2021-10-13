@@ -11,20 +11,21 @@ import com.maoyan.movie.taskcenter.domain.app.po.AppPO;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodLengthUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
-import com.maoyan.movie.taskcenter.service.app.ITaskRepositoryDelegate;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.service.app.IAppRepository;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.bouncycastle.util.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -173,14 +174,42 @@ public class AppRepositoryImpl implements IAppRepository {
 
     @Override
     public List<AppWithTasks> searchAppList(SearchAppRequest request) {
-        // TODO
-        return null;
+        List<Integer> idList = searchAppIds(request);
+        if (CollectionUtils.isEmpty(idList)) {
+            return null;
+        }
+        List<App> appList = cacheService.getCacheList(idList, appInnerIdCacheFn);
+        if (appList == null) {
+            return null;
+        }
+        return appList.stream().map(this::getAppWithTasks).collect(Collectors.toList());
+    }
+
+    private List<Integer> searchAppIds(SearchAppRequest request) {
+        validateSearchRequest(request);
+        return appDAO.searchAppIdList(request);
+    }
+
+    private void validateSearchRequest(SearchAppRequest searchTaskRequest) {
+        if (StringUtils.isNotBlank(searchTaskRequest.getAppId())) {
+            validAppId(searchTaskRequest.getAppId());
+        }
+        validMis(searchTaskRequest.getAdminMis());
+        validMis(searchTaskRequest.getMineMis());
     }
 
     @Override
     public int searchAppCount(SearchAppRequest request) {
-        // TODO
-        return 0;
+        SearchAppRequest req = null;
+        try {
+            req = (SearchAppRequest) BeanUtils.cloneBean(request);
+        } catch (IllegalAccessException | InstantiationException | InvocationTargetException | NoSuchMethodException e) {
+            throw new RuntimeException("bad SearchAppRequest", e);
+        }
+        req.setOffset(null);
+        req.setLimit(null);
+        List<Integer> idList = searchAppIds(req);
+        return idList == null ? 0 : idList.size();
     }
 
     @Override
@@ -377,6 +406,7 @@ public class AppRepositoryImpl implements IAppRepository {
     }
 
     private AppWithTasks getAppWithTasks(App app) {
+        // TODO AppTask还没有缓存
         List<AppTask> appTasks = appTaskRepository.load(app.getId());
         return new AppWithTasks(app, appTasks);
     }
