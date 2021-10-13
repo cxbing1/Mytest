@@ -14,6 +14,7 @@ import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardCouponDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
 import com.maoyan.movie.taskcenter.service.app.IAppRepository;
+import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -40,6 +41,9 @@ public class AppBizImpl implements IAppBiz {
 
     @Resource
     private ITaskBiz taskBiz;
+
+    @Resource
+    private IAdminLogService adminLogService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -386,6 +390,20 @@ public class AppBizImpl implements IAppBiz {
                 }
             }
         }
+        String logEvent = "";
+        switch (appStatus) {
+            case ONLINE:
+                logEvent = IAdminLogService.EVENT_ONLINE;
+                break;
+            case ONLINE_STAGING:
+                logEvent = IAdminLogService.EVENT_ONLINE_STAGING;
+                break;
+            case OFFLINE:
+                logEvent = IAdminLogService.EVENT_OFFLINE;
+                break;
+        }
+        adminLogService.addLog(mis, String.valueOf(app.getId()), app.getName(), AppWithTasks.toString(),
+                logEvent, IAdminLogService.PLATFORM_APP);
     }
 
     @Override
@@ -408,6 +426,23 @@ public class AppBizImpl implements IAppBiz {
                     appRepository.update(appWithTasks, mis, false);
                     Task task = taskBiz.getTask(appTask.getInstanceTaskId());
                     taskBiz.setTaskStatus(task, appStatus.getTaskStatus(), mis);
+
+                    String logEvent = "";
+                    switch (appStatus) {
+                        case ONLINE:
+                            logEvent = IAdminLogService.EVENT_ONLINE;
+                            break;
+                        case ONLINE_STAGING:
+                            logEvent = IAdminLogService.EVENT_ONLINE_STAGING;
+                            break;
+                        case OFFLINE:
+                            logEvent = IAdminLogService.EVENT_OFFLINE;
+                            break;
+                    }
+                    adminLogService.addLog(mis,
+                            String.format("%s - %d", app.getId(), appTaskId),
+                            String.format("%s - %s", app.getName(), appTask.getName()), appTask.toString(),
+                            logEvent, IAdminLogService.PLATFORM_APP);
                     break;
                 }
             }

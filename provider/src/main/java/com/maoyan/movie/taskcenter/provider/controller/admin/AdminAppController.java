@@ -11,6 +11,7 @@ import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.provider.controller.vo.app.AppTaskVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.app.AppVO;
+import com.maoyan.movie.taskcenter.provider.controller.vo.app.UpdateStatusTypeEnum;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
 import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
@@ -76,10 +77,18 @@ public class AdminAppController {
                                        @RequestParam("appId") String appId,
                                        @RequestParam("appTaskId") int appTaskId,
                                        @RequestParam("status") int status) throws IOException {
-        if (type == 0) {
-            appBiz.setAppStatus(appId, AppStatusEnum.getByCode(status), loginMis);
-        } else {
-            appBiz.setAppTaskStatus(appId, appTaskId, AppStatusEnum.getByCode(status), loginMis);
+        UpdateStatusTypeEnum typeEnum = UpdateStatusTypeEnum.getByCode(type);
+        AppStatusEnum appStatusEnum = AppStatusEnum.getByCode(status);
+        // 操作日志在appBiz的方法内实现了
+        switch (typeEnum) {
+            case APP:
+                appBiz.setAppStatus(appId, appStatusEnum, loginMis);
+                break;
+            case APP_TASK:
+                appBiz.setAppTaskStatus(appId, appTaskId, appStatusEnum, loginMis);
+                break;
+            default:
+                throw new IllegalArgumentException("不支持的修改操作类型");
         }
         return ApiResponse.buildSuccess();
     }
