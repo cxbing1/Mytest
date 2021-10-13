@@ -13,9 +13,8 @@ import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.service.app.IAppRepository;
-import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -47,10 +46,10 @@ public class AppRepositoryImpl implements IAppRepository {
     private AppTaskRepository appTaskRepository;
 
     @Resource
-    private ISquirrelTransactionBindingCacheService cacheService;
+    private ITransactionCacheService cacheService;
 
     // 应用内部ID->应用
-    private ISquirrelTransactionBindingCacheService.Fn<Integer, App> appInnerIdCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, App>() {
+    private final ITransactionCacheService.Fn<Integer, App> appInnerIdCacheFn = new ITransactionCacheService.Fn<Integer, App>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -73,7 +72,7 @@ public class AppRepositoryImpl implements IAppRepository {
     };
 
     // 应用一ID->应用
-    private ISquirrelTransactionBindingCacheService.Fn<String, App> appCacheFn = new ISquirrelTransactionBindingCacheService.Fn<String, App>() {
+    private final ITransactionCacheService.Fn<String, App> appCacheFn = new ITransactionCacheService.Fn<String, App>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;

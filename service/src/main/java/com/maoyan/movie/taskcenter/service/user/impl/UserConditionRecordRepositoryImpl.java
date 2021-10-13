@@ -11,7 +11,7 @@ import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.UserRecordPO;
-import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
 import java.util.Collections;
 import java.util.Date;
@@ -42,10 +42,10 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
     private IUserRecordDAO userEventDAO;
 
     @Resource
-    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+    private ITransactionCacheService cacheService;
 
     // 用户记录ID+用户ID -> 用户记录
-    private ISquirrelTransactionBindingCacheService.Fn<Pair<Integer, Long>, UserRecord> userRecordCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Pair<Integer, Long>, UserRecord>() {
+    private ITransactionCacheService.Fn<Pair<Integer, Long>, UserRecord> userRecordCacheFn = new ITransactionCacheService.Fn<Pair<Integer, Long>, UserRecord>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -113,7 +113,7 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
         }
         userEventList.forEach(e -> {
             userEventDAO.delete(e.getId(), e.getUserId());
-            squirrelTransactionBindingCacheService.evict(Pair.of(e.getId(), e.getUserId()), userRecordCacheFn);
+            cacheService.evict(Pair.of(e.getId(), e.getUserId()), userRecordCacheFn);
         });
     }
 

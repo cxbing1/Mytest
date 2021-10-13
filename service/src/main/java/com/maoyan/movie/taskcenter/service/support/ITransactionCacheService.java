@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * 支持绑定事务的squirrel缓存服务
  */
-public interface ISquirrelTransactionBindingCacheService {
+public interface ITransactionCacheService {
 
     /**
      * 缓存数据的抽象类型，通过实现和实例化Fn，得到具体数据的缓存

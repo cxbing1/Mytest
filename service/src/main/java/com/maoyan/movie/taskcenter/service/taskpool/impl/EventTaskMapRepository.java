@@ -4,7 +4,7 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.Sets;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.taskpool.IEventTaskMapDAO;
-import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import com.maoyan.movie.taskcenter.service.taskpool.IEventTaskMapRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -22,10 +22,10 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
     private IEventTaskMapDAO eventTaskMapDAO;
 
     @Resource
-    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+    private ITransactionCacheService cacheService;
 
     // 任务->事件列表
-    private ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>> taskToEventFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>>() {
+    private ITransactionCacheService.Fn<Integer, List<Integer>> taskToEventFn = new ITransactionCacheService.Fn<Integer, List<Integer>>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -48,7 +48,7 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
     };
 
     // 事件->任务列表
-    private ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>> eventToTaskFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>>() {
+    private ITransactionCacheService.Fn<Integer, List<Integer>> eventToTaskFn = new ITransactionCacheService.Fn<Integer, List<Integer>>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -83,7 +83,7 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
         List<Integer> addList = (List<Integer>) CollectionUtils.removeAll(newEvents, oldEvents);
         addList.forEach(eventId -> {
             eventTaskMapDAO.add(eventId, taskId);
-            squirrelTransactionBindingCacheService.evict(eventId, eventToTaskFn);
+            cacheService.evict(eventId, eventToTaskFn);
         });
 
         // 删
@@ -92,11 +92,11 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
             Integer id = eventTaskMapDAO.getId(eventId, taskId);
             if (id != null && id > 0) {
                 eventTaskMapDAO.delete(id);
-                squirrelTransactionBindingCacheService.evict(eventId, eventToTaskFn);
+                cacheService.evict(eventId, eventToTaskFn);
             }
         });
         if (CollectionUtils.isNotEmpty(addList) || CollectionUtils.isNotEmpty(deleteList)) {
-            squirrelTransactionBindingCacheService.evict(taskId, taskToEventFn);
+            cacheService.evict(taskId, taskToEventFn);
         }
     }
 
@@ -106,11 +106,11 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
         // 优化方法：
         // 1、每天删除N天前的已过了结束时间的任务关系(比如3天)
         // 2、管理后台修改任务接口中，如果修改了任务时间，导致任务处于上线状态，也要添加任务关系(上线接口已处理过，剩下修改接口)
-        return squirrelTransactionBindingCacheService.getCache(eventId, eventToTaskFn);
+        return cacheService.getCache(eventId, eventToTaskFn);
     }
 
     @Override
     public List<Integer> getEventsByTask(int taskId) {
-        return squirrelTransactionBindingCacheService.getCache(taskId, taskToEventFn);
+        return cacheService.getCache(taskId, taskToEventFn);
     }
 }

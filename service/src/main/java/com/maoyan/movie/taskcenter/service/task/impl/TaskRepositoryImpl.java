@@ -14,7 +14,7 @@ import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskPO;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
-import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.collections4.CollectionUtils;
@@ -55,10 +55,10 @@ public class TaskRepositoryImpl implements ITaskRepository {
     private TaskPermissionsRepository taskPermissionsRepository;
 
     @Resource
-    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+    private ITransactionCacheService cacheService;
 
     // 任务ID->任务
-    private ISquirrelTransactionBindingCacheService.Fn<Integer, Task> taskCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, Task>() {
+    private ITransactionCacheService.Fn<Integer, Task> taskCacheFn = new ITransactionCacheService.Fn<Integer, Task>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -81,7 +81,7 @@ public class TaskRepositoryImpl implements ITaskRepository {
     };
 
     // 任务唯一ID->任务
-    private ISquirrelTransactionBindingCacheService.Fn<String, Task> taskGidCacheFn = new ISquirrelTransactionBindingCacheService.Fn<String, Task>() {
+    private ITransactionCacheService.Fn<String, Task> taskGidCacheFn = new ITransactionCacheService.Fn<String, Task>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -128,9 +128,9 @@ public class TaskRepositoryImpl implements ITaskRepository {
         taskConditionRepository.save(task.getId(), task.getConditionComposer());
         taskRewardRepository.save(task.getId(), task.getRewardList());
         taskTagRepository.save(task.getId(), task.getTaskTagList());
-        squirrelTransactionBindingCacheService.evict(task.getId(), taskCacheFn);
+        cacheService.evict(task.getId(), taskCacheFn);
         if (StringUtils.isNotBlank(task.getGid())) {
-            squirrelTransactionBindingCacheService.evict(task.getGid(), taskGidCacheFn);
+            cacheService.evict(task.getGid(), taskGidCacheFn);
         }
     }
 
@@ -146,17 +146,17 @@ public class TaskRepositoryImpl implements ITaskRepository {
         taskConditionRepository.save(task.getId(), null);
         taskRewardRepository.save(task.getId(), null);
         taskTagRepository.save(task.getId(), null);
-        squirrelTransactionBindingCacheService.evict(task.getId(), taskCacheFn);
+        cacheService.evict(task.getId(), taskCacheFn);
     }
 
     @Override
     public Task getById(int taskId) {
-        return squirrelTransactionBindingCacheService.getCache(taskId, taskCacheFn);
+        return cacheService.getCache(taskId, taskCacheFn);
     }
 
     @Override
     public Task getById(String gid) {
-        return squirrelTransactionBindingCacheService.getCache(gid, taskGidCacheFn);
+        return cacheService.getCache(gid, taskGidCacheFn);
     }
 
     private Task getFromDB(int taskId) {
@@ -211,7 +211,7 @@ public class TaskRepositoryImpl implements ITaskRepository {
         if (CollectionUtils.isEmpty(idList)) {
             return null;
         }
-        return squirrelTransactionBindingCacheService.getCacheList(idList, taskCacheFn);
+        return cacheService.getCacheList(idList, taskCacheFn);
     }
 
     /*
@@ -322,7 +322,7 @@ public class TaskRepositoryImpl implements ITaskRepository {
         if (CollectionUtils.isEmpty(ids)) {
             return null;
         }
-        return squirrelTransactionBindingCacheService.getCacheList(ids, taskCacheFn);
+        return cacheService.getCacheList(ids, taskCacheFn);
     }
 
 

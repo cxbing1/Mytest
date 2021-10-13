@@ -13,7 +13,7 @@ import com.maoyan.movie.taskcenter.domain.event.params.EventParamValuePair;
 import com.maoyan.movie.taskcenter.domain.event.po.EventPO;
 import com.maoyan.movie.taskcenter.domain.event.support.SearchEventRequest;
 import com.maoyan.movie.taskcenter.service.event.IEventRepository;
-import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -38,10 +38,10 @@ public class EventRepositoryImpl implements IEventRepository {
     private IEventDAO eventDAO;
 
     @Resource
-    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+    private ITransactionCacheService cacheService;
 
     // 任务ID->任务
-    private ISquirrelTransactionBindingCacheService.Fn<Integer, Event> eventCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, Event>() {
+    private ITransactionCacheService.Fn<Integer, Event> eventCacheFn = new ITransactionCacheService.Fn<Integer, Event>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -64,7 +64,7 @@ public class EventRepositoryImpl implements IEventRepository {
     };
 
     // 任务ID->任务
-    private ISquirrelTransactionBindingCacheService.Fn<Pair<Integer, Integer>, Integer> behaviorTypeEventCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Pair<Integer, Integer>, Integer>() {
+    private ITransactionCacheService.Fn<Pair<Integer, Integer>, Integer> behaviorTypeEventCacheFn = new ITransactionCacheService.Fn<Pair<Integer, Integer>, Integer>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -96,7 +96,7 @@ public class EventRepositoryImpl implements IEventRepository {
         eventDAO.add(eventPO);
         event.setId(eventPO.getId());
         if (event.getBehaviorEventId() > 0) {
-            squirrelTransactionBindingCacheService.evict(Pair.of(event.getBehaviorEventId(), event.getBehaviorSubEventId()), behaviorTypeEventCacheFn);
+            cacheService.evict(Pair.of(event.getBehaviorEventId(), event.getBehaviorSubEventId()), behaviorTypeEventCacheFn);
         }
     }
 
@@ -109,13 +109,13 @@ public class EventRepositoryImpl implements IEventRepository {
         EventPO eventPO = transformToPO(event);
         Preconditions.checkArgument(eventPO != null && eventPO.getStatus() != EventStatusEnum.DELETED.getCode(), "事件不存在");
         eventDAO.update(eventPO);
-        squirrelTransactionBindingCacheService.evict(event.getId(), eventCacheFn);
+        cacheService.evict(event.getId(), eventCacheFn);
         if (event.getBehaviorEventId() > 0) {
-            squirrelTransactionBindingCacheService.evict(Pair.of(event.getBehaviorEventId(), event.getBehaviorSubEventId()), behaviorTypeEventCacheFn);
+            cacheService.evict(Pair.of(event.getBehaviorEventId(), event.getBehaviorSubEventId()), behaviorTypeEventCacheFn);
         }
         if (oldEvent.getBehaviorEventId() > 0) {
             if (oldEvent.getBehaviorEventId() != event.getBehaviorEventId() || oldEvent.getBehaviorSubEventId() != event.getBehaviorSubEventId()) {
-                squirrelTransactionBindingCacheService.evict(Pair.of(oldEvent.getBehaviorEventId(), oldEvent.getBehaviorSubEventId()), behaviorTypeEventCacheFn);
+                cacheService.evict(Pair.of(oldEvent.getBehaviorEventId(), oldEvent.getBehaviorSubEventId()), behaviorTypeEventCacheFn);
             }
         }
     }
@@ -127,15 +127,15 @@ public class EventRepositoryImpl implements IEventRepository {
         EventPO eventPO = transformToPO(event);
         Preconditions.checkArgument(eventPO != null && eventPO.getStatus() != EventStatusEnum.DELETED.getCode(), "事件不存在");
         eventDAO.delete(eventPO.getId(), EventStatusEnum.DELETED.getCode(), eventPO.getUpdaterMis());
-        squirrelTransactionBindingCacheService.evict(event.getId(), eventCacheFn);
+        cacheService.evict(event.getId(), eventCacheFn);
         if (event.getBehaviorEventId() > 0) {
-            squirrelTransactionBindingCacheService.evict(Pair.of(event.getBehaviorEventId(), event.getBehaviorSubEventId()), behaviorTypeEventCacheFn);
+            cacheService.evict(Pair.of(event.getBehaviorEventId(), event.getBehaviorSubEventId()), behaviorTypeEventCacheFn);
         }
     }
 
     @Override
     public Event getById(int eventId) {
-        return squirrelTransactionBindingCacheService.getCache(eventId, eventCacheFn);
+        return cacheService.getCache(eventId, eventCacheFn);
     }
 
     private Event getFromDB(int eventId) {
@@ -151,7 +151,7 @@ public class EventRepositoryImpl implements IEventRepository {
         if (behaviorEventId == 0) {
             return 0;
         }
-        Integer eventId = squirrelTransactionBindingCacheService.getCache(Pair.of(behaviorEventId, behaviorSubEventId), behaviorTypeEventCacheFn);
+        Integer eventId = cacheService.getCache(Pair.of(behaviorEventId, behaviorSubEventId), behaviorTypeEventCacheFn);
         if (eventId == null) {
             return 0;
         }

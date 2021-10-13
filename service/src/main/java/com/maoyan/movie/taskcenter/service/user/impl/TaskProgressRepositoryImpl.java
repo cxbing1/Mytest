@@ -16,7 +16,7 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUser
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressRecordPO;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressPO;
 import com.maoyan.movie.taskcenter.service.support.ILeafService;
-import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
@@ -45,7 +45,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     @Resource
     private ITaskConditionUserProgressRecordDAO taskConditionUserProgressRecordDAO;
     @Resource
-    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+    private ITransactionCacheService cacheService;
     @Resource
     private ILeafService leafService;
 
@@ -54,7 +54,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     /**
      * 进度ID+用户ID->进度
      */
-    private ISquirrelTransactionBindingCacheService.Fn<Pair<Long, Long>, TaskUserProgress> progressCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Pair<Long, Long>, TaskUserProgress>() {
+    private ITransactionCacheService.Fn<Pair<Long, Long>, TaskUserProgress> progressCacheFn = new ITransactionCacheService.Fn<Pair<Long, Long>, TaskUserProgress>() {
 
         @Override
         public String category() {
@@ -160,7 +160,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             TaskUserProgressPO oldProgressPO = taskUserProgressDAO.getUserTaskProgressById(taskUserProgress.getTaskProgressId(), taskUserProgress.getUserId());
             Preconditions.checkArgument(oldProgressPO != null, "taskUserProgress does not exist");
             taskUserProgressDAO.update(progressPO);
-            squirrelTransactionBindingCacheService.evict(Pair.of(taskUserProgress.getTaskProgressId(), taskUserProgress.getUserId()), progressCacheFn);
+            cacheService.evict(Pair.of(taskUserProgress.getTaskProgressId(), taskUserProgress.getUserId()), progressCacheFn);
         }
 
         saveConditionProgress(taskUserProgress);
@@ -175,7 +175,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         if (progressId == null) {
             return null;
         }
-        return squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn);
+        return cacheService.getCache(Pair.of(progressId, userId), progressCacheFn);
     }
 
     @Override
@@ -198,7 +198,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             return null;
         }
         return progressIdList.stream().
-                map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
+                map(progressId -> cacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
                 filter(Objects::nonNull).
                 sorted(SAME_PERIOD_PROGRESS_COMPARATOR_CREATED).
                 collect(Collectors.toList());
@@ -215,7 +215,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         if (progressId == null || progressId <= 0) {
             return null;
         }
-        return squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn);
+        return cacheService.getCache(Pair.of(progressId, userId), progressCacheFn);
     }
 
     @Override
@@ -240,7 +240,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
             return null;
         }
         return progressIdList.stream().
-                map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
+                map(progressId -> cacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
                 filter(Objects::nonNull).
                 sorted(SAME_PERIOD_PROGRESS_COMPARATOR_CREATED).
                 collect(Collectors.toList());
@@ -263,7 +263,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         if (recordPO == null) {
             return null;
         }
-        return squirrelTransactionBindingCacheService.getCache(Pair.of(recordPO.getTaskProgressId(), userId), progressCacheFn);
+        return cacheService.getCache(Pair.of(recordPO.getTaskProgressId(), userId), progressCacheFn);
     }
 
     @Override
@@ -273,7 +273,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         if (recordPO == null) {
             return null;
         }
-        return squirrelTransactionBindingCacheService.getCache(Pair.of(recordPO.getTaskProgressId(), userId), progressCacheFn);
+        return cacheService.getCache(Pair.of(recordPO.getTaskProgressId(), userId), progressCacheFn);
     }
 
     @Override
@@ -294,7 +294,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     public List<TaskUserProgress> getAllUserProgress(long userId) {
         List<Long> progressIdList = taskUserProgressDAO.getAllUserProgressId(userId);
         return progressIdList.parallelStream().
-                map(progressId -> squirrelTransactionBindingCacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
+                map(progressId -> cacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
                 filter(Objects::nonNull).
                 collect(Collectors.toList());
     }
@@ -312,7 +312,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         } else {
             batchUpdateUserIdInDifferentTable(taskUserProgressList, srcUserId, destUserId, mergeResult);
         }
-        taskUserProgressList.forEach(taskUserProgress -> squirrelTransactionBindingCacheService.evict(Pair.of(taskUserProgress.getTaskProgressId(), taskUserProgress.getUserId()), progressCacheFn));
+        taskUserProgressList.forEach(taskUserProgress -> cacheService.evict(Pair.of(taskUserProgress.getTaskProgressId(), taskUserProgress.getUserId()), progressCacheFn));
 
         return mergeResult;
     }
@@ -332,7 +332,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                 }
             });
         });
-        squirrelTransactionBindingCacheService.evict(Pair.of(taskUserProgress.getTaskProgressId(), taskUserProgress.getUserId()), progressCacheFn);
+        cacheService.evict(Pair.of(taskUserProgress.getTaskProgressId(), taskUserProgress.getUserId()), progressCacheFn);
     }
 
     private TaskUserProgress createTaskProgress(TaskUserProgressPO taskUserProgressPO,
