@@ -67,11 +67,11 @@ public class AppRepositoryImpl implements IAppRepository {
 
         @Override
         public int timeOut() {
-            return 180 * MinuteUnit;
+            return 30 * MinuteUnit;
         }
     };
 
-    // 应用一ID->应用
+    // 应用ID->应用
     private final ITransactionCacheService.Fn<String, App> appCacheFn = new ITransactionCacheService.Fn<String, App>() {
         @Override
         public String category() {
@@ -90,7 +90,30 @@ public class AppRepositoryImpl implements IAppRepository {
 
         @Override
         public int timeOut() {
-            return 180 * MinuteUnit;
+            return 30 * MinuteUnit;
+        }
+    };
+
+    // 应用ID->应用任务列表
+    private final ITransactionCacheService.Fn<Integer, List<AppTask>> appTasksCacheFn = new ITransactionCacheService.Fn<Integer, List<AppTask>>() {
+        @Override
+        public String category() {
+            return CacheConsts.CATEGORY_TASKCENTER;
+        }
+
+        @Override
+        public String key(Integer appId) {
+            return "app:appTasks:appId:" + appId;
+        }
+
+        @Override
+        public List<AppTask> get(Integer appId) {
+            return appTaskRepository.load(appId);
+        }
+
+        @Override
+        public int timeOut() {
+            return 30 * MinuteUnit;
         }
     };
     
@@ -104,6 +127,7 @@ public class AppRepositoryImpl implements IAppRepository {
         appDAO.add(appPO);
         app.setId(appPO.getId());
         appTaskRepository.save(app.getId(), appWithTasks.getTaskList());
+        cacheService.evict(app.getId(), appTasksCacheFn);
         cacheService.evict(app.getAppId(), appCacheFn);
     }
 
@@ -118,6 +142,7 @@ public class AppRepositoryImpl implements IAppRepository {
         Preconditions.checkArgument(appPO.getDeleted() == 0, "应用不存在");
         appDAO.update(appPO);
         appTaskRepository.save(app.getId(), appWithTasks.getTaskList());
+        cacheService.evict(app.getId(), appTasksCacheFn);
         cacheService.evict(app.getId(), appInnerIdCacheFn);
         cacheService.evict(app.getAppId(), appCacheFn);
     }
@@ -127,6 +152,7 @@ public class AppRepositoryImpl implements IAppRepository {
         Preconditions.checkArgument(app != null, "应用不能为null");
         Preconditions.checkArgument(app.getId() > 0, "应用ID必须大于0");
         appTaskRepository.bindInstanceId(appTaskList);
+        cacheService.evict(app.getId(), appTasksCacheFn);
         cacheService.evict(app.getId(), appInnerIdCacheFn);
         cacheService.evict(app.getAppId(), appCacheFn);
     }
@@ -142,6 +168,7 @@ public class AppRepositoryImpl implements IAppRepository {
         Preconditions.checkArgument(appPO.getDeleted() == 0, "应用不存在或已删除");
         appDAO.delete(appPO);
         appTaskRepository.save(app.getId(), null);
+        cacheService.evict(app.getId(), appTasksCacheFn);
         cacheService.evict(app.getId(), appInnerIdCacheFn);
         cacheService.evict(app.getAppId(), appCacheFn);
     }
@@ -405,8 +432,7 @@ public class AppRepositoryImpl implements IAppRepository {
     }
 
     private AppWithTasks getAppWithTasks(App app) {
-        // TODO AppTask还没有缓存
-        List<AppTask> appTasks = appTaskRepository.load(app.getId());
+        List<AppTask> appTasks = cacheService.getCache(app.getId(), appTasksCacheFn);
         return new AppWithTasks(app, appTasks);
     }
 }
