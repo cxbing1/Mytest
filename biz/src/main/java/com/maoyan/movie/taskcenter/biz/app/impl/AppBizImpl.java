@@ -6,7 +6,6 @@ import com.maoyan.movie.taskcenter.biz.app.IAppBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.app.*;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
-import com.maoyan.movie.taskcenter.domain.app.support.SearchAppTemplateRequest;
 import com.maoyan.movie.taskcenter.domain.task.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.*;
