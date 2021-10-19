@@ -382,6 +382,7 @@ public class AppBizImpl implements IAppBiz {
         AppWithTasks appWithTasks = appRepository.getById(appId);
         App app = appWithTasks.getApp();
         Preconditions.checkArgument(app != null, "应用不存在");
+        Preconditions.checkArgument(!app.isTemplate(), "模板不能上下线");
         Preconditions.checkArgument(app.getOnlineStatus() != appStatus, "应用状态无需改变");
         app.setOnlineStatus(appStatus);
         appRepository.update(appWithTasks, mis, false);
@@ -422,6 +423,7 @@ public class AppBizImpl implements IAppBiz {
         AppWithTasks appWithTasks = appRepository.getById(appId);
         App app = appWithTasks.getApp();
         Preconditions.checkArgument(app != null, "应用不存在");
+        Preconditions.checkArgument(!app.isTemplate(), "模板不能上下线任务");
 
         // 同步关联的任务实例的状态，除非应用任务已经单独设置过状态
         List<AppTask> taskList = appWithTasks.getTaskList();

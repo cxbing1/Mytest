@@ -8,6 +8,7 @@ public interface IAdminLogService {
     /**
      * 平台页面名称
      */
+    String PLATFORM_TEMPLATE = "任务中心v2-模板管理";
     String PLATFORM_APP = "任务中心v2-应用管理";
     String PLATFORM_TASK = "任务中心v2-任务管理";
     String PLATFORM_EVENT = "任务中心v2-事件管理";

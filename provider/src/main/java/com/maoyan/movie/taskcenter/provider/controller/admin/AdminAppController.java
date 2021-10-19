@@ -47,7 +47,8 @@ public class AdminAppController {
         appBiz.addApp(appWithTasks, loginMis);
         App app = appWithTasks.getApp();
         adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
-                IAdminLogService.EVENT_NEW, IAdminLogService.PLATFORM_APP);
+                IAdminLogService.EVENT_NEW,
+                app.isTemplate() ? IAdminLogService.PLATFORM_TEMPLATE : IAdminLogService.PLATFORM_APP);
         return ApiResponse.buildSuccess();
     }
 
@@ -60,7 +61,8 @@ public class AdminAppController {
         appBiz.updateApp(appWithTasks, loginMis, isForce);
         App app = appWithTasks.getApp();
         adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
-                isForce ? IAdminLogService.EVENT_EDIT_FORCE : IAdminLogService.EVENT_EDIT, IAdminLogService.PLATFORM_APP);
+                isForce ? IAdminLogService.EVENT_EDIT_FORCE : IAdminLogService.EVENT_EDIT,
+                app.isTemplate() ? IAdminLogService.PLATFORM_TEMPLATE : IAdminLogService.PLATFORM_APP);
         return ApiResponse.buildSuccess();
     }
 
@@ -73,7 +75,8 @@ public class AdminAppController {
         Preconditions.checkArgument(app != null, "应用不存在");
         appBiz.removeApp(app.getId(), loginMis);
         adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
-                IAdminLogService.EVENT_DELETE, IAdminLogService.PLATFORM_APP);
+                IAdminLogService.EVENT_DELETE,
+                app.isTemplate() ? IAdminLogService.PLATFORM_TEMPLATE : IAdminLogService.PLATFORM_APP);
         return ApiResponse.buildSuccess();
     }
 
@@ -166,12 +169,14 @@ public class AdminAppController {
     @RequestMapping(value = "sync/prod.json", method = RequestMethod.POST)
     public ApiResponse syncToProd(@RequestParam("loginMis") String loginMis,
                                   @RequestParam("appId") String appId) throws IOException {
+        // TODO
         return ApiResponse.buildSuccess();
     }
 
     @RequestMapping(value = "sync/test.json", method = RequestMethod.POST)
     public ApiResponse syncToTest(@RequestParam("loginMis") String loginMis,
                                   @RequestParam("appId") String appId) throws IOException {
+        // TODO
         return ApiResponse.buildSuccess();
     }
 
