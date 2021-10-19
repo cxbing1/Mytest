@@ -8,6 +8,7 @@ public class AppPO {
     private String appId;
     private String name;
     private String description;
+    private int isTemplate;
     private String channelIds;
     private int onlineStatus;
     private String title;
@@ -63,6 +64,14 @@ public class AppPO {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public int getIsTemplate() {
+        return isTemplate;
+    }
+
+    public void setIsTemplate(int isTemplate) {
+        this.isTemplate = isTemplate;
     }
 
     public String getChannelIds() {

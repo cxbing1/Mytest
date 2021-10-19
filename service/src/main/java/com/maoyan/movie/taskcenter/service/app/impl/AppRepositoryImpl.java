@@ -331,6 +331,7 @@ public class AppRepositoryImpl implements IAppRepository {
         appPO.setAppId(app.getAppId());
         appPO.setName(app.getName());
         appPO.setDescription(app.getDescription());
+        appPO.setIsTemplate(app.isTemplate() ? 1 : 0);
         appPO.setChannelIds(formatIntList(app.getChannelList(), "|")); // TODO 改成单独的表
         appPO.setOnlineStatus(app.getOnlineStatus().getCode());
         appPO.setTitle(app.getTitle());
@@ -391,6 +392,7 @@ public class AppRepositoryImpl implements IAppRepository {
         app.setAppId(appPO.getAppId());
         app.setName(appPO.getName());
         app.setDescription(appPO.getDescription());
+        app.setTemplate(appPO.getIsTemplate() == 1);
         app.setChannelList(parseIntList(appPO.getChannelIds(), "|")); // TODO 改成单独的表
         app.setOnlineStatus(AppStatusEnum.getByCode(appPO.getOnlineStatus()));
         app.setTitle(appPO.getTitle());

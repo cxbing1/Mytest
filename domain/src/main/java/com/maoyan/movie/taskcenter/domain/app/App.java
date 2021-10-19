@@ -37,6 +37,11 @@ public class App implements Serializable {
     private String description;
 
     /**
+     * 是否为模板
+     */
+    private boolean isTemplate;
+
+    /**
      * 渠道列表
      */
     private List<Integer> channelList;
@@ -172,6 +177,14 @@ public class App implements Serializable {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public boolean isTemplate() {
+        return isTemplate;
+    }
+
+    public void setTemplate(boolean template) {
+        isTemplate = template;
     }
 
     public List<Integer> getChannelList() {
@@ -349,6 +362,7 @@ public class App implements Serializable {
                 ", appId='" + appId + '\'' +
                 ", name='" + name + '\'' +
                 ", description='" + description + '\'' +
+                ", isTemplate='" + isTemplate + '\'' +
                 ", channelList=" + channelList +
                 ", onlineStatus=" + onlineStatus +
                 ", title='" + title + '\'' +

@@ -55,7 +55,9 @@ public class AppBizImpl implements IAppBiz {
         appWithTasks.getApp().setLastUpdaterMis(mis);
         appRepository.add(appWithTasks, mis);
 
-        saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), mis, false);
+        if (!appWithTasks.getApp().isTemplate()) {
+            saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), mis, false);
+        }
     }
 
     /*
@@ -103,6 +105,8 @@ public class AppBizImpl implements IAppBiz {
     public void updateApp(AppWithTasks appWithTasks, String mis, boolean forceUpdate) {
         AppWithTasks oldApp = appRepository.getById(appWithTasks.getApp().getId());
         Preconditions.checkArgument(oldApp != null, "应用不存在");
+        Preconditions.checkArgument(oldApp.getApp() != null, "应用不存在");
+        Preconditions.checkArgument(oldApp.getApp().isTemplate() == appWithTasks.getApp().isTemplate(), "不能修改应用的模板属性");
         checkAdminMis(oldApp.getApp(), mis);
         if (!forceUpdate) {
             checkDangerousChanges(appWithTasks, oldApp);
@@ -110,7 +114,9 @@ public class AppBizImpl implements IAppBiz {
         appWithTasks.getApp().setCreatorMis(oldApp.getApp().getCreatorMis());
         appWithTasks.getApp().setLastUpdaterMis(mis);
         appRepository.update(appWithTasks, mis, forceUpdate);
-        saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), mis, forceUpdate);
+        if (!appWithTasks.getApp().isTemplate()) {
+            saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), mis, forceUpdate);
+        }
     }
 
     private void checkDangerousChanges(AppWithTasks app, AppWithTasks oldApp) {
@@ -126,7 +132,9 @@ public class AppBizImpl implements IAppBiz {
         checkAdminMis(appWithTasks.getApp(), mis);
         appWithTasks.getApp().setLastUpdaterMis(mis);
         appRepository.remove(appWithTasks, mis);
-        saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), mis, false);
+        if (!appWithTasks.getApp().isTemplate()) {
+            saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), mis, false);
+        }
     }
 
     private static final String VARIABLE_BEGIN = "{{";

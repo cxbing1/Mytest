@@ -36,6 +36,11 @@ public class AppVO {
     private String description;
 
     /**
+     * 是否为模板
+     */
+    private boolean isTemplate;
+
+    /**
      * 渠道列表
      */
     private List<Integer> channelList;
@@ -178,6 +183,14 @@ public class AppVO {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public boolean isTemplate() {
+        return isTemplate;
+    }
+
+    public void setTemplate(boolean template) {
+        isTemplate = template;
     }
 
     public List<Integer> getChannelList() {
@@ -370,6 +383,7 @@ public class AppVO {
         this.appId = app.getAppId();
         this.name = app.getName();
         this.description = app.getDescription();
+        this.isTemplate = app.isTemplate();
         this.channelList = app.getChannelList();
         this.onlineStatus = app.getOnlineStatus().getCode();
         this.title = app.getTitle();
@@ -405,6 +419,7 @@ public class AppVO {
         app.setAppId(this.appId);
         app.setName(this.name);
         app.setDescription(this.description);
+        app.setTemplate(this.isTemplate);
         app.setChannelList(this.channelList);
         app.setOnlineStatus(AppStatusEnum.getByCode(this.onlineStatus));
         app.setTitle(this.title);
