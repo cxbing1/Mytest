@@ -181,6 +181,7 @@ class TaskNoticeManager {
             userTaskProgressNotice.setConditionProgressStatus(UserConditionProgressStatusEnum.WORKING.getCode());
         }
         userTaskProgressNotice.setCustomParams(taskNotice.getCustomParams());
+        userTaskProgressNotice.setSourceExtInfo(taskNotice.filterSourceExtInfo(processContext.getSourceExtInfo()));
         return userTaskProgressNotice;
     }
 }

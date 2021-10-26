@@ -17,6 +17,11 @@ public abstract class TaskNotice {
      */
     private Map<String, String> customParams;
 
+    /**
+     * 任务通知携带源事件类型
+     */
+    private TaskNoticeCarryingSourceExtInfoTypeEnum carryingSourceExtInfoType;
+
     public boolean getIncludeConditionChanging() {
         return includeConditionChanging;
     }
@@ -33,14 +38,38 @@ public abstract class TaskNotice {
         this.customParams = customParams;
     }
 
+    public TaskNoticeCarryingSourceExtInfoTypeEnum getCarryingSourceExtInfoType() {
+        return carryingSourceExtInfoType;
+    }
+
+    public void setCarryingSourceExtInfoType(TaskNoticeCarryingSourceExtInfoTypeEnum carryingSourceExtInfoType) {
+        this.carryingSourceExtInfoType = carryingSourceExtInfoType;
+    }
+
     public abstract void validate();
 
     public abstract TaskNoticeTypeEnum getType();
 
+    /**
+     * 筛选需要的源事件扩展参数
+     *
+     * @param sourceExtInfo 源事件的扩展参数
+     * @return 筛选出的源事件扩展参数
+     */
+    public Map<String, String> filterSourceExtInfo(Map<String, String> sourceExtInfo) {
+        if (carryingSourceExtInfoType == null) {
+            return null;
+        }
+        FilterSourceExtInfoStrategy filterStrategy = carryingSourceExtInfoType.getFilterStrategy();
+        return filterStrategy.filter(this, sourceExtInfo);
+    }
+
     @Override
     public String toString() {
         return "TaskNotice{" +
-                "customParams=" + customParams +
+                "includeConditionChanging=" + includeConditionChanging +
+                ", customParams=" + customParams +
+                ", carryingSourceExtInfoType=" + carryingSourceExtInfoType +
                 '}';
     }
 }

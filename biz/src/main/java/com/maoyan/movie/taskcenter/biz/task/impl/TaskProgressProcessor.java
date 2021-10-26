@@ -734,7 +734,7 @@ class TaskProgressProcessor {
         TaskConditionUserProgressRecord record = userProgressBiz.newTaskConditionProgressRecord(
                 context.getUserId(), context.getChannelId(), task.getId(),
                 context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId(),
-                eventValue, new Date(context.getEventTime()), idempotentKey);
+                eventValue, new Date(context.getEventTime()), idempotentKey, context.getSourceExtInfo());
         targetConditionProgress.getRelatedBizRecordMap().put(new TaskConditionUserProgressRecordKey(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId()), record);
 
         long oldCurrentValue = targetConditionProgress.getCurrentValue();

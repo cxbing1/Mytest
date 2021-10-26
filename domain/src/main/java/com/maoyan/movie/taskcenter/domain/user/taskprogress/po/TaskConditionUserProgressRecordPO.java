@@ -18,6 +18,7 @@ public class TaskConditionUserProgressRecordPO {
     private Date eventTime;
     private String idempotentKey; // 幂等值
     private int idempotentKeyCrc32; // 幂等值的CRC32码
+    private String sourceExtInfo; // 源事件的扩展参数
     private Date created;
     private Date updated;
 
@@ -123,6 +124,14 @@ public class TaskConditionUserProgressRecordPO {
 
     public void setIdempotentKeyCrc32(int idempotentKeyCrc32) {
         this.idempotentKeyCrc32 = idempotentKeyCrc32;
+    }
+
+    public String getSourceExtInfo() {
+        return sourceExtInfo;
+    }
+
+    public void setSourceExtInfo(String sourceExtInfo) {
+        this.sourceExtInfo = sourceExtInfo;
     }
 
     public Date getCreated() {

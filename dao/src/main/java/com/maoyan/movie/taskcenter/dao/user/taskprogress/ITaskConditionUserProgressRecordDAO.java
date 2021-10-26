@@ -8,9 +8,9 @@ import java.util.List;
 public interface ITaskConditionUserProgressRecordDAO {
 
     @Insert({"INSERT INTO user_task_condition_progress_record",
-            "(user_id, channel_id, task_id, task_progress_id, task_condition_progress_id, biz_type, biz_id, biz_id_crc32, progress_count, event_time, idempotent_key, idempotent_key_crc32)",
+            "(user_id, channel_id, task_id, task_progress_id, task_condition_progress_id, biz_type, biz_id, biz_id_crc32, progress_count, event_time, idempotent_key, idempotent_key_crc32, source_ext_info)",
             "VALUES(",
-            "#{userId}, #{channelId}, #{taskId}, #{taskProgressId}, #{taskConditionProgressId}, #{bizType}, #{bizId}, #{bizIdCrc32}, #{progressCount}, #{eventTime}, #{idempotentKey}, #{idempotentKeyCrc32}",
+            "#{userId}, #{channelId}, #{taskId}, #{taskProgressId}, #{taskConditionProgressId}, #{bizType}, #{bizId}, #{bizIdCrc32}, #{progressCount}, #{eventTime}, #{idempotentKey}, #{idempotentKeyCrc32}, #{sourceExtInfo}",
             ")"
     })
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
@@ -19,10 +19,10 @@ public interface ITaskConditionUserProgressRecordDAO {
     @Insert({
             "<script>",
             "INSERT INTO user_task_condition_progress_record ",
-            "(user_id, channel_id, task_id, task_progress_id, task_condition_progress_id, biz_type, biz_id, biz_id_crc32, progress_count, event_time, idempotent_key, idempotent_key_crc32) ",
+            "(user_id, channel_id, task_id, task_progress_id, task_condition_progress_id, biz_type, biz_id, biz_id_crc32, progress_count, event_time, idempotent_key, idempotent_key_crc32, source_ext_info) ",
             "VALUES ",
             "<foreach collection='recordList' item='item' index='index' separator=','>",
-            "(#{item.userId}, #{item.channelId}, #{item.taskId}, #{item.taskProgressId}, #{item.taskConditionProgressId}, #{item.bizType}, #{item.bizId}, #{item.bizIdCrc32}, #{item.progressCount}, #{item.eventTime}, #{item.idempotentKey}, #{item.idempotentKeyCrc32})",
+            "(#{item.userId}, #{item.channelId}, #{item.taskId}, #{item.taskProgressId}, #{item.taskConditionProgressId}, #{item.bizType}, #{item.bizId}, #{item.bizIdCrc32}, #{item.progressCount}, #{item.eventTime}, #{item.idempotentKey}, #{item.idempotentKeyCrc32}, #{item.sourceExtInfo})",
             "</foreach>",
             "</script>"
     })
@@ -62,6 +62,10 @@ public interface ITaskConditionUserProgressRecordDAO {
             "biz_id = #{bizId}, ",
             "biz_id_crc32 = #{bizIdCrc32}, ",
             "progress_count = #{progressCount} ",
+            "event_time = #{eventTime} ",
+            "idempotent_key = #{idempotentKey} ",
+            "idempotent_key_crc32 = #{idempotentKeyCrc32} ",
+            "source_ext_info = #{sourceExtInfo} ",
             "WHERE id = #{id} AND user_id = #{userId}"})
     int update(TaskConditionUserProgressRecordPO taskUserProgressRecordPO);
 

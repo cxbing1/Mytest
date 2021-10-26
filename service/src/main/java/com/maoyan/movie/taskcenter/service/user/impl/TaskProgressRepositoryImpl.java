@@ -1,5 +1,7 @@
 package com.maoyan.movie.taskcenter.service.user.impl;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.TypeReference;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
@@ -20,6 +22,7 @@ import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCa
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
+import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
@@ -81,7 +84,9 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     private static final Equator<TaskConditionUserProgressPO> EQUATOR_CONDITION_PROGRESS_ID = new Equator<TaskConditionUserProgressPO>() {
         @Override
         public boolean equate(TaskConditionUserProgressPO o1, TaskConditionUserProgressPO o2) {
-            if (o1 == o2) { return true; }
+            if (o1 == o2) {
+                return true;
+            }
             return o1.getTaskConditionProgressId() == o2.getTaskConditionProgressId();
         }
 
@@ -95,7 +100,9 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     private static final Equator<TaskConditionUserProgressPO> EQUATOR_CONDITION_PROGRESS = new Equator<TaskConditionUserProgressPO>() {
         @Override
         public boolean equate(TaskConditionUserProgressPO o1, TaskConditionUserProgressPO o2) {
-            if (o1 == o2) { return true; }
+            if (o1 == o2) {
+                return true;
+            }
             return o1.getTaskConditionProgressId() == o2.getTaskConditionProgressId() &&
                     o1.getTaskId() == o2.getTaskId() &&
                     o1.getTaskProgressId() == o2.getTaskProgressId() &&
@@ -126,7 +133,9 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     private static final Equator<TaskConditionUserProgressRecordPO> EQUATOR_CONDITION_PROGRESS_RECORD_ID = new Equator<TaskConditionUserProgressRecordPO>() {
         @Override
         public boolean equate(TaskConditionUserProgressRecordPO o1, TaskConditionUserProgressRecordPO o2) {
-            if (o1 == o2) { return true; }
+            if (o1 == o2) {
+                return true;
+            }
             return o1.getId() == o2.getId();
         }
 
@@ -469,7 +478,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         }
     }
 
-    // 保存条件进度的记录列表，只增删，没有修改
+    // 保存条件进度的记录列表
     private void saveConditionProgressRecordList(TaskConditionUserProgressPO conditionProgressPO, List<TaskConditionUserProgressRecord> recordList) {
         Preconditions.checkArgument(conditionProgressPO != null, "条件进度对象不能为空");
         Preconditions.checkArgument(conditionProgressPO.getTaskConditionProgressId() > 0, "条件进度对象ID不能为空");
@@ -561,6 +570,8 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         record.setCount(recordPO.getProgressCount());
         record.setEventTime(recordPO.getEventTime());
         record.setIdempotentKey(recordPO.getIdempotentKey());
+        record.setSourceExtInfo(JSON.parseObject(recordPO.getSourceExtInfo(), new TypeReference<Map<String, String>>() {
+        }));
         record.setCreated(recordPO.getCreated());
         record.setUpdated(recordPO.getUpdated());
         if (record.getEventTime() == null || record.getEventTime().before(INIT_EVENT_TIME)) {
@@ -591,6 +602,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         recordPO.setEventTime(record.getEventTime());
         recordPO.setIdempotentKey(StringUtils.defaultIfEmpty(record.getIdempotentKey(), ""));
         recordPO.setIdempotentKeyCrc32(EncodeUtils.getCrc32(recordPO.getIdempotentKey()));
+        recordPO.setSourceExtInfo(MapUtils.isEmpty(record.getSourceExtInfo()) ? "" : JSON.toJSONString(record.getSourceExtInfo()));
         recordPO.setCreated(record.getCreated());
         recordPO.setUpdated(record.getUpdated());
         return recordPO;
@@ -602,6 +614,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     /**
      * 在同一张表中更新userId
+     *
      * @param taskUserProgressList
      * @param srcUserId
      * @param destUserId
@@ -635,6 +648,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     /**
      * 在不同的表中更新userId
+     *
      * @param taskUserProgressList
      * @param srcUserId
      * @param destUserId
