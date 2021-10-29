@@ -26,6 +26,11 @@ public class TaskProgressNoticeMsg {
     private int taskId;
 
     /**
+     * 任务唯一ID
+     */
+    private String taskGid;
+
+    /**
      * 任务进度ID
      */
     private long progressId;
@@ -34,6 +39,16 @@ public class TaskProgressNoticeMsg {
      * 完成状态，UserTaskProgressStatusEnum
      */
     private int progressStatus;
+
+    /**
+     * 条件ID
+     */
+    private int conditionId;
+
+    /**
+     * 条件进度状态，UserConditionProgressStatusEnum
+     */
+    private int conditionProgressStatus;
 
     /**
      * 状态变更时间
@@ -45,6 +60,10 @@ public class TaskProgressNoticeMsg {
      */
     private Map<String, String> customParams;
 
+    /**
+     * 源事件的扩展参数
+     */
+    private Map<String, String> sourceExtInfo;
 
     public long getUserId() {
         return userId;
@@ -70,6 +89,14 @@ public class TaskProgressNoticeMsg {
         this.taskId = taskId;
     }
 
+    public String getTaskGid() {
+        return taskGid;
+    }
+
+    public void setTaskGid(String taskGid) {
+        this.taskGid = taskGid;
+    }
+
     public long getProgressId() {
         return progressId;
     }
@@ -84,6 +111,22 @@ public class TaskProgressNoticeMsg {
 
     public void setProgressStatus(int progressStatus) {
         this.progressStatus = progressStatus;
+    }
+
+    public int getConditionId() {
+        return conditionId;
+    }
+
+    public void setConditionId(int conditionId) {
+        this.conditionId = conditionId;
+    }
+
+    public int getConditionProgressStatus() {
+        return conditionProgressStatus;
+    }
+
+    public void setConditionProgressStatus(int conditionProgressStatus) {
+        this.conditionProgressStatus = conditionProgressStatus;
     }
 
     public long getTimestamp() {
@@ -102,16 +145,28 @@ public class TaskProgressNoticeMsg {
         this.customParams = customParams;
     }
 
+    public Map<String, String> getSourceExtInfo() {
+        return sourceExtInfo;
+    }
+
+    public void setSourceExtInfo(Map<String, String> sourceExtInfo) {
+        this.sourceExtInfo = sourceExtInfo;
+    }
+
     @Override
     public String toString() {
-        return "TaskProgressNotice{" +
+        return "TaskProgressNoticeMsg{" +
                 "userId=" + userId +
                 ", channelId=" + channelId +
                 ", taskId=" + taskId +
+                ", taskGid='" + taskGid + '\'' +
                 ", progressId=" + progressId +
                 ", progressStatus=" + progressStatus +
+                ", conditionId=" + conditionId +
+                ", conditionProgressStatus=" + conditionProgressStatus +
                 ", timestamp=" + timestamp +
                 ", customParams=" + customParams +
+                ", sourceExtInfo=" + sourceExtInfo +
                 '}';
     }
 }
