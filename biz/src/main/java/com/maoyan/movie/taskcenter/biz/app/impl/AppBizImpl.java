@@ -226,7 +226,7 @@ public class AppBizImpl implements IAppBiz {
         }
 
         if (app.getNoticeList() != null) {
-            task.setTaskNoticeList(getReplacedNotices(substitutor, appTask));
+            task.setTaskNoticeList(getReplacedNotices(substitutor, app));
         }
 
         task.setCustomParam(replaceVariable(substitutor, appTask.getCustomParam()));
@@ -359,9 +359,9 @@ public class AppBizImpl implements IAppBiz {
         return rewardList;
     }
 
-    private List<TaskNotice> getReplacedNotices(StrSubstitutor substitutor, AppTask appTask) {
+    private List<TaskNotice> getReplacedNotices(StrSubstitutor substitutor, App app) {
         List<TaskNotice> noticeList = Lists.newArrayList();
-        BeanUtils.copyProperties(appTask.getNoticeList(), noticeList);
+        BeanUtils.copyProperties(app.getNoticeList(), noticeList);
         noticeList.forEach(n -> {
             Map<String, String> replaceMap = new HashMap<>();
             for (Map.Entry<String, String> entry : n.getCustomParams().entrySet()) {

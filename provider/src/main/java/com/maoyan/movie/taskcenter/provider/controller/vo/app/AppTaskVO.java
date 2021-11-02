@@ -91,9 +91,6 @@ public class AppTaskVO {
     // 奖励
     private List<AppTaskRewardVO> rewardList;
 
-    // 通知
-    private List<TaskNoticeVO> noticeList;
-
     // 标签
     private List<TaskTagVO> tagList;
 
@@ -296,14 +293,6 @@ public class AppTaskVO {
         this.rewardList = rewardList;
     }
 
-    public List<TaskNoticeVO> getNoticeList() {
-        return noticeList;
-    }
-
-    public void setNoticeList(List<TaskNoticeVO> noticeList) {
-        this.noticeList = noticeList;
-    }
-
     public List<TaskTagVO> getTagList() {
         return tagList;
     }
@@ -395,12 +384,6 @@ public class AppTaskVO {
             this.rewardList = task.getRewardList().stream().map(r -> new AppTaskRewardVO(r, isClone)).collect(Collectors.toList());
         }
 
-        if (CollectionUtils.isEmpty(task.getNoticeList())) {
-            this.noticeList = Collections.emptyList();
-        } else {
-            this.noticeList = task.getNoticeList().stream().map(n -> new TaskNoticeVO(n, isClone)).collect(Collectors.toList());
-        }
-
         if (CollectionUtils.isEmpty(task.getTagList())) {
             this.tagList = Collections.emptyList();
         } else {
@@ -447,10 +430,6 @@ public class AppTaskVO {
 
         if (CollectionUtils.isNotEmpty(this.rewardList)) {
             task.setRewardList(this.rewardList.stream().map(AppTaskRewardVO::toTaskReward).collect(Collectors.toList()));
-        }
-
-        if (CollectionUtils.isNotEmpty(this.noticeList)) {
-            task.setNoticeList(this.noticeList.stream().map(TaskNoticeVO::toTaskNotice).collect(Collectors.toList()));
         }
 
         if (CollectionUtils.isNotEmpty(this.tagList)) {
