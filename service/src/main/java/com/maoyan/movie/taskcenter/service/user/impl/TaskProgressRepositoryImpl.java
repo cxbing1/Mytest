@@ -1,7 +1,5 @@
 package com.maoyan.movie.taskcenter.service.user.impl;
 
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.TypeReference;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
@@ -20,9 +18,18 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressP
 import com.maoyan.movie.taskcenter.service.support.ILeafService;
 import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
-import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
@@ -30,11 +37,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.annotation.Resource;
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service("taskProgressRepository")
 public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
@@ -570,8 +572,6 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         record.setCount(recordPO.getProgressCount());
         record.setEventTime(recordPO.getEventTime());
         record.setIdempotentKey(recordPO.getIdempotentKey());
-        record.setSourceExtInfo(JSON.parseObject(recordPO.getSourceExtInfo(), new TypeReference<Map<String, String>>() {
-        }));
         record.setCreated(recordPO.getCreated());
         record.setUpdated(recordPO.getUpdated());
         if (record.getEventTime() == null || record.getEventTime().before(INIT_EVENT_TIME)) {
@@ -602,7 +602,6 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         recordPO.setEventTime(record.getEventTime());
         recordPO.setIdempotentKey(StringUtils.defaultIfEmpty(record.getIdempotentKey(), ""));
         recordPO.setIdempotentKeyCrc32(EncodeUtils.getCrc32(recordPO.getIdempotentKey()));
-        recordPO.setSourceExtInfo(MapUtils.isEmpty(record.getSourceExtInfo()) ? "" : JSON.toJSONString(record.getSourceExtInfo()));
         recordPO.setCreated(record.getCreated());
         recordPO.setUpdated(record.getUpdated());
         return recordPO;

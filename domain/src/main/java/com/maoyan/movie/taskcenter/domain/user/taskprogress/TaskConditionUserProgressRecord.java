@@ -3,7 +3,6 @@ package com.maoyan.movie.taskcenter.domain.user.taskprogress;
 import com.google.common.base.Preconditions;
 import java.io.Serializable;
 import java.util.Date;
-import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 
 public class TaskConditionUserProgressRecord implements Serializable {
@@ -55,10 +54,6 @@ public class TaskConditionUserProgressRecord implements Serializable {
      */
     private String idempotentKey;
     /**
-     * 源事件的扩展参数
-     */
-    private Map<String, String> sourceExtInfo;
-    /**
      * 入库时间
      */
     private Date created;
@@ -82,8 +77,7 @@ public class TaskConditionUserProgressRecord implements Serializable {
     public TaskConditionUserProgressRecord(long userId, int channelId, int taskId,
                                            long taskProgressId, long taskConditionProgressId,
                                            int bizType, String bizId,
-                                           long count, Date eventTime, String idempotentKey,
-                                           Map<String, String> sourceExtInfo) {
+                                           long count, Date eventTime, String idempotentKey) {
         this.userId = userId;
         this.channelId = channelId;
         this.taskId = taskId;
@@ -94,7 +88,6 @@ public class TaskConditionUserProgressRecord implements Serializable {
         this.count = count;
         this.eventTime = eventTime;
         this.idempotentKey = idempotentKey;
-        this.sourceExtInfo = sourceExtInfo;
     }
 
     public int getId() {
@@ -185,14 +178,6 @@ public class TaskConditionUserProgressRecord implements Serializable {
         this.idempotentKey = idempotentKey;
     }
 
-    public Map<String, String> getSourceExtInfo() {
-        return sourceExtInfo;
-    }
-
-    public void setSourceExtInfo(Map<String, String> sourceExtInfo) {
-        this.sourceExtInfo = sourceExtInfo;
-    }
-
     public Date getCreated() {
         return created;
     }
@@ -223,7 +208,6 @@ public class TaskConditionUserProgressRecord implements Serializable {
                 ", count=" + count +
                 ", eventTime=" + eventTime +
                 ", idempotentKey='" + idempotentKey + '\'' +
-                ", sourceExtInfo=" + sourceExtInfo +
                 ", created=" + created +
                 ", updated=" + updated +
                 '}';

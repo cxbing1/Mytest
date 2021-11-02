@@ -20,9 +20,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import javax.annotation.Resource;
-
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -71,12 +69,11 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     @Override
     public TaskConditionUserProgressRecord newTaskConditionProgressRecord(long userId, int channelId, int taskId,
                                                                           int bizType, String bizId,
-                                                                          long count, Date eventTime, String idempotentKey,
-                                                                          Map<String, String> sourceExtInfo) {
+                                                                          long count, Date eventTime, String idempotentKey) {
         Preconditions.checkArgument(bizType >= 0, "bizType cannot be negative");
         Preconditions.checkArgument(StringUtils.isNotBlank(bizId), "bizId cannot be blank");
         return new TaskConditionUserProgressRecord(
-                userId, channelId, taskId, 0, 0, bizType, bizId, count, eventTime, idempotentKey, sourceExtInfo);
+                userId, channelId, taskId, 0, 0, bizType, bizId, count, eventTime, idempotentKey);
     }
 
     // 这个转换有点乱，UserRecord的组成，同时在UserRecord的仓库中，也在这个UserProgressBizImpl中，后面最好调整下
@@ -88,13 +85,13 @@ public class UserProgressBizImpl implements IUserProgressBiz {
                     userRecord.getUserId(), userRecord.getChannelId(), userRecord.getTaskId(),
                     0, 0,
                     userEvent.getEventId(), userEvent.getBizId(), userEvent.getValueCount(),
-                    new Date(userEvent.getEventTime()), userRecord.getIdempotentKey(), userRecord.getSourceExtInfo());
+                    new Date(userEvent.getEventTime()), userRecord.getIdempotentKey());
         } else if (userRecord.getRecordType() == TaskConditionTypeEnum.SUB_TASK) {
             return new TaskConditionUserProgressRecord(
                     userRecord.getUserId(), userRecord.getChannelId(), userRecord.getTaskId(),
                     0, 0,
                     0, String.valueOf(userRecord.getSubTaskProgressId()), userRecord.getValueCount(),
-                    userRecord.getEventTime(), String.valueOf(userRecord.getSubTaskProgressId()), userRecord.getSourceExtInfo());
+                    userRecord.getEventTime(), String.valueOf(userRecord.getSubTaskProgressId()));
         }
         Preconditions.checkArgument(false, "invalid recordType, record: %s", userRecord);
         return null;

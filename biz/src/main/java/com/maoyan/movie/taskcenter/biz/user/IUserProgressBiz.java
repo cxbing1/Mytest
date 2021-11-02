@@ -7,7 +7,6 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 用户进度服务
@@ -49,8 +48,7 @@ public interface IUserProgressBiz {
      */
     TaskConditionUserProgressRecord newTaskConditionProgressRecord(long userId, int channelId, int taskId,
                                                                    int bizType, String bizId,
-                                                                   long count, Date eventTime, String idempotentKey,
-                                                                   Map<String, String> sourceExtInfo);
+                                                                   long count, Date eventTime, String idempotentKey);
 
     /**
      * 创建一个用户任务条件进度
