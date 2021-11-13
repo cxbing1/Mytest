@@ -88,7 +88,7 @@ public class AppParamVO {
         p.setType(AppParamType.getByName(this.type));
         p.setDesc(this.desc);
         p.setValue(this.value);
-        p.setValueMovieId(this.valueMovieId);
+        p.setValueMovieId(this.valueMovieId != null ? this.valueMovieId : 0);
         return p;
     }
 }

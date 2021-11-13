@@ -11,6 +11,7 @@ public class AppTaskReward implements Serializable {
 
     private static final long serialVersionUID = -3520192432160723834L;
 
+    private int instanceRewardId; // 实例条件ID
     private String title; // 奖励标题
     private String subTitle; // 奖励副标题
     private String imageUrl; // 图片链接
@@ -18,6 +19,14 @@ public class AppTaskReward implements Serializable {
     private String redirectUrl; // 跳转链接
     private TaskRewardTypeEnum type; // 类型
     private AppTaskRewardCouponDetail couponDetail; // 优惠券类型的具体内容
+
+    public int getInstanceRewardId() {
+        return instanceRewardId;
+    }
+
+    public void setInstanceRewardId(int instanceRewardId) {
+        this.instanceRewardId = instanceRewardId;
+    }
 
     public String getTitle() {
         return title;
@@ -77,8 +86,9 @@ public class AppTaskReward implements Serializable {
 
     @Override
     public String toString() {
-        return "TaskReward{" +
-                "title='" + title + '\'' +
+        return "AppTaskReward{" +
+                "instanceRewardId=" + instanceRewardId +
+                ", title='" + title + '\'' +
                 ", subTitle='" + subTitle + '\'' +
                 ", imageUrl='" + imageUrl + '\'' +
                 ", redirectDesc='" + redirectDesc + '\'' +

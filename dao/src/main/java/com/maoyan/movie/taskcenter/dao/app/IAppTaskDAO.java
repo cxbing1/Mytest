@@ -113,6 +113,9 @@ public interface IAppTaskDAO {
     @Update("UPDATE app_task SET instance_task_id = #{instanceTaskId} WHERE id = #{id}")
     void bindInstanceId(@Param("id") int id, @Param("instanceTaskId") int instanceTaskId);
 
-    @Select("SELECT * FROM app_task WHERE inner_app_id = #{innerAppId}")
+    @Select("SELECT * FROM app_task WHERE app_id = #{appId}")
     List<AppTaskPO> getByAppId(@Param("appId") int appId);
+
+    @Select("SELECT id FROM app_task WHERE gid = #{gid} AND deleted = 0")
+    Integer getByGid(@Param("gid") String gid);
 }

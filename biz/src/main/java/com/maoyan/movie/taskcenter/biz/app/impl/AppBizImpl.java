@@ -73,16 +73,17 @@ public class AppBizImpl implements IAppBiz {
         List<AppTask> bindInstanceTaskList = null;
         if (CollectionUtils.isNotEmpty(appTaskList)) {
             for (AppTask appTask : appTaskList) {
-                Task realTask = getReplacedTask(app, substitutor, appTask);
+                Task oldRealTask = taskBiz.getTask(appTask.getInstanceTaskId());
+                Task realTask = getReplacedTask(app, substitutor, appTask, oldRealTask);
                 if (realTask.getId() <= 0) {
-                    taskBiz.addTask(realTask, mis);
+                    taskBiz.addTask(realTask, mis, TaskSrcType.APP_TASK);
                     appTask.setInstanceTaskId(realTask.getId());
                     if (bindInstanceTaskList == null) {
                         bindInstanceTaskList = Lists.newArrayList();
                     }
                     bindInstanceTaskList.add(appTask);
                 } else {
-                    taskBiz.updateTask(realTask, mis, forceUpdate);
+                    taskBiz.updateTask(realTask, mis, forceUpdate, TaskSrcType.APP_TASK);
                 }
                 realTasks.add(realTask);
             }
@@ -91,7 +92,7 @@ public class AppBizImpl implements IAppBiz {
             oldTaskList.forEach(ot -> {
                 boolean found = realTasks.stream().anyMatch(nt -> nt.getId() == ot.getId());
                 if (!found) {
-                    taskBiz.removeTask(ot.getId(), mis);
+                    taskBiz.removeTask(ot.getId(), mis, TaskSrcType.APP_TASK);
                 }
             });
         }
@@ -115,7 +116,21 @@ public class AppBizImpl implements IAppBiz {
         appWithTasks.getApp().setLastUpdaterMis(mis);
         appRepository.update(appWithTasks, mis, forceUpdate);
         if (!appWithTasks.getApp().isTemplate()) {
+            recoverOldTaskInstanceId(appWithTasks, oldApp);
             saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), mis, forceUpdate);
+        }
+    }
+
+    private void recoverOldTaskInstanceId(AppWithTasks appWithTasks, AppWithTasks oldApp) {
+        if (CollectionUtils.isNotEmpty(appWithTasks.getTaskList()) && CollectionUtils.isNotEmpty(oldApp.getTaskList())) {
+            appWithTasks.getTaskList().forEach(appTask -> {
+                for (AppTask oldTask : oldApp.getTaskList()) {
+                    if (oldTask.getId() == appTask.getId()) {
+                        appTask.setInstanceTaskId(oldTask.getInstanceTaskId());
+                        break;
+                    }
+                }
+            });
         }
     }
 
@@ -133,7 +148,7 @@ public class AppBizImpl implements IAppBiz {
         appWithTasks.getApp().setLastUpdaterMis(mis);
         appRepository.remove(appWithTasks, mis);
         if (!appWithTasks.getApp().isTemplate()) {
-            saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), mis, false);
+            saveRealTasks(appWithTasks.getApp(), null, mis, false);
         }
     }
 
@@ -167,30 +182,13 @@ public class AppBizImpl implements IAppBiz {
         return substitutor.replace(content);
     }
 
-    @Override
-    public List<Task> buildTask(AppWithTasks appWithTasks) {
-        Preconditions.checkArgument(appWithTasks != null, "应用不能是null");
-        App app = appWithTasks.getApp();
-        Preconditions.checkArgument(app != null, "应用不能是null");
-        if (CollectionUtils.isEmpty(appWithTasks.getTaskList())) {
-            return null;
-        }
-        List<Task> taskList = Lists.newArrayList();
-        StrSubstitutor substitutor = createSubstitutor(app);
-        for (AppTask appTask : appWithTasks.getTaskList()) {
-            taskList.add(getReplacedTask(app, substitutor, appTask));
-        }
-
-        return taskList;
-    }
-
-    private Task getReplacedTask(App app, StrSubstitutor substitutor, AppTask appTask) {
+    private Task getReplacedTask(App app, StrSubstitutor substitutor, AppTask appTask, Task oldRealTask) {
         Task task = new Task();
 
         task.setId(ObjectUtils.defaultIfNull(appTask.getInstanceTaskId(), 0));
         task.setGid(replaceVariable(substitutor, appTask.getGid()));
         task.setName(replaceVariable(substitutor, appTask.getName()));
-        task.setOnlineStatus(appTask.getOnlineStatus() == null ? TaskStatusEnum.NEW : TaskStatusEnum.getByCode(appTask.getOnlineStatus().getCode()));
+        task.setOnlineStatus(appTask.getOnlineStatus() == null ? TaskStatusEnum.NOT_SET : TaskStatusEnum.getByCode(appTask.getOnlineStatus().getCode()));
         task.setStartTime(appTask.getStartTime() == null ? app.getStartTime() : appTask.getStartTime());
         task.setEndTime(appTask.getEndTime() == null ? app.getEndTime() : appTask.getEndTime());
         task.setAutoStart(appTask.getAutoStart() == null ? app.isAutoStart() : appTask.getAutoStart());
@@ -202,17 +200,20 @@ public class AppBizImpl implements IAppBiz {
         task.setRedirectUrl(replaceVariable(substitutor, appTask.getRedirectUrl()));
         if (appTask.getRepeatablePeriodType() == null) {
             task.setRepeatablePeriodType(app.getPeriodType());
-            task.setRepeatablePeriod(app.getPeriodLength());
+            task.setRepeatablePeriod(app.getPeriodLength() * app.getPeriodLengthUnit().getMills());
             task.setRepeatableCountInPeriod(app.getPeriodCountIn());
             task.setRepeatableTotalCount(app.getPeriodCountTotal());
         } else {
             task.setRepeatablePeriodType(appTask.getRepeatablePeriodType());
-            task.setRepeatablePeriod(appTask.getRepeatablePeriod());
+            task.setRepeatablePeriod(appTask.getRepeatablePeriod() * appTask.getRepeatablePeriodUnit().getMills());
             task.setRepeatableCountInPeriod(appTask.getRepeatableCountInPeriod());
             task.setRepeatableTotalCount(appTask.getRepeatableTotalCount());
         }
 
         TaskConditionComposer composer = new TaskConditionComposer();
+        if (oldRealTask != null && oldRealTask.getConditionComposer() != null) {
+            composer.setId(oldRealTask.getConditionComposer().getId());
+        }
         composer.setComposeType(appTask.getComposeType());
         composer.setContinuousRecordType(appTask.getContinuousRecordType());
         composer.setProgressType(appTask.getProgressType());
@@ -234,6 +235,9 @@ public class AppBizImpl implements IAppBiz {
         if (appTask.getTagList() != null) {
             task.setTaskTagList(appTask.getTagList().stream().map(st -> {
                 TaskTag tt = new TaskTag();
+                if (st.getId() > 0) {
+                    tt.setId(st.getId());
+                }
                 tt.setTagId(st.getTagId());
                 tt.setTagKey(replaceVariable(substitutor, st.getTagKey()));
                 return tt;
@@ -252,8 +256,11 @@ public class AppBizImpl implements IAppBiz {
     }
 
     private List<TaskCondition> getReplacedConditions(StrSubstitutor substitutor, AppTask appTask) {
-        List<TaskCondition> conditionList = appTask.getConditionList().stream().map(sc -> {
+        return appTask.getConditionList().stream().map(sc -> {
             TaskCondition dc = new TaskCondition();
+            if (sc.getInstanceConditionId() > 0) {
+                dc.setId(sc.getInstanceConditionId());
+            }
             dc.setSort(sc.getSort());
             dc.setTitle(replaceVariable(substitutor, dc.getTitle()));
             dc.setSubTitle(replaceVariable(substitutor, dc.getSubTitle()));
@@ -265,15 +272,20 @@ public class AppBizImpl implements IAppBiz {
                 TaskConditionEventDetail d = new TaskConditionEventDetail();
                 d.setEventId(sc.getEventId());
                 dc.setDetail(d);
+
+                String targetNum = replaceVariable(substitutor, sc.getTargetNum());
+                try {
+                    int num = Integer.parseInt(targetNum);
+                    dc.setTargetNum(num);
+                } catch (NumberFormatException ignored) {
+                    throw new IllegalArgumentException("条件的目标数量不是有效数字：" + targetNum);
+                }
             } else if (sc.getType() == TaskConditionTypeEnum.SUB_TASK) {
                 TaskConditionSubTaskDetail d = new TaskConditionSubTaskDetail();
                 d.setSubTaskId(sc.getSubTaskId());
                 dc.setDetail(d);
+                dc.setTargetNum(1);
             }
-            String targetNum = replaceVariable(substitutor, sc.getTargetNum());
-            Integer num = Integer.getInteger(targetNum);
-            Preconditions.checkArgument(num != null, "条件的目标数量不是有效数字：" + targetNum);
-            dc.setTargetNum(num);
             dc.setEventTargetNumSumType(sc.getEventTargetNumSumType());
             dc.setEventProgressParamName(sc.getEventProgressParamName());
 
@@ -283,7 +295,6 @@ public class AppBizImpl implements IAppBiz {
 
             return dc;
         }).collect(Collectors.toList());
-        return conditionList;
     }
 
     private List<EventConditionMatchRule> getReplacedRules(StrSubstitutor substitutor, AppTaskCondition sc) {
@@ -329,6 +340,9 @@ public class AppBizImpl implements IAppBiz {
         List<TaskReward> rewardList = Lists.newArrayList();
         appTask.getRewardList().forEach(sr -> {
             TaskReward dr = new TaskReward();
+            if (sr.getInstanceRewardId() > 0) {
+                dr.setId(sr.getInstanceRewardId());
+            }
             dr.setTitle(replaceVariable(substitutor, sr.getTitle()));
             dr.setSubTitle(replaceVariable(substitutor, sr.getSubTitle()));
             dr.setImageUrl(sr.getImageUrl());
@@ -340,15 +354,21 @@ public class AppBizImpl implements IAppBiz {
                     TaskRewardCouponDetail detail = new TaskRewardCouponDetail();
 
                     String couponProjectIdStr = replaceVariable(substitutor, sr.getCouponDetail().getCouponProjectId());
-                    Integer couponProjectId = Integer.getInteger(couponProjectIdStr);
-                    Preconditions.checkArgument(couponProjectId != null, "无效的优惠券方案ID：" + couponProjectIdStr);
-                    detail.setCouponProjectId(couponProjectId);
+                    try {
+                        int couponProjectId = Integer.parseInt(couponProjectIdStr);
+                        detail.setCouponProjectId(couponProjectId);
+                    } catch (NumberFormatException ignored) {
+                        throw new IllegalArgumentException("无效的优惠券方案ID：" + couponProjectIdStr);
+                    }
 
                     String riskCouponProjectIdStr = replaceVariable(substitutor, sr.getCouponDetail().getCouponProjectId());
                     if (StringUtils.isNotBlank(riskCouponProjectIdStr)) {
-                        Integer riskCouponProjectId = Integer.getInteger(riskCouponProjectIdStr);
-                        Preconditions.checkArgument(riskCouponProjectId != null, "无效的风控优惠券方案ID：" + riskCouponProjectIdStr);
-                        detail.setRiskCouponProjectId(riskCouponProjectId);
+                        try {
+                            int riskCouponProjectId = Integer.parseInt(riskCouponProjectIdStr);
+                            detail.setRiskCouponProjectId(riskCouponProjectId);
+                        } catch (NumberFormatException ignored) {
+                            throw new IllegalArgumentException("无效的风控优惠券方案ID：" + riskCouponProjectIdStr);
+                        }
                     }
 
                     dr.setDetail(detail);
@@ -361,7 +381,16 @@ public class AppBizImpl implements IAppBiz {
 
     private List<TaskNotice> getReplacedNotices(StrSubstitutor substitutor, App app) {
         List<TaskNotice> noticeList = Lists.newArrayList();
-        BeanUtils.copyProperties(app.getNoticeList(), noticeList);
+            for (TaskNotice an : app.getNoticeList()) {
+                try {
+                    TaskNotice tn = an.getType().getNoticeClass().newInstance();
+                    BeanUtils.copyProperties(an, tn);
+                    noticeList.add(tn);
+                } catch (InstantiationException | IllegalAccessException e) {
+                    LOGGER.error("copy notice failed, source notice: {}", an, e);
+                    throw new IllegalArgumentException("无效的通知：" + an, e);
+                }
+            }
         noticeList.forEach(n -> {
             Map<String, String> replaceMap = new HashMap<>();
             for (Map.Entry<String, String> entry : n.getCustomParams().entrySet()) {
@@ -376,9 +405,9 @@ public class AppBizImpl implements IAppBiz {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void setAppStatus(String appId, AppStatusEnum appStatus, String mis) {
-        Preconditions.checkArgument(StringUtils.isBlank(appId), "应用ID不能是空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(appId), "应用ID不能是空");
         Preconditions.checkArgument(appStatus != null, "无效的状态参数");
-        Preconditions.checkArgument(StringUtils.isBlank(mis), "操作人mis不能是空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(mis), "操作人mis不能是空");
         AppWithTasks appWithTasks = appRepository.getById(appId);
         App app = appWithTasks.getApp();
         Preconditions.checkArgument(app != null, "应用不存在");
@@ -393,9 +422,9 @@ public class AppBizImpl implements IAppBiz {
             for (AppTask appTask : taskList) {
                 Preconditions.checkArgument(appTask != null, "应用任务不存在");
                 Preconditions.checkArgument(appTask.getInstanceTaskId() != null && appTask.getInstanceTaskId() > 0, "应用任务未正确绑定实例");
-                if (appTask.getOnlineStatus() == null) {
+                if (appTask.getOnlineStatus() == null || appTask.getOnlineStatus() == AppStatusEnum.NEW) {
                     Task task = taskBiz.getTask(appTask.getInstanceTaskId());
-                    taskBiz.setTaskStatus(task, appStatus.getTaskStatus(), mis);
+                    taskBiz.setTaskStatus(task, appStatus.getTaskStatus(), mis, TaskSrcType.APP_TASK);
                 }
             }
         }
@@ -435,7 +464,7 @@ public class AppBizImpl implements IAppBiz {
                     appTask.setOnlineStatus(appStatus);
                     appRepository.update(appWithTasks, mis, false);
                     Task task = taskBiz.getTask(appTask.getInstanceTaskId());
-                    taskBiz.setTaskStatus(task, appStatus.getTaskStatus(), mis);
+                    taskBiz.setTaskStatus(task, appStatus.getTaskStatus(), mis, TaskSrcType.APP_TASK);
 
                     String logEvent = "";
                     switch (appStatus) {
@@ -565,22 +594,22 @@ public class AppBizImpl implements IAppBiz {
     }
 
     public static void main(String[] args) {
-        AppWithTasks awt = new AppWithTasks();
-        App app = new App();
-        AppTask appTask = new AppTask();
-        awt.setApp(app);
-        awt.setTaskList(Lists.newArrayList(appTask));
-
-        appTask.setName("{{var1}}");
-
-        AppParam p = new AppParam();
-        p.setType(AppParamType.STRING);
-        p.setName("var1");
-        p.setValue("我是值1");
-        app.setAppParamList(Lists.newArrayList(p));
-
-        IAppBiz biz = new AppBizImpl();
-        List<Task> tasks = biz.buildTask(awt);
-        System.out.println(tasks);
+//        AppWithTasks awt = new AppWithTasks();
+//        App app = new App();
+//        AppTask appTask = new AppTask();
+//        awt.setApp(app);
+//        awt.setTaskList(Lists.newArrayList(appTask));
+//
+//        appTask.setName("{{var1}}");
+//
+//        AppParam p = new AppParam();
+//        p.setType(AppParamType.STRING);
+//        p.setName("var1");
+//        p.setValue("我是值1");
+//        app.setAppParamList(Lists.newArrayList(p));
+//
+//        IAppBiz biz = new AppBizImpl();
+//        List<Task> tasks = biz.buildTask(awt);
+//        System.out.println(tasks);
     }
 }

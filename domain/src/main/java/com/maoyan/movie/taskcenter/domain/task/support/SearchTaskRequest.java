@@ -22,7 +22,7 @@ public class SearchTaskRequest {
     private Integer tagId;              // 标签ID
     private String tagKey;              // 标签key
     private Integer srcId;              // 来源ID
-    private TaskSrcType srcType;            // 来源类型
+    private Integer srcType;            // 来源类型
 
     private Date createTimeAfterEqual;  // 任务创建时间，大于等于该时间
     private Date createTimeBefore;      // 任务创建时间，小于该时间
@@ -155,11 +155,11 @@ public class SearchTaskRequest {
         this.srcId = srcId;
     }
 
-    public TaskSrcType getSrcType() {
+    public Integer getSrcType() {
         return srcType;
     }
 
-    public void setSrcType(TaskSrcType srcType) {
+    public void setSrcType(Integer srcType) {
         this.srcType = srcType;
     }
 

@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.biz.task;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskSrcType;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
@@ -19,13 +20,13 @@ import java.util.List;
  */
 public interface ITaskBiz {
 
-    void addTask(Task task, String mis);
+    void addTask(Task task, String mis, TaskSrcType addType);
 
-    void updateTask(Task task, String mis, boolean forceUpdate);
+    void updateTask(Task task, String mis, boolean forceUpdate, TaskSrcType updateSource);
 
-    void removeTask(int taskId, String mis);
+    void removeTask(int taskId, String mis, TaskSrcType updateSource);
 
-    void setTaskStatus(Task task, TaskStatusEnum status, String mis);
+    void setTaskStatus(Task task, TaskStatusEnum status, String mis, TaskSrcType updateSource);
 
     Task getTask(int taskId);
 

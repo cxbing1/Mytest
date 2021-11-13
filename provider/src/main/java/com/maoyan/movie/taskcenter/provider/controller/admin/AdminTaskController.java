@@ -49,8 +49,7 @@ public class AdminTaskController {
     public ApiResponse addTask(@RequestParam("loginMis") String loginMis,
                                @RequestBody TaskVO taskVO) throws IOException {
         Task task = taskVO.toTask();
-        validateSource(task);
-        taskBiz.addTask(task, loginMis);
+        taskBiz.addTask(task, loginMis, TaskSrcType.STANDALONE);
         adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_NEW, IAdminLogService.PLATFORM_TASK);
         return ApiResponse.buildSuccessData("id", task.getId());
     }
@@ -60,9 +59,8 @@ public class AdminTaskController {
                                   @RequestParam(value = "forceUpdate", required = false, defaultValue = "0") int forceUpdate,
                                   @RequestBody TaskVO taskVO) throws IOException {
         Task task = taskVO.toTask();
-        validateSource(task);
         boolean isForce = forceUpdate == 1;
-        taskBiz.updateTask(task, loginMis, isForce);
+        taskBiz.updateTask(task, loginMis, isForce, TaskSrcType.STANDALONE);
         adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(),
                 isForce ? IAdminLogService.EVENT_EDIT_FORCE : IAdminLogService.EVENT_EDIT, IAdminLogService.PLATFORM_TASK);
         return ApiResponse.buildSuccess();
@@ -73,15 +71,9 @@ public class AdminTaskController {
                                   @RequestParam("taskId") int taskId) throws IOException {
         Task task = taskBiz.getTaskDetail(taskId);
         Preconditions.checkArgument(task != null, "任务不存在");
-        validateSource(task);
-        taskBiz.removeTask(taskId, loginMis);
+        taskBiz.removeTask(taskId, loginMis, TaskSrcType.STANDALONE);
         adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_DELETE, IAdminLogService.PLATFORM_TASK);
         return ApiResponse.buildSuccess();
-    }
-
-    private void validateSource(Task task) {
-        Preconditions.checkArgument(task.getSrcType() == null || task.getSrcType() == TaskSrcType.STANDALONE,
-                "仅支持新增或修改独立任务，该任务来源是%s", task.getSrcType().getName());
     }
 
     @RequestMapping(value = "detail.json", method = RequestMethod.GET)
@@ -113,10 +105,10 @@ public class AdminTaskController {
                                         @RequestParam("taskId") int taskId,
                                         @RequestParam("status") int status) throws IOException {
         TaskStatusEnum statusEnum = TaskStatusEnum.getByCode(status);
-        Preconditions.checkArgument(statusEnum != TaskStatusEnum.NEW, "不正确的状态值");
+        Preconditions.checkArgument(statusEnum != TaskStatusEnum.NOT_SET, "不正确的状态值");
         Task task = taskBiz.getTaskDetail(taskId);
         Preconditions.checkArgument(task != null, "任务不存在");
-        taskBiz.setTaskStatus(task, statusEnum, loginMis);
+        taskBiz.setTaskStatus(task, statusEnum, loginMis, TaskSrcType.STANDALONE);
         if (statusEnum == TaskStatusEnum.ONLINE) {
             adminLogService.addLog(loginMis, String.valueOf(task.getId()), task.getName(), task.toString(), IAdminLogService.EVENT_ONLINE, IAdminLogService.PLATFORM_TASK);
         } else if (statusEnum == TaskStatusEnum.OFFLINE) {

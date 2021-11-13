@@ -1,6 +1,8 @@
 package com.maoyan.movie.taskcenter.service.app.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
@@ -10,6 +12,7 @@ import com.maoyan.movie.taskcenter.domain.app.*;
 import com.maoyan.movie.taskcenter.domain.app.po.AppPO;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodLengthUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
+import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
@@ -36,6 +39,7 @@ public class AppRepositoryImpl implements IAppRepository {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AppRepositoryImpl.class);
 
+    private static final Pattern GID_PATTERN = Pattern.compile("^[0-9a-zA-Z_-]+$");
     private static final Pattern APP_ID_PATTERN = Pattern.compile("^[0-9a-zA-Z_-]+$");
     private static final Pattern MIS_PATTERN = Pattern.compile("^[a-z]+[0-9]*$");
 
@@ -67,7 +71,7 @@ public class AppRepositoryImpl implements IAppRepository {
 
         @Override
         public int timeOut() {
-            return 30 * MinuteUnit;
+            return 3 * MinuteUnit; // TODO 测试完成后，使用30分钟
         }
     };
 
@@ -90,7 +94,7 @@ public class AppRepositoryImpl implements IAppRepository {
 
         @Override
         public int timeOut() {
-            return 30 * MinuteUnit;
+            return 3 * MinuteUnit; // TODO 测试完成后，使用30分钟
         }
     };
 
@@ -113,7 +117,7 @@ public class AppRepositoryImpl implements IAppRepository {
 
         @Override
         public int timeOut() {
-            return 30 * MinuteUnit;
+            return 3 * MinuteUnit; // TODO 测试完成后，使用30分钟
         }
     };
     
@@ -121,8 +125,8 @@ public class AppRepositoryImpl implements IAppRepository {
     @Transactional(rollbackFor = Exception.class)
     public void add(AppWithTasks appWithTasks, String mis) {
         Preconditions.checkArgument(appWithTasks != null, "应用不能为null");
+        validate(appWithTasks);
         App app = appWithTasks.getApp();
-        validate(app);
         AppPO appPO = transformToPO(app);
         appDAO.add(appPO);
         app.setId(appPO.getId());
@@ -137,7 +141,7 @@ public class AppRepositoryImpl implements IAppRepository {
         Preconditions.checkArgument(appWithTasks != null, "应用不能为null");
         App app = appWithTasks.getApp();
         Preconditions.checkArgument(app.getId() > 0, "应用ID必须大于0");
-        validate(app);
+        validate(appWithTasks);
         AppPO appPO = transformToPO(app);
         Preconditions.checkArgument(appPO.getDeleted() == 0, "应用不存在");
         appDAO.update(appPO);
@@ -247,13 +251,18 @@ public class AppRepositoryImpl implements IAppRepository {
     @Override
     public void validate(App app) {
         Preconditions.checkArgument(app != null, "应用不能为空");
-        validAppId(app.getAppId());
+
+        if (StringUtils.isNotBlank(app.getAppId())) {
+            validAppId(app.getAppId());
+            Integer existId = appDAO.getByAppId(app.getAppId());
+            Preconditions.checkArgument(existId == null || app.getId() == existId, "应用ID已被占用，ID: %s", existId);
+        }
         Preconditions.checkArgument(StringUtils.isNoneBlank(app.getName()), "应用名称不能为空");
         Preconditions.checkArgument(StringUtils.isNoneBlank(app.getDescription()), "应用描述不能为空");
 
         if (CollectionUtils.isNotEmpty(app.getChannelList())) {
             app.getChannelList().forEach(channelId ->
-                    Preconditions.checkArgument(channelId > 0, "不合法的渠道ID: %d", channelId));
+                    Preconditions.checkArgument(channelId > 0, "不合法的渠道ID: %s", channelId));
         }
 
         Preconditions.checkArgument(app.getOnlineStatus() != null, "应用的在线状态不能为空");
@@ -313,11 +322,31 @@ public class AppRepositoryImpl implements IAppRepository {
         if (CollectionUtils.isNotEmpty(taskList)) {
             for (AppTask t : taskList) {
                 Preconditions.checkArgument(t != null, "应用不能包含null任务");
+                if (StringUtils.isNotBlank(t.getGid())) {
+                    if (StringUtils.isNotBlank(t.getGid())) {
+                        Preconditions.checkArgument(GID_PATTERN.matcher(t.getGid()).matches(), "任务唯一ID无效，仅支持字母、数字、横线和下划线");
+                    }
+                    Integer existTaskId = appTaskRepository.getByGid(t.getGid());
+                    Preconditions.checkArgument(existTaskId == null || t.getId() == existTaskId, "应用任务唯一ID已被占用，任务ID: %s", existTaskId);
+                }
                 Preconditions.checkArgument(t.getComposeType() != null, "任务的条件组合字段不能为null");
                 Preconditions.checkArgument(t.getRollbackType() != null, "任务的回滚类型字段不能为null");
                 Preconditions.checkArgument(t.getProgressType() != null, "任务的进度类型字段不能为null");
                 Preconditions.checkArgument(t.getContinuousRecordType() != null, "任务的连续记录类型字段不能为null");
                 Preconditions.checkArgument(CollectionUtils.isNotEmpty(t.getConditionList()), "任务的条件不能为空");
+
+                if (t.getRepeatablePeriodType() != null) {
+                    if (t.getRepeatablePeriodType() == TaskPeriodTypeEnum.CUSTOM) {
+                        Preconditions.checkArgument(t.getRepeatablePeriod() != null && t.getRepeatablePeriod() > 0,
+                                "任务自定义周期的长度必须大于0");
+                        Preconditions.checkArgument(t.getRepeatablePeriodUnit() != null,
+                                "任务自定义周期的长度单位不能为null");
+                    }
+                    Preconditions.checkArgument(t.getRepeatableCountInPeriod() != null && t.getRepeatablePeriod() >= 0,
+                            "任务周期内可完成次数不能小于0");
+                    Preconditions.checkArgument(t.getRepeatableTotalCount() != null && t.getRepeatableTotalCount() >= 0,
+                            "任务可完成总次数不能小于0");
+                }
             }
         }
     }
@@ -346,7 +375,7 @@ public class AppRepositoryImpl implements IAppRepository {
         appPO.setPeriodCountIn(app.getPeriodCountIn());
         appPO.setPeriodCountTotal(app.getPeriodCountTotal());
         appPO.setAppParamList(JSON.toJSONString(app.getAppParamList()));
-        appPO.setTaskNoticeList(JSON.toJSONString(app.getNoticeList()));
+        appPO.setTaskNoticeList(formatNoticeList(app.getNoticeList()));
         appPO.setAdminMisList(formatStringList(app.getAdminMisList(), "|"));
         appPO.setEnvSetting(JSON.toJSONString(app.getEnvSetting()));
         appPO.setCreatorMis(app.getCreatorMis());
@@ -407,7 +436,7 @@ public class AppRepositoryImpl implements IAppRepository {
         app.setPeriodCountIn(appPO.getPeriodCountIn());
         app.setPeriodCountTotal(appPO.getPeriodCountTotal());
         app.setAppParamList(JSON.parseArray(appPO.getAppParamList(), AppParam.class));
-        app.setNoticeList(JSON.parseArray(appPO.getTaskNoticeList(), TaskNotice.class));
+        app.setNoticeList(parseNoticeList(appPO.getTaskNoticeList()));
         app.setAdminMisList(parseStringList(appPO.getAdminMisList(), "|"));
         app.setEnvSetting(JSON.parseObject(appPO.getEnvSetting(), EnvSetting.class));
         app.setCreatorMis(appPO.getCreatorMis());
@@ -415,6 +444,31 @@ public class AppRepositoryImpl implements IAppRepository {
         app.setCreated(appPO.getCreated());
         app.setUpdated(appPO.getUpdated());
         return app;
+    }
+
+    private String formatNoticeList(List<TaskNotice> taskNoticeList) {
+        return JSON.toJSONString(taskNoticeList);
+    }
+
+    private List<TaskNotice> parseNoticeList(String taskNoticeListInfo) {
+        if (StringUtils.isBlank(taskNoticeListInfo)) {
+            return null;
+        }
+        List<TaskNotice> taskNoticeList = Lists.newArrayList();
+        JSONArray noticeJsonObjArray = JSON.parseArray(taskNoticeListInfo);
+        for (int i = 0; i < noticeJsonObjArray.size(); i++) {
+            JSONObject jo = noticeJsonObjArray.getJSONObject(i);
+            try {
+                TaskNoticeTypeEnum noticeType = TaskNoticeTypeEnum.valueOf(jo.getString("type"));
+                TaskNotice taskNotice = jo.toJavaObject(noticeType.getNoticeClass());
+                if (taskNotice != null) {
+                    taskNoticeList.add(taskNotice);
+                }
+            } catch (Exception e) {
+                LOGGER.error("parse task notice failed, {} notice, all: {}", i, taskNoticeListInfo, e);
+            }
+        }
+        return taskNoticeList;
     }
 
     private App getFromDB(int innerAppId) {

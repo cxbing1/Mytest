@@ -402,6 +402,7 @@ public class AppTaskVO {
         task.setId(this.id);
         task.setGid(this.gid);
         task.setName(this.name);
+        task.setInstanceTaskId(this.instanceTaskId);
         task.setOnlineStatus(AppStatusEnum.getByCode(this.onlineStatus));
         task.setStartTime(new Date(this.startTime));
         if (this.endTime > 0) {
@@ -424,7 +425,7 @@ public class AppTaskVO {
         task.setProgressType(ConditionProgressTypeEnum.getByCode(this.progressType));
         task.setContinuousRecordType(ContinuousRecordType.getByCode(this.continuousRecordType));
 
-        if (CollectionUtils.isEmpty(this.conditionList)) {
+        if (CollectionUtils.isNotEmpty(this.conditionList)) {
             task.setConditionList(this.conditionList.stream().map(AppTaskConditionVO::toAppTaskCondition).collect(Collectors.toList()));
         }
 

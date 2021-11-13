@@ -5,7 +5,7 @@ package com.maoyan.movie.taskcenter.domain.task;
  */
 public enum TaskStatusEnum {
 
-    NEW(0, "新建未上线"),
+    NOT_SET(0, "未设置"),
     ONLINE(1, "已上线"),
     OFFLINE(2, "已下线"),
     ONLINE_STAGING(3, "已上线staging"),;

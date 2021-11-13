@@ -1,5 +1,7 @@
 package com.maoyan.movie.taskcenter.provider.controller.admin;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.app.IAppBiz;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
@@ -17,9 +19,12 @@ import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
 import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.provider.utils.web.Paging;
+import com.maoyan.movie.taskcenter.service.app.impl.AppRepositoryImpl;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,6 +38,8 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/admin/taskcenter/app/")
 public class AdminAppController {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(AdminAppController.class);
+
     @Resource
     private IAppBiz appBiz;
     @Resource
@@ -43,7 +50,9 @@ public class AdminAppController {
     @RequestMapping(value = "add.json", method = RequestMethod.POST)
     public ApiResponse addApp(@RequestParam("loginMis") String loginMis,
                               @RequestBody AppVO appVO) throws IOException {
+        LOGGER.info("App VO: {}", JSON.toJSONString(appVO, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         AppWithTasks appWithTasks = appVO.toApp();
+        LOGGER.info("App Entity: {}", JSON.toJSONString(appWithTasks, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         appBiz.addApp(appWithTasks, loginMis);
         App app = appWithTasks.getApp();
         adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
@@ -56,7 +65,9 @@ public class AdminAppController {
     public ApiResponse updateApp(@RequestParam("loginMis") String loginMis,
                                  @RequestParam(value = "forceUpdate", required = false, defaultValue = "0") int forceUpdate,
                                  @RequestBody AppVO appVO) throws IOException {
+        LOGGER.info("App VO: {}", JSON.toJSONString(appVO, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         AppWithTasks appWithTasks = appVO.toApp();
+        LOGGER.info("App Entity: {}", JSON.toJSONString(appWithTasks, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         boolean isForce = forceUpdate == 1;
         appBiz.updateApp(appWithTasks, loginMis, isForce);
         App app = appWithTasks.getApp();
@@ -84,7 +95,7 @@ public class AdminAppController {
     public ApiResponse updateAppStatus(@RequestParam("loginMis") String loginMis,
                                        @RequestParam("type") int type,
                                        @RequestParam("appId") String appId,
-                                       @RequestParam("appTaskId") int appTaskId,
+                                       @RequestParam(value = "appTaskId", required = false, defaultValue = "0") int appTaskId,
                                        @RequestParam("status") int status) throws IOException {
         UpdateStatusTypeEnum typeEnum = UpdateStatusTypeEnum.getByCode(type);
         AppStatusEnum appStatusEnum = AppStatusEnum.getByCode(status);
@@ -104,13 +115,14 @@ public class AdminAppController {
 
     @RequestMapping(value = "list.json", method = RequestMethod.GET)
     public ApiResponse getAppList(@RequestParam("loginMis") String loginMis,
-                                  @RequestParam("appId") String appId,
-                                  @RequestParam("name") String name,
-                                  @RequestParam("title") String title,
+                                  @RequestParam(value = "appId", required = false, defaultValue = "") String appId,
+                                  @RequestParam(value = "name", required = false, defaultValue = "") String name,
+                                  @RequestParam(value = "title", required = false, defaultValue = "") String title,
                                   @RequestParam(value = "channelId", defaultValue = "-1") int channelId,
                                   @RequestParam(value = "onlineStatus", defaultValue = "-1") int onlineStatus,
-                                  @RequestParam("adminMis") String adminMis,
+                                  @RequestParam(value = "adminMis", required = false, defaultValue = "") String adminMis,
                                   @RequestParam(value = "mineOnly", required = false, defaultValue = "0") int mineOnly,
+                                  @RequestParam(value = "template", required = false, defaultValue = "0") int templateOnly,
                                   @RequestParam(value = "offset", required = false, defaultValue = "0") int offset,
                                   @RequestParam(value = "limit", required = false, defaultValue = "10") int limit) throws IOException {
         SearchAppRequest request = new SearchAppRequest();
@@ -135,6 +147,9 @@ public class AdminAppController {
         if (mineOnly == 1) {
             request.setMineMis(StringUtils.isNotBlank(loginMis) ? loginMis : "_notLoginMis_");
         }
+        if (templateOnly == 1) {
+            request.setTemplateOnly(true);
+        }
         offset = Math.max(0, offset);
         request.setOffset(offset);
         limit = Math.max(0, Math.min(100, limit));
@@ -146,7 +161,11 @@ public class AdminAppController {
         if (CollectionUtils.isEmpty(appWithTasksList)) {
             list = Collections.emptyList();
         } else {
-            list = appWithTasksList.stream().map(AppVO::new).collect(Collectors.toList());
+            list = appWithTasksList.stream().map(appWithTasks -> {
+                AppVO appVO = new AppVO(appWithTasks, false);
+                fillTagNames(appVO);
+                return appVO;
+            }).collect(Collectors.toList());
         }
 
         ApiResponse response = ApiResponse.buildSuccessData("list", list);
@@ -159,11 +178,11 @@ public class AdminAppController {
                               @RequestParam("appId") String appId) throws IOException {
         AppWithTasks appWithTasks = appBiz.getAppWithTasks(appId);
         if (appWithTasks == null || appWithTasks.getApp() == null) {
-            throw new BizException(HttpStatus.NOT_FOUND.value(), "任务不存在");
+            throw new BizException(HttpStatus.NOT_FOUND.value(), "应用不存在");
         }
         AppVO appVO = new AppVO(appWithTasks, false);
         fillTagNames(appVO);
-        return ApiResponse.buildSuccess();
+        return ApiResponse.buildSuccess(appVO);
     }
 
     @RequestMapping(value = "sync/prod.json", method = RequestMethod.POST)

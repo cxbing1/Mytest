@@ -18,6 +18,7 @@ import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.assertj.core.util.Sets;
 import org.slf4j.Logger;
@@ -66,7 +67,7 @@ public class TaskRepositoryImpl implements ITaskRepository {
 
         @Override
         public String key(Integer taskId) {
-            return "task:v2:"+taskId;
+            return "task:v3:"+taskId;
         }
 
         @Override
@@ -89,7 +90,7 @@ public class TaskRepositoryImpl implements ITaskRepository {
 
         @Override
         public String key(String gid) {
-            return "task:gid:"+gid;
+            return "task:gid:v2"+gid;
         }
 
         @Override
@@ -316,7 +317,7 @@ public class TaskRepositoryImpl implements ITaskRepository {
     @Override
     public List<Task> getByAppId(int appId) {
         SearchTaskRequest searchTaskRequest = new SearchTaskRequest();
-        searchTaskRequest.setSrcType(TaskSrcType.APP_TASK);
+        searchTaskRequest.setSrcType(TaskSrcType.APP_TASK.getCode());
         searchTaskRequest.setSrcId(appId);
         List<Integer> ids = taskDAO.searchTaskList(searchTaskRequest);
         if (CollectionUtils.isEmpty(ids)) {
@@ -415,6 +416,8 @@ public class TaskRepositoryImpl implements ITaskRepository {
         if (StringUtils.isNotBlank(taskPO.getEnvSetting())) {
             task.setEnvSetting(JSON.parseObject(taskPO.getEnvSetting(), EnvSetting.class));
         }
+        task.setSrcType(TaskSrcType.getByCode(taskPO.getSrcType()));
+        task.setSrcId(taskPO.getSrcId());
         task.setCreatorMis(taskPO.getCreatorMis());
         task.setLastUpdaterMis(taskPO.getLastUpdaterMis());
         task.setCreated(taskPO.getCreated());
@@ -442,12 +445,14 @@ public class TaskRepositoryImpl implements ITaskRepository {
         taskPO.setRepeatablePeriod(task.getRepeatablePeriod());
         taskPO.setRepeatableCountInPeriod(task.getRepeatableCountInPeriod());
         taskPO.setRepeatableTotalCount(task.getRepeatableTotalCount());
-        taskPO.setTaskNoticeList(transformNoticeToPO(task.getTaskNoticeList()));
-        taskPO.setCustomParam(task.getCustomParam());
+        taskPO.setTaskNoticeList(ObjectUtils.defaultIfNull(transformNoticeToPO(task.getTaskNoticeList()), Collections.emptyList()));
+        taskPO.setCustomParam(StringUtils.defaultIfEmpty(task.getCustomParam(), ""));
         taskPO.setAdminMisList(JSON.toJSONString(task.getAdminMisList()));
         if (task.getEnvSetting() != null) {
             taskPO.setEnvSetting(JSON.toJSONString(task.getEnvSetting()));
         }
+        taskPO.setSrcType(task.getSrcType() == null ? TaskSrcType.STANDALONE.getCode(): task.getSrcType().getCode());
+        taskPO.setSrcId(task.getSrcId());
         taskPO.setCreatorMis(task.getCreatorMis());
         taskPO.setLastUpdaterMis(task.getLastUpdaterMis());
         taskPO.setCreated(task.getCreated());

@@ -22,6 +22,7 @@ public class AppTaskConditionVO {
     private static final String RULE_TYPE = "type";
     private static final String RULE_BODY = "rule";
 
+    private int instanceConditionId; // 实例条件ID
     private String title; // 条件标题
     private String subTitle; // 条件副标题
     private String imageUrl; // 条件图片
@@ -35,6 +36,14 @@ public class AppTaskConditionVO {
     private String targetNum; // 目标数量
 
     private List<Map<String, Object>> eventConditionMatchRules; // 匹配事件的规则
+
+    public int getInstanceConditionId() {
+        return instanceConditionId;
+    }
+
+    public void setInstanceConditionId(int instanceConditionId) {
+        this.instanceConditionId = instanceConditionId;
+    }
 
     public String getTitle() {
         return title;
@@ -120,6 +129,9 @@ public class AppTaskConditionVO {
     }
 
     public AppTaskConditionVO(AppTaskCondition taskCondition, boolean isClone) {
+        if (!isClone) {
+            this.instanceConditionId = taskCondition.getInstanceConditionId();
+        }
         this.title = taskCondition.getTitle();
         this.subTitle = taskCondition.getSubTitle();
         this.imageUrl = taskCondition.getImageUrl();
@@ -146,6 +158,7 @@ public class AppTaskConditionVO {
 
     public AppTaskCondition toAppTaskCondition() {
         AppTaskCondition taskCondition = new AppTaskCondition();
+        taskCondition.setInstanceConditionId(this.instanceConditionId);
         taskCondition.setTitle(this.title);
         taskCondition.setSubTitle(this.subTitle);
         taskCondition.setImageUrl(this.imageUrl);

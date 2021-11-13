@@ -28,15 +28,20 @@ public class AppSQLProvider {
         if (request.getOnlineStatus() != null && request.getOnlineStatus() >= 0) {
             sql.WHERE("online_status = #{onlineStatus}");
         }
+        if (request.isTemplateOnly()) {
+            sql.WHERE("is_template = 1");
+        }
         if (StringUtils.isNotBlank(request.getAdminMis())) {
-            sql.WHERE("admin_mis LIKE concat('%|', #{adminMis}, '|%')");
+            sql.WHERE("admin_mis_list LIKE concat('%|', #{adminMis}, '|%')");
         }
         if (StringUtils.isNotBlank(request.getMineMis())) {
-            sql.WHERE("admin_mis LIKE concat('%|', #{mineMis}, '|%')");
+            sql.WHERE("admin_mis_list LIKE concat('%|', #{mineMis}, '|%')");
         }
         if (request.getOffset() != null && request.getLimit() != null &&
             request.getOffset() >= 0 && request.getLimit() > 0) {
-            sql.WHERE("LIMIT #{offset}, #{limit}");
+            sql.ORDER_BY("id DESC LIMIT #{offset}, #{limit}");
+        } else {
+            sql.ORDER_BY("id DESC");
         }
 
         return sql.toString();

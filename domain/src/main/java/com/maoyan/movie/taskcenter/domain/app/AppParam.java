@@ -1,9 +1,13 @@
 package com.maoyan.movie.taskcenter.domain.app;
 
+import java.io.Serializable;
+
 /**
  * 应用变量
  */
-public class AppParam {
+public class AppParam implements Serializable {
+
+    private static final long serialVersionUID = 296814855853301168L;
 
     /**
      * 变量名

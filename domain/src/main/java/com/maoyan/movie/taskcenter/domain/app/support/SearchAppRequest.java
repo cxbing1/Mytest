@@ -12,6 +12,7 @@ public class SearchAppRequest {
     private Integer onlineStatus;
     private String adminMis;
     private String mineMis;
+    private boolean templateOnly;
     private Integer offset;
     private Integer limit;
 
@@ -71,6 +72,14 @@ public class SearchAppRequest {
         this.mineMis = mineMis;
     }
 
+    public boolean isTemplateOnly() {
+        return templateOnly;
+    }
+
+    public void setTemplateOnly(boolean templateOnly) {
+        this.templateOnly = templateOnly;
+    }
+
     public Integer getOffset() {
         return offset;
     }
@@ -97,6 +106,7 @@ public class SearchAppRequest {
                 ", onlineStatus=" + onlineStatus +
                 ", adminMis='" + adminMis + '\'' +
                 ", mineMis='" + mineMis + '\'' +
+                ", templateOnly='" + templateOnly + '\'' +
                 ", offset=" + offset +
                 ", limit=" + limit +
                 '}';

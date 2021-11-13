@@ -1,21 +1,22 @@
 package com.maoyan.movie.taskcenter.service.app.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.dao.app.IAppTaskDAO;
 import com.maoyan.movie.taskcenter.domain.app.*;
 import com.maoyan.movie.taskcenter.domain.app.po.AppTaskPO;
 import com.maoyan.movie.taskcenter.domain.task.*;
-import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.*;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
-import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
-import com.maoyan.movie.taskcenter.service.app.ITaskRepositoryDelegate;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -49,8 +50,9 @@ class AppTaskRepository {
     @Resource
     private IAppTaskDAO appTaskDAO;
 
-//    @Resource
-//    private ITaskRepositoryDelegate taskRepositoryDelegate;
+    Integer getByGid(String gid) {
+        return appTaskDAO.getByGid(gid);
+    }
 
     /**
      * 保存应用任务信息
@@ -78,16 +80,27 @@ class AppTaskRepository {
             boolean found = false;
             for (AppTaskPO o : oldList) {
                 if (o.getId() == appTask.getId()) {
-                    //taskRepositoryDelegate.updateTask(appTask.getTask(), mis, forceUpdate);
                     appTaskDAO.update(po);
                     found = true;
                     break;
                 }
             }
             if (!found) {
-                //taskRepositoryDelegate.addTask(appTask.getTask(), mis);
                 appTaskDAO.add(po);
                 appTask.setId(po.getId());
+            }
+        }
+
+        for (AppTaskPO oldTaskPO : oldList) {
+            boolean found = false;
+            for (AppTask newTask : appTaskList) {
+                if (oldTaskPO.getId() == newTask.getId()) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                appTaskDAO.delete(oldTaskPO);
             }
         }
     }
@@ -134,30 +147,84 @@ class AppTaskRepository {
         appTask.setInstanceTaskId(po.getInstanceTaskId());
         appTask.setGid(po.getGid());
         appTask.setName(po.getName());
-        appTask.setOnlineStatus(AppStatusEnum.getByCode(po.getOnlineStatus()));
+        appTask.setOnlineStatus(po.getOnlineStatus() == null ? null : AppStatusEnum.getByCode(po.getOnlineStatus()));
         appTask.setStartTime(po.getStartTime());
         appTask.setEndTime(po.getEndTime());
-        appTask.setAutoStart(po.getAutoStart() == 1);
-        appTask.setRollbackType(TaskRollbackTypeEnum.getByCode(po.getRollbackType()));
+        appTask.setAutoStart(po.getAutoStart() == null ? null : (po.getAutoStart() == 1));
+        appTask.setRollbackType(po.getRollbackType() == null ? null : TaskRollbackTypeEnum.getByCode(po.getRollbackType()));
         appTask.setTitle(po.getTitle());
         appTask.setSubTitle(po.getSubTitle());
         appTask.setImageUrl(po.getImageUrl());
         appTask.setRedirectDesc(po.getRedirectDesc());
         appTask.setRedirectUrl(po.getRedirectUrl());
-        appTask.setRepeatablePeriodType(TaskPeriodTypeEnum.getByCode(po.getRepeatablePeriodType()));
+        appTask.setRepeatablePeriodType(po.getRepeatablePeriodType() == null ? null : TaskPeriodTypeEnum.getByCode(po.getRepeatablePeriodType()));
         appTask.setRepeatablePeriod(po.getRepeatablePeriod());
-        appTask.setRepeatablePeriodUnit(RepeatedPeriodUnitEnum.getByCode(po.getRepeatablePeriodUnit()));
+        appTask.setRepeatablePeriodUnit(po.getRepeatablePeriodUnit() == null ? null : RepeatedPeriodUnitEnum.getByCode(po.getRepeatablePeriodUnit()));
         appTask.setRepeatableCountInPeriod(po.getRepeatableCountInPeriod());
         appTask.setRepeatableTotalCount(po.getRepeatableTotalCount());
         appTask.setComposeType(TaskConditionComposeTypeEnum.getByCode(po.getComposeType()));
         appTask.setProgressType(ConditionProgressTypeEnum.getByCode(po.getProgressType()));
         appTask.setContinuousRecordType(ContinuousRecordType.getByCode(po.getContinuousRecordType()));
-        appTask.setConditionList(JSON.parseArray(po.getConditionList(), AppTaskCondition.class));
+        appTask.setConditionList(parseConditionList(po.getConditionList()));
         appTask.setRewardList(JSON.parseArray(po.getRewardList(), AppTaskReward.class));
         appTask.setNoticeList(JSON.parseArray(po.getNoticeList(), TaskNotice.class));
         appTask.setTagList(JSON.parseArray(po.getTagList(), TaskTag.class));
-        appTask.setCustomParam(appTask.getCustomParam());
+        appTask.setCustomParam(po.getCustomParam());
         return appTask;
+    }
+
+    private List<AppTaskCondition> parseConditionList(String conditionListString) {
+        if (StringUtils.isBlank(conditionListString)) {
+            return null;
+        }
+        List<AppTaskCondition> conditionList = Lists.newArrayList();
+        JSONArray jsonObjArray = JSON.parseArray(conditionListString);
+        for (int i = 0; i < jsonObjArray.size(); i++) {
+            JSONObject co = jsonObjArray.getJSONObject(i);
+            try {
+                AppTaskCondition c = new AppTaskCondition();
+                c.setSort(co.getInteger("sort"));
+                c.setTitle(co.getString("title"));
+                c.setSubTitle(co.getString("subTitle"));
+                c.setImageUrl(co.getString("imageUrl"));
+                c.setRedirectDesc(co.getString("redirectDesc"));
+                c.setRedirectUrl(co.getString("redirectUrl"));
+                c.setType(TaskConditionTypeEnum.valueOf(co.getString("type")));
+                c.setEventId(ObjectUtils.defaultIfNull(co.getInteger("eventId"), 0));
+                c.setSubTaskId(ObjectUtils.defaultIfNull(co.getInteger("subTaskId"), 0));
+                c.setTargetNum(co.getString("targetNum"));
+                String eventTargetNumSumType = co.getString("eventTargetNumSumType");
+                if (StringUtils.isBlank(eventTargetNumSumType)) {
+                    c.setEventTargetNumSumType(ConditionTargetNumTypeEnum.RECORDS_WITH_COUNT);
+                } else {
+                    c.setEventTargetNumSumType(ConditionTargetNumTypeEnum.valueOf(eventTargetNumSumType));
+                }
+                c.setEventProgressParamName(co.getString("eventProgressParamName"));
+
+                List<EventConditionMatchRule> ruleList = Lists.newArrayList();
+                JSONArray ruleJsonArray = co.getJSONArray("eventConditionMatchRules");
+                if (ruleJsonArray != null) {
+                    for (int j = 0; j < ruleJsonArray.size(); j++) {
+                        try {
+                            JSONObject ro = ruleJsonArray.getJSONObject(j);
+                            EventConditionMatchRuleTypeEnum ruleType = EventConditionMatchRuleTypeEnum.valueOf(ro.getString("type"));
+                            EventConditionMatchRule rule = ro.toJavaObject(ruleType.getRuleClass());
+                            if (rule != null) {
+                                ruleList.add(rule);
+                            }
+                        } catch (Exception e) {
+                            LOGGER.error("parse app task condition rule failed, {} of rules, all: {}", j, ruleJsonArray, e);
+                        }
+                    }
+                }
+                c.setEventConditionMatchRules(ruleList);
+
+                conditionList.add(c);
+            } catch (Exception e) {
+                LOGGER.error("parse app task condition failed, {} of notice, all: {}", i, conditionListString, e);
+            }
+        }
+        return conditionList;
     }
 
     private AppTaskPO transformToPO(int innerAppId, AppTask appTask) {
@@ -167,24 +234,38 @@ class AppTaskRepository {
         AppTaskPO po = new AppTaskPO();
         po.setId(appTask.getId());
         po.setAppId(innerAppId);
-        po.setInstanceTaskId(appTask.getInstanceTaskId());
+        po.setInstanceTaskId(ObjectUtils.defaultIfNull(appTask.getInstanceTaskId(), 0));
         po.setGid(appTask.getGid());
         po.setName(appTask.getName());
-        po.setOnlineStatus(appTask.getOnlineStatus().getCode());
+        if (appTask.getOnlineStatus() != null) {
+            po.setOnlineStatus(appTask.getOnlineStatus().getCode());
+        } else {
+            po.setOnlineStatus(null);
+        }
         po.setStartTime(appTask.getStartTime());
         po.setEndTime(appTask.getEndTime());
-        po.setAutoStart(appTask.getAutoStart() ? 1 : 0);
-        po.setRollbackType(appTask.getRollbackType().getCode());
+        if (appTask.getAutoStart() != null) {
+            po.setAutoStart(appTask.getAutoStart() ? 1 : 0);
+        } else {
+            po.setAutoStart(null);
+        }
+        if (appTask.getRollbackType() != null) {
+            po.setRollbackType(appTask.getRollbackType().getCode());
+        } else {
+            po.setRollbackType(null);
+        }
         po.setTitle(appTask.getTitle());
         po.setSubTitle(appTask.getSubTitle());
         po.setImageUrl(appTask.getImageUrl());
         po.setRedirectDesc(appTask.getRedirectDesc());
         po.setRedirectUrl(appTask.getRedirectUrl());
-        po.setRepeatablePeriodType(appTask.getRepeatablePeriodType().getCode());
-        po.setRepeatablePeriod(appTask.getRepeatablePeriod());
-        po.setRepeatablePeriodUnit(appTask.getRepeatablePeriodUnit().getCode());
-        po.setRepeatableCountInPeriod(appTask.getRepeatableCountInPeriod());
-        po.setRepeatableTotalCount(appTask.getRepeatableTotalCount());
+        if (appTask.getRepeatablePeriodType() != null) {
+            po.setRepeatablePeriodType(appTask.getRepeatablePeriodType().getCode());
+            po.setRepeatablePeriod(appTask.getRepeatablePeriod());
+            po.setRepeatablePeriodUnit(appTask.getRepeatablePeriodUnit().getCode());
+            po.setRepeatableCountInPeriod(appTask.getRepeatableCountInPeriod());
+            po.setRepeatableTotalCount(appTask.getRepeatableTotalCount());
+        }
         po.setComposeType(appTask.getComposeType().getCode());
         po.setProgressType(appTask.getProgressType().getCode());
         po.setContinuousRecordType(appTask.getContinuousRecordType().getCode());

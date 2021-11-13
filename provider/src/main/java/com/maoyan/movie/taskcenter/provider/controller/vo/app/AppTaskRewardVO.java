@@ -3,7 +3,6 @@ package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 import com.alibaba.fastjson.JSON;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskReward;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskRewardCouponDetail;
-import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
 
 import java.util.HashMap;
@@ -11,7 +10,7 @@ import java.util.Map;
 
 public class AppTaskRewardVO {
 
-    private int id; // 奖励ID
+    private int instanceRewardId; // 实例奖励ID
     private String title; // 奖励标题
     private String subTitle; // 奖励副标题
     private String imageUrl; // 图片链接
@@ -20,12 +19,12 @@ public class AppTaskRewardVO {
     private int type; // 类型 TaskRewardTypeEnum
     private Map<String, Object> couponDetail; // 类型相关的具体内容
 
-    public int getId() {
-        return id;
+    public int getInstanceRewardId() {
+        return instanceRewardId;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public void setInstanceRewardId(int instanceRewardId) {
+        this.instanceRewardId = instanceRewardId;
     }
 
     public String getTitle() {
@@ -88,6 +87,7 @@ public class AppTaskRewardVO {
     }
 
     public AppTaskRewardVO(AppTaskReward taskReward, boolean isClone) {
+        this.instanceRewardId = taskReward.getInstanceRewardId();
         this.title = taskReward.getTitle();
         this.subTitle = taskReward.getSubTitle();
         this.imageUrl = taskReward.getImageUrl();
@@ -103,6 +103,7 @@ public class AppTaskRewardVO {
 
     public AppTaskReward toTaskReward() {
         AppTaskReward taskReward = new AppTaskReward();
+        taskReward.setInstanceRewardId(this.instanceRewardId);
         taskReward.setTitle(this.title);
         taskReward.setSubTitle(this.subTitle);
         taskReward.setImageUrl(this.imageUrl);
@@ -111,5 +112,19 @@ public class AppTaskRewardVO {
         taskReward.setType(TaskRewardTypeEnum.getByCode(this.getType()));
         taskReward.setCouponDetail(JSON.parseObject(JSON.toJSONString(this.couponDetail), AppTaskRewardCouponDetail.class));
         return taskReward;
+    }
+
+    @Override
+    public String toString() {
+        return "AppTaskRewardVO{" +
+                "instanceRewardId=" + instanceRewardId +
+                ", title='" + title + '\'' +
+                ", subTitle='" + subTitle + '\'' +
+                ", imageUrl='" + imageUrl + '\'' +
+                ", redirectDesc='" + redirectDesc + '\'' +
+                ", redirectUrl='" + redirectUrl + '\'' +
+                ", type=" + type +
+                ", couponDetail=" + couponDetail +
+                '}';
     }
 }

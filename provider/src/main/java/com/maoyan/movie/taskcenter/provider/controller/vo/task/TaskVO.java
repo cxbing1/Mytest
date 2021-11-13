@@ -1,9 +1,6 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.task;
 
-import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.*;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.collections4.CollectionUtils;
@@ -26,6 +23,12 @@ public class TaskVO {
 
     // 上线状态，0：新建未上线，1：未上线，2：已上线
     private int onlineStatus;
+
+    //任务来源
+    private int srcType;
+
+    // 任务来源的ID
+    private int srcId;
 
     // 任务开始时间
     private long startTime;
@@ -127,6 +130,22 @@ public class TaskVO {
 
     public void setOnlineStatus(int onlineStatus) {
         this.onlineStatus = onlineStatus;
+    }
+
+    public int getSrcType() {
+        return srcType;
+    }
+
+    public void setSrcType(int srcType) {
+        this.srcType = srcType;
+    }
+
+    public int getSrcId() {
+        return srcId;
+    }
+
+    public void setSrcId(int srcId) {
+        this.srcId = srcId;
     }
 
     public long getStartTime() {
@@ -335,6 +354,8 @@ public class TaskVO {
         this.gid = task.getGid();
         this.name = task.getName();
         this.onlineStatus = task.getOnlineStatus().getCode();
+        this.srcType = task.getSrcType().getCode();
+        this.srcId = task.getSrcId();
         this.startTime = task.getStartTime().getTime();
         if (task.getEndTime() != null && task.getEndTime().getTime() > 0) {
             this.endTime = task.getEndTime().getTime();
@@ -391,6 +412,8 @@ public class TaskVO {
         task.setGid(this.gid);
         task.setName(this.name);
         task.setOnlineStatus(TaskStatusEnum.getByCode(this.onlineStatus));
+        task.setSrcType(TaskSrcType.getByCode(this.srcType));
+        task.setSrcId(this.srcId);
         task.setStartTime(new Date(this.startTime));
         if (this.endTime > 0) {
             task.setEndTime(new Date(this.endTime));

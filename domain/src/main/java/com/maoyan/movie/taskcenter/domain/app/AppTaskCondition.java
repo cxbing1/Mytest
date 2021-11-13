@@ -15,6 +15,7 @@ public class AppTaskCondition implements Serializable {
 
     private static final long serialVersionUID = 750882344584580396L;
 
+    private int instanceConditionId;
     private int sort; // 排序位置
     private String title; // 条件标题
     private String subTitle; // 条件副标题
@@ -34,6 +35,14 @@ public class AppTaskCondition implements Serializable {
     private String eventProgressParamName; // 事件中的进度参数名，位于UserEvent中的extInfo;仅progressType=EVENT_OVERWRITE
 
     private List<EventConditionMatchRule> eventConditionMatchRules; // 匹配事件的规则
+
+    public int getInstanceConditionId() {
+        return instanceConditionId;
+    }
+
+    public void setInstanceConditionId(int instanceConditionId) {
+        this.instanceConditionId = instanceConditionId;
+    }
 
     public int getSort() {
         return sort;
@@ -142,7 +151,8 @@ public class AppTaskCondition implements Serializable {
     @Override
     public String toString() {
         return "AppTaskCondition{" +
-                "sort=" + sort +
+                "instanceConditionId=" + instanceConditionId +
+                ", sort=" + sort +
                 ", title='" + title + '\'' +
                 ", subTitle='" + subTitle + '\'' +
                 ", imageUrl='" + imageUrl + '\'' +

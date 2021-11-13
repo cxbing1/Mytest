@@ -12,7 +12,7 @@ public enum AppStatusEnum {
     /**
      * 新建未上线
      */
-    NEW(0, "新建未上线", TaskStatusEnum.NEW),
+    NEW(0, "新建未上线", TaskStatusEnum.NOT_SET),
 
     /**
      * 已上线

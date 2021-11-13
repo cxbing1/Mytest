@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 
+import com.alibaba.fastjson.JSON;
 import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
@@ -8,11 +9,16 @@ import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.EnvSettingVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskNoticeVO;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.ObjectUtils;
 
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 应用的VO
+ * 注意：boolean对象不要使用is开头，否则jackson无法识别该字段，例如使用boolean template，不要用isTemplate
+ */
 public class AppVO {
 
     /**
@@ -38,7 +44,7 @@ public class AppVO {
     /**
      * 是否为模板
      */
-    private boolean isTemplate;
+    private boolean template;
 
     /**
      * 渠道列表
@@ -186,11 +192,11 @@ public class AppVO {
     }
 
     public boolean isTemplate() {
-        return isTemplate;
+        return template;
     }
 
     public void setTemplate(boolean template) {
-        isTemplate = template;
+        this.template = template;
     }
 
     public List<Integer> getChannelList() {
@@ -383,7 +389,7 @@ public class AppVO {
         this.appId = app.getAppId();
         this.name = app.getName();
         this.description = app.getDescription();
-        this.isTemplate = app.isTemplate();
+        this.template = app.isTemplate();
         this.channelList = app.getChannelList();
         this.onlineStatus = app.getOnlineStatus().getCode();
         this.title = app.getTitle();
@@ -419,7 +425,7 @@ public class AppVO {
         app.setAppId(this.appId);
         app.setName(this.name);
         app.setDescription(this.description);
-        app.setTemplate(this.isTemplate);
+        app.setTemplate(this.template);
         app.setChannelList(this.channelList);
         app.setOnlineStatus(AppStatusEnum.getByCode(this.onlineStatus));
         app.setTitle(this.title);
@@ -447,5 +453,380 @@ public class AppVO {
         }
 
         return appWithTasks;
+    }
+
+    public static void main(String[] args) {
+        String str = "{\n" +
+                "    \"appId\": \"xxx_activity_nuhuo\",\n" +
+                "    \"name\": \"活动X-猫眼渠道-怒火\",\n" +
+                "    \"description\": \"说明和描述\",\n" +
+                "    \"channelList\": [\n" +
+                "        1\n" +
+                "    ],\n" +
+                "    \"onlineStatus\": 0,\n" +
+                "    \"isTemplate\": true,\n" +
+                "    \"imageUrl\": \"http://p1.meituan.net/moviemachine/4676474434e5e7c64ec02f8d593fd5445864.png\",\n" +
+                "    \"startTime\": 1635938787000,\n" +
+                "    \"endTime\": 1636025187000,\n" +
+                "    \"title\": \"标题\",\n" +
+                "    \"subTitle\": \"副标题\",\n" +
+                "    \"autoStart\": true,\n" +
+                "    \"periodType\": 0,\n" +
+                "    \"periodLength\": 0,\n" +
+                "    \"periodLengthUnit\": 0,\n" +
+                "    \"periodCountIn\": 1,\n" +
+                "    \"periodCountTotal\": 0,\n" +
+                "    \"appParamList\": [\n" +
+                "        {\n" +
+                "            \"name\": \"paramName\",\n" +
+                "            \"type\": \"long\",\n" +
+                "            \"desc\": \"备注\",\n" +
+                "            \"value\": 666,\n" +
+                "            \"default\": \"1\",\n" +
+                "            \"defaultMovieId\": 12345\n" +
+                "        }\n" +
+                "    ],\n" +
+                "    \"taskList\": [\n" +
+                "        {\n" +
+                "            \"gid\": \"card-activity-comment-nuhuo1111\",\n" +
+                "            \"name\": \"name1111\",\n" +
+                "            \"title\": \"title111\",\n" +
+                "            \"subTitle\": \"subTitle111\",\n" +
+                "            \"imageUrl\": \"http://p1.meituan.net/moviemachine/07be9070e2405074fe4a1a2e57be7d746402.png\",\n" +
+                "            \"redirectDesc\": \"redirectDesc111\",\n" +
+                "            \"redirectUrl\": \"http://www.maoyan.com/\",\n" +
+                "            \"startTime\": 1635765987000,\n" +
+                "            \"endTime\": 1635852387000,\n" +
+                "            \"customParam\": \"{\\\"movieId\\\":{{movieId11}}}\",\n" +
+                "            \"repeatablePeriodType\": 5,\n" +
+                "            \"repeatablePeriod\": 1,\n" +
+                "            \"repeatablePeriodUnit\": 1,\n" +
+                "            \"repeatableCountInPeriod\": 1,\n" +
+                "            \"repeatableTotalCount\": 11,\n" +
+                "            \"rollbackType\": 0,\n" +
+                "            \"composeType\": 1,\n" +
+                "            \"progressType\": 0,\n" +
+                "            \"conditionList\": [\n" +
+                "                {\n" +
+                "                    \"title\": \"观看3部视频11\",\n" +
+                "                    \"subTitle\": \"观看3部首页小视频11\",\n" +
+                "                    \"imageUrl\": \"http://p1.meituan.net/moviemachine/07be9070e2405074fe4a1a2e57be7d746402.png\",\n" +
+                "                    \"redirectDesc\": \"去观看11\",\n" +
+                "                    \"redirectUrl\": \"meituanmovie://\",\n" +
+                "                    \"type\": 0,\n" +
+                "                    \"eventId\": 1,\n" +
+                "                    \"subTaskId\": 222,\n" +
+                "                    \"targetNum\": \"1\",\n" +
+                "                    \"customParam\": \"type=watch_video11\",\n" +
+                "                    \"eventConditionMatchRules\": [\n" +
+                "                        {\n" +
+                "                            \"type\": 0,\n" +
+                "                            \"rule\": {\n" +
+                "                                \"targetBizId\": \"1\"\n" +
+                "                            }\n" +
+                "                        },\n" +
+                "                        {\n" +
+                "                            \"type\": 1,\n" +
+                "                            \"rule\": {\n" +
+                "                                \"value\": \"135\",\n" +
+                "                                \"key\": \"subjectId\",\n" +
+                "                                \"expressionType\": \"EQUAL\",\n" +
+                "                                \"desc\": \"电影ID\"\n" +
+                "                            }\n" +
+                "                        },\n" +
+                "                        {\n" +
+                "                            \"type\": 2,\n" +
+                "                            \"rule\": {\n" +
+                "                                \"channelIdList\": [\n" +
+                "                                    1,\n" +
+                "                                    70001\n" +
+                "                                ]\n" +
+                "                            }\n" +
+                "                        },\n" +
+                "                        {\n" +
+                "                            \"type\": 3,\n" +
+                "                            \"rule\": {\n" +
+                "                                \"customParamKey\": \"subjectId\"\n" +
+                "                            }\n" +
+                "                        }\n" +
+                "                    ],\n" +
+                "                    \"__redirect\": {}\n" +
+                "                },\n" +
+                "                {\n" +
+                "                    \"title\": \"写评论222\",\n" +
+                "                    \"subTitle\": \"参与讨论喜爱的电影222\",\n" +
+                "                    \"imageUrl\": \"http://p1.meituan.net/moviemachine/07be9070e2405074fe4a1a2e57be7d746402.png\",\n" +
+                "                    \"redirectDesc\": \"去看看222\",\n" +
+                "                    \"redirectUrl\": \"meituanmovie://\",\n" +
+                "                    \"type\": 0,\n" +
+                "                    \"eventId\": 2,\n" +
+                "                    \"subTaskId\": 222,\n" +
+                "                    \"targetNum\": \"2\",\n" +
+                "                    \"customParam\": \"type=comment222\",\n" +
+                "                    \"eventConditionMatchRules\": [\n" +
+                "                        {\n" +
+                "                            \"type\": 0,\n" +
+                "                            \"rule\": {\n" +
+                "                                \"targetBizId\": \"abd2\"\n" +
+                "                            }\n" +
+                "                        },\n" +
+                "                        {\n" +
+                "                            \"type\": 1,\n" +
+                "                            \"rule\": {\n" +
+                "                                \"value\": \"2624999\",\n" +
+                "                                \"key\": \"subjectId\",\n" +
+                "                                \"expressionType\": \"EQUAL\",\n" +
+                "                                \"desc\": \"仅限猫眼APP渠道\"\n" +
+                "                            }\n" +
+                "                        },\n" +
+                "                        {\n" +
+                "                            \"type\": 2,\n" +
+                "                            \"rule\": {\n" +
+                "                                \"channelIdList\": [\n" +
+                "                                    3,\n" +
+                "                                    4\n" +
+                "                                ]\n" +
+                "                            }\n" +
+                "                        },\n" +
+                "                        {\n" +
+                "                            \"type\": 3,\n" +
+                "                            \"rule\": {\n" +
+                "                                \"customParamKey\": \"subjectId\"\n" +
+                "                            }\n" +
+                "                        }\n" +
+                "                    ],\n" +
+                "                    \"__redirect\": {}\n" +
+                "                },\n" +
+                "                {\n" +
+                "                    \"type\": 1,\n" +
+                "                    \"subTaskId\": 12,\n" +
+                "                    \"imageUrl\": \"\",\n" +
+                "                    \"title\": \"\",\n" +
+                "                    \"subTitle\": \"\",\n" +
+                "                    \"__redirect\": {},\n" +
+                "                    \"customParam\": \"\"\n" +
+                "                }\n" +
+                "            ],\n" +
+                "            \"rewardList\": [\n" +
+                "                {\n" +
+                "                    \"title\": \"5元优惠券111\",\n" +
+                "                    \"subTitle\": \"数量有限，先到先得！111\",\n" +
+                "                    \"type\": 1,\n" +
+                "                    \"couponDetail\": {\n" +
+                "                        \"couponProjectId\": 12345,\n" +
+                "                        \"riskCouponProjectId\": 67890\n" +
+                "                    }\n" +
+                "                },\n" +
+                "                {\n" +
+                "                    \"title\": \"10元优惠券111\",\n" +
+                "                    \"subTitle\": \"数量有限，先到先得！111\",\n" +
+                "                    \"type\": 1,\n" +
+                "                    \"couponDetail\": {\n" +
+                "                        \"couponProjectId\": 23456,\n" +
+                "                        \"riskCouponProjectId\": 78901\n" +
+                "                    }\n" +
+                "                }\n" +
+                "            ],\n" +
+                "            \"tagList\": [\n" +
+                "                {\n" +
+                "                    \"id\": 1,\n" +
+                "                    \"tagId\": 54,\n" +
+                "                    \"tagKey\": \"第一个\"\n" +
+                "                },\n" +
+                "                {\n" +
+                "                    \"id\": 2,\n" +
+                "                    \"tagId\": 53,\n" +
+                "                    \"tagKey\": \"第二个\"\n" +
+                "                }\n" +
+                "            ],\n" +
+                "            \"onlineStatus\": 0,\n" +
+                "            \"instanceTaskId\": \"\",\n" +
+                "            \"continuousRecordType\": 3,\n" +
+                "            \"period\": {},\n" +
+                "            \"autoStart\": null\n" +
+                "        },\n" +
+                "        {\n" +
+                "            \"gid\": \"card-activity-comment-nuhuo2\",\n" +
+                "            \"name\": \"name22222\",\n" +
+                "            \"title\": \"title22222\",\n" +
+                "            \"subTitle\": \"subTitle22222\",\n" +
+                "            \"imageUrl\": \"http://p0.meituan.net/moviemachine/51a45e6550843386a24565f011e48caa6150.png\",\n" +
+                "            \"redirectDesc\": \"redirectDesc22222\",\n" +
+                "            \"redirectUrl\": \"http://www.maoyan.com/\",\n" +
+                "            \"startTime\": 1635938787000,\n" +
+                "            \"endTime\": 1636025187000,\n" +
+                "            \"customParam\": \"{\\\"movieId\\\":{{movieId222}}}\",\n" +
+                "            \"repeatablePeriodType\": 5,\n" +
+                "            \"repeatablePeriod\": 2,\n" +
+                "            \"repeatablePeriodUnit\": 2,\n" +
+                "            \"repeatableCountInPeriod\": 2,\n" +
+                "            \"repeatableTotalCount\": 22,\n" +
+                "            \"rollbackType\": 1,\n" +
+                "            \"composeType\": 2,\n" +
+                "            \"progressType\": 1,\n" +
+                "            \"continuousRecordType\": 3,\n" +
+                "            \"conditionList\": [\n" +
+                "                {\n" +
+                "                    \"title\": \"分享小视频3\",\n" +
+                "                    \"subTitle\": \"分享小视频吧333\",\n" +
+                "                    \"imageUrl\": \"http://p0.meituan.net/moviemachine/51a45e6550843386a24565f011e48caa6150.png\",\n" +
+                "                    \"redirectDesc\": \"去观看\",\n" +
+                "                    \"redirectUrl\": \"meituanmovie://\",\n" +
+                "                    \"type\": 0,\n" +
+                "                    \"eventId\": 11,\n" +
+                "                    \"subTaskId\": 222,\n" +
+                "                    \"targetNum\": \"11\",\n" +
+                "                    \"customParam\": \"type=watch_video\",\n" +
+                "                    \"eventConditionMatchRules\": [\n" +
+                "                        {\n" +
+                "                            \"type\": 1,\n" +
+                "                            \"rule\": {\n" +
+                "                                \"value\": \"false\",\n" +
+                "                                \"key\": \"selfEvent\",\n" +
+                "                                \"expressionType\": \"EQUAL\",\n" +
+                "                                \"desc\": \"电影ID\"\n" +
+                "                            }\n" +
+                "                        },\n" +
+                "                        {\n" +
+                "                            \"type\": 2,\n" +
+                "                            \"rule\": {\n" +
+                "                                \"channelIdList\": [\n" +
+                "                                    1,\n" +
+                "                                    4,\n" +
+                "                                    70001\n" +
+                "                                ]\n" +
+                "                            }\n" +
+                "                        }\n" +
+                "                    ],\n" +
+                "                    \"__redirect\": {}\n" +
+                "                },\n" +
+                "                {\n" +
+                "                    \"title\": \"分享想看吧4444\",\n" +
+                "                    \"subTitle\": \"分享想看吧4444\",\n" +
+                "                    \"imageUrl\": \"http://p0.meituan.net/moviemachine/51a45e6550843386a24565f011e48caa6150.png\",\n" +
+                "                    \"redirectDesc\": \"去看看\",\n" +
+                "                    \"redirectUrl\": \"meituanmovie://\",\n" +
+                "                    \"type\": 0,\n" +
+                "                    \"eventId\": 12,\n" +
+                "                    \"subTaskId\": 12,\n" +
+                "                    \"targetNum\": \"12\",\n" +
+                "                    \"customParam\": \"type=comment\",\n" +
+                "                    \"eventConditionMatchRules\": [\n" +
+                "                        {\n" +
+                "                            \"type\": 0,\n" +
+                "                            \"rule\": {\n" +
+                "                                \"targetBizId\": \"abd\"\n" +
+                "                            }\n" +
+                "                        },\n" +
+                "                        {\n" +
+                "                            \"type\": 1,\n" +
+                "                            \"rule\": {\n" +
+                "                                \"value\": \"4\",\n" +
+                "                                \"key\": \"shareType\",\n" +
+                "                                \"expressionType\": \"EQUAL\",\n" +
+                "                                \"desc\": \"电影ID\"\n" +
+                "                            }\n" +
+                "                        },\n" +
+                "                        {\n" +
+                "                            \"type\": 2,\n" +
+                "                            \"rule\": {\n" +
+                "                                \"channelIdList\": [\n" +
+                "                                    1,\n" +
+                "                                    4\n" +
+                "                                ]\n" +
+                "                            }\n" +
+                "                        }\n" +
+                "                    ],\n" +
+                "                    \"__redirect\": {}\n" +
+                "                }\n" +
+                "            ],\n" +
+                "            \"rewardList\": [\n" +
+                "                {\n" +
+                "                    \"title\": \"5元优惠券222\",\n" +
+                "                    \"subTitle\": \"数量有限，先到先得！222\",\n" +
+                "                    \"type\": 1,\n" +
+                "                    \"couponDetail\": {\n" +
+                "                        \"couponProjectId\": 123452222,\n" +
+                "                        \"riskCouponProjectId\": 678902222\n" +
+                "                    }\n" +
+                "                },\n" +
+                "                {\n" +
+                "                    \"title\": \"10元优惠券222\",\n" +
+                "                    \"subTitle\": \"数量有限，先到先得！222\",\n" +
+                "                    \"type\": 1,\n" +
+                "                    \"couponDetail\": {\n" +
+                "                        \"couponProjectId\": 23456222,\n" +
+                "                        \"riskCouponProjectId\": 78901222\n" +
+                "                    }\n" +
+                "                }\n" +
+                "            ],\n" +
+                "            \"tagList\": [\n" +
+                "                {\n" +
+                "                    \"id\": 3,\n" +
+                "                    \"tagId\": 52,\n" +
+                "                    \"tagKey\": \"第三个\"\n" +
+                "                },\n" +
+                "                {\n" +
+                "                    \"id\": 4,\n" +
+                "                    \"tagId\": 51,\n" +
+                "                    \"tagKey\": \"第四个\"\n" +
+                "                }\n" +
+                "            ],\n" +
+                "            \"onlineStatus\": 0,\n" +
+                "            \"instanceTaskId\": \"\",\n" +
+                "            \"period\": {},\n" +
+                "            \"autoStart\": null\n" +
+                "        }\n" +
+                "    ],\n" +
+                "    \"noticeList\": [\n" +
+                "        {\n" +
+                "            \"type\": 1,\n" +
+                "            \"notice\": {\n" +
+                "                \"remoteAppkey\": \"com.sankuai.movie.taskcenter\",\n" +
+                "                \"remoteServerPort\": 9000,\n" +
+                "                \"timeout\": 5000,\n" +
+                "                \"customParams\": {\n" +
+                "                    \"p1\": \"v1\",\n" +
+                "                    \"p2\": \"v2\"\n" +
+                "                },\n" +
+                "                \"includeConditionChanging\": false\n" +
+                "            }\n" +
+                "        },\n" +
+                "        {\n" +
+                "            \"type\": 2,\n" +
+                "            \"notice\": {\n" +
+                "                \"topic\": \"topic_test\",\n" +
+                "                \"namespace\": \"movie_maoyan\",\n" +
+                "                \"appkey\": \"com.sankuai.movie.taskcenter\",\n" +
+                "                \"customParams\": {\n" +
+                "                    \"p1\": \"v1\",\n" +
+                "                    \"p2\": \"v2\"\n" +
+                "                },\n" +
+                "                \"includeConditionChanging\": false\n" +
+                "            }\n" +
+                "        }\n" +
+                "    ],\n" +
+                "    \"envSetting\": {\n" +
+                "        \"prodDisable\": true,\n" +
+                "        \"prodWhiteList\": [\n" +
+                "            1111,\n" +
+                "            2222,\n" +
+                "            3333\n" +
+                "        ]\n" +
+                "    },\n" +
+                "    \"adminMisList\": [\n" +
+                "        \"yangying14\",\n" +
+                "        \"aaa\",\n" +
+                "        \"bbb\"\n" +
+                "    ],\n" +
+                "    \"creatorMis\": \"aaa\",\n" +
+                "    \"lastUpdaterMis\": \"aaa\",\n" +
+                "    \"created\": 150000000,\n" +
+                "    \"updated\": 150000000,\n" +
+                "    \"adminMisListString\": \"yangying14,,aaa,bbb\",\n" +
+                "    \"startTimeFormat\": \"2021-11-03 19:26:27\"\n" +
+                "}";
+        AppVO appVO = JSON.parseObject(str, AppVO.class);
+        System.out.println(appVO);
     }
 }
