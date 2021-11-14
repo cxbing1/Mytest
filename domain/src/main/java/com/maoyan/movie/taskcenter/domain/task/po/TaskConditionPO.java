@@ -21,6 +21,7 @@ public class TaskConditionPO {
     private int type; // 条件的类型，0：事件类型，1：子任务类型
     private String detail; // 条件具体类型的详情
     private int targetNum; // 目标数量
+    private String customParam; // 自定义参数
     private List<TaskConditionEventRuleWrapperPO> conditionMatchRules; // 匹配事件的规则
     private int deleted; // 是否已删除，0：未删除，1：已删除
     private Date created;
@@ -120,6 +121,14 @@ public class TaskConditionPO {
 
     public void setTargetNum(int targetNum) {
         this.targetNum = targetNum;
+    }
+
+    public String getCustomParam() {
+        return customParam;
+    }
+
+    public void setCustomParam(String customParam) {
+        this.customParam = customParam;
     }
 
     public List<TaskConditionEventRuleWrapperPO> getConditionMatchRules() {

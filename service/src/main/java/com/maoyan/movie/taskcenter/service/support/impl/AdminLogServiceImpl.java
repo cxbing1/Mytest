@@ -33,7 +33,8 @@ public class AdminLogServiceImpl implements IAdminLogService {
             // 远程日志记录缺少对象详情字段，这里用日志文件代替
             logger.info("adminLog, mis: {}, objId: {}, objName: {}, objBody: {}, event: {}, platform: {}",
                     operatorMis, objId, objName, objBody, event, platform);
-            mediaAdminLogService.addLog(request);
+            // TODO 测试暂时不写
+            //mediaAdminLogService.addLog(request);
         } catch (Exception e) {
             logger.error("add log error, request: {}", request, e);
         }

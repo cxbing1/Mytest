@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 
 import com.alibaba.fastjson.JSON;
+import com.dianping.cat.util.StringUtils;
 import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
@@ -379,19 +380,31 @@ public class AppVO {
     }
 
     public AppVO(AppWithTasks appWithTasks) {
-        this(appWithTasks, false);
+        this(appWithTasks, false, 0);
     }
-    public AppVO(AppWithTasks appWithTasks, boolean isClone) {
+    public AppVO(AppWithTasks appWithTasks, boolean isClone, int cloneToTemplate) {
         App app = appWithTasks.getApp();
         if (!isClone) {
             this.id = app.getId();
         }
-        this.appId = app.getAppId();
+        if (isClone) {
+            if (StringUtils.isBlank(app.getAppId())) {
+                this.appId = "app_" + (System.currentTimeMillis() / 1000);
+            } else {
+                this.appId = app.getAppId() + "-" + (System.currentTimeMillis() / 1000);
+            }
+        } else {
+            this.appId = app.getAppId();
+        }
         this.name = app.getName();
         this.description = app.getDescription();
-        this.template = app.isTemplate();
+        if (isClone) {
+            this.template = cloneToTemplate == 1;
+        } else {
+            this.template = app.isTemplate();
+        }
         this.channelList = app.getChannelList();
-        this.onlineStatus = app.getOnlineStatus().getCode();
+        this.onlineStatus = isClone ? AppStatusEnum.NEW.getCode(): app.getOnlineStatus().getCode();
         this.title = app.getTitle();
         this.subTitle = app.getSubTitle();
         this.imageUrl = app.getImageUrl();
@@ -409,11 +422,13 @@ public class AppVO {
         this.envSetting = new EnvSettingVO(app.getEnvSetting(), isClone);
         this.creatorMis = app.getCreatorMis();
         this.lastUpdaterMis = app.getLastUpdaterMis();
-        this.created = app.getCreated().getTime();
-        this.updated = app.getUpdated().getTime();
-        this.taskList = appWithTasks.getTaskList().stream().
-                map(t -> new AppTaskVO(t, isClone)).
-                collect(Collectors.toList());
+        this.created = isClone ? 0 : app.getCreated().getTime();
+        this.updated = isClone ? 0 : app.getUpdated().getTime();
+        if (CollectionUtils.isNotEmpty(appWithTasks.getTaskList())) {
+            this.taskList = appWithTasks.getTaskList().stream().
+                    map(t -> new AppTaskVO(t, isClone)).
+                    collect(Collectors.toList());
+        }
     }
 
     public AppWithTasks toApp() {

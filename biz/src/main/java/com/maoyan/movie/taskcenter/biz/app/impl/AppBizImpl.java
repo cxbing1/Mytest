@@ -74,7 +74,7 @@ public class AppBizImpl implements IAppBiz {
         if (CollectionUtils.isNotEmpty(appTaskList)) {
             for (AppTask appTask : appTaskList) {
                 Task oldRealTask = taskBiz.getTask(appTask.getInstanceTaskId());
-                Task realTask = getReplacedTask(app, substitutor, appTask, oldRealTask);
+                Task realTask = newTaskInstanceFromAppTask(app, substitutor, appTask, oldRealTask);
                 if (realTask.getId() <= 0) {
                     taskBiz.addTask(realTask, mis, TaskSrcType.APP_TASK);
                     appTask.setInstanceTaskId(realTask.getId());
@@ -182,13 +182,27 @@ public class AppBizImpl implements IAppBiz {
         return substitutor.replace(content);
     }
 
-    private Task getReplacedTask(App app, StrSubstitutor substitutor, AppTask appTask, Task oldRealTask) {
+    private Task newTaskInstanceFromAppTask(App app, StrSubstitutor substitutor, AppTask appTask, Task oldRealTask) {
         Task task = new Task();
 
         task.setId(ObjectUtils.defaultIfNull(appTask.getInstanceTaskId(), 0));
         task.setGid(replaceVariable(substitutor, appTask.getGid()));
         task.setName(replaceVariable(substitutor, appTask.getName()));
-        task.setOnlineStatus(appTask.getOnlineStatus() == null ? TaskStatusEnum.NOT_SET : TaskStatusEnum.getByCode(appTask.getOnlineStatus().getCode()));
+
+        TaskStatusEnum onlineStatus = null;
+        if (oldRealTask != null) {
+            onlineStatus = oldRealTask.getOnlineStatus();
+        } else {
+            // 没有绑定的任务实例，说明是新创建的，就按应用任务优先，没有则按应用
+            if (appTask.getOnlineStatus() != null) {
+                onlineStatus = appTask.getOnlineStatus().getTaskStatus();
+            } else {
+                // app上的状态，如果是模板的，只会是NOT_SET，如果是应用的，应该也是not_se，除非管理后台允许新建时直接设置某个应用任务的状态
+                onlineStatus = app.getOnlineStatus() == null ? TaskStatusEnum.NOT_SET : app.getOnlineStatus().getTaskStatus();
+            }
+        }
+        task.setOnlineStatus(onlineStatus);
+
         task.setStartTime(appTask.getStartTime() == null ? app.getStartTime() : appTask.getStartTime());
         task.setEndTime(appTask.getEndTime() == null ? app.getEndTime() : appTask.getEndTime());
         task.setAutoStart(appTask.getAutoStart() == null ? app.isAutoStart() : appTask.getAutoStart());
@@ -200,12 +214,16 @@ public class AppBizImpl implements IAppBiz {
         task.setRedirectUrl(replaceVariable(substitutor, appTask.getRedirectUrl()));
         if (appTask.getRepeatablePeriodType() == null) {
             task.setRepeatablePeriodType(app.getPeriodType());
-            task.setRepeatablePeriod(app.getPeriodLength() * app.getPeriodLengthUnit().getMills());
+            if (app.getPeriodType() == TaskPeriodTypeEnum.CUSTOM) {
+                task.setRepeatablePeriod(app.getPeriodLength() * app.getPeriodLengthUnit().getMills());
+            }
             task.setRepeatableCountInPeriod(app.getPeriodCountIn());
             task.setRepeatableTotalCount(app.getPeriodCountTotal());
         } else {
             task.setRepeatablePeriodType(appTask.getRepeatablePeriodType());
-            task.setRepeatablePeriod(appTask.getRepeatablePeriod() * appTask.getRepeatablePeriodUnit().getMills());
+            if (appTask.getRepeatablePeriodType() == TaskPeriodTypeEnum.CUSTOM) {
+                task.setRepeatablePeriod(appTask.getRepeatablePeriod() * appTask.getRepeatablePeriodUnit().getMills());
+            }
             task.setRepeatableCountInPeriod(appTask.getRepeatableCountInPeriod());
             task.setRepeatableTotalCount(appTask.getRepeatableTotalCount());
         }
@@ -262,11 +280,11 @@ public class AppBizImpl implements IAppBiz {
                 dc.setId(sc.getInstanceConditionId());
             }
             dc.setSort(sc.getSort());
-            dc.setTitle(replaceVariable(substitutor, dc.getTitle()));
-            dc.setSubTitle(replaceVariable(substitutor, dc.getSubTitle()));
+            dc.setTitle(replaceVariable(substitutor, sc.getTitle()));
+            dc.setSubTitle(replaceVariable(substitutor, sc.getSubTitle()));
             dc.setImageUrl(sc.getImageUrl());
-            dc.setRedirectDesc(replaceVariable(substitutor, dc.getRedirectDesc()));
-            dc.setRedirectUrl(replaceVariable(substitutor, dc.getRedirectUrl()));
+            dc.setRedirectDesc(replaceVariable(substitutor, sc.getRedirectDesc()));
+            dc.setRedirectUrl(replaceVariable(substitutor, sc.getRedirectUrl()));
             dc.setType(sc.getType());
             if (sc.getType() == TaskConditionTypeEnum.EVENT) {
                 TaskConditionEventDetail d = new TaskConditionEventDetail();
@@ -288,6 +306,7 @@ public class AppBizImpl implements IAppBiz {
             }
             dc.setEventTargetNumSumType(sc.getEventTargetNumSumType());
             dc.setEventProgressParamName(sc.getEventProgressParamName());
+            dc.setCustomParam(replaceVariable(substitutor, sc.getCustomParam()));
 
             if (sc.getEventConditionMatchRules() != null) {
                 dc.setEventConditionMatchRules(getReplacedRules(substitutor, sc));

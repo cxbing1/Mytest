@@ -34,6 +34,8 @@ public class AppTaskCondition implements Serializable {
 
     private String eventProgressParamName; // 事件中的进度参数名，位于UserEvent中的extInfo;仅progressType=EVENT_OVERWRITE
 
+    private String customParam; // 自定义参数
+
     private List<EventConditionMatchRule> eventConditionMatchRules; // 匹配事件的规则
 
     public int getInstanceConditionId() {
@@ -140,6 +142,14 @@ public class AppTaskCondition implements Serializable {
         this.eventProgressParamName = eventProgressParamName;
     }
 
+    public String getCustomParam() {
+        return customParam;
+    }
+
+    public void setCustomParam(String customParam) {
+        this.customParam = customParam;
+    }
+
     public List<EventConditionMatchRule> getEventConditionMatchRules() {
         return eventConditionMatchRules;
     }
@@ -164,6 +174,7 @@ public class AppTaskCondition implements Serializable {
                 ", targetNum='" + targetNum + '\'' +
                 ", eventTargetNumSumType=" + eventTargetNumSumType +
                 ", eventProgressParamName='" + eventProgressParamName + '\'' +
+                ", customParam='" + customParam + '\'' +
                 ", eventConditionMatchRules=" + eventConditionMatchRules +
                 '}';
     }

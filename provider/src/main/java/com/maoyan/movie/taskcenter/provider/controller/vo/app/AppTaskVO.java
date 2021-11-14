@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 
+import com.dianping.cat.util.StringUtils;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskCondition;
@@ -32,7 +33,7 @@ public class AppTaskVO {
     private String name;
 
     // 上线状态，参见AppStatusEnum
-    private int onlineStatus;
+    private Integer onlineStatus;
 
     // 任务开始时间
     private long startTime;
@@ -133,11 +134,11 @@ public class AppTaskVO {
         this.name = name;
     }
 
-    public int getOnlineStatus() {
+    public Integer getOnlineStatus() {
         return onlineStatus;
     }
 
-    public void setOnlineStatus(int onlineStatus) {
+    public void setOnlineStatus(Integer onlineStatus) {
         this.onlineStatus = onlineStatus;
     }
 
@@ -337,9 +338,26 @@ public class AppTaskVO {
             this.id = task.getId();
             this.instanceTaskId = task.getInstanceTaskId();
         }
-        this.gid = task.getGid();
+        if (isClone) {
+            if (StringUtils.isBlank(task.getGid())) {
+                this.gid = "task_" + (System.currentTimeMillis() / 1000);
+            } else {
+                this.gid = task.getGid() + "-" + (System.currentTimeMillis() / 1000);
+            }
+        } else {
+            this.gid = task.getGid();
+        }
         this.name = task.getName();
-        this.onlineStatus = task.getOnlineStatus().getCode();
+
+        if (task.getOnlineStatus() != null) {
+            if (isClone) {
+                this.onlineStatus = AppStatusEnum.NEW.getCode();
+            } else {
+                this.onlineStatus = task.getOnlineStatus().getCode();
+            }
+        } else {
+            this.onlineStatus = null;
+        }
         if (task.getStartTime() != null && task.getStartTime().getTime() > 0) {
             this.startTime = task.getStartTime().getTime();
         }
@@ -392,8 +410,8 @@ public class AppTaskVO {
 
         this.customParam = task.getCustomParam();
 
-        this.created = task.getCreated();
-        this.updated = task.getUpdated();
+        this.created = isClone ? null : task.getCreated();
+        this.updated = isClone ? null : task.getUpdated();
     }
 
     public AppTask toAppTask() {
@@ -403,7 +421,7 @@ public class AppTaskVO {
         task.setGid(this.gid);
         task.setName(this.name);
         task.setInstanceTaskId(this.instanceTaskId);
-        task.setOnlineStatus(AppStatusEnum.getByCode(this.onlineStatus));
+        task.setOnlineStatus(this.onlineStatus == null ? null : AppStatusEnum.getByCode(this.onlineStatus));
         task.setStartTime(new Date(this.startTime));
         if (this.endTime > 0) {
             task.setEndTime(new Date(this.endTime));
@@ -415,9 +433,13 @@ public class AppTaskVO {
         task.setImageUrl(this.imageUrl);
         task.setRedirectDesc(this.redirectDesc);
         task.setRedirectUrl(this.redirectUrl);
-        task.setRepeatablePeriodType(TaskPeriodTypeEnum.getByCode(this.repeatablePeriodType));
+        if (this.repeatablePeriodType != null) {
+            task.setRepeatablePeriodType(TaskPeriodTypeEnum.getByCode(this.repeatablePeriodType));
+        }
         task.setRepeatablePeriod(this.repeatablePeriod);
-        task.setRepeatablePeriodUnit(RepeatedPeriodUnitEnum.getByCode(this.repeatablePeriodUnit));
+        if (this.repeatablePeriodUnit != null) {
+            task.setRepeatablePeriodUnit(RepeatedPeriodUnitEnum.getByCode(this.repeatablePeriodUnit));
+        }
         task.setRepeatableCountInPeriod(this.repeatableCountInPeriod);
         task.setRepeatableTotalCount(this.repeatableTotalCount);
 

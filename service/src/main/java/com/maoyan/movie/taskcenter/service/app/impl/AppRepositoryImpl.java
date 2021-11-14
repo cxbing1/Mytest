@@ -342,10 +342,10 @@ public class AppRepositoryImpl implements IAppRepository {
                         Preconditions.checkArgument(t.getRepeatablePeriodUnit() != null,
                                 "任务自定义周期的长度单位不能为null");
                     }
-                    Preconditions.checkArgument(t.getRepeatableCountInPeriod() != null && t.getRepeatablePeriod() >= 0,
-                            "任务周期内可完成次数不能小于0");
+                    Preconditions.checkArgument(t.getRepeatableCountInPeriod() != null && t.getRepeatableCountInPeriod() >= 0,
+                            "任务周期内可完成次数不能为空，且必须大于等于0");
                     Preconditions.checkArgument(t.getRepeatableTotalCount() != null && t.getRepeatableTotalCount() >= 0,
-                            "任务可完成总次数不能小于0");
+                            "任务可完成总次数不能为空，且必须大于等于0");
                 }
             }
         }
@@ -358,14 +358,14 @@ public class AppRepositoryImpl implements IAppRepository {
         AppPO appPO = new AppPO();
         appPO.setId(app.getId());
         appPO.setAppId(app.getAppId());
-        appPO.setName(app.getName());
-        appPO.setDescription(app.getDescription());
+        appPO.setName(StringUtils.defaultIfEmpty(app.getName(), StringUtils.EMPTY));
+        appPO.setDescription(StringUtils.defaultIfEmpty(app.getDescription(), StringUtils.EMPTY));
         appPO.setIsTemplate(app.isTemplate() ? 1 : 0);
         appPO.setChannelIds(formatIntList(app.getChannelList(), "|")); // TODO 改成单独的表
         appPO.setOnlineStatus(app.getOnlineStatus().getCode());
-        appPO.setTitle(app.getTitle());
-        appPO.setSubTitle(app.getSubTitle());
-        appPO.setImageUrl(app.getImageUrl());
+        appPO.setTitle(StringUtils.defaultIfEmpty(app.getTitle(), StringUtils.EMPTY));
+        appPO.setSubTitle(StringUtils.defaultIfEmpty(app.getSubTitle(), StringUtils.EMPTY));
+        appPO.setImageUrl(StringUtils.defaultIfEmpty(app.getImageUrl(), StringUtils.EMPTY));
         appPO.setStartTime(app.getStartTime());
         appPO.setEndTime(app.getEndTime());
         appPO.setAutoStart(app.isAutoStart());
@@ -374,8 +374,8 @@ public class AppRepositoryImpl implements IAppRepository {
         appPO.setPeriodLengthUnit(app.getPeriodLengthUnit().getCode());
         appPO.setPeriodCountIn(app.getPeriodCountIn());
         appPO.setPeriodCountTotal(app.getPeriodCountTotal());
-        appPO.setAppParamList(JSON.toJSONString(app.getAppParamList()));
-        appPO.setTaskNoticeList(formatNoticeList(app.getNoticeList()));
+        appPO.setAppParamList(app.getAppParamList() == null ? StringUtils.EMPTY : JSON.toJSONString(app.getAppParamList()));
+        appPO.setTaskNoticeList(app.getNoticeList() == null ? StringUtils.EMPTY : formatNoticeList(app.getNoticeList()));
         appPO.setAdminMisList(formatStringList(app.getAdminMisList(), "|"));
         appPO.setEnvSetting(JSON.toJSONString(app.getEnvSetting()));
         appPO.setCreatorMis(app.getCreatorMis());
@@ -387,11 +387,16 @@ public class AppRepositoryImpl implements IAppRepository {
     }
 
     private String formatIntList(List<Integer> list, String separator) {
-        StringBuilder b = new StringBuilder();
-        b.append(separator);
-        b.append(StringUtils.join(list, separator));
-        b.append(separator);
-        return b.toString();
+        if (CollectionUtils.isEmpty(list)) {
+            return StringUtils.EMPTY;
+        }
+        list = list.stream().filter(n -> n > 0).collect(Collectors.toList());
+        if (CollectionUtils.isEmpty(list)) {
+            return StringUtils.EMPTY;
+        }
+        return separator +
+                StringUtils.join(list, separator) +
+                separator;
     }
 
     private List<Integer> parseIntList(String listString, String separator) {
@@ -400,6 +405,13 @@ public class AppRepositoryImpl implements IAppRepository {
     }
 
     private String formatStringList(List<String> list, String separator) {
+        if (CollectionUtils.isEmpty(list)) {
+            return StringUtils.EMPTY;
+        }
+        list = list.stream().filter(StringUtils::isNoneBlank).map(String::trim).collect(Collectors.toList());
+        if (CollectionUtils.isEmpty(list)) {
+            return StringUtils.EMPTY;
+        }
         StringBuilder b = new StringBuilder();
         b.append(separator);
         b.append(StringUtils.join(list, separator));

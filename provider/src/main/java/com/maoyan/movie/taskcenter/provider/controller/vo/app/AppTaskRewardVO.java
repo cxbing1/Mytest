@@ -87,7 +87,7 @@ public class AppTaskRewardVO {
     }
 
     public AppTaskRewardVO(AppTaskReward taskReward, boolean isClone) {
-        this.instanceRewardId = taskReward.getInstanceRewardId();
+        this.instanceRewardId = isClone ? 0 : taskReward.getInstanceRewardId();
         this.title = taskReward.getTitle();
         this.subTitle = taskReward.getSubTitle();
         this.imageUrl = taskReward.getImageUrl();

@@ -72,7 +72,6 @@ class AppTaskRepository {
         }
 
         // 增/改
-        List<AppTaskPO> newList = Lists.newArrayList();
         for (int i = 0; i < appTaskList.size(); i++) {
             AppTask appTask = appTaskList.get(i);
             AppTaskPO po = transformToPO(innerAppId, appTask);
@@ -193,6 +192,7 @@ class AppTaskRepository {
                 c.setEventId(ObjectUtils.defaultIfNull(co.getInteger("eventId"), 0));
                 c.setSubTaskId(ObjectUtils.defaultIfNull(co.getInteger("subTaskId"), 0));
                 c.setTargetNum(co.getString("targetNum"));
+                c.setCustomParam(co.getString("customParam"));
                 String eventTargetNumSumType = co.getString("eventTargetNumSumType");
                 if (StringUtils.isBlank(eventTargetNumSumType)) {
                     c.setEventTargetNumSumType(ConditionTargetNumTypeEnum.RECORDS_WITH_COUNT);
@@ -259,20 +259,18 @@ class AppTaskRepository {
         po.setImageUrl(appTask.getImageUrl());
         po.setRedirectDesc(appTask.getRedirectDesc());
         po.setRedirectUrl(appTask.getRedirectUrl());
-        if (appTask.getRepeatablePeriodType() != null) {
-            po.setRepeatablePeriodType(appTask.getRepeatablePeriodType().getCode());
-            po.setRepeatablePeriod(appTask.getRepeatablePeriod());
-            po.setRepeatablePeriodUnit(appTask.getRepeatablePeriodUnit().getCode());
-            po.setRepeatableCountInPeriod(appTask.getRepeatableCountInPeriod());
-            po.setRepeatableTotalCount(appTask.getRepeatableTotalCount());
-        }
+        po.setRepeatablePeriodType(appTask.getRepeatablePeriodType() == null ? null : appTask.getRepeatablePeriodType().getCode());
+        po.setRepeatablePeriod(appTask.getRepeatablePeriod());
+        po.setRepeatablePeriodUnit(appTask.getRepeatablePeriodUnit() == null ? null : appTask.getRepeatablePeriodUnit().getCode());
+        po.setRepeatableCountInPeriod(appTask.getRepeatableCountInPeriod());
+        po.setRepeatableTotalCount(appTask.getRepeatableTotalCount());
         po.setComposeType(appTask.getComposeType().getCode());
         po.setProgressType(appTask.getProgressType().getCode());
         po.setContinuousRecordType(appTask.getContinuousRecordType().getCode());
-        po.setConditionList(JSON.toJSONString(appTask.getConditionList()));
-        po.setRewardList(JSON.toJSONString(appTask.getRewardList()));
-        po.setNoticeList(JSON.toJSONString(appTask.getNoticeList()));
-        po.setTagList(JSON.toJSONString(appTask.getTagList()));
+        po.setConditionList(appTask.getConditionList() == null ? StringUtils.EMPTY : JSON.toJSONString(appTask.getConditionList()));
+        po.setRewardList(appTask.getRewardList() == null ? null : JSON.toJSONString(appTask.getRewardList()));
+        po.setNoticeList(appTask.getNoticeList() == null ? null : JSON.toJSONString(appTask.getNoticeList()));
+        po.setTagList(appTask.getTagList() == null ? null : JSON.toJSONString(appTask.getTagList()));
         po.setCustomParam(appTask.getCustomParam());
 
         return po;

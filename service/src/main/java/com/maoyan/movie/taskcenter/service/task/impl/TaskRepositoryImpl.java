@@ -335,7 +335,9 @@ public class TaskRepositoryImpl implements ITaskRepository {
             Integer existTaskId = taskDAO.getByGid(task.getGid());
             Preconditions.checkArgument(existTaskId == null || task.getId() == existTaskId, "任务唯一ID已被占用，任务ID: %s", existTaskId);
         }
-        Preconditions.checkArgument(StringUtils.isNotBlank(task.getName()), "任务名不能为空");
+        if (task.getSrcType() == TaskSrcType.STANDALONE) {
+            Preconditions.checkArgument(StringUtils.isNotBlank(task.getName()), "任务名不能为空");
+        }
 
         Preconditions.checkArgument(task.getOnlineStatus() != null, "无效的任务上线状态: %s", task.getOnlineStatus());
         Preconditions.checkArgument(task.getStartTime() != null, "任务上线时间不能为空");

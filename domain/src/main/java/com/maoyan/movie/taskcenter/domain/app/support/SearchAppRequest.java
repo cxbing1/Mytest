@@ -5,6 +5,7 @@ package com.maoyan.movie.taskcenter.domain.app.support;
  */
 public class SearchAppRequest {
 
+    private Integer id;
     private String appId;
     private String name;
     private String titleOrSubTitle;
@@ -15,6 +16,14 @@ public class SearchAppRequest {
     private boolean templateOnly;
     private Integer offset;
     private Integer limit;
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
     public String getAppId() {
         return appId;
@@ -99,14 +108,15 @@ public class SearchAppRequest {
     @Override
     public String toString() {
         return "SearchAppRequest{" +
-                "appId='" + appId + '\'' +
+                "id=" + id +
+                ", appId='" + appId + '\'' +
                 ", name='" + name + '\'' +
                 ", titleOrSubTitle='" + titleOrSubTitle + '\'' +
                 ", channelId=" + channelId +
                 ", onlineStatus=" + onlineStatus +
                 ", adminMis='" + adminMis + '\'' +
                 ", mineMis='" + mineMis + '\'' +
-                ", templateOnly='" + templateOnly + '\'' +
+                ", templateOnly=" + templateOnly +
                 ", offset=" + offset +
                 ", limit=" + limit +
                 '}';

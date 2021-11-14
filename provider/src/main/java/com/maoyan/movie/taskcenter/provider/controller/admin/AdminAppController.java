@@ -115,6 +115,7 @@ public class AdminAppController {
 
     @RequestMapping(value = "list.json", method = RequestMethod.GET)
     public ApiResponse getAppList(@RequestParam("loginMis") String loginMis,
+                                  @RequestParam(value = "id", required = false, defaultValue = "0") int id,
                                   @RequestParam(value = "appId", required = false, defaultValue = "") String appId,
                                   @RequestParam(value = "name", required = false, defaultValue = "") String name,
                                   @RequestParam(value = "title", required = false, defaultValue = "") String title,
@@ -126,6 +127,9 @@ public class AdminAppController {
                                   @RequestParam(value = "offset", required = false, defaultValue = "0") int offset,
                                   @RequestParam(value = "limit", required = false, defaultValue = "10") int limit) throws IOException {
         SearchAppRequest request = new SearchAppRequest();
+        if (id > 0) {
+            request.setId(id);
+        }
         if (StringUtils.isNotBlank(appId)) {
             request.setAppId(appId);
         }
@@ -162,7 +166,7 @@ public class AdminAppController {
             list = Collections.emptyList();
         } else {
             list = appWithTasksList.stream().map(appWithTasks -> {
-                AppVO appVO = new AppVO(appWithTasks, false);
+                AppVO appVO = new AppVO(appWithTasks, false, 0);
                 fillTagNames(appVO);
                 return appVO;
             }).collect(Collectors.toList());
@@ -175,12 +179,14 @@ public class AdminAppController {
 
     @RequestMapping(value = "detail.json", method = RequestMethod.GET)
     public ApiResponse getApp(@RequestParam("loginMis") String loginMis,
-                              @RequestParam("appId") String appId) throws IOException {
+                              @RequestParam("appId") String appId,
+                              @RequestParam(value = "isClone", defaultValue = "0", required = false) int isClone,
+                              @RequestParam(value = "cloneToType", defaultValue = "0", required = false) int cloneToType) throws IOException {
         AppWithTasks appWithTasks = appBiz.getAppWithTasks(appId);
         if (appWithTasks == null || appWithTasks.getApp() == null) {
             throw new BizException(HttpStatus.NOT_FOUND.value(), "应用不存在");
         }
-        AppVO appVO = new AppVO(appWithTasks, false);
+        AppVO appVO = new AppVO(appWithTasks, isClone == 1, cloneToType);
         fillTagNames(appVO);
         return ApiResponse.buildSuccess(appVO);
     }

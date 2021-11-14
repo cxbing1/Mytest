@@ -281,6 +281,8 @@ class TaskConditionRepository {
         condition.setDetail(detail);
         condition.setTargetNum(taskConditionPO.getTargetNum());
 
+        condition.setCustomParam(taskConditionPO.getCustomParam());
+
         if (condition.getEventTargetNumSumType() == null) {
             condition.setEventTargetNumSumType(ConditionTargetNumTypeEnum.RECORDS_WITH_COUNT);
         }
@@ -306,6 +308,7 @@ class TaskConditionRepository {
         conditionPO.setType(taskCondition.getType().getCode());
         conditionPO.setDetail(JSON.toJSONString(taskCondition.getDetail()));
         conditionPO.setTargetNum(taskCondition.getTargetNum());
+        conditionPO.setCustomParam(StringUtils.defaultIfEmpty(taskCondition.getCustomParam(), ""));
 
         List<TaskConditionEventRuleWrapperPO> wrapperList = Lists.newArrayList();
         if (taskCondition.getEventConditionMatchRules() != null) {

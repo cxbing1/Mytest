@@ -35,6 +35,8 @@ public class AppTaskConditionVO {
 
     private String targetNum; // 目标数量
 
+    private String customParam; // 自定义参数
+
     private List<Map<String, Object>> eventConditionMatchRules; // 匹配事件的规则
 
     public int getInstanceConditionId() {
@@ -117,6 +119,14 @@ public class AppTaskConditionVO {
         this.targetNum = targetNum;
     }
 
+    public String getCustomParam() {
+        return customParam;
+    }
+
+    public void setCustomParam(String customParam) {
+        this.customParam = customParam;
+    }
+
     public List<Map<String, Object>> getEventConditionMatchRules() {
         return eventConditionMatchRules;
     }
@@ -129,9 +139,7 @@ public class AppTaskConditionVO {
     }
 
     public AppTaskConditionVO(AppTaskCondition taskCondition, boolean isClone) {
-        if (!isClone) {
-            this.instanceConditionId = taskCondition.getInstanceConditionId();
-        }
+        this.instanceConditionId = isClone ? 0 : taskCondition.getInstanceConditionId();
         this.title = taskCondition.getTitle();
         this.subTitle = taskCondition.getSubTitle();
         this.imageUrl = taskCondition.getImageUrl();
@@ -143,6 +151,8 @@ public class AppTaskConditionVO {
         this.subTaskId = taskCondition.getSubTaskId();
 
         this.targetNum = taskCondition.getTargetNum();
+
+        this.customParam = taskCondition.getCustomParam();
 
         // 简单的用JSON来回转换，将多态类型结构的字段存入了Map，将会依赖接口文档的描述
         if (CollectionUtils.isEmpty(taskCondition.getEventConditionMatchRules())) {
@@ -168,6 +178,7 @@ public class AppTaskConditionVO {
         taskCondition.setEventId(this.eventId);
         taskCondition.setSubTaskId(this.subTaskId);
         taskCondition.setTargetNum(this.targetNum);
+        taskCondition.setCustomParam(this.customParam);
 
         if (CollectionUtils.isNotEmpty(this.eventConditionMatchRules)) {
             List<EventConditionMatchRule> ruleList = Lists.newArrayList();

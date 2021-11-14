@@ -13,8 +13,11 @@ public class AppSQLProvider {
 
         sql.WHERE("deleted = 0");
 
+        if (request.getId() != null && request.getId() > 0) {
+            sql.WHERE("id = #{id}");
+        }
         if (StringUtils.isNotBlank(request.getAppId())) {
-            sql.WHERE("gid LIKE concat('%', #{appId}, '%')");
+            sql.WHERE("app_id LIKE concat('%', #{appId}, '%')");
         }
         if (StringUtils.isNotBlank(request.getName())) {
             sql.WHERE("name LIKE concat('%', #{name}, '%')");
