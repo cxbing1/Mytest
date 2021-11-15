@@ -11,7 +11,7 @@
     <packaging>pom</packaging>
 
     <properties>
-        <maoyan-inf-bom.version>1.2.16-SPRINGBOOT.RELEASE</maoyan-inf-bom.version>
+        <maoyan-inf-bom.version>1.2.15.2-SPRINGBOOT.RELEASE</maoyan-inf-bom.version>
         <movie-common-thrift.version>1.3.21</movie-common-thrift.version>
         <reflections.version>0.9.10</reflections.version>
         <movie-tair-serializer.version>0.0.4</movie-tair-serializer.version>
