@@ -49,11 +49,12 @@ public class AdminAppController {
 
     @RequestMapping(value = "add.json", method = RequestMethod.POST)
     public ApiResponse addApp(@RequestParam("loginMis") String loginMis,
+                              @RequestParam(value = "rgt", required = false, defaultValue = "1") int rgt,
                               @RequestBody AppVO appVO) throws IOException {
-        LOGGER.info("App VO: {}", JSON.toJSONString(appVO, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
+        //LOGGER.info("App VO: {}", JSON.toJSONString(appVO, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         AppWithTasks appWithTasks = appVO.toApp();
-        LOGGER.info("App Entity: {}", JSON.toJSONString(appWithTasks, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
-        appBiz.addApp(appWithTasks, loginMis);
+        //LOGGER.info("App Entity: {}", JSON.toJSONString(appWithTasks, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
+        appBiz.addApp(appWithTasks, rgt == 1, loginMis);
         App app = appWithTasks.getApp();
         adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
                 IAdminLogService.EVENT_NEW,
@@ -64,12 +65,13 @@ public class AdminAppController {
     @RequestMapping(value = "update.json", method = RequestMethod.POST)
     public ApiResponse updateApp(@RequestParam("loginMis") String loginMis,
                                  @RequestParam(value = "forceUpdate", required = false, defaultValue = "0") int forceUpdate,
+                                 @RequestParam(value = "rgt", required = false, defaultValue = "1") int rgt,
                                  @RequestBody AppVO appVO) throws IOException {
-        LOGGER.info("App VO: {}", JSON.toJSONString(appVO, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
+        //LOGGER.info("App VO: {}", JSON.toJSONString(appVO, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         AppWithTasks appWithTasks = appVO.toApp();
-        LOGGER.info("App Entity: {}", JSON.toJSONString(appWithTasks, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
+        //LOGGER.info("App Entity: {}", JSON.toJSONString(appWithTasks, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         boolean isForce = forceUpdate == 1;
-        appBiz.updateApp(appWithTasks, loginMis, isForce);
+        appBiz.updateApp(appWithTasks, rgt == 1, loginMis, isForce);
         App app = appWithTasks.getApp();
         adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
                 isForce ? IAdminLogService.EVENT_EDIT_FORCE : IAdminLogService.EVENT_EDIT,

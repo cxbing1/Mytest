@@ -240,7 +240,7 @@ class AppTaskRepository {
         if (appTask.getOnlineStatus() != null) {
             po.setOnlineStatus(appTask.getOnlineStatus().getCode());
         } else {
-            po.setOnlineStatus(null);
+            po.setOnlineStatus(AppStatusEnum.NEW.getCode());
         }
         po.setStartTime(appTask.getStartTime());
         po.setEndTime(appTask.getEndTime());

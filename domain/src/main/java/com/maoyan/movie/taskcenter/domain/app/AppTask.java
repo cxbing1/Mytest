@@ -45,7 +45,7 @@ public class AppTask implements Serializable {
     private String name;
 
     /**
-     * 上线状态
+     * 上线状态，null或AppStatusEnum.NEW都是从未设置过的，默认使用APP的状态
      */
     private AppStatusEnum onlineStatus;
 

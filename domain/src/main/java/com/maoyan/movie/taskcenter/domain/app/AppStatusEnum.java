@@ -10,7 +10,7 @@ import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 public enum AppStatusEnum {
 
     /**
-     * 新建未上线
+     * 新建未上线，就是从未设置过的
      */
     NEW(0, "新建未上线", TaskStatusEnum.NOT_SET),
 

@@ -47,15 +47,21 @@ public class AppBizImpl implements IAppBiz {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void addApp(AppWithTasks appWithTasks, String mis) {
+    public void addApp(AppWithTasks appWithTasks, boolean replaceAndGenerateTasks, String mis) {
         Preconditions.checkArgument(appWithTasks != null, "应用不能是null");
         Preconditions.checkArgument(appWithTasks.getApp() != null, "应用不能是null");
+
+        if (!appWithTasks.getApp().isTemplate() && replaceAndGenerateTasks) {
+            replaceVariables(appWithTasks);
+        }
+
         appWithTasks.getApp().setOnlineStatus(AppStatusEnum.NEW);
         appWithTasks.getApp().setCreatorMis(mis);
         appWithTasks.getApp().setLastUpdaterMis(mis);
+
         appRepository.add(appWithTasks, mis);
 
-        if (!appWithTasks.getApp().isTemplate()) {
+        if (!appWithTasks.getApp().isTemplate() && replaceAndGenerateTasks) {
             saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), mis, false);
         }
     }
@@ -68,13 +74,12 @@ public class AppBizImpl implements IAppBiz {
 
         List<Task> oldTaskList = taskBiz.getTaskByAppId(app.getId());
 
-        StrSubstitutor substitutor = createSubstitutor(app);
         List<Task> realTasks = Lists.newArrayList();
         List<AppTask> bindInstanceTaskList = null;
         if (CollectionUtils.isNotEmpty(appTaskList)) {
             for (AppTask appTask : appTaskList) {
                 Task oldRealTask = taskBiz.getTask(appTask.getInstanceTaskId());
-                Task realTask = newTaskInstanceFromAppTask(app, substitutor, appTask, oldRealTask);
+                Task realTask = newTaskInstance(app, appTask, oldRealTask);
                 if (realTask.getId() <= 0) {
                     taskBiz.addTask(realTask, mis, TaskSrcType.APP_TASK);
                     appTask.setInstanceTaskId(realTask.getId());
@@ -103,21 +108,29 @@ public class AppBizImpl implements IAppBiz {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void updateApp(AppWithTasks appWithTasks, String mis, boolean forceUpdate) {
+    public void updateApp(AppWithTasks appWithTasks, boolean replaceAndGenerateTasks, String mis, boolean forceUpdate) {
         AppWithTasks oldApp = appRepository.getById(appWithTasks.getApp().getId());
         Preconditions.checkArgument(oldApp != null, "应用不存在");
         Preconditions.checkArgument(oldApp.getApp() != null, "应用不存在");
         Preconditions.checkArgument(oldApp.getApp().isTemplate() == appWithTasks.getApp().isTemplate(), "不能修改应用的模板属性");
         checkAdminMis(oldApp.getApp(), mis);
+        if (oldApp.getApp().getOnlineStatus() == AppStatusEnum.ONLINE || oldApp.getApp().getOnlineStatus() == AppStatusEnum.ONLINE_STAGING) {
+            Preconditions.checkArgument(!replaceAndGenerateTasks, "已上线的应用，无法移除已替换的变量和任务实例");
+        }
+        if (!appWithTasks.getApp().isTemplate() && replaceAndGenerateTasks) {
+            replaceVariables(appWithTasks);
+        }
         if (!forceUpdate) {
             checkDangerousChanges(appWithTasks, oldApp);
         }
         appWithTasks.getApp().setCreatorMis(oldApp.getApp().getCreatorMis());
         appWithTasks.getApp().setLastUpdaterMis(mis);
         appRepository.update(appWithTasks, mis, forceUpdate);
-        if (!appWithTasks.getApp().isTemplate()) {
+        if (!appWithTasks.getApp().isTemplate() && replaceAndGenerateTasks) {
             recoverOldTaskInstanceId(appWithTasks, oldApp);
             saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), mis, forceUpdate);
+        } else {
+            saveRealTasks(appWithTasks.getApp(), null, mis, forceUpdate);
         }
     }
 
@@ -182,12 +195,12 @@ public class AppBizImpl implements IAppBiz {
         return substitutor.replace(content);
     }
 
-    private Task newTaskInstanceFromAppTask(App app, StrSubstitutor substitutor, AppTask appTask, Task oldRealTask) {
+    private Task newTaskInstance(App app, AppTask appTask, Task oldRealTask) {
         Task task = new Task();
 
         task.setId(ObjectUtils.defaultIfNull(appTask.getInstanceTaskId(), 0));
-        task.setGid(replaceVariable(substitutor, appTask.getGid()));
-        task.setName(replaceVariable(substitutor, appTask.getName()));
+        task.setGid(appTask.getGid());
+        task.setName(appTask.getName());
 
         TaskStatusEnum onlineStatus = null;
         if (oldRealTask != null) {
@@ -207,11 +220,11 @@ public class AppBizImpl implements IAppBiz {
         task.setEndTime(appTask.getEndTime() == null ? app.getEndTime() : appTask.getEndTime());
         task.setAutoStart(appTask.getAutoStart() == null ? app.isAutoStart() : appTask.getAutoStart());
         task.setRollbackType(appTask.getRollbackType());
-        task.setTitle(replaceVariable(substitutor, appTask.getTitle()));
-        task.setSubTitle(replaceVariable(substitutor, appTask.getSubTitle()));
+        task.setTitle(appTask.getTitle());
+        task.setSubTitle(appTask.getSubTitle());
         task.setImageUrl(appTask.getImageUrl());
-        task.setRedirectDesc(replaceVariable(substitutor, appTask.getRedirectDesc()));
-        task.setRedirectUrl(replaceVariable(substitutor, appTask.getRedirectUrl()));
+        task.setRedirectDesc(appTask.getRedirectDesc());
+        task.setRedirectUrl(appTask.getRedirectUrl());
         if (appTask.getRepeatablePeriodType() == null) {
             task.setRepeatablePeriodType(app.getPeriodType());
             if (app.getPeriodType() == TaskPeriodTypeEnum.CUSTOM) {
@@ -236,19 +249,19 @@ public class AppBizImpl implements IAppBiz {
         composer.setContinuousRecordType(appTask.getContinuousRecordType());
         composer.setProgressType(appTask.getProgressType());
         if (appTask.getConditionList() != null) {
-            composer.setTaskConditionList(getReplacedConditions(substitutor, appTask));
+            composer.setTaskConditionList(newConditionInstances(appTask));
         }
         task.setConditionComposer(composer);
 
         if (appTask.getRewardList() != null) {
-            task.setRewardList(getReplacedRewards(substitutor, appTask));
+            task.setRewardList(newRewardInstances(appTask));
         }
 
         if (app.getNoticeList() != null) {
-            task.setTaskNoticeList(getReplacedNotices(substitutor, app));
+            task.setTaskNoticeList(newNoticeInstances(app));
         }
 
-        task.setCustomParam(replaceVariable(substitutor, appTask.getCustomParam()));
+        task.setCustomParam(appTask.getCustomParam());
 
         if (appTask.getTagList() != null) {
             task.setTaskTagList(appTask.getTagList().stream().map(st -> {
@@ -257,7 +270,7 @@ public class AppBizImpl implements IAppBiz {
                     tt.setId(st.getId());
                 }
                 tt.setTagId(st.getTagId());
-                tt.setTagKey(replaceVariable(substitutor, st.getTagKey()));
+                tt.setTagKey(st.getTagKey());
                 return tt;
             }).collect(Collectors.toList()));
         }
@@ -273,30 +286,29 @@ public class AppBizImpl implements IAppBiz {
         return task;
     }
 
-    private List<TaskCondition> getReplacedConditions(StrSubstitutor substitutor, AppTask appTask) {
+    private List<TaskCondition> newConditionInstances(AppTask appTask) {
         return appTask.getConditionList().stream().map(sc -> {
             TaskCondition dc = new TaskCondition();
             if (sc.getInstanceConditionId() > 0) {
                 dc.setId(sc.getInstanceConditionId());
             }
             dc.setSort(sc.getSort());
-            dc.setTitle(replaceVariable(substitutor, sc.getTitle()));
-            dc.setSubTitle(replaceVariable(substitutor, sc.getSubTitle()));
+            dc.setTitle(sc.getTitle());
+            dc.setSubTitle(sc.getSubTitle());
             dc.setImageUrl(sc.getImageUrl());
-            dc.setRedirectDesc(replaceVariable(substitutor, sc.getRedirectDesc()));
-            dc.setRedirectUrl(replaceVariable(substitutor, sc.getRedirectUrl()));
+            dc.setRedirectDesc(sc.getRedirectDesc());
+            dc.setRedirectUrl(sc.getRedirectUrl());
             dc.setType(sc.getType());
             if (sc.getType() == TaskConditionTypeEnum.EVENT) {
                 TaskConditionEventDetail d = new TaskConditionEventDetail();
                 d.setEventId(sc.getEventId());
                 dc.setDetail(d);
 
-                String targetNum = replaceVariable(substitutor, sc.getTargetNum());
                 try {
-                    int num = Integer.parseInt(targetNum);
+                    int num = Integer.parseInt(sc.getTargetNum());
                     dc.setTargetNum(num);
                 } catch (NumberFormatException ignored) {
-                    throw new IllegalArgumentException("条件的目标数量不是有效数字：" + targetNum);
+                    throw new IllegalArgumentException("条件的目标数量不是有效数字：" + sc.getTargetNum());
                 }
             } else if (sc.getType() == TaskConditionTypeEnum.SUB_TASK) {
                 TaskConditionSubTaskDetail d = new TaskConditionSubTaskDetail();
@@ -306,23 +318,23 @@ public class AppBizImpl implements IAppBiz {
             }
             dc.setEventTargetNumSumType(sc.getEventTargetNumSumType());
             dc.setEventProgressParamName(sc.getEventProgressParamName());
-            dc.setCustomParam(replaceVariable(substitutor, sc.getCustomParam()));
+            dc.setCustomParam(sc.getCustomParam());
 
             if (sc.getEventConditionMatchRules() != null) {
-                dc.setEventConditionMatchRules(getReplacedRules(substitutor, sc));
+                dc.setEventConditionMatchRules(newRuleInstances(sc));
             }
 
             return dc;
         }).collect(Collectors.toList());
     }
 
-    private List<EventConditionMatchRule> getReplacedRules(StrSubstitutor substitutor, AppTaskCondition sc) {
+    private List<EventConditionMatchRule> newRuleInstances(AppTaskCondition sc) {
         List<EventConditionMatchRule> rules = Lists.newArrayList();
         for (EventConditionMatchRule srcRule : sc.getEventConditionMatchRules()) {
             switch (srcRule.getType()) {
                 case BIZ_ID: {
                     TargetBizIDMatchRule dr = new TargetBizIDMatchRule();
-                    dr.setTargetBizId(replaceVariable(substitutor, ((TargetBizIDMatchRule) srcRule).getTargetBizId()));
+                    dr.setTargetBizId(((TargetBizIDMatchRule) srcRule).getTargetBizId());
                     rules.add(dr);
                     break;
                 }
@@ -330,9 +342,9 @@ public class AppBizImpl implements IAppBiz {
                     EventCustomParamMatchRule sr = (EventCustomParamMatchRule) srcRule;
                     EventCustomParamMatchRule dr = new EventCustomParamMatchRule();
                     dr.setKey(sr.getKey());
-                    dr.setValue(replaceVariable(substitutor, sr.getValue()));
+                    dr.setValue(sr.getValue());
                     dr.setExpressionType(sr.getExpressionType());
-                    dr.setDesc(replaceVariable(substitutor, sr.getDesc()));
+                    dr.setDesc(sr.getDesc());
                     rules.add(dr);
                     break;
                 }
@@ -355,38 +367,36 @@ public class AppBizImpl implements IAppBiz {
         return rules;
     }
 
-    private List<TaskReward> getReplacedRewards(StrSubstitutor substitutor, AppTask appTask) {
+    private List<TaskReward> newRewardInstances(AppTask appTask) {
         List<TaskReward> rewardList = Lists.newArrayList();
         appTask.getRewardList().forEach(sr -> {
             TaskReward dr = new TaskReward();
             if (sr.getInstanceRewardId() > 0) {
                 dr.setId(sr.getInstanceRewardId());
             }
-            dr.setTitle(replaceVariable(substitutor, sr.getTitle()));
-            dr.setSubTitle(replaceVariable(substitutor, sr.getSubTitle()));
+            dr.setTitle(sr.getTitle());
+            dr.setSubTitle(sr.getSubTitle());
             dr.setImageUrl(sr.getImageUrl());
-            dr.setRedirectDesc(replaceVariable(substitutor, sr.getRedirectDesc()));
-            dr.setRedirectUrl(replaceVariable(substitutor, sr.getRedirectUrl()));
+            dr.setRedirectDesc(sr.getRedirectDesc());
+            dr.setRedirectUrl(sr.getRedirectUrl());
             dr.setType(sr.getType());
             if (sr.getType() == TaskRewardTypeEnum.COUPON) {
                 if (sr.getCouponDetail() != null) {
                     TaskRewardCouponDetail detail = new TaskRewardCouponDetail();
 
-                    String couponProjectIdStr = replaceVariable(substitutor, sr.getCouponDetail().getCouponProjectId());
                     try {
-                        int couponProjectId = Integer.parseInt(couponProjectIdStr);
+                        int couponProjectId = Integer.parseInt(sr.getCouponDetail().getCouponProjectId());
                         detail.setCouponProjectId(couponProjectId);
                     } catch (NumberFormatException ignored) {
-                        throw new IllegalArgumentException("无效的优惠券方案ID：" + couponProjectIdStr);
+                        throw new IllegalArgumentException("无效的优惠券方案ID：" +  sr.getCouponDetail().getCouponProjectId());
                     }
 
-                    String riskCouponProjectIdStr = replaceVariable(substitutor, sr.getCouponDetail().getCouponProjectId());
-                    if (StringUtils.isNotBlank(riskCouponProjectIdStr)) {
+                    if (StringUtils.isNotBlank(sr.getCouponDetail().getRiskCouponProjectId())) {
                         try {
-                            int riskCouponProjectId = Integer.parseInt(riskCouponProjectIdStr);
+                            int riskCouponProjectId = Integer.parseInt(sr.getCouponDetail().getRiskCouponProjectId());
                             detail.setRiskCouponProjectId(riskCouponProjectId);
                         } catch (NumberFormatException ignored) {
-                            throw new IllegalArgumentException("无效的风控优惠券方案ID：" + riskCouponProjectIdStr);
+                            throw new IllegalArgumentException("无效的风控优惠券方案ID：" + sr.getCouponDetail().getRiskCouponProjectId());
                         }
                     }
 
@@ -398,26 +408,18 @@ public class AppBizImpl implements IAppBiz {
         return rewardList;
     }
 
-    private List<TaskNotice> getReplacedNotices(StrSubstitutor substitutor, App app) {
+    private List<TaskNotice> newNoticeInstances(App app) {
         List<TaskNotice> noticeList = Lists.newArrayList();
-            for (TaskNotice an : app.getNoticeList()) {
-                try {
-                    TaskNotice tn = an.getType().getNoticeClass().newInstance();
-                    BeanUtils.copyProperties(an, tn);
-                    noticeList.add(tn);
-                } catch (InstantiationException | IllegalAccessException e) {
-                    LOGGER.error("copy notice failed, source notice: {}", an, e);
-                    throw new IllegalArgumentException("无效的通知：" + an, e);
-                }
+        for (TaskNotice an : app.getNoticeList()) {
+            try {
+                TaskNotice tn = an.getType().getNoticeClass().newInstance();
+                BeanUtils.copyProperties(an, tn);
+                noticeList.add(tn);
+            } catch (InstantiationException | IllegalAccessException e) {
+                LOGGER.error("copy notice failed, source notice: {}", an, e);
+                throw new IllegalArgumentException("无效的通知：" + an, e);
             }
-        noticeList.forEach(n -> {
-            Map<String, String> replaceMap = new HashMap<>();
-            for (Map.Entry<String, String> entry : n.getCustomParams().entrySet()) {
-                String value = replaceVariable(substitutor, entry.getValue());
-                replaceMap.put(entry.getKey(), value);
-            }
-            n.setCustomParams(replaceMap);
-        });
+        }
         return noticeList;
     }
 
@@ -543,92 +545,131 @@ public class AppBizImpl implements IAppBiz {
         return appRepository.searchAppCount(request);
     }
 
-
-    public static void main1(String[] args) {
-        List<String> test = Lists.newArrayList(
-                "abc",
-                "{{变量1}}",
-                "{{abc}}",
-                "{{abcdef}}",
-                "{{abc}}}}",
-                "{{abc}}{{",
-                "}}{{abc}}",
-                "{{{{abc}}",
-                "你好{{abc}}呀{{cde_}}",
-                "{{abc}}{{cde_}}",
-                "{{abc123}}{{cde_123}}",
-                "{{123abc}}",
-                "{{%^&^*&}}"
-        );
-        App app = new App();
-        List<AppParam> list = Lists.newArrayList();
-        AppParam p = new AppParam();
-        p.setType(AppParamType.STRING);
-        p.setName("abc");
-        p.setValue("好的");
-        list.add(p);
-        p = new AppParam();
-        p.setType(AppParamType.STRING);
-        p.setName("变量1");
-        p.setValue("值1");
-        list.add(p);
-        p = new AppParam();
-        p.setType(AppParamType.STRING);
-        p.setName("cde_");
-        p.setValue("没错");
-        list.add(p);
-        p = new AppParam();
-        p.setType(AppParamType.STRING);
-        p.setName("abc123");
-        p.setValue("可以的");
-        list.add(p);
-        p = new AppParam();
-        p.setType(AppParamType.STRING);
-        p.setName("cde_123");
-        p.setValue("嗯嗯");
-        list.add(p);
-        p = new AppParam();
-        p.setType(AppParamType.STRING);
-        p.setName("123abc");
-        p.setValue("嗷嗷");
-        list.add(p);
-        p = new AppParam();
-        p.setType(AppParamType.STRING);
-        p.setName("%^&^*&");
-        p.setValue("奇怪的符号");
-        list.add(p);
-        app.setAppParamList(list);
+    private void replaceVariables(AppWithTasks appWithTasks) {
+        App app = appWithTasks.getApp();
+        List<AppTask> appTaskList = appWithTasks.getTaskList();
+        Preconditions.checkArgument(app != null, "应用不能是null");
 
         StrSubstitutor substitutor = createSubstitutor(app);
-        long start = System.currentTimeMillis();
-//        for (int i = 0; i < 10000; i++) {
-        for (String content : test) {
-            System.out.println("---");
-            System.out.println("内容: " + content);
-            String s = replaceVariable(substitutor, content);
-            System.out.println("结果: " + replaceVariable(substitutor, content));
+        replaceAppVariables(substitutor, app);
+        if (CollectionUtils.isNotEmpty(appTaskList)) {
+            for (AppTask appTask : appTaskList) {
+                replaceAppTaskVariables(substitutor, appTask);
+            }
         }
-//        }
-        System.out.println(System.currentTimeMillis() - start);
     }
 
-    public static void main(String[] args) {
-//        AppWithTasks awt = new AppWithTasks();
-//        App app = new App();
-//        AppTask appTask = new AppTask();
-//        awt.setApp(app);
-//        awt.setTaskList(Lists.newArrayList(appTask));
-//
-//        appTask.setName("{{var1}}");
-//
-//        AppParam p = new AppParam();
-//        p.setType(AppParamType.STRING);
-//        p.setName("var1");
-//        p.setValue("我是值1");
-//        app.setAppParamList(Lists.newArrayList(p));
-//
-//        IAppBiz biz = new AppBizImpl();
-//        List<Task> tasks = biz.buildTask(awt);
-//        System.out.println(tasks);
+    private void replaceAppVariables(StrSubstitutor substitutor, App app) {
+        app.setAppId(replaceVariable(substitutor, app.getAppId()));
+        app.setName(replaceVariable(substitutor, app.getName()));
+        app.setDescription(replaceVariable(substitutor, app.getDescription()));
+        app.setTitle(replaceVariable(substitutor, app.getTitle()));
+        app.setSubTitle(replaceVariable(substitutor, app.getSubTitle()));
+
+        if (app.getNoticeList() != null) {
+            app.getNoticeList().forEach(n -> replaceNotice(substitutor, n));
+        }
     }
+
+    private void replaceAppTaskVariables(StrSubstitutor substitutor, AppTask appTask) {
+        Preconditions.checkArgument(appTask != null, "应用任务不能为null");
+        appTask.setGid(replaceVariable(substitutor, appTask.getGid()));
+        appTask.setName(replaceVariable(substitutor, appTask.getName()));
+
+        appTask.setTitle(replaceVariable(substitutor, appTask.getTitle()));
+        appTask.setSubTitle(replaceVariable(substitutor, appTask.getSubTitle()));
+        appTask.setRedirectDesc(replaceVariable(substitutor, appTask.getRedirectDesc()));
+        appTask.setRedirectUrl(replaceVariable(substitutor, appTask.getRedirectUrl()));
+
+        if (appTask.getConditionList() != null) {
+            appTask.getConditionList().forEach(condition -> replaceCondition(substitutor, condition));
+        }
+
+        if (appTask.getRewardList() != null) {
+            appTask.getRewardList().forEach(r -> replaceReward(substitutor, r));
+        }
+
+        if (StringUtils.isNotBlank(appTask.getCustomParam())) {
+            appTask.setCustomParam(replaceVariable(substitutor, appTask.getCustomParam()));
+        }
+
+        if (appTask.getTagList() != null) {
+            appTask.getTagList().forEach(st -> {
+                if (StringUtils.isNotBlank(st.getTagKey())) {
+                    st.setTagKey(replaceVariable(substitutor, st.getTagKey()));
+                }
+            });
+        }
+    }
+
+    private void replaceCondition(StrSubstitutor substitutor, AppTaskCondition sc) {
+        Preconditions.checkArgument(sc != null, "条件不能为null");
+        sc.setTitle(replaceVariable(substitutor, sc.getTitle()));
+        sc.setSubTitle(replaceVariable(substitutor, sc.getSubTitle()));
+        sc.setRedirectDesc(replaceVariable(substitutor, sc.getRedirectDesc()));
+        sc.setRedirectUrl(replaceVariable(substitutor, sc.getRedirectUrl()));
+        if (sc.getType() == TaskConditionTypeEnum.EVENT) {
+            sc.setTargetNum(replaceVariable(substitutor, sc.getTargetNum()));
+        }
+        sc.setCustomParam(replaceVariable(substitutor, sc.getCustomParam()));
+
+        if (sc.getEventConditionMatchRules() != null) {
+            sc.getEventConditionMatchRules().forEach(r -> replaceRule(substitutor, r));
+        }
+    }
+
+    private void replaceRule(StrSubstitutor substitutor, EventConditionMatchRule srcRule) {
+        Preconditions.checkArgument(srcRule != null, "条件规则不能为null");
+        switch (srcRule.getType()) {
+            case BIZ_ID: {
+                TargetBizIDMatchRule dr = (TargetBizIDMatchRule)srcRule;
+                dr.setTargetBizId(replaceVariable(substitutor, dr.getTargetBizId()));
+                break;
+            }
+            case EVENT_CUSTOM_PARAM: {
+                EventCustomParamMatchRule sr = (EventCustomParamMatchRule) srcRule;
+                sr.setValue(replaceVariable(substitutor, sr.getValue()));
+                sr.setDesc(replaceVariable(substitutor, sr.getDesc()));
+                break;
+            }
+            case CHANNEL_ID: {
+                break;
+            }
+            case EVENT_IDEMPOTENCE: {
+                break;
+            }
+        }
+    }
+
+    private void replaceReward(StrSubstitutor substitutor, AppTaskReward sr) {
+        Preconditions.checkArgument(sr != null, "任务奖励不能为null");
+        sr.setTitle(replaceVariable(substitutor, sr.getTitle()));
+        sr.setSubTitle(replaceVariable(substitutor, sr.getSubTitle()));
+        sr.setRedirectDesc(replaceVariable(substitutor, sr.getRedirectDesc()));
+        sr.setRedirectUrl(replaceVariable(substitutor, sr.getRedirectUrl()));
+        if (sr.getType() == TaskRewardTypeEnum.COUPON) {
+            if (sr.getCouponDetail() != null) {
+                sr.getCouponDetail().setCouponProjectId(replaceVariable(substitutor, sr.getCouponDetail().getCouponProjectId()));
+
+                if (StringUtils.isNotBlank(sr.getCouponDetail().getRiskCouponProjectId())) {
+                    String riskCouponProjectIdStr = replaceVariable(substitutor, sr.getCouponDetail().getRiskCouponProjectId());
+                    sr.getCouponDetail().setRiskCouponProjectId(riskCouponProjectIdStr);
+                }
+            }
+        }
+    }
+
+    private void replaceNotice(StrSubstitutor substitutor, TaskNotice notice) {
+        if (notice == null || notice.getCustomParams() == null || notice.getCustomParams().isEmpty()) {
+            return;
+        }
+
+        Map<String, String> replaceMap = new HashMap<>();
+        for (Map.Entry<String, String> entry : notice.getCustomParams().entrySet()) {
+            String value = replaceVariable(substitutor, entry.getValue());
+            replaceMap.put(entry.getKey(), value);
+        }
+        notice.setCustomParams(replaceMap);
+    }
+
 }

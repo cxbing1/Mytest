@@ -26,7 +26,7 @@ public class AppSQLProvider {
             sql.WHERE("(title LIKE concat('%', #{titleOrSubTitle}, '%') OR sub_title LIKE concat('%', #{titleOrSubTitle}, '%'))");
         }
         if (request.getChannelId() != null && request.getChannelId() >= 0) {
-            sql.WHERE("channel_id LIKE concat('%|', #{channelId}, '|%')");
+            sql.WHERE("channel_ids LIKE concat('%|', #{channelId}, '|%')");
         }
         if (request.getOnlineStatus() != null && request.getOnlineStatus() >= 0) {
             sql.WHERE("online_status = #{onlineStatus}");
