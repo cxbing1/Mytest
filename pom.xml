@@ -51,6 +51,11 @@
                 <version>${lion-client.version}</version>
             </dependency>
             <dependency>
+                <groupId>com.cip.crane</groupId>
+                <artifactId>crane-client</artifactId>
+                <version>1.4.1</version>
+            </dependency>
+            <dependency>
                 <groupId>com.dianping.zebra</groupId>
                 <artifactId>zebra-api</artifactId>
                 <version>3.1.8</version>
