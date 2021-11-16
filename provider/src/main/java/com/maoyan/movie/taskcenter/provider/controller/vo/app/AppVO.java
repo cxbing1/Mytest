@@ -399,7 +399,8 @@ public class AppVO {
         this.name = app.getName();
         this.description = app.getDescription();
         if (isClone) {
-            this.template = cloneToTemplate == 1;
+            // 复制时，如果cloneToTemplate有值0或1，则请求转换为对应类型，如果没有(-1)，则希望保持不变
+            this.template = (cloneToTemplate == 0 || cloneToTemplate == 1) ? cloneToTemplate == 1 : app.isTemplate();
         } else {
             this.template = app.isTemplate();
         }

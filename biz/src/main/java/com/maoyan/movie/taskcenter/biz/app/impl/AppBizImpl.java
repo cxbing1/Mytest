@@ -29,6 +29,7 @@ import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service("appBiz")
@@ -62,47 +63,91 @@ public class AppBizImpl implements IAppBiz {
         appRepository.add(appWithTasks, mis);
 
         if (!appWithTasks.getApp().isTemplate() && replaceAndGenerateTasks) {
-            saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), mis, false);
+            if (saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), true, mis, false)) {
+                appRepository.update(appWithTasks, mis, false);
+            }
         }
     }
 
-    /*
-     存储关联任务，但不保存顺序数据；需要数据时，使用应用中的AppTask数据的排序
+    /**
+     * 保存任务实例及其绑定关系
+     * @param app 应用
+     * @param appTaskList 应用下的任务
+     * @param generateInstance 是否生成实例，true：生成，false：不生成并删除
+     * @param forceUpdate 更新任务实例时，是否强制保存
+     * @return 是否有任务产生了变化
      */
-    private void saveRealTasks(App app, List<AppTask> appTaskList, String mis, boolean forceUpdate) {
+    private boolean saveRealTasks(App app, List<AppTask> appTaskList, boolean generateInstance, String mis, boolean forceUpdate) {
         Preconditions.checkArgument(app != null, "应用不能是null");
 
         List<Task> oldTaskList = taskBiz.getTaskByAppId(app.getId());
 
+        boolean taskChanged = false;
+
         List<Task> realTasks = Lists.newArrayList();
-        List<AppTask> bindInstanceTaskList = null;
         if (CollectionUtils.isNotEmpty(appTaskList)) {
             for (AppTask appTask : appTaskList) {
                 Task oldRealTask = taskBiz.getTask(appTask.getInstanceTaskId());
-                Task realTask = newTaskInstance(app, appTask, oldRealTask);
-                if (realTask.getId() <= 0) {
-                    taskBiz.addTask(realTask, mis, TaskSrcType.APP_TASK);
-                    appTask.setInstanceTaskId(realTask.getId());
-                    if (bindInstanceTaskList == null) {
-                        bindInstanceTaskList = Lists.newArrayList();
+                if (generateInstance) {
+                    Task realTask = newTaskInstance(app, appTask, oldRealTask);
+                    if (realTask.getId() <= 0) {
+                        taskBiz.addTask(realTask, mis, TaskSrcType.APP_TASK);
+                        appTask.setInstanceTaskId(realTask.getId());
+                    } else {
+                        taskBiz.updateTask(realTask, mis, forceUpdate, TaskSrcType.APP_TASK);
                     }
-                    bindInstanceTaskList.add(appTask);
+                    taskChanged = true;
+
+                    bindInstanceIdsInTask(appTask, realTask);
+
+                    realTasks.add(realTask);
                 } else {
-                    taskBiz.updateTask(realTask, mis, forceUpdate, TaskSrcType.APP_TASK);
+                    appTask.setInstanceTaskId(0);
                 }
-                realTasks.add(realTask);
             }
         }
         if (oldTaskList != null) {
-            oldTaskList.forEach(ot -> {
+            for (Task ot : oldTaskList) {
                 boolean found = realTasks.stream().anyMatch(nt -> nt.getId() == ot.getId());
                 if (!found) {
+                    taskChanged = true;
                     taskBiz.removeTask(ot.getId(), mis, TaskSrcType.APP_TASK);
                 }
-            });
+            }
         }
-        if (CollectionUtils.isNotEmpty(bindInstanceTaskList)) {
-            appRepository.bindTaskInstanceId(app, bindInstanceTaskList);
+        return taskChanged;
+    }
+
+    private void bindInstanceIdsInTask(AppTask appTask, Task realTask) {
+        if (realTask.getConditionComposer() != null && CollectionUtils.isNotEmpty(realTask.getConditionComposer().getTaskConditionList())) {
+            final int count = realTask.getConditionComposer().getTaskConditionList().size();
+            Preconditions.checkArgument(appTask.getConditionList().size() == count, "任务实例的条件数和应用任务的条件数不同，任务：%s", appTask);
+            for (int i = 0; i < count; i++) {
+                TaskCondition taskCondition = realTask.getConditionComposer().getTaskConditionList().get(i);
+                Preconditions.checkArgument(taskCondition != null && taskCondition.getId() > 0, "任务实例的条件不能为空或id为0：%s", taskCondition);
+                AppTaskCondition appTaskCondition = appTask.getConditionList().get(i);
+                appTaskCondition.setInstanceConditionId(taskCondition.getId());
+            }
+        }
+        if (CollectionUtils.isNotEmpty(realTask.getRewardList())) {
+            final int count = realTask.getRewardList().size();
+            Preconditions.checkArgument(appTask.getRewardList().size() == count, "任务实例的奖励数和应用任务的奖励数不同，任务：%s", appTask);
+            for (int i = 0; i < count; i++) {
+                TaskReward taskReward = realTask.getRewardList().get(i);
+                Preconditions.checkArgument(taskReward != null && taskReward.getId() > 0, "任务实例的奖励不能为空或id为0：%s", taskReward);
+                AppTaskReward appTaskReward = appTask.getRewardList().get(i);
+                appTaskReward.setInstanceRewardId(taskReward.getId());
+            }
+        }
+        if (CollectionUtils.isNotEmpty(realTask.getTaskTagList())) {
+            final int count = realTask.getTaskTagList().size();
+            Preconditions.checkArgument(appTask.getTagList().size() == count, "任务实例的标签数和应用任务的标签数不同，任务：%s", appTask);
+            for (int i = 0; i < count; i++) {
+                TaskTag taskTag = realTask.getTaskTagList().get(i);
+                Preconditions.checkArgument(taskTag != null && taskTag.getId() > 0, "任务实例的标签不能为空或id为0：%s", taskTag);
+                TaskTag appTaskTag = appTask.getTagList().get(i);
+                appTaskTag.setId(taskTag.getId());
+            }
         }
     }
 
@@ -115,7 +160,7 @@ public class AppBizImpl implements IAppBiz {
         Preconditions.checkArgument(oldApp.getApp().isTemplate() == appWithTasks.getApp().isTemplate(), "不能修改应用的模板属性");
         checkAdminMis(oldApp.getApp(), mis);
         if (oldApp.getApp().getOnlineStatus() == AppStatusEnum.ONLINE || oldApp.getApp().getOnlineStatus() == AppStatusEnum.ONLINE_STAGING) {
-            Preconditions.checkArgument(!replaceAndGenerateTasks, "已上线的应用，无法移除已替换的变量和任务实例");
+            Preconditions.checkArgument(replaceAndGenerateTasks, "已上线的应用，无法移除已替换的变量和任务实例");
         }
         if (!appWithTasks.getApp().isTemplate() && replaceAndGenerateTasks) {
             replaceVariables(appWithTasks);
@@ -126,20 +171,31 @@ public class AppBizImpl implements IAppBiz {
         appWithTasks.getApp().setCreatorMis(oldApp.getApp().getCreatorMis());
         appWithTasks.getApp().setLastUpdaterMis(mis);
         appRepository.update(appWithTasks, mis, forceUpdate);
+        recoverOldTaskInstanceId(appWithTasks, oldApp);
+        // 如果存储任务成功了，则再存一次应用任务，将任务实例中的各项ID绑定至应用任务中
+        // TODO 现在操作少，仅简单实现绑定，直接用了更新方法，以后如果有必要，更换成优化的绑定方法，减少不必要的消耗
         if (!appWithTasks.getApp().isTemplate() && replaceAndGenerateTasks) {
-            recoverOldTaskInstanceId(appWithTasks, oldApp);
-            saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), mis, forceUpdate);
+            if (saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), true, mis, forceUpdate)) {
+                appRepository.update(appWithTasks, mis, forceUpdate);
+            }
         } else {
-            saveRealTasks(appWithTasks.getApp(), null, mis, forceUpdate);
+            if (saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), false, mis, forceUpdate)) {
+                appRepository.update(appWithTasks, mis, forceUpdate);
+            }
         }
     }
 
+    // 一个保险起见写的代码，如果其他代码正确，这里不应该有任何影响
     private void recoverOldTaskInstanceId(AppWithTasks appWithTasks, AppWithTasks oldApp) {
         if (CollectionUtils.isNotEmpty(appWithTasks.getTaskList()) && CollectionUtils.isNotEmpty(oldApp.getTaskList())) {
             appWithTasks.getTaskList().forEach(appTask -> {
                 for (AppTask oldTask : oldApp.getTaskList()) {
                     if (oldTask.getId() == appTask.getId()) {
-                        appTask.setInstanceTaskId(oldTask.getInstanceTaskId());
+                        if (!Objects.equals(oldTask.getInstanceTaskId(), appTask.getInstanceTaskId())) {
+                            appTask.setInstanceTaskId(oldTask.getInstanceTaskId());
+                            LOGGER.error("appTask's instanceTaskId changed, it's dangerous, appId: {}, appTaskId: {}, old instanceTaskId: {}, new instanceTaskId: {}",
+                                    appWithTasks.getApp().getId(), appTask.getId(), oldTask.getInstanceTaskId(), appTask.getInstanceTaskId());
+                        }
                         break;
                     }
                 }
@@ -161,7 +217,7 @@ public class AppBizImpl implements IAppBiz {
         appWithTasks.getApp().setLastUpdaterMis(mis);
         appRepository.remove(appWithTasks, mis);
         if (!appWithTasks.getApp().isTemplate()) {
-            saveRealTasks(appWithTasks.getApp(), null, mis, false);
+            saveRealTasks(appWithTasks.getApp(), null, false, mis, false);
         }
     }
 
@@ -244,6 +300,7 @@ public class AppBizImpl implements IAppBiz {
         TaskConditionComposer composer = new TaskConditionComposer();
         if (oldRealTask != null && oldRealTask.getConditionComposer() != null) {
             composer.setId(oldRealTask.getConditionComposer().getId());
+            composer.setTaskId(oldRealTask.getId());
         }
         composer.setComposeType(appTask.getComposeType());
         composer.setContinuousRecordType(appTask.getContinuousRecordType());

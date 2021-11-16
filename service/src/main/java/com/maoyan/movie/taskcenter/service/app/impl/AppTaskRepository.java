@@ -182,6 +182,7 @@ class AppTaskRepository {
             JSONObject co = jsonObjArray.getJSONObject(i);
             try {
                 AppTaskCondition c = new AppTaskCondition();
+                c.setInstanceConditionId(ObjectUtils.defaultIfNull(co.getInteger("instanceConditionId"), 0));
                 c.setSort(co.getInteger("sort"));
                 c.setTitle(co.getString("title"));
                 c.setSubTitle(co.getString("subTitle"));

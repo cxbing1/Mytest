@@ -181,10 +181,18 @@ public class AdminAppController {
 
     @RequestMapping(value = "detail.json", method = RequestMethod.GET)
     public ApiResponse getApp(@RequestParam("loginMis") String loginMis,
-                              @RequestParam("appId") String appId,
+                              @RequestParam(value = "id", required = false, defaultValue = "0") int id,
+                              @RequestParam(value = "appId", required = false, defaultValue = "") String appId,
                               @RequestParam(value = "isClone", defaultValue = "0", required = false) int isClone,
-                              @RequestParam(value = "cloneToType", defaultValue = "0", required = false) int cloneToType) throws IOException {
-        AppWithTasks appWithTasks = appBiz.getAppWithTasks(appId);
+                              @RequestParam(value = "cloneToType", defaultValue = "-1", required = false) int cloneToType) throws IOException {
+        AppWithTasks appWithTasks = null;
+        if (id > 0) {
+            appWithTasks = appBiz.getAppWithTasks(id);
+        } else if (StringUtils.isNotBlank(appId)) {
+            appWithTasks = appBiz.getAppWithTasks(appId);
+        } else {
+            throw new IllegalArgumentException("参数不正确，请提供应用的id或appId");
+        }
         if (appWithTasks == null || appWithTasks.getApp() == null) {
             throw new BizException(HttpStatus.NOT_FOUND.value(), "应用不存在");
         }
