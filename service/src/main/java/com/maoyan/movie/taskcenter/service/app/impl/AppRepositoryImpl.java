@@ -267,8 +267,10 @@ public class AppRepositoryImpl implements IAppRepository {
 
         Preconditions.checkArgument(app.getOnlineStatus() != null, "应用的在线状态不能为空");
 
-        Preconditions.checkArgument(app.getStartTime() != null, "应用开始时间不能为null");
-        Preconditions.checkArgument(app.getEndTime() == null || app.getEndTime().after(app.getStartTime()), "应用结束时间必须晚于开始时间");
+        if (!app.isTemplate()) {
+            Preconditions.checkArgument(app.getStartTime() != null, "应用开始时间不能为null");
+            Preconditions.checkArgument(app.getEndTime() == null || app.getEndTime().after(app.getStartTime()), "应用结束时间必须晚于开始时间");
+        }
 
         Preconditions.checkArgument(app.getPeriodType() != null, "应用周期不能为null");
         if (app.getPeriodType() == TaskPeriodTypeEnum.CUSTOM) {

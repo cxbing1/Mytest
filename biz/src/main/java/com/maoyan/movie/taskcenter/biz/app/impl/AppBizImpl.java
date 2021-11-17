@@ -92,8 +92,12 @@ public class AppBizImpl implements IAppBiz {
                     Task realTask = newTaskInstance(app, appTask, oldRealTask);
                     if (realTask.getId() <= 0) {
                         taskBiz.addTask(realTask, mis, TaskSrcType.APP_TASK);
-                        appTask.setInstanceTaskId(realTask.getId());
                     } else {
+                        // 允许在任务实例已上线时，单独将其下线；这里暂时不支持其他场景，后续会完善
+                        if (appTask.getOnlineStatus() == AppStatusEnum.OFFLINE &&
+                                (oldRealTask.getOnlineStatus() == TaskStatusEnum.ONLINE || oldRealTask.getOnlineStatus() == TaskStatusEnum.ONLINE_STAGING)) {
+                            taskBiz.setTaskStatus(oldRealTask, TaskStatusEnum.OFFLINE, mis, TaskSrcType.APP_TASK);
+                        }
                         taskBiz.updateTask(realTask, mis, forceUpdate, TaskSrcType.APP_TASK);
                     }
                     taskChanged = true;
@@ -102,10 +106,13 @@ public class AppBizImpl implements IAppBiz {
 
                     realTasks.add(realTask);
                 } else {
-                    appTask.setInstanceTaskId(0);
+                    if (bindInstanceIdsInTask(appTask, null)) {
+                        taskChanged = true;
+                    }
                 }
             }
         }
+        // 删除时，不用考虑bindInstanceIdsInTask，因为这些应用任务已经被外面的方法删除了，这里无法也没必要处理它们
         if (oldTaskList != null) {
             for (Task ot : oldTaskList) {
                 boolean found = realTasks.stream().anyMatch(nt -> nt.getId() == ot.getId());
@@ -118,37 +125,76 @@ public class AppBizImpl implements IAppBiz {
         return taskChanged;
     }
 
-    private void bindInstanceIdsInTask(AppTask appTask, Task realTask) {
-        if (realTask.getConditionComposer() != null && CollectionUtils.isNotEmpty(realTask.getConditionComposer().getTaskConditionList())) {
-            final int count = realTask.getConditionComposer().getTaskConditionList().size();
-            Preconditions.checkArgument(appTask.getConditionList().size() == count, "任务实例的条件数和应用任务的条件数不同，任务：%s", appTask);
-            for (int i = 0; i < count; i++) {
-                TaskCondition taskCondition = realTask.getConditionComposer().getTaskConditionList().get(i);
-                Preconditions.checkArgument(taskCondition != null && taskCondition.getId() > 0, "任务实例的条件不能为空或id为0：%s", taskCondition);
+    private boolean bindInstanceIdsInTask(AppTask appTask, Task realTask) {
+        boolean changed = false;
+        // 任务ID
+        int taskInstanceId = realTask != null ? realTask.getId() : 0;
+        if (appTask.getInstanceTaskId() != taskInstanceId) {
+            changed = true;
+        }
+        appTask.setInstanceTaskId(taskInstanceId);
+        // 条件
+        if (realTask != null && realTask.getConditionComposer() != null) {
+            Preconditions.checkArgument(CollectionUtils.size(appTask.getConditionList()) == CollectionUtils.size(realTask.getConditionComposer().getTaskConditionList()),
+                    "任务实例的条件数和应用任务的条件数不同，任务：%s", appTask);
+        }
+        if (CollectionUtils.isNotEmpty(appTask.getConditionList())) {
+            for (int i = 0; i < appTask.getConditionList().size(); i++) {
+                int id = 0;
+                if (realTask != null) {
+                    TaskCondition taskCondition = realTask.getConditionComposer().getTaskConditionList().get(i);
+                    Preconditions.checkArgument(taskCondition != null && taskCondition.getId() > 0, "任务实例的条件不能为空或id为0：%s", taskCondition);
+                    id = taskCondition.getId();
+                }
                 AppTaskCondition appTaskCondition = appTask.getConditionList().get(i);
-                appTaskCondition.setInstanceConditionId(taskCondition.getId());
+                if (appTaskCondition.getInstanceConditionId() != id) {
+                    changed = true;
+                }
+                appTaskCondition.setInstanceConditionId(id);
             }
         }
-        if (CollectionUtils.isNotEmpty(realTask.getRewardList())) {
-            final int count = realTask.getRewardList().size();
-            Preconditions.checkArgument(appTask.getRewardList().size() == count, "任务实例的奖励数和应用任务的奖励数不同，任务：%s", appTask);
-            for (int i = 0; i < count; i++) {
-                TaskReward taskReward = realTask.getRewardList().get(i);
-                Preconditions.checkArgument(taskReward != null && taskReward.getId() > 0, "任务实例的奖励不能为空或id为0：%s", taskReward);
+        // 奖励
+        if (realTask != null) {
+            Preconditions.checkArgument(CollectionUtils.size(appTask.getRewardList()) == CollectionUtils.size(realTask.getRewardList()),
+                    "任务实例的奖励数和应用任务的奖励数不同，任务：%s", appTask);
+        }
+        if (CollectionUtils.isNotEmpty(appTask.getRewardList())) {
+            for (int i = 0; i < appTask.getRewardList().size(); i++) {
+                int id = 0;
+                if (realTask != null) {
+                    TaskReward taskReward = realTask.getRewardList().get(i);
+                    Preconditions.checkArgument(taskReward != null && taskReward.getId() > 0, "任务实例的奖励不能为空或id为0：%s", taskReward);
+                    id = taskReward.getId();
+                }
                 AppTaskReward appTaskReward = appTask.getRewardList().get(i);
-                appTaskReward.setInstanceRewardId(taskReward.getId());
+                if (appTaskReward.getInstanceRewardId() != id) {
+                    changed = true;
+                }
+                appTaskReward.setInstanceRewardId(id);
             }
         }
-        if (CollectionUtils.isNotEmpty(realTask.getTaskTagList())) {
+        // 任务标签
+        if (realTask != null) {
             final int count = realTask.getTaskTagList().size();
-            Preconditions.checkArgument(appTask.getTagList().size() == count, "任务实例的标签数和应用任务的标签数不同，任务：%s", appTask);
-            for (int i = 0; i < count; i++) {
-                TaskTag taskTag = realTask.getTaskTagList().get(i);
-                Preconditions.checkArgument(taskTag != null && taskTag.getId() > 0, "任务实例的标签不能为空或id为0：%s", taskTag);
+            Preconditions.checkArgument(CollectionUtils.size(appTask.getTagList()) == CollectionUtils.size(realTask.getTaskTagList()),
+                    "任务实例的标签数和应用任务的标签数不同，任务：%s", appTask);
+        }
+        if (CollectionUtils.isNotEmpty(appTask.getRewardList())) {
+            for (int i = 0; i < appTask.getRewardList().size(); i++) {
+                int id = 0;
+                if (realTask != null) {
+                    TaskTag taskTag = realTask.getTaskTagList().get(i);
+                    Preconditions.checkArgument(taskTag != null && taskTag.getId() > 0, "任务实例的标签不能为空或id为0：%s", taskTag);
+                    id = taskTag.getId();
+                }
                 TaskTag appTaskTag = appTask.getTagList().get(i);
-                appTaskTag.setId(taskTag.getId());
+                if (appTaskTag.getId() != id) {
+                    changed = true;
+                }
+                appTaskTag.setId(id);
             }
         }
+        return changed;
     }
 
     @Override
@@ -502,7 +548,9 @@ public class AppBizImpl implements IAppBiz {
                 Preconditions.checkArgument(appTask.getInstanceTaskId() != null && appTask.getInstanceTaskId() > 0, "应用任务未正确绑定实例");
                 if (appTask.getOnlineStatus() == null || appTask.getOnlineStatus() == AppStatusEnum.NEW) {
                     Task task = taskBiz.getTask(appTask.getInstanceTaskId());
-                    taskBiz.setTaskStatus(task, appStatus.getTaskStatus(), mis, TaskSrcType.APP_TASK);
+                    if (task.getOnlineStatus() != appStatus.getTaskStatus()) {
+                        taskBiz.setTaskStatus(task, appStatus.getTaskStatus(), mis, TaskSrcType.APP_TASK);
+                    }
                 }
             }
         }
@@ -523,10 +571,10 @@ public class AppBizImpl implements IAppBiz {
     }
 
     @Override
-    public void setAppTaskStatus(String appId, int appTaskId, AppStatusEnum appStatus, String mis) {
-        Preconditions.checkArgument(StringUtils.isBlank(appId), "应用ID不能是空");
-        Preconditions.checkArgument(appStatus != null, "无效的状态参数");
-        Preconditions.checkArgument(StringUtils.isBlank(mis), "操作人mis不能是空");
+    public void setAppTaskStatus(String appId, int appTaskId, AppStatusEnum newStatus, String mis) {
+        Preconditions.checkArgument(StringUtils.isNotBlank(appId), "应用ID不能是空");
+        Preconditions.checkArgument(newStatus != null, "无效的状态参数");
+        Preconditions.checkArgument(StringUtils.isNotBlank(mis), "操作人mis不能是空");
         AppWithTasks appWithTasks = appRepository.getById(appId);
         App app = appWithTasks.getApp();
         Preconditions.checkArgument(app != null, "应用不存在");
@@ -534,18 +582,24 @@ public class AppBizImpl implements IAppBiz {
 
         // 同步关联的任务实例的状态，除非应用任务已经单独设置过状态
         List<AppTask> taskList = appWithTasks.getTaskList();
-        if (taskList != null && appStatus.getTaskStatus() != null) {
+        if (taskList != null && newStatus.getTaskStatus() != null) {
             for (AppTask appTask : taskList) {
                 if (appTask != null && appTask.getId() == appTaskId) {
                     Preconditions.checkArgument(appTask.getInstanceTaskId() != null && appTask.getInstanceTaskId() > 0, "应用任务未正确绑定实例");
-                    Preconditions.checkArgument(appTask.getOnlineStatus() != appStatus, "应用任务的状态无需改变");
-                    appTask.setOnlineStatus(appStatus);
+                    Preconditions.checkArgument(appTask.getOnlineStatus() != newStatus, "应用任务的状态无需改变");
+                    appTask.setOnlineStatus(newStatus);
                     appRepository.update(appWithTasks, mis, false);
-                    Task task = taskBiz.getTask(appTask.getInstanceTaskId());
-                    taskBiz.setTaskStatus(task, appStatus.getTaskStatus(), mis, TaskSrcType.APP_TASK);
 
+                    TaskStatusEnum instanceTaskStatus = app.getOnlineStatus().getTaskStatus();
+                    if (newStatus.getTaskStatus() != TaskStatusEnum.NOT_SET) {
+                        instanceTaskStatus = newStatus.getTaskStatus();
+                    }
+                    Task task = taskBiz.getTask(appTask.getInstanceTaskId());
+                    if (task.getOnlineStatus() != instanceTaskStatus) {
+                        taskBiz.setTaskStatus(task, instanceTaskStatus, mis, TaskSrcType.APP_TASK);
+                    }
                     String logEvent = "";
-                    switch (appStatus) {
+                    switch (newStatus) {
                         case ONLINE:
                             logEvent = IAdminLogService.EVENT_ONLINE;
                             break;
