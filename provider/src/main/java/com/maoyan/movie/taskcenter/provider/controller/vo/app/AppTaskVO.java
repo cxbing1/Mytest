@@ -422,7 +422,9 @@ public class AppTaskVO {
         task.setName(this.name);
         task.setInstanceTaskId(this.instanceTaskId);
         task.setOnlineStatus(this.onlineStatus == null ? null : AppStatusEnum.getByCode(this.onlineStatus));
-        task.setStartTime(new Date(this.startTime));
+        if (this.startTime > 0) {
+            task.setStartTime(new Date(this.startTime));
+        }
         if (this.endTime > 0) {
             task.setEndTime(new Date(this.endTime));
         }

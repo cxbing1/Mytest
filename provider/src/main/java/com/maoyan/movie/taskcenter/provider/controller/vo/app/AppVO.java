@@ -54,6 +54,7 @@ public class AppVO {
 
     /**
      * 在线状态
+     *
      * @see AppStatusEnum
      */
     private int onlineStatus;
@@ -76,12 +77,12 @@ public class AppVO {
     /**
      * 开始时间
      */
-    private Date startTime;
+    private Long startTime;
 
     /**
      * 结束时间，可为空
      */
-    private Date endTime;
+    private Long endTime;
 
     /**
      * 是否自动领取
@@ -90,6 +91,7 @@ public class AppVO {
 
     /**
      * 周期类型，所有任务都是用这项设置，除非任务本身有单独的配置
+     *
      * @see TaskPeriodTypeEnum
      */
     private int periodType;
@@ -101,6 +103,7 @@ public class AppVO {
 
     /**
      * 周期长度的单位
+     *
      * @see TaskPeriodLengthUnitEnum
      */
     private int periodLengthUnit;
@@ -240,19 +243,19 @@ public class AppVO {
         this.imageUrl = imageUrl;
     }
 
-    public Date getStartTime() {
+    public Long getStartTime() {
         return startTime;
     }
 
-    public void setStartTime(Date startTime) {
+    public void setStartTime(Long startTime) {
         this.startTime = startTime;
     }
 
-    public Date getEndTime() {
+    public Long getEndTime() {
         return endTime;
     }
 
-    public void setEndTime(Date endTime) {
+    public void setEndTime(Long endTime) {
         this.endTime = endTime;
     }
 
@@ -410,12 +413,12 @@ public class AppVO {
             this.template = app.isTemplate();
         }
         this.channelList = app.getChannelList();
-        this.onlineStatus = isClone ? AppStatusEnum.NEW.getCode(): app.getOnlineStatus().getCode();
+        this.onlineStatus = isClone ? AppStatusEnum.NEW.getCode() : app.getOnlineStatus().getCode();
         this.title = app.getTitle();
         this.subTitle = app.getSubTitle();
         this.imageUrl = app.getImageUrl();
-        this.startTime = app.getStartTime();
-        this.endTime = app.getEndTime();
+        this.startTime = app.getStartTime() != null ? app.getStartTime().getTime() : 0;
+        this.endTime = app.getEndTime() != null ? app.getEndTime().getTime() : 0;
         this.autoStart = app.isAutoStart();
         this.periodType = app.getPeriodType().getCode();
         this.periodLength = app.getPeriodLength();
@@ -452,8 +455,12 @@ public class AppVO {
         app.setTitle(this.title);
         app.setSubTitle(this.subTitle);
         app.setImageUrl(this.imageUrl);
-        app.setStartTime(this.startTime);
-        app.setEndTime(this.endTime);
+        if (this.startTime != null && this.startTime > 0) {
+            app.setStartTime(new Date(this.startTime));
+        }
+        if (this.endTime != null && this.endTime > 0) {
+            app.setEndTime(new Date(this.endTime));
+        }
         app.setAutoStart(this.autoStart);
         app.setPeriodType(TaskPeriodTypeEnum.getByCode(this.periodType));
         app.setPeriodLength(this.periodLength);

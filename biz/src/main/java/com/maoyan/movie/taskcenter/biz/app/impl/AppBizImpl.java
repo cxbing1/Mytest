@@ -337,8 +337,16 @@ public class AppBizImpl implements IAppBiz {
         }
         task.setOnlineStatus(onlineStatus);
 
-        task.setStartTime(appTask.getStartTime() == null ? app.getStartTime() : appTask.getStartTime());
-        task.setEndTime(appTask.getEndTime() == null ? app.getEndTime() : appTask.getEndTime());
+        if (appTask.getStartTime() != null && appTask.getStartTime().getTime() > 0) {
+            task.setStartTime(appTask.getStartTime());
+        } else {
+            task.setStartTime(app.getStartTime());
+        }
+        if (appTask.getEndTime() != null && appTask.getEndTime().getTime() > 0) {
+            task.setEndTime(appTask.getEndTime());
+        } else {
+            task.setEndTime(app.getEndTime());
+        }
         task.setAutoStart(appTask.getAutoStart() == null ? app.isAutoStart() : appTask.getAutoStart());
         task.setRollbackType(appTask.getRollbackType());
         task.setTitle(appTask.getTitle());
