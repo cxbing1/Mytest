@@ -249,8 +249,28 @@ public class AppBizImpl implements IAppBiz {
         }
     }
 
-    private void checkDangerousChanges(AppWithTasks app, AppWithTasks oldApp) {
-        // TODO 根据应用与任务的实际运行逻辑，决定哪些字段是危险字段
+    private void checkDangerousChanges(AppWithTasks newAppWithTasks, AppWithTasks oldAppWithTasks) {
+        App newApp = newAppWithTasks.getApp();
+        App oldApp = oldAppWithTasks.getApp();
+        if (oldApp.getOnlineStatus() == AppStatusEnum.ONLINE) {
+            // 检查应用自身属性
+            Preconditions.checkArgument(oldApp.getPeriodType() == newApp.getPeriodType(),
+                    "应用已上线，不能修改周期类型");
+            if (oldApp.getPeriodType() == TaskPeriodTypeEnum.CUSTOM) {
+                Preconditions.checkArgument(oldApp.getPeriodLength() == newApp.getPeriodLength(),
+                        "应用已上线，不能修改自定义周期长度");
+                Preconditions.checkArgument(oldApp.getPeriodLengthUnit() == newApp.getPeriodLengthUnit(),
+                        "应用已上线，不能修改自定义周期长度单位");
+            }
+            Preconditions.checkArgument(oldApp.getPeriodCountIn() == newApp.getPeriodCountIn(),
+                    "应用已上线，不能修改周期内的次数");
+            Preconditions.checkArgument(oldApp.getPeriodCountTotal() == newApp.getPeriodCountTotal(),
+                    "应用已上线，不能修改可完成的总次数");
+
+            int newTaskCount = CollectionUtils.size(newAppWithTasks.getTaskList());
+            int oldTaskCount = CollectionUtils.size(oldAppWithTasks.getTaskList());
+            Preconditions.checkArgument(newTaskCount == oldTaskCount, "应用已上线，不能增删任务");
+        }
     }
 
     @Override

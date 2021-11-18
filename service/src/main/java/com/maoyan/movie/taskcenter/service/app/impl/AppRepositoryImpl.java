@@ -71,7 +71,7 @@ public class AppRepositoryImpl implements IAppRepository {
 
         @Override
         public int timeOut() {
-            return 3 * MinuteUnit; // TODO 测试完成后，使用30分钟
+            return 30 * MinuteUnit;
         }
     };
 
@@ -94,7 +94,7 @@ public class AppRepositoryImpl implements IAppRepository {
 
         @Override
         public int timeOut() {
-            return 3 * MinuteUnit; // TODO 测试完成后，使用30分钟
+            return 3 * MinuteUnit;
         }
     };
 
@@ -117,7 +117,7 @@ public class AppRepositoryImpl implements IAppRepository {
 
         @Override
         public int timeOut() {
-            return 3 * MinuteUnit; // TODO 测试完成后，使用30分钟
+            return 3 * MinuteUnit;
         }
     };
     

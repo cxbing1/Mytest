@@ -382,6 +382,11 @@ public class AppVO {
     public AppVO(AppWithTasks appWithTasks) {
         this(appWithTasks, false, 0);
     }
+
+    public AppVO(AppWithTasks appWithTasks, boolean isClone) {
+        this(appWithTasks, isClone, appWithTasks.getApp().isTemplate() ? 1 : 0);
+    }
+
     public AppVO(AppWithTasks appWithTasks, boolean isClone, int cloneToTemplate) {
         App app = appWithTasks.getApp();
         if (!isClone) {
@@ -455,10 +460,16 @@ public class AppVO {
         app.setPeriodLengthUnit(TaskPeriodLengthUnitEnum.getByCode(this.periodLengthUnit));
         app.setPeriodCountIn(this.periodCountIn);
         app.setPeriodCountTotal(this.periodCountTotal);
-        app.setAppParamList(this.appParamList.stream().map(AppParamVO::toParam).collect(Collectors.toList()));
-        app.setNoticeList(this.noticeList.stream().map(TaskNoticeVO::toTaskNotice).collect(Collectors.toList()));
+        if (this.appParamList != null) {
+            app.setAppParamList(this.appParamList.stream().map(AppParamVO::toParam).collect(Collectors.toList()));
+        }
+        if (this.noticeList != null) {
+            app.setNoticeList(this.noticeList.stream().map(TaskNoticeVO::toTaskNotice).collect(Collectors.toList()));
+        }
         app.setAdminMisList(this.adminMisList);
-        app.setEnvSetting(this.envSetting.toEnvSetting());
+        if (this.envSetting != null) {
+            app.setEnvSetting(this.envSetting.toEnvSetting());
+        }
         app.setCreatorMis(this.creatorMis);
         app.setLastUpdaterMis(this.lastUpdaterMis);
         app.setCreated(new Date(this.created));

@@ -5,6 +5,7 @@ import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.app.IAppBiz;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
+import com.maoyan.movie.taskcenter.common.util.CatHttpClient;
 import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppTask;
@@ -18,13 +19,21 @@ import com.maoyan.movie.taskcenter.provider.controller.vo.app.UpdateStatusTypeEn
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
 import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
+import com.maoyan.movie.taskcenter.provider.utils.web.Error;
 import com.maoyan.movie.taskcenter.provider.utils.web.Paging;
 import com.maoyan.movie.taskcenter.service.app.impl.AppRepositoryImpl;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.http.StatusLine;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.message.BasicHeader;
+import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,6 +48,19 @@ import java.util.stream.Collectors;
 public class AdminAppController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AdminAppController.class);
+
+    @Value("${app_sync_url_prod}")
+    private String addUrlProd;
+    @Value("${app_sync_url_domain_prod}")
+    private String addUrlDomainProd;
+    @Value("${app_sync_url_stage}")
+    private String addUrlStage;
+    @Value("${app_sync_url_domain_stage}")
+    private String addUrlDomainStage;
+    @Value("${app_sync_url_qatest}")
+    private String addUrlQatest;
+    @Value("${app_sync_url_domain_qatest}")
+    private String addUrlDomainQatest;
 
     @Resource
     private IAppBiz appBiz;
@@ -57,9 +79,8 @@ public class AdminAppController {
         appBiz.addApp(appWithTasks, rgt == 1, loginMis);
         App app = appWithTasks.getApp();
         adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
-                IAdminLogService.EVENT_NEW,
-                app.isTemplate() ? IAdminLogService.PLATFORM_TEMPLATE : IAdminLogService.PLATFORM_APP);
-        return ApiResponse.buildSuccess();
+                IAdminLogService.EVENT_NEW, IAdminLogService.PLATFORM_APP);
+        return ApiResponse.buildSuccess(app.getId());
     }
 
     @RequestMapping(value = "update.json", method = RequestMethod.POST)
@@ -67,15 +88,13 @@ public class AdminAppController {
                                  @RequestParam(value = "forceUpdate", required = false, defaultValue = "0") int forceUpdate,
                                  @RequestParam(value = "rgt", required = false, defaultValue = "1") int rgt,
                                  @RequestBody AppVO appVO) throws IOException {
-        //LOGGER.info("App VO: {}", JSON.toJSONString(appVO, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         AppWithTasks appWithTasks = appVO.toApp();
-        //LOGGER.info("App Entity: {}", JSON.toJSONString(appWithTasks, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         boolean isForce = forceUpdate == 1;
         appBiz.updateApp(appWithTasks, rgt == 1, loginMis, isForce);
         App app = appWithTasks.getApp();
         adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
                 isForce ? IAdminLogService.EVENT_EDIT_FORCE : IAdminLogService.EVENT_EDIT,
-                app.isTemplate() ? IAdminLogService.PLATFORM_TEMPLATE : IAdminLogService.PLATFORM_APP);
+                IAdminLogService.PLATFORM_APP);
         return ApiResponse.buildSuccess();
     }
 
@@ -88,8 +107,7 @@ public class AdminAppController {
         Preconditions.checkArgument(app != null, "应用不存在");
         appBiz.removeApp(app.getId(), loginMis);
         adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
-                IAdminLogService.EVENT_DELETE,
-                app.isTemplate() ? IAdminLogService.PLATFORM_TEMPLATE : IAdminLogService.PLATFORM_APP);
+                IAdminLogService.EVENT_DELETE, IAdminLogService.PLATFORM_APP);
         return ApiResponse.buildSuccess();
     }
 
@@ -201,18 +219,12 @@ public class AdminAppController {
         return ApiResponse.buildSuccess(appVO);
     }
 
-    @RequestMapping(value = "sync/prod.json", method = RequestMethod.POST)
-    public ApiResponse syncToProd(@RequestParam("loginMis") String loginMis,
-                                  @RequestParam("appId") String appId) throws IOException {
-        // TODO
-        return ApiResponse.buildSuccess();
-    }
-
-    @RequestMapping(value = "sync/test.json", method = RequestMethod.POST)
-    public ApiResponse syncToTest(@RequestParam("loginMis") String loginMis,
-                                  @RequestParam("appId") String appId) throws IOException {
-        // TODO
-        return ApiResponse.buildSuccess();
+    @RequestMapping(value = "sync2env.json", method = RequestMethod.POST)
+    public ApiResponse syncToEnv(@RequestParam("loginMis") String loginMis,
+                                  @RequestParam("appId") String appId,
+                                  @RequestParam("env") int env) throws IOException {
+        int id = syncToEnv(appId, env, loginMis);
+        return ApiResponse.buildSuccess(id);
     }
 
     private void fillTagNames(AppVO appVO) {
@@ -227,6 +239,108 @@ public class AdminAppController {
                     });
                 }
             });
+        }
+    }
+
+
+    /**
+     * 将应用同步到另一个环境
+     * @param appId 应用ID
+     * @param env 目标环境，0:qatest线下，1:staging，2:prod
+     * @return 同步后，目标环境中的新应用ID
+     */
+    private int syncToEnv(String appId, int env, String loginMis) throws IOException {
+        String addUrl = null;
+        String addUrlDomain = null;
+        String envName = null;
+        switch (env) {
+            case 0:
+                addUrl = addUrlQatest;
+                addUrlDomain = addUrlDomainQatest;
+                envName = "线下";
+                break;
+            case 1:
+                addUrl = addUrlStage;
+                addUrlDomain = addUrlDomainStage;
+                envName = "stage";
+                break;
+            case 2:
+                addUrl = addUrlProd;
+                addUrlDomain = addUrlDomainProd;
+                envName = "线上";
+                break;
+            default:
+                throw new IllegalArgumentException("不正确的目标环境参数");
+        }
+        Preconditions.checkArgument(StringUtils.isNotBlank(addUrl), "目标环境地址不能是空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(addUrlDomain), "目标环境地址域名不能是空");
+        Preconditions.checkArgument(StringUtils.isNotBlank(loginMis), "请登录");
+
+        AppWithTasks appWithTasks = appBiz.getAppWithTasks(appId);
+        Preconditions.checkArgument(appWithTasks != null && appWithTasks.getApp() != null, "应用不存在");
+        App app = appWithTasks.getApp();
+        Preconditions.checkArgument(app.getId() > 0, "应用不存在");
+        AppVO vo = new AppVO(appWithTasks, true);
+        String appJson = JSON.toJSONString(vo);
+
+        addUrl += "?loginMis=" + loginMis;
+
+        String response = doPost(addUrl, addUrlDomain, appJson);
+        ApiResponse apiResponse = JSON.parseObject(response, ApiResponse.class);
+        if (apiResponse == null || !apiResponse.isSuccess()) {
+            Error error = apiResponse == null ? null : apiResponse.getError();
+            String errorMsg = null;
+            if (error == null) {
+                errorMsg = "同步失败";
+            } else {
+                errorMsg = String.format("同步失败：%d %s", error.getCode(), error.getMessage());
+            }
+            LOGGER.error("syncToEnv failed, urL {}, jsonBody: {}, error: {}", addUrl, appJson, errorMsg);
+            throw new BizException(errorMsg);
+        }
+
+        int newId = 0;
+        if (apiResponse.getData() != null && apiResponse.getData() instanceof Integer) {
+            newId = (Integer)apiResponse.getData();
+        }
+        adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(),
+                String.format("目标环境: %s, 新应用的ID: %d", envName, newId),
+                IAdminLogService.EVENT_SYNC, IAdminLogService.PLATFORM_APP);
+        if (newId <= 0) {
+            throw new BizException("同步成功，但没有返回应用的ID：" + apiResponse.getData());
+        }
+        return newId;
+    }
+
+    private String doPost(String url, String domain, String jsonBody) throws IOException {
+        HttpPost request = new HttpPost(url);
+        request.setHeader(new BasicHeader("Content-Type", "application/json;charset=utf-8"));
+        StringEntity entity = new StringEntity(jsonBody, "utf-8");
+        request.setEntity(entity);
+
+        CatHttpClient hc = null;
+        CloseableHttpResponse response = null;
+        try {
+            hc = new CatHttpClient(domain);
+            response = hc.execute(request);
+            StatusLine statusLine = response.getStatusLine();
+            if (statusLine.getStatusCode() != 200) {
+                LOGGER.error("execute post failed, response status: {}", statusLine.getStatusCode());
+                throw new BizException("同步错误，服务器返回错误状态：" + statusLine.getStatusCode());
+            } else {
+                return EntityUtils.toString(response.getEntity());
+            }
+        } catch (BizException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException("同步错误：" + e.getMessage());
+        } finally {
+            if (response != null) {
+                response.close();
+            }
+            if (hc != null) {
+                hc.close();
+            }
         }
     }
 }
