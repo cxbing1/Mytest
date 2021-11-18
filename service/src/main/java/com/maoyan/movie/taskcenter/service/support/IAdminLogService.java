@@ -8,6 +8,7 @@ public interface IAdminLogService {
     /**
      * 平台页面名称
      */
+    String PLATFORM_APP = "任务中心v2-应用管理";
     String PLATFORM_TASK = "任务中心v2-任务管理";
     String PLATFORM_EVENT = "任务中心v2-事件管理";
     String PLATFORM_TAG = "任务中心v2-标签管理";
@@ -20,7 +21,9 @@ public interface IAdminLogService {
     String EVENT_EDIT_FORCE = "编辑(强制保存)";
     String EVENT_DELETE = "删除";
     String EVENT_ONLINE = "上线";
+    String EVENT_ONLINE_STAGING = "上线staging";
     String EVENT_OFFLINE = "下线";
+    String EVENT_SYNC = "同步";
 
     /**
      * 添加操作日志

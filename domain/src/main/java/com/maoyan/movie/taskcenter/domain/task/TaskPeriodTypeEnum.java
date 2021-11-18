@@ -10,7 +10,12 @@ public enum TaskPeriodTypeEnum {
     WEEK(2, "自然周"),
     MONTH(3, "自然月"),
     YEAR(4, "自然年"),
-    CUSTOM(5, "自定义");
+    CUSTOM(5, "自定义"),
+
+    /**
+     * 未设置周期
+     */
+    NOT_SET(6, "未设置");
 
     private int code;
     private String name;

@@ -21,10 +21,7 @@ import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorReportData;
 import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
-import com.maoyan.movie.taskcenter.domain.task.TaskTag;
+import com.maoyan.movie.taskcenter.domain.task.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
@@ -46,6 +43,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
+
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -82,10 +80,11 @@ public class TaskBizImpl implements ITaskBiz {
     private RedisStoreClient redisClient;
 
     @Override
-    @Transactional
-    public void addTask(Task task, String mis) {
+    @Transactional(rollbackFor = Exception.class)
+    public void addTask(Task task, String mis, TaskSrcType addType) {
         checkTags(task);
-        task.setOnlineStatus(TaskStatusEnum.NEW);
+        task.setSrcType(addType);
+        task.setOnlineStatus(TaskStatusEnum.NOT_SET);
         task.setCreatorMis(mis);
         task.setLastUpdaterMis(mis);
         taskRepository.add(task);
@@ -109,10 +108,11 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
-    @Transactional
-    public void updateTask(Task task, String mis, boolean forceUpdate) {
+    @Transactional(rollbackFor = Exception.class)
+    public void updateTask(Task task, String mis, boolean forceUpdate, TaskSrcType updateSource) {
         Task oldTask = taskRepository.getById(task.getId());
         Preconditions.checkArgument(oldTask != null, "任务不存在");
+        Preconditions.checkArgument(oldTask.getSrcType() == updateSource, "任务来源不同，禁止更新，请从%s操作", oldTask.getSrcType().getBizPage());
         checkAdminMis(oldTask, mis);
         if (!forceUpdate) {
             checkDangerousChanges(task, oldTask);
@@ -212,11 +212,12 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
-    @Transactional
-    public void removeTask(int taskId, String mis) {
+    @Transactional(rollbackFor = Exception.class)
+    public void removeTask(int taskId, String mis, TaskSrcType updateSource) {
         Task task = taskRepository.getById(taskId);
         Preconditions.checkArgument(task != null, "任务不存在");
         Preconditions.checkArgument(task.getOnlineStatus() != TaskStatusEnum.ONLINE, "不能删除上线中的任务，必须先谨慎下线");
+        Preconditions.checkArgument(task.getSrcType() == updateSource, "任务来源不同，禁止删除，请从%s操作", task.getSrcType().getBizPage());
         checkAdminMis(task, mis);
         task.setLastUpdaterMis(mis);
         taskRepository.remove(task);
@@ -226,26 +227,12 @@ public class TaskBizImpl implements ITaskBiz {
 
     @Override
     @Transactional
-    public void onlineTask(int taskId, String mis) {
-        Task task = taskRepository.getById(taskId);
+    public void setTaskStatus(Task task, TaskStatusEnum status, String mis, TaskSrcType updateSource) {
         Preconditions.checkArgument(task != null, "任务不存在");
-        Preconditions.checkArgument(task.getOnlineStatus() != TaskStatusEnum.ONLINE, "任务已上线，无需再次上线");
+        Preconditions.checkArgument(task.getOnlineStatus() != status, "任务状态未发生改变");
+        Preconditions.checkArgument(task.getSrcType() == updateSource, "任务来源不同，禁止上下线，请从%s操作", task.getSrcType().getBizPage());
         checkAdminMis(task, mis);
-        task.setOnlineStatus(TaskStatusEnum.ONLINE);
-        task.setLastUpdaterMis(mis);
-        taskRepository.update(task);
-        taskPoolBiz.updateTaskRelations(task, false);
-        updateTaskByTagCache(task);
-    }
-
-    @Override
-    @Transactional
-    public void offlineTask(int taskId, String mis) {
-        Task task = taskRepository.getById(taskId);
-        Preconditions.checkArgument(task != null, "任务不存在");
-        Preconditions.checkArgument(task.getOnlineStatus() != TaskStatusEnum.OFFLINE, "任务已下线，无需再次下线");
-        checkAdminMis(task, mis);
-        task.setOnlineStatus(TaskStatusEnum.OFFLINE);
+        task.setOnlineStatus(status);
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
         taskPoolBiz.updateTaskRelations(task, false);
@@ -254,6 +241,9 @@ public class TaskBizImpl implements ITaskBiz {
 
     @Override
     public Task getTask(int taskId) {
+        if (taskId <= 0) {
+            return null;
+        }
         return taskRepository.getById(taskId);
     }
 
@@ -627,6 +617,11 @@ public class TaskBizImpl implements ITaskBiz {
         } else {
             return new Date(endTime);
         }
+    }
+
+    @Override
+    public List<Task> getTaskByAppId(int appId) {
+        return taskRepository.getByAppId(appId);
     }
 
     // 自定义周期类型时，eventTime所在周期的开始时间

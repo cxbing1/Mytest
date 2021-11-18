@@ -1,5 +1,7 @@
 package com.maoyan.movie.taskcenter.domain.task.support;
 
+import com.maoyan.movie.taskcenter.domain.task.TaskSrcType;
+
 import java.util.Date;
 import java.util.List;
 
@@ -19,6 +21,9 @@ public class SearchTaskRequest {
     private Integer onlineStatus;       // 上线状态
     private Integer tagId;              // 标签ID
     private String tagKey;              // 标签key
+    private Integer srcId;              // 来源ID
+    private Integer srcType;            // 来源类型
+
     private Date createTimeAfterEqual;  // 任务创建时间，大于等于该时间
     private Date createTimeBefore;      // 任务创建时间，小于该时间
     private Date startTimeAfterEqual;   // 任务开始时间，大于等于该时间
@@ -46,6 +51,8 @@ public class SearchTaskRequest {
                 onlineStatus == null &&
                 tagId == null &&
                 tagKey == null &&
+                srcType == null &&
+                srcId == null &&
                 createTimeAfterEqual == null &&
                 createTimeBefore == null &&
                 startTimeAfterEqual == null &&
@@ -65,6 +72,8 @@ public class SearchTaskRequest {
                 name != null ||
                 titleOrSubTitle != null ||
                 onlineStatus != null ||
+                srcType != null ||
+                srcId != null ||
                 createTimeAfterEqual != null ||
                 createTimeBefore != null ||
                 startTimeAfterEqual != null ||
@@ -136,6 +145,22 @@ public class SearchTaskRequest {
 
     public void setTagKey(String tagKey) {
         this.tagKey = tagKey;
+    }
+
+    public Integer getSrcId() {
+        return srcId;
+    }
+
+    public void setSrcId(Integer srcId) {
+        this.srcId = srcId;
+    }
+
+    public Integer getSrcType() {
+        return srcType;
+    }
+
+    public void setSrcType(Integer srcType) {
+        this.srcType = srcType;
     }
 
     public Date getCreateTimeAfterEqual() {
@@ -244,6 +269,8 @@ public class SearchTaskRequest {
                 ", onlineStatus=" + onlineStatus +
                 ", tagId=" + tagId +
                 ", tagKey='" + tagKey + '\'' +
+                ", srcId=" + srcId +
+                ", srcType='" + srcType + '\'' +
                 ", createTimeAfterEqual=" + createTimeAfterEqual +
                 ", createTimeBefore=" + createTimeBefore +
                 ", startTimeAfterEqual=" + startTimeAfterEqual +

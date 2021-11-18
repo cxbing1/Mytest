@@ -7,8 +7,6 @@ import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.task.ITaskDAO;
 import com.maoyan.movie.taskcenter.domain.task.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
-import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
-import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskNoticeWrapperPO;
@@ -16,10 +14,11 @@ import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskPO;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
-import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.assertj.core.util.Sets;
 import org.slf4j.Logger;
@@ -30,14 +29,13 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service("taskRepository")
-public class TaskRepository implements ITaskRepository {
+public class TaskRepositoryImpl implements ITaskRepository {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(TaskRepository.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(TaskRepositoryImpl.class);
 
     private static final Pattern GID_PATTERN = Pattern.compile("^[0-9a-zA-Z_-]+$");
     private static final Pattern MIS_PATTERN = Pattern.compile("^[a-z]+[0-9]*$");
@@ -58,10 +56,10 @@ public class TaskRepository implements ITaskRepository {
     private TaskPermissionsRepository taskPermissionsRepository;
 
     @Resource
-    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+    private ITransactionCacheService cacheService;
 
     // 任务ID->任务
-    private ISquirrelTransactionBindingCacheService.Fn<Integer, Task> taskCacheFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, Task>() {
+    private ITransactionCacheService.Fn<Integer, Task> taskCacheFn = new ITransactionCacheService.Fn<Integer, Task>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -69,7 +67,7 @@ public class TaskRepository implements ITaskRepository {
 
         @Override
         public String key(Integer taskId) {
-            return "task:v2:"+taskId;
+            return "task:v3:"+taskId;
         }
 
         @Override
@@ -84,7 +82,7 @@ public class TaskRepository implements ITaskRepository {
     };
 
     // 任务唯一ID->任务
-    private ISquirrelTransactionBindingCacheService.Fn<String, Task> taskGidCacheFn = new ISquirrelTransactionBindingCacheService.Fn<String, Task>() {
+    private ITransactionCacheService.Fn<String, Task> taskGidCacheFn = new ITransactionCacheService.Fn<String, Task>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -92,7 +90,7 @@ public class TaskRepository implements ITaskRepository {
 
         @Override
         public String key(String gid) {
-            return "task:gid:"+gid;
+            return "task:gid:v2"+gid;
         }
 
         @Override
@@ -131,7 +129,10 @@ public class TaskRepository implements ITaskRepository {
         taskConditionRepository.save(task.getId(), task.getConditionComposer());
         taskRewardRepository.save(task.getId(), task.getRewardList());
         taskTagRepository.save(task.getId(), task.getTaskTagList());
-        squirrelTransactionBindingCacheService.evict(task.getId(), taskCacheFn);
+        cacheService.evict(task.getId(), taskCacheFn);
+        if (StringUtils.isNotBlank(task.getGid())) {
+            cacheService.evict(task.getGid(), taskGidCacheFn);
+        }
     }
 
     @Override
@@ -140,23 +141,23 @@ public class TaskRepository implements ITaskRepository {
         Preconditions.checkArgument(task != null, "任务不能为null");
         Preconditions.checkArgument(task.getId() > 0, "任务ID必须大于0");
         TaskPO taskPO = transformToPO(task);
-        Preconditions.checkArgument(taskPO.getDeleted() == 0, "任务不存在或已删除了");
+        Preconditions.checkArgument(taskPO.getDeleted() == 0, "任务不存在或已删除");
         taskDAO.delete(taskPO);
         taskPermissionsRepository.save(task.getId(), null);
         taskConditionRepository.save(task.getId(), null);
         taskRewardRepository.save(task.getId(), null);
         taskTagRepository.save(task.getId(), null);
-        squirrelTransactionBindingCacheService.evict(task.getId(), taskCacheFn);
+        cacheService.evict(task.getId(), taskCacheFn);
     }
 
     @Override
     public Task getById(int taskId) {
-        return squirrelTransactionBindingCacheService.getCache(taskId, taskCacheFn);
+        return cacheService.getCache(taskId, taskCacheFn);
     }
 
     @Override
     public Task getById(String gid) {
-        return squirrelTransactionBindingCacheService.getCache(gid, taskGidCacheFn);
+        return cacheService.getCache(gid, taskGidCacheFn);
     }
 
     private Task getFromDB(int taskId) {
@@ -211,13 +212,13 @@ public class TaskRepository implements ITaskRepository {
         if (CollectionUtils.isEmpty(idList)) {
             return null;
         }
-        return squirrelTransactionBindingCacheService.getCacheList(idList, taskCacheFn);
+        return cacheService.getCacheList(idList, taskCacheFn);
     }
 
-    /**
+    /*
       * 其他存在sql注入的字段，都可以在这写检测，比如：
-      * * sql用$
-      * * dao用provider手工拼接字符串而非用#或concat
+      * 1 sql用$
+      * 2 dao用provider手工拼接字符串而非用#或concat
       * 修复方法除了提前检测，还有：
       * 1 如果拼接参数是SQL的查询参数都可以使用mybatis的变量占位符的#替换$，包括
       *   1.将 WHERE `some_field` = '${变量}' 替换为 WHERE `some_field` = #{param}
@@ -313,6 +314,18 @@ public class TaskRepository implements ITaskRepository {
         return idList == null ? 0 : idList.size();
     }
 
+    @Override
+    public List<Task> getByAppId(int appId) {
+        SearchTaskRequest searchTaskRequest = new SearchTaskRequest();
+        searchTaskRequest.setSrcType(TaskSrcType.APP_TASK.getCode());
+        searchTaskRequest.setSrcId(appId);
+        List<Integer> ids = taskDAO.searchTaskList(searchTaskRequest);
+        if (CollectionUtils.isEmpty(ids)) {
+            return null;
+        }
+        return cacheService.getCacheList(ids, taskCacheFn);
+    }
+
 
     private void validate(Task task) {
 
@@ -322,7 +335,9 @@ public class TaskRepository implements ITaskRepository {
             Integer existTaskId = taskDAO.getByGid(task.getGid());
             Preconditions.checkArgument(existTaskId == null || task.getId() == existTaskId, "任务唯一ID已被占用，任务ID: %s", existTaskId);
         }
-        Preconditions.checkArgument(StringUtils.isNotBlank(task.getName()), "任务名不能为空");
+        if (task.getSrcType() == TaskSrcType.STANDALONE) {
+            Preconditions.checkArgument(StringUtils.isNotBlank(task.getName()), "任务名不能为空");
+        }
 
         Preconditions.checkArgument(task.getOnlineStatus() != null, "无效的任务上线状态: %s", task.getOnlineStatus());
         Preconditions.checkArgument(task.getStartTime() != null, "任务上线时间不能为空");
@@ -403,6 +418,8 @@ public class TaskRepository implements ITaskRepository {
         if (StringUtils.isNotBlank(taskPO.getEnvSetting())) {
             task.setEnvSetting(JSON.parseObject(taskPO.getEnvSetting(), EnvSetting.class));
         }
+        task.setSrcType(TaskSrcType.getByCode(taskPO.getSrcType()));
+        task.setSrcId(taskPO.getSrcId());
         task.setCreatorMis(taskPO.getCreatorMis());
         task.setLastUpdaterMis(taskPO.getLastUpdaterMis());
         task.setCreated(taskPO.getCreated());
@@ -430,12 +447,14 @@ public class TaskRepository implements ITaskRepository {
         taskPO.setRepeatablePeriod(task.getRepeatablePeriod());
         taskPO.setRepeatableCountInPeriod(task.getRepeatableCountInPeriod());
         taskPO.setRepeatableTotalCount(task.getRepeatableTotalCount());
-        taskPO.setTaskNoticeList(transformNoticeToPO(task.getTaskNoticeList()));
-        taskPO.setCustomParam(task.getCustomParam());
+        taskPO.setTaskNoticeList(ObjectUtils.defaultIfNull(transformNoticeToPO(task.getTaskNoticeList()), Collections.<TaskNoticeWrapperPO>emptyList()));
+        taskPO.setCustomParam(StringUtils.defaultIfEmpty(task.getCustomParam(), ""));
         taskPO.setAdminMisList(JSON.toJSONString(task.getAdminMisList()));
         if (task.getEnvSetting() != null) {
             taskPO.setEnvSetting(JSON.toJSONString(task.getEnvSetting()));
         }
+        taskPO.setSrcType(task.getSrcType() == null ? TaskSrcType.STANDALONE.getCode(): task.getSrcType().getCode());
+        taskPO.setSrcId(task.getSrcId());
         taskPO.setCreatorMis(task.getCreatorMis());
         taskPO.setLastUpdaterMis(task.getLastUpdaterMis());
         taskPO.setCreated(task.getCreated());

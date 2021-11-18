@@ -4,17 +4,17 @@ import com.maoyan.movie.taskcenter.domain.task.TaskTag;
 
 public class TaskTagVO {
 
-    private int id; // 关联ID
+    private int instanceTaskTagId; // 关联ID
     private int tagId; // 标签ID
     private String tagName; // 标签名
     private String tagKey; // 标签副键
 
-    public int getId() {
-        return id;
+    public int getInstanceTaskTagId() {
+        return instanceTaskTagId;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public void setInstanceTaskTagId(int instanceTaskTagId) {
+        this.instanceTaskTagId = instanceTaskTagId;
     }
 
     public int getTagId() {
@@ -45,19 +45,27 @@ public class TaskTagVO {
     }
 
     public TaskTagVO(TaskTag taskTag, boolean isClone) {
-        if (!isClone) {
-            this.id = taskTag.getId();
-        }
+        this.instanceTaskTagId = isClone ? 0 : taskTag.getId();
         this.tagId = taskTag.getTagId();
         this.tagKey = taskTag.getTagKey();
     }
 
     public TaskTag toTaskTag() {
         TaskTag taskTag = new TaskTag();
-        taskTag.setId(this.id);
+        taskTag.setId(this.instanceTaskTagId);
         taskTag.setTagId(this.tagId);
         taskTag.setTagKey(this.tagKey);
 
         return taskTag;
+    }
+
+    @Override
+    public String toString() {
+        return "TaskTagVO{" +
+                "instanceTaskTagId=" + instanceTaskTagId +
+                ", tagId=" + tagId +
+                ", tagName='" + tagName + '\'' +
+                ", tagKey='" + tagKey + '\'' +
+                '}';
     }
 }

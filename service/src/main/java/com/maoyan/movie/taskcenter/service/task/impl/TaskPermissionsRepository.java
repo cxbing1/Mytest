@@ -5,7 +5,7 @@ import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.task.ITaskPermissionsDAO;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskPermissionsPO;
-import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
 import org.apache.commons.lang.StringUtils;
@@ -23,7 +23,7 @@ class TaskPermissionsRepository {
     private ITaskPermissionsDAO taskPermissionsDAO;
 
     @Resource
-    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+    private ITransactionCacheService cacheService;
 
     // 比较器：比较AdminMis
     private static final Equator<TaskPermissionsPO> EQUATOR_ADMIN_MIS = new Equator<TaskPermissionsPO>() {
@@ -40,7 +40,7 @@ class TaskPermissionsRepository {
     };
 
     // 任务ID->管理员Mis列表
-    private ISquirrelTransactionBindingCacheService.Fn<Integer, List<String>> taskToAdminMisListFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, List<String>>() {
+    private ITransactionCacheService.Fn<Integer, List<String>> taskToAdminMisListFn = new ITransactionCacheService.Fn<Integer, List<String>>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -92,12 +92,12 @@ class TaskPermissionsRepository {
         });
 
         if (CollectionUtils.isNotEmpty(addList) || CollectionUtils.isNotEmpty(deleteList)) {
-            squirrelTransactionBindingCacheService.evict(taskId, taskToAdminMisListFn);
+            cacheService.evict(taskId, taskToAdminMisListFn);
         }
     }
 
     List<String> getAdminMisList(int taskId) {
-        return squirrelTransactionBindingCacheService.getCache(taskId, taskToAdminMisListFn);
+        return cacheService.getCache(taskId, taskToAdminMisListFn);
     }
 
     List<Integer> getTaskIdByAdminMis(String adminMis) {

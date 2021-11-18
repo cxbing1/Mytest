@@ -53,6 +53,7 @@
             <AppenderRef ref="warnLog"/>
             <AppenderRef ref="errorLog"/>
             <AppenderRef ref="CatAppender" />
+            <AppenderRef ref="Console" />
             <!-- crane专有配置 -->
             <AppenderRef ref="Crane"/>
             <AppenderRef ref="ScribeAsyncAppender"/>

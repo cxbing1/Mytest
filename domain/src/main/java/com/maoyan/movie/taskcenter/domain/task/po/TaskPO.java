@@ -16,6 +16,10 @@ public class TaskPO {
 
     private int onlineStatus;
 
+    private int srcType;
+
+    private int srcId;
+
     private Date startTime;
 
     private Date endTime;
@@ -94,6 +98,22 @@ public class TaskPO {
 
     public void setOnlineStatus(int onlineStatus) {
         this.onlineStatus = onlineStatus;
+    }
+
+    public int getSrcType() {
+        return srcType;
+    }
+
+    public void setSrcType(int srcType) {
+        this.srcType = srcType;
+    }
+
+    public int getSrcId() {
+        return srcId;
+    }
+
+    public void setSrcId(int srcId) {
+        this.srcId = srcId;
     }
 
     public Date getStartTime() {
@@ -287,6 +307,8 @@ public class TaskPO {
                 ", gid='" + gid + '\'' +
                 ", name='" + name + '\'' +
                 ", onlineStatus=" + onlineStatus +
+                ", srcType=" + srcType +
+                ", srcId=" + srcId +
                 ", startTime=" + startTime +
                 ", endTime=" + endTime +
                 ", autoStart=" + autoStart +

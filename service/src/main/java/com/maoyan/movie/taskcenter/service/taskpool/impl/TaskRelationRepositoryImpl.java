@@ -4,7 +4,7 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.taskpool.ITaskRelationDAO;
-import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import com.maoyan.movie.taskcenter.service.taskpool.ITaskRelationRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -20,10 +20,10 @@ public class TaskRelationRepositoryImpl implements ITaskRelationRepository {
     private ITaskRelationDAO taskRelationDAO;
 
     @Resource
-    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+    private ITransactionCacheService cacheService;
 
     // 父任务ID->子任务列表
-    private ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>> subTaskRelationsFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>>() {
+    private ITransactionCacheService.Fn<Integer, List<Integer>> subTaskRelationsFn = new ITransactionCacheService.Fn<Integer, List<Integer>>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -46,7 +46,7 @@ public class TaskRelationRepositoryImpl implements ITaskRelationRepository {
     };
 
     // 子任务ID->父任务列表
-    private ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>> parentTaskRelationsFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>>() {
+    private ITransactionCacheService.Fn<Integer, List<Integer>> parentTaskRelationsFn = new ITransactionCacheService.Fn<Integer, List<Integer>>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -80,23 +80,23 @@ public class TaskRelationRepositoryImpl implements ITaskRelationRepository {
         // 增
         List<Integer> addList = (List<Integer>) CollectionUtils.removeAll(newList, oldList);
         addList.forEach(id -> taskRelationDAO.add(parentTaskId, id));
-        squirrelTransactionBindingCacheService.evict(parentTaskId, subTaskRelationsFn);
+        cacheService.evict(parentTaskId, subTaskRelationsFn);
 
         // 删
         List<Integer> deleteList = (List<Integer>) CollectionUtils.removeAll(oldList, newList);
         deleteList.forEach(subTaskId -> {
             taskRelationDAO.delete(parentTaskId, subTaskId);
-            squirrelTransactionBindingCacheService.evict(subTaskId, parentTaskRelationsFn);
+            cacheService.evict(subTaskId, parentTaskRelationsFn);
         });
     }
 
     @Override
     public List<Integer> getParentTaskList(int subTaskId) {
-        return squirrelTransactionBindingCacheService.getCache(subTaskId, parentTaskRelationsFn);
+        return cacheService.getCache(subTaskId, parentTaskRelationsFn);
     }
 
     @Override
     public List<Integer> getSubTaskList(int parentTaskId) {
-        return squirrelTransactionBindingCacheService.getCache(parentTaskId, subTaskRelationsFn);
+        return cacheService.getCache(parentTaskId, subTaskRelationsFn);
     }
 }

@@ -6,7 +6,7 @@ import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.task.ITaskTagDAO;
 import com.maoyan.movie.taskcenter.domain.task.TaskTag;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskTagPO;
-import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
 import org.apache.commons.lang3.StringUtils;
@@ -26,7 +26,7 @@ class TaskTagRepository {
     @Resource
     private ITaskTagDAO tagRelationDAO;
     @Resource
-    private ISquirrelTransactionBindingCacheService squirrelTransactionBindingCacheService;
+    private ITransactionCacheService cacheService;
 
     // 比较器：条件ID
     private static final Equator<TaskTagPO> EQUATOR_RELATION_ID = new Equator<TaskTagPO>() {
@@ -43,7 +43,7 @@ class TaskTagRepository {
     };
 
     // 任务ID->标签关系ID列表
-    private ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>> taskToTagIdsFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, List<Integer>>() {
+    private ITransactionCacheService.Fn<Integer, List<Integer>> taskToTagIdsFn = new ITransactionCacheService.Fn<Integer, List<Integer>>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -66,7 +66,7 @@ class TaskTagRepository {
     };
 
     // 标签关系ID->标签关系
-    private ISquirrelTransactionBindingCacheService.Fn<Integer, TaskTag> relationFn = new ISquirrelTransactionBindingCacheService.Fn<Integer, TaskTag>() {
+    private ITransactionCacheService.Fn<Integer, TaskTag> relationFn = new ITransactionCacheService.Fn<Integer, TaskTag>() {
         @Override
         public String category() {
             return CacheConsts.CATEGORY_TASKCENTER;
@@ -142,7 +142,7 @@ class TaskTagRepository {
         deleteList.forEach(relationPO -> {
             tagRelationDAO.delete(relationPO.getId());
             // 更新单个关系缓存
-            squirrelTransactionBindingCacheService.evict(relationPO.getId(), relationFn);
+            cacheService.evict(relationPO.getId(), relationFn);
         });
 
         // 改
@@ -150,12 +150,12 @@ class TaskTagRepository {
         updateList.forEach(relationPO -> {
             tagRelationDAO.update(relationPO);
             // 更新单个关系缓存
-            squirrelTransactionBindingCacheService.evict(relationPO.getId(), relationFn);
+            cacheService.evict(relationPO.getId(), relationFn);
         });
 
         // 更新列表缓存
         if (added || CollectionUtils.isNotEmpty(deleteList) || CollectionUtils.isNotEmpty(updateList)) {
-            squirrelTransactionBindingCacheService.evict(taskId, taskToTagIdsFn);
+            cacheService.evict(taskId, taskToTagIdsFn);
         }
     }
 
@@ -181,11 +181,11 @@ class TaskTagRepository {
      * @return
      */
     List<TaskTag> getTaskTagList(int taskId) {
-        List<Integer> idList = squirrelTransactionBindingCacheService.getCache(taskId, taskToTagIdsFn);
+        List<Integer> idList = cacheService.getCache(taskId, taskToTagIdsFn);
         if (CollectionUtils.isEmpty(idList)) {
             return null;
         }
-        return squirrelTransactionBindingCacheService.getCacheList(idList, relationFn);
+        return cacheService.getCacheList(idList, relationFn);
     }
 
     private TaskTag transformFromPO(TaskTagPO taskTagPO) {
