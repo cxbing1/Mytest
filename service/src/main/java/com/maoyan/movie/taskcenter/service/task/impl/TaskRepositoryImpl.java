@@ -447,7 +447,7 @@ public class TaskRepositoryImpl implements ITaskRepository {
         taskPO.setRepeatablePeriod(task.getRepeatablePeriod());
         taskPO.setRepeatableCountInPeriod(task.getRepeatableCountInPeriod());
         taskPO.setRepeatableTotalCount(task.getRepeatableTotalCount());
-        taskPO.setTaskNoticeList(ObjectUtils.defaultIfNull(transformNoticeToPO(task.getTaskNoticeList()), Collections.emptyList()));
+        taskPO.setTaskNoticeList(ObjectUtils.defaultIfNull(transformNoticeToPO(task.getTaskNoticeList()), Collections.<TaskNoticeWrapperPO>emptyList()));
         taskPO.setCustomParam(StringUtils.defaultIfEmpty(task.getCustomParam(), ""));
         taskPO.setAdminMisList(JSON.toJSONString(task.getAdminMisList()));
         if (task.getEnvSetting() != null) {
