@@ -175,12 +175,11 @@ public class AppBizImpl implements IAppBiz {
         }
         // 任务标签
         if (realTask != null) {
-            final int count = realTask.getTaskTagList().size();
             Preconditions.checkArgument(CollectionUtils.size(appTask.getTagList()) == CollectionUtils.size(realTask.getTaskTagList()),
                     "任务实例的标签数和应用任务的标签数不同，任务：%s", appTask);
         }
-        if (CollectionUtils.isNotEmpty(appTask.getRewardList())) {
-            for (int i = 0; i < appTask.getRewardList().size(); i++) {
+        if (CollectionUtils.isNotEmpty(appTask.getTagList())) {
+            for (int i = 0; i < appTask.getTagList().size(); i++) {
                 int id = 0;
                 if (realTask != null) {
                     TaskTag taskTag = realTask.getTaskTagList().get(i);
