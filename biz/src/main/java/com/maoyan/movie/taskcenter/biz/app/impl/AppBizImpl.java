@@ -379,7 +379,7 @@ public class AppBizImpl implements IAppBiz {
         composer.setContinuousRecordType(appTask.getContinuousRecordType());
         composer.setProgressType(appTask.getProgressType());
         if (appTask.getConditionList() != null) {
-            composer.setTaskConditionList(newConditionInstances(appTask));
+            composer.setTaskConditionList(newConditionInstances(app, appTask));
         }
         task.setConditionComposer(composer);
 
@@ -416,7 +416,7 @@ public class AppBizImpl implements IAppBiz {
         return task;
     }
 
-    private List<TaskCondition> newConditionInstances(AppTask appTask) {
+    private List<TaskCondition> newConditionInstances(App app, AppTask appTask) {
         return appTask.getConditionList().stream().map(sc -> {
             TaskCondition dc = new TaskCondition();
             if (sc.getInstanceConditionId() > 0) {
@@ -450,9 +450,19 @@ public class AppBizImpl implements IAppBiz {
             dc.setEventProgressParamName(sc.getEventProgressParamName());
             dc.setCustomParam(sc.getCustomParam());
 
+            List<EventConditionMatchRule> rules = null;
             if (sc.getEventConditionMatchRules() != null) {
-                dc.setEventConditionMatchRules(newRuleInstances(sc));
+                rules = newRuleInstances(sc);
             }
+            if (CollectionUtils.isNotEmpty(app.getChannelList())) {
+                ChannelMatchRule r = new ChannelMatchRule();
+                r.setChannelIdList(Lists.newArrayList(app.getChannelList()));
+                if (rules == null) {
+                    rules = Lists.newArrayList();
+                }
+                rules.add(r);
+            }
+            dc.setEventConditionMatchRules(rules);
 
             return dc;
         }).collect(Collectors.toList());
