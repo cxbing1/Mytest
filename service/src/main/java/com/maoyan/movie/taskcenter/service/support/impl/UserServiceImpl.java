@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.service.support.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.maoyan.inf.thrift.profile.user.QueryRelationRequest;
@@ -8,25 +9,28 @@ import com.maoyan.inf.thrift.profile.user.UserService;
 import com.maoyan.inf.thrift.profile.user.UserV1;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.service.support.IUserService;
+import com.maoyan.user.center.export.enums.CancelBizTypeEnum;
 import com.maoyan.user.center.export.model.TUserModelFields;
+import com.maoyan.user.center.export.model.UserCenterError;
+import com.maoyan.user.center.export.request.TConfirmCancellationRequest;
 import com.maoyan.user.center.export.request.TQueryUserByIdRequest;
 import com.maoyan.user.center.export.request.TQueryUserByTokenRequest;
+import com.maoyan.user.center.export.response.TConfirmCancellationResponse;
 import com.maoyan.user.center.export.response.TUserResponse;
 import com.maoyan.user.center.export.service.UserRemoteService;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.thrift.TException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.stereotype.Service;
-
-import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import javax.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.thrift.TException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
 
 @Service("userService")
 public class UserServiceImpl implements IUserService {
@@ -172,5 +176,23 @@ public class UserServiceImpl implements IUserService {
             LOGGER.error("userCenterThriftService.queryRelation failed, userId: {}", userId, e);
         }
         return "";
+    }
+
+    @Override
+    public void confirmTaskCenterCancellation(long userId) {
+        TConfirmCancellationResponse response = null;
+        TConfirmCancellationRequest request = new TConfirmCancellationRequest();
+        request.setUserId(userId);
+        request.setBizType(CancelBizTypeEnum.TASK_CENTER);
+        try {
+            response = userRemoteService.confirmCancellation(request);
+        } catch (Exception e) {
+            LOGGER.error("confirmTaskCenterCancellation failed. request: {}", JSON.toJSONString(request));
+        }
+        if (response != null && !response.getSuccess()) {
+            UserCenterError error = response.getError();
+            LOGGER.error("confirmTaskCenterCancellation return false. request: {}, error: {}",
+                    JSON.toJSONString(request), JSON.toJSONString(error));
+        }
     }
 }
