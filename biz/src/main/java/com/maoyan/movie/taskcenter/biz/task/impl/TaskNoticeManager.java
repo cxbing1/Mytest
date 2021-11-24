@@ -202,10 +202,13 @@ class TaskNoticeManager {
         switch (sourceExtInfoFilterType) {
             case NONE:
                 filteredExtInfo = null;
+                break;
             case ALL:
                 filteredExtInfo = sourceExtInfo;
+                break;
             default:
                 filteredExtInfo = null;
+                break;
         }
         return filteredExtInfo;
     }
