@@ -43,8 +43,10 @@ public class DataSourceConfig {
             dataSource.setRuleName(shardRuleName);
             dataSource.setDefaultDatasource(jdbcRefDataCenter);
             dataSource.setPoolType(poolType);
+            dataSource.setInitialPoolSize(1);
             dataSource.setMinPoolSize(10);
             dataSource.setMaxPoolSize(100);
+            dataSource.setCheckoutTimeout(3000);
             dataSource.setConnectionInitSql("set names utf8mb4");
             dataSource.setExtraJdbcUrlParams("useSSL=false&zeroDateTimeBehavior=convertToNull");
             dataSource.setForbidNoShardKeyQuery(true);

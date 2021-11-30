@@ -1,27 +1,21 @@
 package com.maoyan.movie.taskcenter.provider.controller.admin;
 
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.app.IAppBiz;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.common.util.CatHttpClient;
 import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
-import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
-import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.provider.controller.vo.app.AppTaskVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.app.AppVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.app.UpdateStatusTypeEnum;
-import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskVO;
 import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.provider.utils.web.Error;
 import com.maoyan.movie.taskcenter.provider.utils.web.Paging;
-import com.maoyan.movie.taskcenter.service.app.impl.AppRepositoryImpl;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -31,6 +25,7 @@ import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.util.EntityUtils;
+import org.assertj.core.util.Lists;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -219,6 +214,28 @@ public class AdminAppController {
         return ApiResponse.buildSuccess(appVO);
     }
 
+    @RequestMapping(value = "newByTasks", method = RequestMethod.GET)
+    public ApiResponse newAppByTaskInstances(@RequestParam("loginMis") String loginMis,
+                              @RequestParam("taskIdList") String taskIdList,
+                              @RequestParam("isCopy") int isCopy,
+                              @RequestParam("isTemplate") int isTemplate) throws IOException {
+        String[] idStrList = StringUtils.split(taskIdList, ",");
+        List<Integer> idList = Lists.newArrayList();
+        for (String idStr : idStrList) {
+            int id = Integer.parseInt(idStr);
+            Preconditions.checkArgument(id > 0, "无效的任务ID：%s", idStr);
+            idList.add(id);
+        }
+        Preconditions.checkArgument(!idList.isEmpty(), "请选择至少一个有效的任务实例");
+        if (isTemplate == 1) {
+            Preconditions.checkArgument(isCopy == 1, "生成模板时，只允许复制任务实例，不能直接绑定至实例");
+        }
+        AppWithTasks appWithTasks = appBiz.newAppFromInstance(idList, isCopy == 1, isTemplate == 1);
+        AppVO appVO = new AppVO(appWithTasks);
+        fillTagNames(appVO);
+        return ApiResponse.buildSuccess(appVO);
+    }
+
     @RequestMapping(value = "sync2env.json", method = RequestMethod.POST)
     public ApiResponse syncToEnv(@RequestParam("loginMis") String loginMis,
                                   @RequestParam("appId") String appId,
@@ -343,4 +360,5 @@ public class AdminAppController {
             }
         }
     }
+
 }

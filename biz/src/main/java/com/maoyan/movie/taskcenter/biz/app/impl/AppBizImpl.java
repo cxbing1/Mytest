@@ -9,10 +9,14 @@ import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 import com.maoyan.movie.taskcenter.domain.task.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.*;
+import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
+import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
+import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardCouponDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import com.maoyan.movie.taskcenter.service.app.IAppRepository;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.collections4.CollectionUtils;
@@ -26,16 +30,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service("appBiz")
 public class AppBizImpl implements IAppBiz {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AppBizImpl.class);
+
+    private static final String VARIABLE_BEGIN = "{{";
+    private static final String VARIABLE_END = "}}";
 
     @Resource
     private IAppRepository appRepository;
@@ -66,6 +70,54 @@ public class AppBizImpl implements IAppBiz {
             if (saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), true, mis, false)) {
                 appRepository.update(appWithTasks, mis, false);
             }
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateApp(AppWithTasks appWithTasks, boolean replaceAndGenerateTasks, String mis, boolean forceUpdate) {
+        AppWithTasks oldApp = appRepository.getById(appWithTasks.getApp().getId());
+        Preconditions.checkArgument(oldApp != null, "应用不存在");
+        Preconditions.checkArgument(oldApp.getApp() != null, "应用不存在");
+        Preconditions.checkArgument(oldApp.getApp().isTemplate() == appWithTasks.getApp().isTemplate(), "不能修改应用的模板属性");
+        checkAdminMis(oldApp.getApp(), mis);
+        if (oldApp.getApp().getOnlineStatus() == AppStatusEnum.ONLINE || oldApp.getApp().getOnlineStatus() == AppStatusEnum.ONLINE_STAGING) {
+            Preconditions.checkArgument(replaceAndGenerateTasks, "已上线的应用，无法删除已替换的变量和任务实例");
+        }
+        if (!appWithTasks.getApp().isTemplate() && replaceAndGenerateTasks) {
+            replaceVariables(appWithTasks);
+        }
+        if (!forceUpdate) {
+            checkDangerousChanges(appWithTasks, oldApp);
+        }
+        appWithTasks.getApp().setCreatorMis(oldApp.getApp().getCreatorMis());
+        appWithTasks.getApp().setLastUpdaterMis(mis);
+        appRepository.update(appWithTasks, mis, forceUpdate);
+        recoverOldTaskInstanceId(appWithTasks, oldApp);
+        // 如果存储任务成功了，则再存一次应用任务，将任务实例中的各项ID绑定至应用任务中
+        // TODO 现在操作少，仅简单实现绑定，直接用了更新方法，以后如果有必要，更换成优化的绑定方法，减少不必要的消耗
+        if (!appWithTasks.getApp().isTemplate() && replaceAndGenerateTasks) {
+            if (saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), true, mis, forceUpdate)) {
+                appRepository.update(appWithTasks, mis, forceUpdate);
+            }
+        } else {
+            if (saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), false, mis, forceUpdate)) {
+                appRepository.update(appWithTasks, mis, forceUpdate);
+            }
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void removeApp(int appId, String mis) {
+        AppWithTasks appWithTasks = appRepository.getById(appId);
+        Preconditions.checkArgument(appWithTasks != null, "应用不存在");
+        Preconditions.checkArgument(appWithTasks.getApp().getOnlineStatus() != AppStatusEnum.ONLINE, "应用删除上线中的任务，必须先谨慎下线");
+        checkAdminMis(appWithTasks.getApp(), mis);
+        appWithTasks.getApp().setLastUpdaterMis(mis);
+        appRepository.remove(appWithTasks, mis);
+        if (!appWithTasks.getApp().isTemplate()) {
+            saveRealTasks(appWithTasks.getApp(), null, false, mis, false);
         }
     }
 
@@ -196,40 +248,6 @@ public class AppBizImpl implements IAppBiz {
         return changed;
     }
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void updateApp(AppWithTasks appWithTasks, boolean replaceAndGenerateTasks, String mis, boolean forceUpdate) {
-        AppWithTasks oldApp = appRepository.getById(appWithTasks.getApp().getId());
-        Preconditions.checkArgument(oldApp != null, "应用不存在");
-        Preconditions.checkArgument(oldApp.getApp() != null, "应用不存在");
-        Preconditions.checkArgument(oldApp.getApp().isTemplate() == appWithTasks.getApp().isTemplate(), "不能修改应用的模板属性");
-        checkAdminMis(oldApp.getApp(), mis);
-        if (oldApp.getApp().getOnlineStatus() == AppStatusEnum.ONLINE || oldApp.getApp().getOnlineStatus() == AppStatusEnum.ONLINE_STAGING) {
-            Preconditions.checkArgument(replaceAndGenerateTasks, "已上线的应用，无法移除已替换的变量和任务实例");
-        }
-        if (!appWithTasks.getApp().isTemplate() && replaceAndGenerateTasks) {
-            replaceVariables(appWithTasks);
-        }
-        if (!forceUpdate) {
-            checkDangerousChanges(appWithTasks, oldApp);
-        }
-        appWithTasks.getApp().setCreatorMis(oldApp.getApp().getCreatorMis());
-        appWithTasks.getApp().setLastUpdaterMis(mis);
-        appRepository.update(appWithTasks, mis, forceUpdate);
-        recoverOldTaskInstanceId(appWithTasks, oldApp);
-        // 如果存储任务成功了，则再存一次应用任务，将任务实例中的各项ID绑定至应用任务中
-        // TODO 现在操作少，仅简单实现绑定，直接用了更新方法，以后如果有必要，更换成优化的绑定方法，减少不必要的消耗
-        if (!appWithTasks.getApp().isTemplate() && replaceAndGenerateTasks) {
-            if (saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), true, mis, forceUpdate)) {
-                appRepository.update(appWithTasks, mis, forceUpdate);
-            }
-        } else {
-            if (saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), false, mis, forceUpdate)) {
-                appRepository.update(appWithTasks, mis, forceUpdate);
-            }
-        }
-    }
-
     // 一个保险起见写的代码，如果其他代码正确，这里不应该有任何影响
     private void recoverOldTaskInstanceId(AppWithTasks appWithTasks, AppWithTasks oldApp) {
         if (CollectionUtils.isNotEmpty(appWithTasks.getTaskList()) && CollectionUtils.isNotEmpty(oldApp.getTaskList())) {
@@ -271,23 +289,6 @@ public class AppBizImpl implements IAppBiz {
             Preconditions.checkArgument(newTaskCount == oldTaskCount, "应用已上线，不能增删任务");
         }
     }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void removeApp(int appId, String mis) {
-        AppWithTasks appWithTasks = appRepository.getById(appId);
-        Preconditions.checkArgument(appWithTasks != null, "应用不存在");
-        Preconditions.checkArgument(appWithTasks.getApp().getOnlineStatus() != AppStatusEnum.ONLINE, "应用删除上线中的任务，必须先谨慎下线");
-        checkAdminMis(appWithTasks.getApp(), mis);
-        appWithTasks.getApp().setLastUpdaterMis(mis);
-        appRepository.remove(appWithTasks, mis);
-        if (!appWithTasks.getApp().isTemplate()) {
-            saveRealTasks(appWithTasks.getApp(), null, false, mis, false);
-        }
-    }
-
-    private static final String VARIABLE_BEGIN = "{{";
-    private static final String VARIABLE_END = "}}";
 
     private static StrSubstitutor createSubstitutor(App app) {
         List<AppParam> appParamList = app.getAppParamList();
@@ -648,8 +649,8 @@ public class AppBizImpl implements IAppBiz {
                             break;
                     }
                     adminLogService.addLog(mis,
-                            String.format("%s - %d", app.getId(), appTaskId),
-                            String.format("%s - %s", app.getName(), appTask.getName()), appTask.toString(),
+                            String.format("应用ID: %s 任务ID: %d", app.getId(), appTaskId),
+                            String.format("应用名: %s 任务名: %s", app.getName(), appTask.getName()), appTask.toString(),
                             logEvent, IAdminLogService.PLATFORM_APP);
                     break;
                 }
@@ -820,4 +821,280 @@ public class AppBizImpl implements IAppBiz {
         notice.setCustomParams(replaceMap);
     }
 
+    @Override
+    public AppWithTasks newAppFromInstance(List<Integer> taskIdList, boolean isCopy, boolean isTemplate) {
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(taskIdList), "请选择至少一个已存在的任务实例");
+        App app = new App();
+        if (isTemplate) {
+            app.setTemplate(true);
+        }
+
+        List<Task> taskList = new ArrayList<>();
+        for (Integer taskId : taskIdList) {
+            Task task = taskBiz.getTask(taskId);
+            Preconditions.checkArgument(task != null, "找不到任务，ID：%s", taskId);
+            Preconditions.checkArgument(task.getSrcType() == null || task.getSrcType() == TaskSrcType.STANDALONE,
+                    "任务不是独立任务：%s", task.getSrcType().getName());
+            Preconditions.checkArgument(task.getSrcId() == 0, "任务已被绑定到应用ID：%s", task.getSrcId());
+            taskList.add(task);
+        }
+
+        List<AppTask> appTaskList = Lists.newArrayList();
+        for (Task task : taskList) {
+            AppTask appTask = newAppTaskFromInstance(task, isCopy);
+            fillAppByTask(app, task);
+            appTaskList.add(appTask);
+        }
+
+        AppWithTasks awt = new AppWithTasks();
+        awt.setApp(app);
+        awt.setTaskList(appTaskList);
+        return awt;
+    }
+
+    private void fillAppByTask(App app, Task task) {
+        if (CollectionUtils.isNotEmpty(task.getTaskNoticeList())) {
+            // 用任务的通知，去重后添加到应用通知上
+            List<TaskNotice> noticeList = app.getNoticeList();
+            if (noticeList == null) {
+                noticeList = Lists.newArrayList();
+            }
+            app.setNoticeList(noticeList);
+
+            for (TaskNotice taskNotice : task.getTaskNoticeList()) {
+                // 这里弃用了DEFAULT_MQ方式，以后不用这种了
+                if (taskNotice.getType() == TaskNoticeTypeEnum.CUSTOM_MQ) {
+                    CustomMQNotice oldNotice = (CustomMQNotice)taskNotice;
+                    boolean exist = false;
+                    for (TaskNotice n : noticeList) {
+                        if (n.getType() != taskNotice.getType()) {
+                            continue;
+                        }
+                        CustomMQNotice mn = (CustomMQNotice) n;
+                        if (Objects.equals(mn.getTopic(), oldNotice.getTopic()) &&
+                                Objects.equals(mn.getNamespace(), oldNotice.getNamespace()) &&
+                                Objects.equals(mn.getAppkey(), oldNotice.getAppkey()) &&
+                                Objects.equals(mn.getCustomParams(), oldNotice.getCustomParams())) {
+                            exist = true;
+                            break;
+                        }
+                    }
+                    if (!exist) {
+                        CustomMQNotice newNotice = new CustomMQNotice();
+                        BeanUtils.copyProperties(oldNotice, newNotice);
+                        noticeList.add(newNotice);
+                    }
+                } else if (taskNotice.getType() == TaskNoticeTypeEnum.OCTO_THRIFT) {
+                    OctoThriftNotice oldNotice = (OctoThriftNotice) taskNotice;
+                    boolean exist = false;
+                    for (TaskNotice n : noticeList) {
+                        if (n.getType() != taskNotice.getType()) {
+                            continue;
+                        }
+                        OctoThriftNotice on = (OctoThriftNotice) n;
+                        if (Objects.equals(on.getRemoteAppkey(), oldNotice.getRemoteAppkey()) &&
+                                on.getRemoteServerPort() == oldNotice.getRemoteServerPort() &&
+                                Objects.equals(on.getCustomParams(), oldNotice.getCustomParams())) {
+                            exist = true;
+                            break;
+                        }
+                    }
+                    if (!exist) {
+                        OctoThriftNotice newNotice = new OctoThriftNotice();
+                        BeanUtils.copyProperties(oldNotice, newNotice);
+                        noticeList.add(newNotice);
+                    }
+                }
+            }
+        }
+
+        if (task.getAdminMisList() != null) {
+            task.getAdminMisList().forEach(mis -> {
+                if (mis == null) {
+                    return;
+                }
+                if (app.getAdminMisList() == null) {
+                    app.setAdminMisList(Lists.newArrayList());
+                }
+                Optional<String> any = app.getAdminMisList().stream().filter(mis::equals).findAny();
+                if (!any.isPresent()) {
+                    app.getAdminMisList().add(mis);
+                }
+            });
+        }
+
+        if (task.getEnvSetting() != null && CollectionUtils.isNotEmpty(task.getEnvSetting().getProdWhiteList())) {
+            task.getEnvSetting().getProdWhiteList().forEach(userId -> {
+                if (userId == null) {
+                    return;
+                }
+                if (app.getEnvSetting() == null) {
+                    app.setEnvSetting(new EnvSetting());
+                }
+                if (app.getEnvSetting().getProdWhiteList() == null) {
+                    app.getEnvSetting().setProdWhiteList(Lists.newArrayList());
+                }
+                Optional<Long> any = app.getEnvSetting().getProdWhiteList().stream().filter(u -> Objects.equals(userId, u)).findAny();
+                if (!any.isPresent()) {
+                    app.getEnvSetting().getProdWhiteList().add(userId);
+                }
+            });
+        }
+    }
+
+    private AppTask newAppTaskFromInstance(Task task, boolean isCopy) {
+        AppTask at = new AppTask();
+        if (!isCopy) {
+            at.setInstanceTaskId(task.getId());
+        }
+        if (task.getGid() != null) {
+            at.setGid(task.getGid());
+        }
+        if (task.getName() != null) {
+            at.setName(task.getName());
+        }
+        // 已上线或下线，则直接使用该状态，否则与应用状态一致，即null或NEW
+        if (!isCopy) {
+            if (TaskStatusEnum.ONLINE == task.getOnlineStatus() || TaskStatusEnum.OFFLINE == task.getOnlineStatus()) {
+                at.setOnlineStatus(AppStatusEnum.ONLINE);
+            }
+        } else {
+            at.setOnlineStatus(AppStatusEnum.NEW);
+        }
+        if (task.getStartTime() != null) {
+            at.setStartTime(task.getStartTime());
+        }
+        if (task.getEndTime() != null) {
+            at.setEndTime(task.getEndTime());
+        }
+        at.setAutoStart(task.isAutoStart());
+        at.setRollbackType(task.getRollbackType());
+        at.setTitle(task.getTitle());
+        at.setSubTitle(task.getSubTitle());
+        at.setImageUrl(task.getImageUrl());
+        at.setRedirectDesc(task.getRedirectDesc());
+        at.setRedirectUrl(task.getRedirectUrl());
+        if (task.getRepeatablePeriodType() != null) {
+            at.setRepeatablePeriodType(task.getRepeatablePeriodType());
+        }
+        if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.CUSTOM) {
+            at.setRepeatablePeriod(task.getRepeatablePeriod() / 1000);
+            at.setRepeatablePeriodUnit(RepeatedPeriodUnitEnum.SECOND);
+        }
+        at.setRepeatableCountInPeriod(task.getRepeatableCountInPeriod());
+        at.setRepeatableTotalCount(task.getRepeatableTotalCount());
+        // composer一定非空
+        at.setComposeType(task.getConditionComposer().getComposeType());
+        at.setProgressType(task.getConditionComposer().getProgressType());
+        at.setContinuousRecordType(task.getConditionComposer().getContinuousRecordType());
+
+        if (task.getConditionComposer().getTaskConditionList() != null) {
+            List<AppTaskCondition> conditionList = Lists.newArrayList();
+            task.getConditionComposer().getTaskConditionList().forEach(tc -> {
+                AppTaskCondition atc = new AppTaskCondition();
+                if (!isCopy) {
+                    atc.setInstanceConditionId(tc.getId());
+                }
+                atc.setTitle(tc.getTitle());
+                atc.setSubTitle(tc.getSubTitle());
+                atc.setImageUrl(tc.getImageUrl());
+                atc.setRedirectDesc(tc.getRedirectDesc());
+                atc.setRedirectUrl(tc.getRedirectUrl());
+                atc.setType(tc.getType());
+                if (tc.getType() == TaskConditionTypeEnum.EVENT) {
+                    atc.setEventId(((TaskConditionEventDetail)tc.getDetail()).getEventId());
+                    atc.setTargetNum(String.valueOf(tc.getTargetNum()));
+                } else if (tc.getType() == TaskConditionTypeEnum.SUB_TASK) {
+                    atc.setSubTaskId(((TaskConditionSubTaskDetail)tc.getDetail()).getSubTaskId());
+                }
+                atc.setEventTargetNumSumType(tc.getEventTargetNumSumType());
+                atc.setEventProgressParamName(tc.getEventProgressParamName());
+                atc.setCustomParam(tc.getCustomParam());
+                if (tc.getEventConditionMatchRules() != null) {
+                    atc.setEventConditionMatchRules(tc.getEventConditionMatchRules().stream().map(r -> {
+                        EventConditionMatchRuleTypeEnum type = r.getType();
+                        if (type == EventConditionMatchRuleTypeEnum.BIZ_ID) {
+                            TargetBizIDMatchRule tRule = (TargetBizIDMatchRule) r;
+                            TargetBizIDMatchRule aRule = new TargetBizIDMatchRule();
+                            aRule.setTargetBizId(tRule.getTargetBizId());
+                            return aRule;
+                        } else if (type == EventConditionMatchRuleTypeEnum.EVENT_CUSTOM_PARAM) {
+                            EventCustomParamMatchRule tRule = (EventCustomParamMatchRule) r;
+                            EventCustomParamMatchRule aRule = new EventCustomParamMatchRule();
+                            aRule.setKey(tRule.getKey());
+                            aRule.setExpressionType(tRule.getExpressionType());
+                            aRule.setValue(tRule.getValue());
+                            aRule.setDesc(tRule.getDesc());
+                            return aRule;
+                        } else if (type == EventConditionMatchRuleTypeEnum.CHANNEL_ID) {
+                            ChannelMatchRule tRule = (ChannelMatchRule) r;
+                            ChannelMatchRule aRule = new ChannelMatchRule();
+                            aRule.setChannelIdList(Lists.newArrayList(tRule.getChannelIdList()));
+                            return aRule;
+                        } else if (type == EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE) {
+                            EventIdempotenceMatchRule tRule = (EventIdempotenceMatchRule) r;
+                            EventIdempotenceMatchRule aRule = new EventIdempotenceMatchRule();
+                            aRule.setCustomParamKey(tRule.getCustomParamKey());
+                            return aRule;
+                        }
+                        return null;
+                    }).filter(Objects::nonNull).collect(Collectors.toList()));
+                }
+                atc.setEventTargetNumSumType(tc.getEventTargetNumSumType());
+                conditionList.add(atc);
+            });
+            at.setConditionList(conditionList);
+        }
+
+        if (task.getRewardList() != null) {
+            List<AppTaskReward> rewardList = Lists.newArrayList();
+            task.getRewardList().forEach(tr -> {
+                AppTaskReward ar = new AppTaskReward();
+                if (!isCopy) {
+                    ar.setInstanceRewardId(tr.getId());
+                }
+                ar.setTitle(tr.getTitle());
+                ar.setSubTitle(tr.getSubTitle());
+                ar.setRedirectDesc(tr.getRedirectDesc());
+                ar.setRedirectUrl(tr.getRedirectUrl());
+                ar.setType(tr.getType());
+                if (tr.getType() == TaskRewardTypeEnum.COUPON) {
+                    TaskRewardCouponDetail td = (TaskRewardCouponDetail) tr.getDetail();
+                    AppTaskRewardCouponDetail ad = new AppTaskRewardCouponDetail();
+                    if (td.getCouponProjectId() > 0) {
+                        ad.setCouponProjectId(String.valueOf(td.getCouponProjectId()));
+                    }
+                    if (td.getRiskCouponProjectId() > 0) {
+                        ad.setRiskCouponProjectId(String.valueOf(td.getRiskCouponProjectId()));
+                    }
+                    ar.setCouponDetail(ad);
+                }
+
+                rewardList.add(ar);
+            });
+            at.setRewardList(rewardList);
+        }
+
+        if (task.getCustomParam() != null) {
+            at.setCustomParam(task.getCustomParam());
+        }
+
+        if (task.getTaskTagList() != null) {
+            List<TaskTag> tagList = Lists.newArrayList();
+            task.getTaskTagList().forEach(tt -> {
+                TaskTag aTag = new TaskTag();
+                if (!isCopy) {
+                    aTag.setId(tt.getId());
+                }
+                aTag.setTagId(tt.getTagId());
+                if (tt.getTagKey() != null) {
+                    aTag.setTagKey(tt.getTagKey());
+                }
+                tagList.add(aTag);
+            });
+            at.setTagList(tagList);
+        }
+
+        return at;
+    }
 }
