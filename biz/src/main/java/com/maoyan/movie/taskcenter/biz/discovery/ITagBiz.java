@@ -27,21 +27,24 @@ public interface ITagBiz {
     /**
      * 获取标签
      * @param tagId 标签ID
-     * @return
      */
     Tag getById(int tagId);
 
     /**
+     * 获取标签
+     * @param tagName 标签名
+     */
+    Tag getByName(String tagName);
+
+    /**
      * 按条件搜索标签
      * @param searchTagRequest 包含搜索条件的各项条件，条件内按与逻辑搜索
-     * @return
      */
     List<Tag> searchTags(SearchTagRequest searchTagRequest);
 
     /**
      * 按条件搜索标签数量
      * @param searchTagRequest 包含搜索条件的各项条件，条件内按与逻辑搜索
-     * @return
      */
     int searchTagsCount(SearchTagRequest searchTagRequest);
 }

@@ -55,6 +55,11 @@ public class TagBizImpl implements ITagBiz {
     }
 
     @Override
+    public Tag getByName(String tagName) {
+        return tagRepository.getByName(tagName);
+    }
+
+    @Override
     public List<Tag> searchTags(SearchTagRequest searchTagRequest) {
         return tagRepository.searchTagsByName(searchTagRequest);
     }
