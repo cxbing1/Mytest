@@ -955,8 +955,11 @@ public class AppBizImpl implements IAppBiz {
         }
         // 已上线或下线，则直接使用该状态，否则与应用状态一致，即null或NEW
         if (!isCopy) {
-            if (TaskStatusEnum.ONLINE == task.getOnlineStatus() || TaskStatusEnum.OFFLINE == task.getOnlineStatus()) {
-                at.setOnlineStatus(AppStatusEnum.ONLINE);
+            if (TaskStatusEnum.ONLINE == task.getOnlineStatus() ||
+                    TaskStatusEnum.ONLINE_STAGING  == task.getOnlineStatus() ||
+                    TaskStatusEnum.OFFLINE == task.getOnlineStatus()) {
+                // TODO 以后只用一个状态，不分开2个了
+                at.setOnlineStatus(AppStatusEnum.getByCode(task.getOnlineStatus().getCode()));
             }
         } else {
             at.setOnlineStatus(AppStatusEnum.NEW);
