@@ -126,18 +126,16 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             Preconditions.checkArgument(request.getTagId() > 0 || StringUtils.isNotBlank(request.getTagName()),
                     "请求参数无效，需要有效的tagId或tagName");
 
-            // TODO 先查询标签，检查标签是否存在
+            // 先查询标签，检查标签是否存在
             Tag tag = null;
             if (request.getTagId() > 0) {
                 tag = tagBiz.getById(request.getTagId());
             } else if (StringUtils.isNotBlank(request.getTagName())) {
                 tag = tagBiz.getByName(request.getTagName());
             }
-            if (tag == null) {
+            Preconditions.checkArgument(tag != null, "标签不存在");
 
-            }
-
-            List<Task> taskList = taskCenterApp.getTaskByTags(request.getTagId(), request.getTagKey(), request.isRunningOnly());
+            List<Task> taskList = taskCenterApp.getTaskByTags(tag.getId(), request.getTagKey(), request.isRunningOnly());
             if (CollectionUtils.isNotEmpty(taskList)) {
                 response.setData(taskList.stream().map(Transformer::buildTTask).collect(Collectors.toList()));
             } else {
