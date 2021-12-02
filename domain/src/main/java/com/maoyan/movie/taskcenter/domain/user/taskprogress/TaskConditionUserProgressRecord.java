@@ -1,10 +1,9 @@
 package com.maoyan.movie.taskcenter.domain.user.taskprogress;
 
 import com.google.common.base.Preconditions;
-import org.apache.commons.lang3.StringUtils;
-
 import java.io.Serializable;
 import java.util.Date;
+import org.apache.commons.lang3.StringUtils;
 
 public class TaskConditionUserProgressRecord implements Serializable {
 
@@ -75,7 +74,10 @@ public class TaskConditionUserProgressRecord implements Serializable {
         this.count = count;
     }
 
-    public TaskConditionUserProgressRecord(long userId, int channelId, int taskId, long taskProgressId, long taskConditionProgressId, int bizType, String bizId, long count, Date eventTime, String idempotentKey) {
+    public TaskConditionUserProgressRecord(long userId, int channelId, int taskId,
+                                           long taskProgressId, long taskConditionProgressId,
+                                           int bizType, String bizId,
+                                           long count, Date eventTime, String idempotentKey) {
         this.userId = userId;
         this.channelId = channelId;
         this.taskId = taskId;

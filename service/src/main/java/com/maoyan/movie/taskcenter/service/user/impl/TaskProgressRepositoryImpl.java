@@ -18,6 +18,16 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressP
 import com.maoyan.movie.taskcenter.service.support.ILeafService;
 import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
 import org.apache.commons.lang3.StringUtils;
@@ -27,11 +37,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import javax.annotation.Resource;
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service("taskProgressRepository")
 public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
@@ -81,7 +86,9 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     private static final Equator<TaskConditionUserProgressPO> EQUATOR_CONDITION_PROGRESS_ID = new Equator<TaskConditionUserProgressPO>() {
         @Override
         public boolean equate(TaskConditionUserProgressPO o1, TaskConditionUserProgressPO o2) {
-            if (o1 == o2) { return true; }
+            if (o1 == o2) {
+                return true;
+            }
             return o1.getTaskConditionProgressId() == o2.getTaskConditionProgressId();
         }
 
@@ -95,7 +102,9 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     private static final Equator<TaskConditionUserProgressPO> EQUATOR_CONDITION_PROGRESS = new Equator<TaskConditionUserProgressPO>() {
         @Override
         public boolean equate(TaskConditionUserProgressPO o1, TaskConditionUserProgressPO o2) {
-            if (o1 == o2) { return true; }
+            if (o1 == o2) {
+                return true;
+            }
             return o1.getTaskConditionProgressId() == o2.getTaskConditionProgressId() &&
                     o1.getTaskId() == o2.getTaskId() &&
                     o1.getTaskProgressId() == o2.getTaskProgressId() &&
@@ -126,7 +135,9 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     private static final Equator<TaskConditionUserProgressRecordPO> EQUATOR_CONDITION_PROGRESS_RECORD_ID = new Equator<TaskConditionUserProgressRecordPO>() {
         @Override
         public boolean equate(TaskConditionUserProgressRecordPO o1, TaskConditionUserProgressRecordPO o2) {
-            if (o1 == o2) { return true; }
+            if (o1 == o2) {
+                return true;
+            }
             return o1.getId() == o2.getId();
         }
 
@@ -469,7 +480,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         }
     }
 
-    // 保存条件进度的记录列表，只增删，没有修改
+    // 保存条件进度的记录列表
     private void saveConditionProgressRecordList(TaskConditionUserProgressPO conditionProgressPO, List<TaskConditionUserProgressRecord> recordList) {
         Preconditions.checkArgument(conditionProgressPO != null, "条件进度对象不能为空");
         Preconditions.checkArgument(conditionProgressPO.getTaskConditionProgressId() > 0, "条件进度对象ID不能为空");
@@ -602,6 +613,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     /**
      * 在同一张表中更新userId
+     *
      * @param taskUserProgressList
      * @param srcUserId
      * @param destUserId
@@ -635,6 +647,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
     /**
      * 在不同的表中更新userId
+     *
      * @param taskUserProgressList
      * @param srcUserId
      * @param destUserId

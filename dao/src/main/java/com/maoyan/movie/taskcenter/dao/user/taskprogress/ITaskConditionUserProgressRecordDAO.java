@@ -62,6 +62,9 @@ public interface ITaskConditionUserProgressRecordDAO {
             "biz_id = #{bizId}, ",
             "biz_id_crc32 = #{bizIdCrc32}, ",
             "progress_count = #{progressCount} ",
+            "event_time = #{eventTime} ",
+            "idempotent_key = #{idempotentKey} ",
+            "idempotent_key_crc32 = #{idempotentKeyCrc32} ",
             "WHERE id = #{id} AND user_id = #{userId}"})
     int update(TaskConditionUserProgressRecordPO taskUserProgressRecordPO);
 

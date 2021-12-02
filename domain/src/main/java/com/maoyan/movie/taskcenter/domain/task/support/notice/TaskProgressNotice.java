@@ -58,6 +58,11 @@ public class TaskProgressNotice {
      */
     private Map<String, String> customParams;
 
+    /**
+     * 源事件的扩展参数
+     */
+    private Map<String, String> sourceExtInfo;
+
 
     public long getUserId() {
         return userId;
@@ -139,19 +144,28 @@ public class TaskProgressNotice {
         this.customParams = customParams;
     }
 
+    public Map<String, String> getSourceExtInfo() {
+        return sourceExtInfo;
+    }
+
+    public void setSourceExtInfo(Map<String, String> sourceExtInfo) {
+        this.sourceExtInfo = sourceExtInfo;
+    }
+
     @Override
     public String toString() {
         return "TaskProgressNotice{" +
                 "userId=" + userId +
                 ", channelId=" + channelId +
                 ", taskId=" + taskId +
-                ", taskGid=" + taskGid +
+                ", taskGid='" + taskGid + '\'' +
                 ", progressId=" + progressId +
                 ", progressStatus=" + progressStatus +
                 ", conditionId=" + conditionId +
                 ", conditionProgressStatus=" + conditionProgressStatus +
                 ", timestamp=" + timestamp +
                 ", customParams=" + customParams +
+                ", sourceExtInfo=" + sourceExtInfo +
                 '}';
     }
 }

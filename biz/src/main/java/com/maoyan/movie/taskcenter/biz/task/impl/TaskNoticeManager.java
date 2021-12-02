@@ -10,6 +10,7 @@ import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.DefaultMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
+import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeSourceExtInfoFilterTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.task.support.notice.TaskProgressNotice;
@@ -181,6 +182,34 @@ class TaskNoticeManager {
             userTaskProgressNotice.setConditionProgressStatus(UserConditionProgressStatusEnum.WORKING.getCode());
         }
         userTaskProgressNotice.setCustomParams(taskNotice.getCustomParams());
+        userTaskProgressNotice.setSourceExtInfo(filterSourceExtInfo(taskNotice, processContext.getSourceExtInfo()));
         return userTaskProgressNotice;
+    }
+
+    /**
+     * 筛选需要的源事件扩展参数
+     *
+     * @param sourceExtInfo 源事件的扩展参数
+     * @return 筛选出的源事件扩展参数
+     */
+    private Map<String, String> filterSourceExtInfo(TaskNotice taskNotice, Map<String, String> sourceExtInfo) {
+        TaskNoticeSourceExtInfoFilterTypeEnum sourceExtInfoFilterType = taskNotice.getSourceExtInfoFilterType();
+        if (sourceExtInfoFilterType == null) {
+            return null;
+        }
+
+        Map<String, String> filteredExtInfo;
+        switch (sourceExtInfoFilterType) {
+            case NONE:
+                filteredExtInfo = null;
+                break;
+            case ALL:
+                filteredExtInfo = sourceExtInfo;
+                break;
+            default:
+                filteredExtInfo = null;
+                break;
+        }
+        return filteredExtInfo;
     }
 }

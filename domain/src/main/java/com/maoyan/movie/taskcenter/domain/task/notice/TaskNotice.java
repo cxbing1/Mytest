@@ -17,6 +17,11 @@ public abstract class TaskNotice {
      */
     private Map<String, String> customParams;
 
+    /**
+     * 任务通知携带源事件类型
+     */
+    private TaskNoticeSourceExtInfoFilterTypeEnum sourceExtInfoFilterType;
+
     public boolean getIncludeConditionChanging() {
         return includeConditionChanging;
     }
@@ -33,6 +38,14 @@ public abstract class TaskNotice {
         this.customParams = customParams;
     }
 
+    public TaskNoticeSourceExtInfoFilterTypeEnum getSourceExtInfoFilterType() {
+        return sourceExtInfoFilterType;
+    }
+
+    public void setSourceExtInfoFilterType(TaskNoticeSourceExtInfoFilterTypeEnum sourceExtInfoFilterType) {
+        this.sourceExtInfoFilterType = sourceExtInfoFilterType;
+    }
+
     public abstract void validate();
 
     public abstract TaskNoticeTypeEnum getType();
@@ -40,7 +53,9 @@ public abstract class TaskNotice {
     @Override
     public String toString() {
         return "TaskNotice{" +
-                "customParams=" + customParams +
+                "includeConditionChanging=" + includeConditionChanging +
+                ", customParams=" + customParams +
+                ", sourceExtInfoFilterType=" + sourceExtInfoFilterType +
                 '}';
     }
 }

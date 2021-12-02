@@ -21,7 +21,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import javax.annotation.Resource;
-
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,7 +67,9 @@ public class UserProgressBizImpl implements IUserProgressBiz {
     }
 
     @Override
-    public TaskConditionUserProgressRecord newTaskConditionProgressRecord(long userId, int channelId, int taskId, int bizType, String bizId, long count, Date eventTime, String idempotentKey) {
+    public TaskConditionUserProgressRecord newTaskConditionProgressRecord(long userId, int channelId, int taskId,
+                                                                          int bizType, String bizId,
+                                                                          long count, Date eventTime, String idempotentKey) {
         Preconditions.checkArgument(bizType >= 0, "bizType cannot be negative");
         Preconditions.checkArgument(StringUtils.isNotBlank(bizId), "bizId cannot be blank");
         return new TaskConditionUserProgressRecord(
