@@ -3,9 +3,11 @@ package com.maoyan.movie.taskcenter.provider.thrift;
 import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
+import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.event.IEventBiz;
 import com.maoyan.movie.taskcenter.common.executor.BizExecutor;
 import com.maoyan.movie.taskcenter.common.util.Consts;
+import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
@@ -59,6 +61,8 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     private IEventBiz eventBiz;
     @Resource
     private ITaskCenterApp taskCenterApp;
+    @Resource
+    private ITagBiz tagBiz;
 
     @Override
     public TGetTaskResponse getTask(TGetTaskRequest request) {
@@ -118,11 +122,20 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     public TGetTaskByTagsResponse getTaskByTags(TGetTaskByTagsRequest request) {
         TGetTaskByTagsResponse response = new TGetTaskByTagsResponse();
         try {
-            Preconditions.checkArgument(request != null && request.getTagId() > 0, "请求参数无效");
+            Preconditions.checkArgument(request != null, "请求参数不能是null");
+            Preconditions.checkArgument(request.getTagId() > 0 || StringUtils.isNotBlank(request.getTagName()),
+                    "请求参数无效，需要有效的tagId或tagName");
 
-            // TODO 先查询标签，检查标签是否存在
+            // 先查询标签，检查标签是否存在
+            Tag tag = null;
+            if (request.getTagId() > 0) {
+                tag = tagBiz.getById(request.getTagId());
+            } else if (StringUtils.isNotBlank(request.getTagName())) {
+                tag = tagBiz.getByName(request.getTagName());
+            }
+            Preconditions.checkArgument(tag != null, "标签不存在");
 
-            List<Task> taskList = taskCenterApp.getTaskByTags(request.getTagId(), request.getTagKey(), request.isRunningOnly());
+            List<Task> taskList = taskCenterApp.getTaskByTags(tag.getId(), request.getTagKey(), request.isRunningOnly());
             if (CollectionUtils.isNotEmpty(taskList)) {
                 response.setData(taskList.stream().map(Transformer::buildTTask).collect(Collectors.toList()));
             } else {

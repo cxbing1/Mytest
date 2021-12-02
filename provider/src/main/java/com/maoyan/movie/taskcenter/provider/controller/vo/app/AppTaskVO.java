@@ -336,7 +336,9 @@ public class AppTaskVO {
     public AppTaskVO(AppTask task, boolean isClone) {
         if (!isClone) {
             this.id = task.getId();
-            this.instanceTaskId = task.getInstanceTaskId();
+            if (task.getInstanceTaskId() != null) {
+                this.instanceTaskId = task.getInstanceTaskId();
+            }
         }
         if (isClone) {
             if (StringUtils.isBlank(task.getGid())) {

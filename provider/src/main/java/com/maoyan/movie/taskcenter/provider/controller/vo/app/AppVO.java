@@ -413,26 +413,44 @@ public class AppVO {
             this.template = app.isTemplate();
         }
         this.channelList = app.getChannelList();
-        this.onlineStatus = isClone ? AppStatusEnum.NEW.getCode() : app.getOnlineStatus().getCode();
+        if (isClone || app.getOnlineStatus() == null) {
+            this.onlineStatus = AppStatusEnum.NEW.getCode();
+        } else {
+            this.onlineStatus = app.getOnlineStatus().getCode();
+        }
         this.title = app.getTitle();
         this.subTitle = app.getSubTitle();
         this.imageUrl = app.getImageUrl();
         this.startTime = app.getStartTime() != null ? app.getStartTime().getTime() : 0;
         this.endTime = app.getEndTime() != null ? app.getEndTime().getTime() : 0;
         this.autoStart = app.isAutoStart();
-        this.periodType = app.getPeriodType().getCode();
+        if (app.getPeriodType() != null) {
+            this.periodType = app.getPeriodType().getCode();
+        }
         this.periodLength = app.getPeriodLength();
-        this.periodLengthUnit = app.getPeriodLengthUnit().getCode();
+        if (app.getPeriodLengthUnit() != null) {
+            this.periodLengthUnit = app.getPeriodLengthUnit().getCode();
+        }
         this.periodCountIn = app.getPeriodCountIn();
         this.periodCountTotal = app.getPeriodCountTotal();
-        this.appParamList = app.getAppParamList().stream().map(p -> new AppParamVO(p, isClone)).collect(Collectors.toList());
-        this.noticeList = app.getNoticeList().stream().map(n -> new TaskNoticeVO(n, isClone)).collect(Collectors.toList());
+        if (app.getAppParamList() != null) {
+            this.appParamList = app.getAppParamList().stream().map(p -> new AppParamVO(p, isClone)).collect(Collectors.toList());
+        }
+        if (app.getNoticeList() != null) {
+            this.noticeList = app.getNoticeList().stream().map(n -> new TaskNoticeVO(n, isClone)).collect(Collectors.toList());
+        }
         this.adminMisList = app.getAdminMisList();
-        this.envSetting = new EnvSettingVO(app.getEnvSetting(), isClone);
+        if (app.getEnvSetting() != null) {
+            this.envSetting = new EnvSettingVO(app.getEnvSetting(), isClone);
+        }
         this.creatorMis = app.getCreatorMis();
         this.lastUpdaterMis = app.getLastUpdaterMis();
-        this.created = isClone ? 0 : app.getCreated().getTime();
-        this.updated = isClone ? 0 : app.getUpdated().getTime();
+        if (app.getCreated() != null) {
+            this.created = isClone ? 0 : app.getCreated().getTime();
+        }
+        if (app.getUpdated() != null) {
+            this.updated = isClone ? 0 : app.getUpdated().getTime();
+        }
         if (CollectionUtils.isNotEmpty(appWithTasks.getTaskList())) {
             this.taskList = appWithTasks.getTaskList().stream().
                     map(t -> new AppTaskVO(t, isClone)).

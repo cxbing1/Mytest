@@ -30,6 +30,15 @@ public interface IAppBiz {
     AppWithTasks getAppWithTasks(String appId);
 
     /**
+     * 通过任务实例，生成应用
+     * @param taskIdList 任务实例的ID列表
+     * @param isCopy 是否复制任务内容，true时仅复制内容，false时将实例直接绑定至待返回的新应用上
+     * @param isTemplate 是否生成模板，false生成应用，true生成模板
+     * @return 生成的应用，包含了任务实例中的内容
+     */
+    AppWithTasks newAppFromInstance(List<Integer> taskIdList, boolean isCopy, boolean isTemplate);
+
+    /**
      * 搜索应用的列表
      * 警告：无高效索引，仅用于低频率场景(管理后台等)！
      */

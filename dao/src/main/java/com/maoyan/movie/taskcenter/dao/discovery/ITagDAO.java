@@ -44,6 +44,9 @@ public interface ITagDAO {
     @Select("SELECT * FROM discovery_tag WHERE id=#{id} AND deleted = 0")
     TagPO getById(@Param("id") int id);
 
+    @Select("SELECT * FROM discovery_tag WHERE name=#{tagName} AND deleted = 0")
+    TagPO getByName(@Param("tagName") String tagName);
+
     @SelectProvider(type = TagSQLProvider.class, method = "searchTags")
     List<Integer> searchTags(SearchTagRequest searchTagRequest);
 
