@@ -322,12 +322,13 @@ public class AppRepositoryImpl implements IAppRepository {
 
     private void validateTasks(List<AppTask> taskList) {
         if (CollectionUtils.isNotEmpty(taskList)) {
+            Set<String> taskGidSet = Sets.newHashSet();
             for (AppTask t : taskList) {
                 Preconditions.checkArgument(t != null, "应用不能包含null任务");
                 if (StringUtils.isNotBlank(t.getGid())) {
-                    if (StringUtils.isNotBlank(t.getGid())) {
-                        Preconditions.checkArgument(GID_PATTERN.matcher(t.getGid()).matches(), "任务唯一ID无效，仅支持字母、数字、横线和下划线");
-                    }
+                    Preconditions.checkArgument(GID_PATTERN.matcher(t.getGid()).matches(), "任务唯一ID无效，仅支持字母、数字、横线和下划线");
+                    Preconditions.checkArgument(!taskGidSet.contains(t.getGid()), "任务唯一ID已被应用的其他任务使用过");
+                    taskGidSet.add(t.getGid());
                     Integer existTaskId = appTaskRepository.getByGid(t.getGid());
                     Preconditions.checkArgument(existTaskId == null || t.getId() == existTaskId, "应用任务唯一ID已被占用，任务ID: %s", existTaskId);
                 }
