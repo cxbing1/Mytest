@@ -242,6 +242,8 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
         userRecord.setIdempotentKey(po.getIdempotentKey());
         userRecord.setTimestamp(po.getTimestamp());
         userRecord.setEventTime(po.getEventTime());
+        userRecord.setCreated(po.getCreated());
+        userRecord.setUpdated(po.getUpdated());
         return userRecord;
     }
 
