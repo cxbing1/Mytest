@@ -121,7 +121,7 @@ public class TaskCenterRemoteServiceTest extends TaskCenterTestBase {
         Assert.assertTrue("should be 23, req: " + request + " resp: " + resp, resp != null && resp.isSuccess() && CollectionUtils.isNotEmpty(resp.getData()) &&
                 CollectionUtils.filter(resp.getData(), t -> t.getId() == SIMPLE_TASK_ID));
 
-        request = new TGetTaskByTagsRequest(3, null, false);
+        request = new TGetTaskByTagsRequest(4, null, false);
         resp = taskCenterRemoteService.getTaskByTags(request);
         Assert.assertTrue("should be empty, req: " + request + " resp: " + resp, resp != null && resp.isSuccess() && CollectionUtils.isEmpty(resp.getData()));
     }
