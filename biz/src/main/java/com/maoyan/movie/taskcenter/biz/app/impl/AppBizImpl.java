@@ -503,6 +503,16 @@ public class AppBizImpl implements IAppBiz {
                     rules.add(dr);
                     break;
                 }
+                case ROLLBACK: {
+                    EventRollbackRule sr = (EventRollbackRule) srcRule;
+                    EventRollbackRule dr = new EventRollbackRule();
+                    dr.setKey(sr.getKey());
+                    dr.setValues(sr.getValues());
+                    dr.setRollback(sr.isRollback());
+                    dr.setDesc(sr.getDesc());
+                    rules.add(dr);
+                    break;
+                }
             }
         }
         return rules;
@@ -781,12 +791,15 @@ public class AppBizImpl implements IAppBiz {
                 sr.setDesc(replaceVariable(substitutor, sr.getDesc()));
                 break;
             }
-            case CHANNEL_ID: {
+            case ROLLBACK: {
+                EventRollbackRule sr = (EventRollbackRule) srcRule;
+                sr.setValues(replaceVariable(substitutor, sr.getValues()));
+                sr.setDesc(replaceVariable(substitutor, sr.getDesc()));
                 break;
             }
-            case EVENT_IDEMPOTENCE: {
+            case CHANNEL_ID:
+            case EVENT_IDEMPOTENCE:
                 break;
-            }
         }
     }
 
@@ -1038,6 +1051,14 @@ public class AppBizImpl implements IAppBiz {
                             EventIdempotenceMatchRule tRule = (EventIdempotenceMatchRule) r;
                             EventIdempotenceMatchRule aRule = new EventIdempotenceMatchRule();
                             aRule.setCustomParamKey(tRule.getCustomParamKey());
+                            return aRule;
+                        } else if (type == EventConditionMatchRuleTypeEnum.ROLLBACK) {
+                            EventRollbackRule tRule = (EventRollbackRule) r;
+                            EventRollbackRule aRule = new EventRollbackRule();
+                            aRule.setKey(tRule.getKey());
+                            aRule.setValues(tRule.getValues());
+                            aRule.setRollback(tRule.isRollback());
+                            aRule.setDesc(tRule.getDesc());
                             return aRule;
                         }
                         return null;

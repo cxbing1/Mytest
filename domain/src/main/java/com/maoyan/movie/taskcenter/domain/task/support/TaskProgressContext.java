@@ -1,8 +1,6 @@
 package com.maoyan.movie.taskcenter.domain.task.support;
 
-import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.domain.event.Event;
-import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
@@ -31,7 +29,11 @@ public class TaskProgressContext {
     private int currentUserDataBizType;
     private String currentUserDataUniqueId;
     private long addConditionProgressCount;
-    private boolean isRollback;
+
+    /**
+     * 上层数据源中的恶回滚信息，但计算过程中可能改变该状态
+     */
+    private boolean isRollbackRequest;
     private UserEventStatusEnum currentUserDataStatus;
     private final Map<String, String> sourceExtInfo; // 源事件的扩展参数
     private TaskProgressContext previousContext;
@@ -47,7 +49,7 @@ public class TaskProgressContext {
                                 int currentUserDataBizType,
                                 String currentUserDataUniqueId,
                                 long addConditionProgressCount,
-                                boolean isRollback,
+                                boolean isRollbackRequest,
                                 UserEventStatusEnum currentUserDataStatus,
                                 final Map<String, String> sourceExtInfo,
                                 TaskProgressContext previousContext) {
@@ -62,7 +64,7 @@ public class TaskProgressContext {
         this.currentUserDataBizType = currentUserDataBizType;
         this.currentUserDataUniqueId = currentUserDataUniqueId;
         this.addConditionProgressCount = addConditionProgressCount;
-        this.isRollback = isRollback;
+        this.isRollbackRequest = isRollbackRequest;
         this.currentUserDataStatus = currentUserDataStatus;
         this.sourceExtInfo = sourceExtInfo;
         this.previousContext = previousContext;
@@ -112,8 +114,8 @@ public class TaskProgressContext {
         return addConditionProgressCount;
     }
 
-    public boolean isRollback() {
-        return isRollback;
+    public boolean isRollbackRequest() {
+        return isRollbackRequest;
     }
 
     public Map<String, String> getSourceExtInfo() {
@@ -142,7 +144,7 @@ public class TaskProgressContext {
                 ", currentUserDataBizType=" + currentUserDataBizType +
                 ", currentUserDataUniqueId='" + currentUserDataUniqueId + '\'' +
                 ", addConditionProgressCount=" + addConditionProgressCount +
-                ", isRollback=" + isRollback +
+                ", isRollback=" + isRollbackRequest +
                 ", currentUserDataStatus=" + currentUserDataStatus +
                 ", sourceExtInfo=" + sourceExtInfo +
                 ", previousContext=" + previousContext +

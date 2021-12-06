@@ -23,7 +23,11 @@ public enum EventConditionMatchRuleTypeEnum {
     /**
      * 事件幂等
      */
-    EVENT_IDEMPOTENCE(3, "事件幂等", "判断用户事件在某条件中是否满足幂等", 3, EventIdempotenceMatchRule.class);
+    EVENT_IDEMPOTENCE(3, "事件幂等", "判断用户事件在某条件中是否满足幂等", 3, EventIdempotenceMatchRule.class),
+    /**
+     * 回滚
+     */
+    ROLLBACK(4, "回滚", "判定回滚事件是否确定反转", 4, EventRollbackRule.class);
 
     private int code;
     private String name;

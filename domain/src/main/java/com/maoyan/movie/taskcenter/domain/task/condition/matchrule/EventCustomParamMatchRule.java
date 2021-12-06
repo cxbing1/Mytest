@@ -15,11 +15,15 @@ import java.util.Objects;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 事件自定义参数静态匹配，用于对条件的自定义参数进行相等匹配
  */
 public class EventCustomParamMatchRule implements EventConditionMatchRule, Serializable {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(EventCustomParamMatchRule.class);
 
     private static final long serialVersionUID = 3893905264469597314L;
 
@@ -61,11 +65,16 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
     }
 
     @Override
+    public boolean isMatchRule() {
+        return true;
+    }
+
+    @Override
     public void validate(Event event) {
         Preconditions.checkArgument(StringUtils.isNotBlank(this.key), "参数名不能为空");
         Preconditions.checkArgument(this.value != null, "参数值不能为空");
         Preconditions.checkArgument(event != null, "事件不能为空");
-        Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getCustomParamList()), "事件的预定义参数列表不能为空");
+        Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getCustomParamList()), "事件未包含预定义参数");
         EventParamConfig eventParamConfig = event.getCustomParamAsMap().get(this.key);
         // TODO 要对变量被后期删除的情况做容错的处理
         Preconditions.checkArgument(eventParamConfig != null, "事件的预定义参数不包括该参数:" + this.key);
@@ -91,7 +100,7 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
                         }
                     }
 
-                    Preconditions.checkArgument(allValid, "有效值中不包含该值：" + String.join(", ", invalidValues));
+                    Preconditions.checkArgument(allValid, "事件参数的有效值中不包含该值：" + String.join(", ", invalidValues));
                 }
                 break;
             case LONG:
@@ -124,7 +133,7 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
                         }
                     }
 
-                    Preconditions.checkArgument(allValid, "有效值中不包含该long值：" + invalidLongValues);
+                    Preconditions.checkArgument(allValid, "事件参数的有效值中不包含该long值：" + invalidLongValues);
                 }
                 break;
             case DOUBLE:
@@ -159,7 +168,7 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
                         }
                     }
 
-                    Preconditions.checkArgument(allValid, "有效值中不包含该浮点值：" + invalidDoubleValues);
+                    Preconditions.checkArgument(allValid, "事件参数的有效值中不包含该浮点值：" + invalidDoubleValues);
                 }
                 break;
             default:
@@ -370,8 +379,8 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
                             if (userLongValue.equals(singleLongValue)) {
                                 return true;
                             }
-                        } catch (NumberFormatException ignored) {
-
+                        } catch (NumberFormatException e) {
+                            LOGGER.warn("not LONG value for rule: {}", singleConfigValue, e);
                         }
                     }
                     return false;
@@ -392,8 +401,8 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
                             if (userDecimalValue.equals(singleDecimalValue)) {
                                 return true;
                             }
-                        } catch (NumberFormatException ignored) {
-
+                        } catch (NumberFormatException e) {
+                            LOGGER.warn("not DOUBLE value for rule: {}", singleRuleValue, e);
                         }
                     }
                     return false;

@@ -28,6 +28,11 @@ public class ChannelMatchRule implements EventConditionMatchRule, Serializable {
     }
 
     @Override
+    public boolean isMatchRule() {
+        return true;
+    }
+
+    @Override
     public void validate(Event event) {
         validateChannels(this.channelIdList);
     }

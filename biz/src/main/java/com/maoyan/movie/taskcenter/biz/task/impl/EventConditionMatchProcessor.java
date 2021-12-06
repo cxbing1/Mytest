@@ -91,8 +91,10 @@ public class EventConditionMatchProcessor {
                     }
                 }
 
-                if (!matchRule.isMatch(event, userEvent)) {
-                    return false;
+                if (matchRule.isMatchRule()) {
+                    if (!matchRule.isMatch(event, userEvent)) {
+                        return false;
+                    }
                 }
             }
         }

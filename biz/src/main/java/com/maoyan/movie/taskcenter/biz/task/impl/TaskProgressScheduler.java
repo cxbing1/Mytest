@@ -2,7 +2,6 @@ package com.maoyan.movie.taskcenter.biz.task.impl;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.util.MetricHelper;
-import com.google.common.base.Preconditions;
 import com.google.common.collect.Maps;
 import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
@@ -13,8 +12,6 @@ import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorReportData;
 import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
@@ -51,11 +48,24 @@ class TaskProgressScheduler {
     @Resource
     private ITaskCenterMonitorBiz taskCenterMonitorBiz;
 
+    /**
+     * 通过事件处理用户的任务进度
+     * @param task 任务
+     * @param userEvent 用户事件
+     * @param event 事件
+     * @return 任务进度的计算结果
+     */
     @Transactional(rollbackFor = Exception.class)
     public UserTaskProcessResult processTaskProgress(Task task, UserEvent userEvent, Event event) {
-        return processTaskProgress(task, createFromUserEvent(task, userEvent, event));
+        return processTaskProgress(task, taskProgressProcessor.createFromUserEvent(task, userEvent, event));
     }
 
+    /**
+     * 计算任务是否禁用了prod环境
+     * @param task 任务
+     * @param userId 用户ID
+     * @return 是否在运行中
+     */
     public boolean isSkippingProdEnv(Task task, long userId) {
         EnvSetting envSetting = task.getEnvSetting();
         if (envSetting != null && envSetting.getProdDisable() && StringUtils.equals(this.isProd, "true")) {
@@ -104,73 +114,12 @@ class TaskProgressScheduler {
         return currentProcessResult;
     }
 
-
-    /**
-     * 创建以用户事件为基础的上下文
-     * @param currentTask 当前任务
-     * @param userEvent 当前用户事件
-     * @param event
-     * @return
-     */
-    private TaskProgressContext createFromUserEvent(Task currentTask, UserEvent userEvent, Event event) {
-        TaskRollbackTypeEnum rollbackType = currentTask.getRollbackType();
-
-        return new TaskProgressContext(
-                currentTask,
-                userEvent.getUserId(),
-                userEvent.getChannelId(),
-                userEvent.getTimestamp(),
-                userEvent.getEventTime(),
-                TaskConditionTypeEnum.EVENT,
-                userEvent,
-                event,
-                userEvent.getEventId(),
-                userEvent.getBizId(),
-                userEvent.getValueCount(),
-                userEvent.isRollbackMsg(),
-                userEvent.getStatus(),
-                userEvent.getExtInfo(),
-                null);
-    }
-
-    /**
-     * 创建以子任务为基础的上下文
-     * @param currentTask 当前任务
-     * @param subTask 当前子任务
-     * @param timestamp 当前子任务产生影响的时间
-     * @param eventTime 当前子任务的业务时间
-     * @param previousContext 前一个上下文，子任务计算流程都是由某个刚刚完成的任务进度产生的
-     * @return
-     */
-    private TaskProgressContext createFromSubTaskPreviousContext(Task currentTask, Task subTask,
-                                                                 long timestamp, long eventTime,
-                                                                 TaskProgressContext previousContext,
-                                                                 UserTaskProcessResult subTaskProcessResult) {
-        Preconditions.checkArgument(previousContext != null, "previousContext cannot be null");
-        return new TaskProgressContext(
-                currentTask,
-                previousContext.getUserId(),
-                previousContext.getChannelId(),
-                timestamp,
-                eventTime,
-                TaskConditionTypeEnum.SUB_TASK,
-                subTask,
-                null,
-                0,
-                String.valueOf(subTaskProcessResult.getTaskProgressId()),
-                1,
-                previousContext.isRollback(),
-                previousContext.getCurrentUserDataStatus(),
-                previousContext.getSourceExtInfo(),
-                previousContext);
-    }
-
     private void monitorTaskResult(Task task, TaskProgressContext progressContext, UserTaskProcessResult processResult) {
         if (processResult.taskProgressCompletedStatusChanged()) {
             TaskCenterMonitorTypeEnum monitorType = null;
             if (processResult.isProgressCompletedNewStatus()) {
                 monitorType = TaskCenterMonitorTypeEnum.TASK_COMPLETED_COUNT;
-            } else if (progressContext.isRollback()) {
+            } else if (processResult.isRollbackResult()) {
                 if (progressContext.getCurrentUserDataStatus() == UserEventStatusEnum.CANCELLED) {
                     monitorType = TaskCenterMonitorTypeEnum.TASK_CANCEL_COUNT;
                 } else if (progressContext.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM) {
@@ -253,7 +202,7 @@ class TaskProgressScheduler {
     private UserTaskProcessResult processTaskByCompletedTask(Task task, Task subTask,
                                                              TaskProgressContext preProcessContext,
                                                              UserTaskProcessResult subTaskProcessResult) {
-        TaskProgressContext currentProgressContext = createFromSubTaskPreviousContext(task, subTask,
+        TaskProgressContext currentProgressContext = taskProgressProcessor.createFromSubTaskPreviousContext(task, subTask,
                 preProcessContext.getTimestamp(), preProcessContext.getEventTime(), preProcessContext, subTaskProcessResult);
         return processTaskProgress(task, currentProgressContext);
     }

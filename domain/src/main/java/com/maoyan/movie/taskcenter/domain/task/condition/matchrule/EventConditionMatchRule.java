@@ -9,6 +9,12 @@ import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 public interface EventConditionMatchRule {
 
     /**
+     * 规则是否用于通用的匹配计算
+     * @return true：是；false：否，用于特定功能
+     */
+    boolean isMatchRule();
+
+    /**
      * 检查是否合法，包括内容
      * 1、规则中的配置值是否合法
      * 2、规则中的配置值是否符合Event的要求，比如事件中自定义参数的合法值
