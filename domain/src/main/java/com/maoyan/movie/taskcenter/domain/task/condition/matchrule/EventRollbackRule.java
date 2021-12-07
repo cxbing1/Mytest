@@ -34,7 +34,7 @@ public class EventRollbackRule implements EventConditionMatchRule, Serializable 
     private String values;
 
     // 规则匹配时，判定结果是回滚还是不回滚
-    private boolean isRollback;
+    private boolean rollback;
 
     // 备注
     private String desc;
@@ -180,7 +180,7 @@ public class EventRollbackRule implements EventConditionMatchRule, Serializable 
         switch (eventParamType) {
             case STRING:
                 for (String singleRuleValue : configValueArray) {
-                    if (singleRuleValue.equals(userValue)) {
+                    if (singleRuleValue.equals(userValue.trim())) {
                         return true;
                     }
                 }
@@ -190,7 +190,7 @@ public class EventRollbackRule implements EventConditionMatchRule, Serializable 
                     Long userLongValue = NumberUtils.createLong(userValue);
                     for (String singleConfigValue : configValueArray) {
                         try {
-                            Long singleLongValue = NumberUtils.createLong(singleConfigValue);
+                            Long singleLongValue = NumberUtils.createLong(singleConfigValue.trim());
                             if (userLongValue.equals(singleLongValue)) {
                                 return true;
                             }
@@ -228,11 +228,11 @@ public class EventRollbackRule implements EventConditionMatchRule, Serializable 
     }
 
     public boolean isRollback() {
-        return isRollback;
+        return rollback;
     }
 
     public void setRollback(boolean rollback) {
-        isRollback = rollback;
+        this.rollback = rollback;
     }
 
     public String getDesc() {
@@ -252,7 +252,7 @@ public class EventRollbackRule implements EventConditionMatchRule, Serializable 
         return "EventRollbackRule{" +
                 "key='" + key + '\'' +
                 ", values='" + values + '\'' +
-                ", isRollback=" + isRollback +
+                ", isRollback=" + rollback +
                 ", desc='" + desc + '\'' +
                 '}';
     }

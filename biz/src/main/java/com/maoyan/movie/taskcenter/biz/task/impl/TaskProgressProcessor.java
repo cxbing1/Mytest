@@ -269,6 +269,9 @@ class TaskProgressProcessor {
      * @return
      */
     private boolean getRollbackForTask(TaskProgressContext context) {
+        if (!context.isRollbackRequest()) {
+            return false;
+        }
         if (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT) {
             TargetConditionProgressPair conditionProgressPair = searchTargetConditionWithProgress(context, null, context.isRollbackRequest());
             if (conditionProgressPair != null && conditionProgressPair.getCondition() != null) {
@@ -278,8 +281,11 @@ class TaskProgressProcessor {
                             filter(r -> r.getType() == EventConditionMatchRuleTypeEnum.ROLLBACK).findFirst();
                     if (ruleOpt.isPresent()) {
                         EventRollbackRule rollbackRule = (EventRollbackRule) ruleOpt.get();
-                        if (rollbackRule.isMatch(context.getMatchedEvent(), (UserEvent) context.getCurrentUserData())) {
-                            return rollbackRule.isRollback();
+                        boolean isMatch = rollbackRule.isMatch(context.getMatchedEvent(), (UserEvent) context.getCurrentUserData());
+                        if (rollbackRule.isRollback()) {
+                            return isMatch;
+                        } else {
+                            return !isMatch;
                         }
                     }
                 }
