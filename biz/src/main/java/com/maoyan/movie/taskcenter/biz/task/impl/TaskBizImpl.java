@@ -107,7 +107,9 @@ public class TaskBizImpl implements ITaskBiz {
     public void updateTask(Task task, String mis, boolean forceUpdate, TaskSrcType updateSource) {
         Task oldTask = taskRepository.getById(task.getId());
         Preconditions.checkArgument(oldTask != null, "任务不存在");
-        Preconditions.checkArgument(oldTask.getSrcType() == updateSource, "任务来源不同，禁止更新，请从%s操作", oldTask.getSrcType().getBizPage());
+        if (oldTask.getSrcType() != TaskSrcType.STANDALONE) {
+            Preconditions.checkArgument(oldTask.getSrcType() == updateSource, "任务来源不同，禁止更新，请从%s操作", oldTask.getSrcType().getBizPage());
+        }
         checkAdminMis(oldTask, mis);
         if (!forceUpdate) {
             checkDangerousChanges(task, oldTask);
