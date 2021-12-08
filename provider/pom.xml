@@ -20,6 +20,10 @@
             <groupId>com.maoyan</groupId>
             <artifactId>movie-taskcenter-export</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.maoyan</groupId>
+            <artifactId>movie-taskcenter-task</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

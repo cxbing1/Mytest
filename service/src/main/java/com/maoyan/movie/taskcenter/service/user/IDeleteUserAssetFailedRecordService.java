@@ -1,6 +1,7 @@
 package com.maoyan.movie.taskcenter.service.user;
 
 import com.maoyan.movie.taskcenter.domain.user.delete.DeleteAssetFailedRecord;
+import java.util.List;
 
 /**
  * 记录删除用户资产失败
@@ -29,4 +30,12 @@ public interface IDeleteUserAssetFailedRecordService {
      * @return
      */
     DeleteAssetFailedRecord getByUser(Long userId);
+
+    /**
+     * 查询失败记录
+     * @param offset
+     * @param limit
+     * @return
+     */
+    List<DeleteAssetFailedRecord> get(int offset, int limit);
 }

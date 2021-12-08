@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.service.user.impl;
 import com.maoyan.movie.taskcenter.dao.user.delete.IDeleteUserAssetFailedRecordDAO;
 import com.maoyan.movie.taskcenter.domain.user.delete.DeleteAssetFailedRecord;
 import com.maoyan.movie.taskcenter.service.user.IDeleteUserAssetFailedRecordService;
+import java.util.List;
 import javax.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -36,5 +37,13 @@ public class DeleteUserAssetFailedRecordServiceImpl implements IDeleteUserAssetF
     @Override
     public DeleteAssetFailedRecord getByUser(Long userId) {
         return deleteUserAssetFailedRecordDAO.getByUser(userId);
+    }
+
+    @Override
+    public List<DeleteAssetFailedRecord> get(int offset, int limit) {
+        if (offset < 0) {
+            offset = 0;
+        }
+        return deleteUserAssetFailedRecordDAO.get(offset, limit);
     }
 }
