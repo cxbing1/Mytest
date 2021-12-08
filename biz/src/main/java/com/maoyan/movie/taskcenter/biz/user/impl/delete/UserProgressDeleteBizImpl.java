@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.biz.user.impl.delete;
 
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressDeleteBiz;
+import com.maoyan.movie.taskcenter.common.mcc.MccConfig;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
@@ -74,5 +75,8 @@ public class UserProgressDeleteBizImpl implements IUserProgressDeleteBiz {
         LOGGER.info("将删除用户{}以下任务进度taskProgressId:{}", userId, taskProgressesIds);
         taskProgressesBeforeTime.forEach(taskUserProgress ->
                 taskProgressRepository.deleteProgress(taskUserProgress));
+        if (MccConfig.deleteAssetErrorSwitch) {
+            throw new RuntimeException();
+        }
     }
 }

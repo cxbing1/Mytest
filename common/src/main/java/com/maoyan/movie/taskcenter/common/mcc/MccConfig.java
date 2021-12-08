@@ -38,4 +38,10 @@ public class MccConfig {
      */
     @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearEventLocalCache", converter = ListIntegerConverter.class)
     public volatile static List<Integer> clearEventLocalCache = Collections.emptyList();
+
+    /**
+     * 删除资产自动发生错误的开关
+     */
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "deleteAssetErrorSwitch")
+    public volatile static boolean deleteAssetErrorSwitch = false;
 }
