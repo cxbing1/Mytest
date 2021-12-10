@@ -146,7 +146,7 @@ public class AppBizImpl implements IAppBiz {
                         taskBiz.addTask(realTask, mis, TaskSrcType.APP_TASK);
                     } else {
                         // 允许在任务实例已上线时，单独将其下线；这里暂时不支持其他场景，后续会完善
-                        if (appTask.getOnlineStatus() == AppStatusEnum.OFFLINE &&
+                        if (appTask.getOnlineStatus() == TaskStatusEnum.OFFLINE &&
                                 (oldRealTask.getOnlineStatus() == TaskStatusEnum.ONLINE || oldRealTask.getOnlineStatus() == TaskStatusEnum.ONLINE_STAGING)) {
                             taskBiz.setTaskStatus(oldRealTask, TaskStatusEnum.OFFLINE, mis, TaskSrcType.APP_TASK);
                         }
@@ -330,7 +330,7 @@ public class AppBizImpl implements IAppBiz {
         } else {
             // 没有绑定的任务实例，说明是新创建的，就按应用任务优先，没有则按应用
             if (appTask.getOnlineStatus() != null) {
-                onlineStatus = appTask.getOnlineStatus().getTaskStatus();
+                onlineStatus = appTask.getOnlineStatus();
             } else {
                 // app上的状态，如果是模板的，只会是NOT_SET，如果是应用的，应该也是not_se，除非管理后台允许新建时直接设置某个应用任务的状态
                 onlineStatus = app.getOnlineStatus() == null ? TaskStatusEnum.NOT_SET : app.getOnlineStatus().getTaskStatus();
@@ -594,7 +594,7 @@ public class AppBizImpl implements IAppBiz {
             for (AppTask appTask : taskList) {
                 Preconditions.checkArgument(appTask != null, "应用任务不存在");
                 Preconditions.checkArgument(appTask.getInstanceTaskId() != null && appTask.getInstanceTaskId() > 0, "应用任务未正确绑定实例");
-                if (appTask.getOnlineStatus() == null || appTask.getOnlineStatus() == AppStatusEnum.NEW) {
+                if (appTask.getOnlineStatus() == null || appTask.getOnlineStatus() == TaskStatusEnum.NOT_SET) {
                     Task task = taskBiz.getTask(appTask.getInstanceTaskId());
                     if (task.getOnlineStatus() != appStatus.getTaskStatus()) {
                         taskBiz.setTaskStatus(task, appStatus.getTaskStatus(), mis, TaskSrcType.APP_TASK);
@@ -619,7 +619,7 @@ public class AppBizImpl implements IAppBiz {
     }
 
     @Override
-    public void setAppTaskStatus(String appId, int appTaskId, AppStatusEnum newStatus, String mis) {
+    public void setAppTaskStatus(String appId, int appTaskId, TaskStatusEnum newStatus, String mis) {
         Preconditions.checkArgument(StringUtils.isNotBlank(appId), "应用ID不能是空");
         Preconditions.checkArgument(newStatus != null, "无效的状态参数");
         Preconditions.checkArgument(StringUtils.isNotBlank(mis), "操作人mis不能是空");
@@ -630,7 +630,7 @@ public class AppBizImpl implements IAppBiz {
 
         // 同步关联的任务实例的状态，除非应用任务已经单独设置过状态
         List<AppTask> taskList = appWithTasks.getTaskList();
-        if (taskList != null && newStatus.getTaskStatus() != null) {
+        if (taskList != null) {
             for (AppTask appTask : taskList) {
                 if (appTask != null && appTask.getId() == appTaskId) {
                     Preconditions.checkArgument(appTask.getInstanceTaskId() != null && appTask.getInstanceTaskId() > 0, "应用任务未正确绑定实例");
@@ -639,8 +639,8 @@ public class AppBizImpl implements IAppBiz {
                     appRepository.update(appWithTasks, mis, false);
 
                     TaskStatusEnum instanceTaskStatus = app.getOnlineStatus().getTaskStatus();
-                    if (newStatus.getTaskStatus() != TaskStatusEnum.NOT_SET) {
-                        instanceTaskStatus = newStatus.getTaskStatus();
+                    if (newStatus != TaskStatusEnum.NOT_SET) {
+                        instanceTaskStatus = newStatus;
                     }
                     Task task = taskBiz.getTask(appTask.getInstanceTaskId());
                     if (task.getOnlineStatus() != instanceTaskStatus) {
@@ -971,11 +971,10 @@ public class AppBizImpl implements IAppBiz {
             if (TaskStatusEnum.ONLINE == task.getOnlineStatus() ||
                     TaskStatusEnum.ONLINE_STAGING  == task.getOnlineStatus() ||
                     TaskStatusEnum.OFFLINE == task.getOnlineStatus()) {
-                // TODO 以后只用一个状态，不分开2个了
-                at.setOnlineStatus(AppStatusEnum.getByCode(task.getOnlineStatus().getCode()));
+                at.setOnlineStatus(task.getOnlineStatus());
             }
         } else {
-            at.setOnlineStatus(AppStatusEnum.NEW);
+            at.setOnlineStatus(TaskStatusEnum.NOT_SET);
         }
         if (task.getStartTime() != null) {
             at.setStartTime(task.getStartTime());

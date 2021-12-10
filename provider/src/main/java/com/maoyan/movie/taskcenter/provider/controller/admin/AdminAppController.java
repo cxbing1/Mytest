@@ -120,7 +120,7 @@ public class AdminAppController {
                 appBiz.setAppStatus(appId, appStatusEnum, loginMis);
                 break;
             case APP_TASK:
-                appBiz.setAppTaskStatus(appId, appTaskId, appStatusEnum, loginMis);
+                appBiz.setAppTaskStatus(appId, appTaskId, appStatusEnum.getTaskStatus(), loginMis);
                 break;
             default:
                 throw new IllegalArgumentException("不支持的修改操作类型");

@@ -146,7 +146,7 @@ class AppTaskRepository {
         appTask.setInstanceTaskId(po.getInstanceTaskId());
         appTask.setGid(po.getGid());
         appTask.setName(po.getName());
-        appTask.setOnlineStatus(po.getOnlineStatus() == null ? null : AppStatusEnum.getByCode(po.getOnlineStatus()));
+        appTask.setOnlineStatus(po.getOnlineStatus() == null ? null : TaskStatusEnum.getByCode(po.getOnlineStatus()));
         appTask.setStartTime(po.getStartTime());
         appTask.setEndTime(po.getEndTime());
         appTask.setAutoStart(po.getAutoStart() == null ? null : (po.getAutoStart() == 1));
@@ -241,7 +241,7 @@ class AppTaskRepository {
         if (appTask.getOnlineStatus() != null) {
             po.setOnlineStatus(appTask.getOnlineStatus().getCode());
         } else {
-            po.setOnlineStatus(AppStatusEnum.NEW.getCode());
+            po.setOnlineStatus(TaskStatusEnum.NOT_SET.getCode());
         }
         po.setStartTime(appTask.getStartTime());
         po.setEndTime(appTask.getEndTime());

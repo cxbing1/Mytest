@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.domain.app;
 
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskTag;
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
@@ -45,9 +46,9 @@ public class AppTask implements Serializable {
     private String name;
 
     /**
-     * 上线状态，null或AppStatusEnum.NEW都是从未设置过的，默认使用APP的状态
+     * 上线状态，null或TaskStatusEnum.NOT_SET都是从未设置过的，默认使用APP的状态
      */
-    private AppStatusEnum onlineStatus;
+    private TaskStatusEnum onlineStatus;
 
     /**
      * 任务开始时间
@@ -205,11 +206,11 @@ public class AppTask implements Serializable {
         this.name = name;
     }
 
-    public AppStatusEnum getOnlineStatus() {
+    public TaskStatusEnum getOnlineStatus() {
         return onlineStatus;
     }
 
-    public void setOnlineStatus(AppStatusEnum onlineStatus) {
+    public void setOnlineStatus(TaskStatusEnum onlineStatus) {
         this.onlineStatus = onlineStatus;
     }
 

@@ -5,6 +5,7 @@ import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.RepeatedPeriodUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
@@ -350,7 +351,7 @@ public class AppTaskVO {
 
         if (task.getOnlineStatus() != null) {
             if (isClone) {
-                this.onlineStatus = AppStatusEnum.NEW.getCode();
+                this.onlineStatus = TaskStatusEnum.NOT_SET.getCode();
             } else {
                 this.onlineStatus = task.getOnlineStatus().getCode();
             }
@@ -420,7 +421,7 @@ public class AppTaskVO {
         task.setGid(this.gid);
         task.setName(this.name);
         task.setInstanceTaskId(this.instanceTaskId);
-        task.setOnlineStatus(this.onlineStatus == null ? null : AppStatusEnum.getByCode(this.onlineStatus));
+        task.setOnlineStatus(this.onlineStatus == null ? null : TaskStatusEnum.getByCode(this.onlineStatus));
         if (this.startTime > 0) {
             task.setStartTime(new Date(this.startTime));
         }
