@@ -69,6 +69,7 @@ public class TGetTaskByTagsRequest {
         return tagName;
     }
 
+    @ThriftField
     public void setTagName(String tagName) {
         this.tagName = tagName;
     }
