@@ -270,8 +270,8 @@ class TaskProgressProcessor {
      * @return
      */
     private boolean getRollbackForTask(TaskProgressContext context) {
-        // 最好是仅处理spam类回滚，不处理取消类回滚，但一些消息可能没有区分spam状态和cancel状态，就会导致数据不正确；以后在必要时修正
-        if (!context.isRollbackRequest()) {
+        // 仅处理spam类回滚，不处理取消类回滚，但一些老的消息可能没有区分spam状态和cancel状态，就会导致数据不正确，以后在必要时修正
+        if (!context.isRollbackRequest() || context.getCurrentUserDataStatus() != UserEventStatusEnum.SPAM) {
             return false;
         }
         if (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT) {
