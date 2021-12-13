@@ -10,6 +10,7 @@ import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
@@ -269,7 +270,8 @@ class TaskProgressProcessor {
      * @return
      */
     private boolean getRollbackForTask(TaskProgressContext context) {
-        if (!context.isRollbackRequest()) {
+        // 目前仅处理spam类回滚，不处理取消类回滚
+        if (!context.isRollbackRequest() || context.getCurrentUserDataStatus() != UserEventStatusEnum.SPAM) {
             return false;
         }
         if (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT) {
