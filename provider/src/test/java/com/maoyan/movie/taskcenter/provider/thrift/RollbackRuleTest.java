@@ -165,7 +165,7 @@ public class RollbackRuleTest extends TaskCenterTestBase {
     }
 
     @Test
-    public void test_pre_check_norma() {
+    public void test_pre_check_normal() {
         final long userId = System.currentTimeMillis();
         System.out.println("[---test---] userId: " + userId);
         testTaskStep(testParamTask492_ok, userId, "biz1", 1, true,
