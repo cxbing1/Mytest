@@ -271,23 +271,22 @@ class TaskProgressProcessor {
      */
     private boolean getRollbackForTask(TaskProgressContext context) {
         // 仅处理spam类回滚，不处理取消类回滚，但一些老的消息可能没有区分spam状态和cancel状态，就会导致数据不正确，以后在必要时修正
-        if (!context.isRollbackRequest() || context.getCurrentUserDataStatus() != UserEventStatusEnum.SPAM) {
-            return false;
-        }
-        if (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT) {
-            TargetConditionProgressPair conditionProgressPair = searchTargetConditionWithProgress(context, null, context.isRollbackRequest());
-            if (conditionProgressPair != null && conditionProgressPair.getCondition() != null) {
-                TaskCondition condition = conditionProgressPair.getCondition();
-                if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
-                    Optional<EventConditionMatchRule> ruleOpt = condition.getEventConditionMatchRules().stream().
-                            filter(r -> r.getType() == EventConditionMatchRuleTypeEnum.ROLLBACK).findFirst();
-                    if (ruleOpt.isPresent()) {
-                        EventRollbackRule rollbackRule = (EventRollbackRule) ruleOpt.get();
-                        boolean isMatch = rollbackRule.isMatch(context.getMatchedEvent(), (UserEvent) context.getCurrentUserData());
-                        if (rollbackRule.isRollback()) {
-                            return isMatch;
-                        } else {
-                            return !isMatch;
+        if (context.isRollbackRequest() && context.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM) {
+            if (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT) {
+                TargetConditionProgressPair conditionProgressPair = searchTargetConditionWithProgress(context, null, context.isRollbackRequest());
+                if (conditionProgressPair != null && conditionProgressPair.getCondition() != null) {
+                    TaskCondition condition = conditionProgressPair.getCondition();
+                    if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
+                        Optional<EventConditionMatchRule> ruleOpt = condition.getEventConditionMatchRules().stream().
+                                filter(r -> r.getType() == EventConditionMatchRuleTypeEnum.ROLLBACK).findFirst();
+                        if (ruleOpt.isPresent()) {
+                            EventRollbackRule rollbackRule = (EventRollbackRule) ruleOpt.get();
+                            boolean isMatch = rollbackRule.isMatch(context.getMatchedEvent(), (UserEvent) context.getCurrentUserData());
+                            if (rollbackRule.isRollback()) {
+                                return isMatch;
+                            } else {
+                                return !isMatch;
+                            }
                         }
                     }
                 }
