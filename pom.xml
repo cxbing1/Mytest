@@ -309,6 +309,12 @@
                 <groupId>com.maoyan</groupId>
                 <artifactId>movie-oceanus-sdk</artifactId>
                 <version>${movie-oceanus-sdk.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <artifactId>servlet-api</artifactId>
+                        <groupId>javax.servlet</groupId>
+                    </exclusion>
+                </exclusions>
             </dependency>
 
             <dependency>

@@ -5,6 +5,7 @@ import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 
 import java.util.List;
 
@@ -19,7 +20,7 @@ public interface IAppBiz {
     void setAppStatus(String appId, AppStatusEnum appStatus, String mis);
 
     // TODO 是否仍然使用应用的状态？
-    void setAppTaskStatus(String appId, int appTaskId, AppStatusEnum appStatus, String mis);
+    void setAppTaskStatus(String appId, int appTaskId, TaskStatusEnum appStatus, String mis);
 
     App getApp(int id);
 

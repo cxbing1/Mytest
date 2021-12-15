@@ -23,6 +23,11 @@ public class EventIdempotenceMatchRule implements EventConditionMatchRule, Seria
     private String customParamKey;
 
     @Override
+    public boolean isMatchRule() {
+        return false;
+    }
+
+    @Override
     public void validate(Event event) {
         Preconditions.checkNotNull(customParamKey, "匹配规则中的幂等参数不能为空");
         Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getCustomParamList()), "事件的预定义参数列表不能为空");

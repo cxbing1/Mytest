@@ -1,17 +1,17 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 
-import com.dianping.cat.util.StringUtils;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppTask;
-import com.maoyan.movie.taskcenter.domain.app.AppTaskCondition;
 import com.maoyan.movie.taskcenter.domain.app.RepeatedPeriodUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.*;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collections;
 import java.util.Date;
@@ -341,9 +341,7 @@ public class AppTaskVO {
             }
         }
         if (isClone) {
-            if (StringUtils.isBlank(task.getGid())) {
-                this.gid = "task_" + (System.currentTimeMillis() / 1000);
-            } else {
+            if (StringUtils.isNotBlank(task.getGid())) {
                 this.gid = task.getGid() + "-" + (System.currentTimeMillis() / 1000);
             }
         } else {
@@ -353,7 +351,7 @@ public class AppTaskVO {
 
         if (task.getOnlineStatus() != null) {
             if (isClone) {
-                this.onlineStatus = AppStatusEnum.NEW.getCode();
+                this.onlineStatus = TaskStatusEnum.NOT_SET.getCode();
             } else {
                 this.onlineStatus = task.getOnlineStatus().getCode();
             }
@@ -423,7 +421,7 @@ public class AppTaskVO {
         task.setGid(this.gid);
         task.setName(this.name);
         task.setInstanceTaskId(this.instanceTaskId);
-        task.setOnlineStatus(this.onlineStatus == null ? null : AppStatusEnum.getByCode(this.onlineStatus));
+        task.setOnlineStatus(this.onlineStatus == null ? null : TaskStatusEnum.getByCode(this.onlineStatus));
         if (this.startTime > 0) {
             task.setStartTime(new Date(this.startTime));
         }

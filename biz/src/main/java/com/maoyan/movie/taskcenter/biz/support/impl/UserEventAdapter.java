@@ -18,6 +18,7 @@ import javax.annotation.Resource;
 import com.maoyan.movie.user.behavior.export.util.AbstractUserEventProcessor;
 import com.maoyan.movie.user.behavior.export.util.ProcessorContext;
 import deps.redis.clients.util.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -71,6 +72,9 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
             if (userEventMsg.getTimestamp() <= 0) {
                 userEventMsg.setTimestamp(System.currentTimeMillis());
             }
+            // 这里特殊处理，MQ来的消息，如果没有指定sourceAppkey，就写入behavior服务的，可以特殊处理那些由behavior代理处理的一些事件
+            String sourceAppkey = StringUtils.isNotBlank(userEventMsg.getClientAppKey()) ?
+                    userEventMsg.getClientAppKey() : "com.sankuai.movie.sns.behavior";
             UserEvent userEvent = new UserEvent(event.getId(),
                     userEventMsg.getUserId(),
                     userEventMsg.getChannelId(),
@@ -80,7 +84,7 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
                     userEventMsg.getEventTime() > 0 ? userEventMsg.getEventTime() : userEventMsg.getTimestamp(),
                     userEventMsg.isRollback(),
                     UserEventStatusEnum.getByCode(userEventMsg.getStatus()),
-                    userEventMsg.getClientAppKey(),
+                    sourceAppkey,
                     userEventMsg.getExtInfo()
             );
             List<UserTaskProcessResult> userTaskProcessResults = taskCenterApp.processUserEvent(userEvent, event);

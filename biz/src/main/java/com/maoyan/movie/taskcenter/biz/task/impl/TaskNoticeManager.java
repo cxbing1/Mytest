@@ -164,7 +164,7 @@ class TaskNoticeManager {
         if (processResult.isProgressCompletedNewStatus()) {
             status = UserTaskProgressStatusEnum.COMPLETED.getCode();
             userTaskProgressNotice.setTimestamp(processResult.getTaskProgressCompletedTime() != null ? processResult.getTaskProgressCompletedTime().getTime() : 0);
-        } else if (processContext.isRollback()) {
+        } else if (processResult.isRollbackResult()) {
             if (processContext.getCurrentUserDataStatus() == UserEventStatusEnum.CANCELLED) {
                 status = UserTaskProgressStatusEnum.ROLLBACK_CANCELLED.getCode();
             } else if (processContext.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM) {

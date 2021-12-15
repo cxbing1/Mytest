@@ -28,6 +28,11 @@ public class TargetBizIDMatchRule implements EventConditionMatchRule, Serializab
     }
 
     @Override
+    public boolean isMatchRule() {
+        return true;
+    }
+
+    @Override
     public void validate(Event event) {
         Preconditions.checkArgument(StringUtils.isNotBlank(targetBizId), "匹配规则中的目标业务ID不能为空");
     }
