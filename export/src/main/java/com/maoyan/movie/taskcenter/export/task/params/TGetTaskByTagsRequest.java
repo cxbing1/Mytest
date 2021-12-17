@@ -7,7 +7,7 @@ import com.maoyan.thrift.generator.utils.Comments;
 @ThriftStruct
 public class TGetTaskByTagsRequest {
 
-    @Comments("标签ID；必传，大于0")
+    @Comments("标签ID；大于0；可选，不传tagId时，必须传tagName")
     private int tagId;
 
     @Comments("标签key；可选，null不匹配，非null匹配")
@@ -16,11 +16,20 @@ public class TGetTaskByTagsRequest {
     @Comments("是否仅查询运行中的任务：上线状态+现在处于任务时间内")
     private boolean isRunningOnly;
 
+    @Comments("标签名；可选，如果传入tagId，则忽略tagName")
+    private String tagName;
+
     public TGetTaskByTagsRequest() {
     }
 
     public TGetTaskByTagsRequest(int tagId, String tagKey, boolean isRunningOnly) {
         this.tagId = tagId;
+        this.tagKey = tagKey;
+        this.isRunningOnly = isRunningOnly;
+    }
+
+    public TGetTaskByTagsRequest(String tagName, String tagKey, boolean isRunningOnly) {
+        this.tagName = tagName;
         this.tagKey = tagKey;
         this.isRunningOnly = isRunningOnly;
     }
@@ -55,12 +64,23 @@ public class TGetTaskByTagsRequest {
         isRunningOnly = runningOnly;
     }
 
+    @ThriftField(4)
+    public String getTagName() {
+        return tagName;
+    }
+
+    @ThriftField
+    public void setTagName(String tagName) {
+        this.tagName = tagName;
+    }
+
     @Override
     public String toString() {
         return "TGetTaskByTagsRequest{" +
                 "tagId=" + tagId +
                 ", tagKey='" + tagKey + '\'' +
                 ", isRunningOnly=" + isRunningOnly +
+                ", tagName='" + tagName + '\'' +
                 '}';
     }
 }

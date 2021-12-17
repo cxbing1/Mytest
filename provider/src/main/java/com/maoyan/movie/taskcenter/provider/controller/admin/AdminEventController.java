@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.io.IOException;
+import java.text.Collator;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -159,7 +160,9 @@ public class AdminEventController {
         if (CollectionUtils.isEmpty(eventList)) {
             list = Collections.emptyList();
         } else {
-            list = eventList.stream().map(BriefEventVO::new).collect(Collectors.toList());
+            list = eventList.stream().map(BriefEventVO::new).
+                    sorted((o1, o2) -> Collator.getInstance(Locale.CHINESE).compare(o1.getName(),o2.getName())).
+                    collect(Collectors.toList());
         }
 
         return ApiResponse.buildSuccessData("list", list);

@@ -51,5 +51,10 @@ public interface ITaskRepository {
      */
     int searchTaskCount(SearchTaskRequest searchTaskRequest);
 
-
+    /**
+     * 获取应用相关的任务
+     * @param appId
+     * @return
+     */
+    List<Task> getByAppId(int appId);
 }

@@ -33,8 +33,9 @@ public class ExceptionHandlerAdvice {
     @ExceptionHandler(value = {BizException.class})
     @ResponseBody
     public ApiResponse bizExceptionHandler(Exception ex, HttpServletRequest request, HttpServletResponse response) {
+        String url = request.getRequestURL().toString();
         BizException exception = (BizException) ex;
-        LOGGER.warn("biz exception, url: {}", ex);
+        LOGGER.warn("biz exception, url: {}", url, ex);
         return ApiResponse.buildFailure(exception.getCode(), exception.getMessage());
     }
 

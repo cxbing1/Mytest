@@ -76,6 +76,9 @@ public class TaskSQLProvider {
         if (searchTaskRequest.getOnlineStatus() != null && searchTaskRequest.getOnlineStatus() >= 0) {
             sql.WHERE("online_status = #{onlineStatus}");
         }
+        if (searchTaskRequest.getSrcType() != null && searchTaskRequest.getSrcId() != null) {
+            sql.WHERE("(src_type = " + searchTaskRequest.getSrcType() + " AND src_id = #{srcId})");
+        }
         if (searchTaskRequest.getCreateTimeAfterEqual() != null) {
             sql.WHERE("created >= #{createTimeAfterEqual}");
         }

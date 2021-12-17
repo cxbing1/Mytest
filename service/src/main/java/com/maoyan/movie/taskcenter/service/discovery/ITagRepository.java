@@ -36,6 +36,13 @@ public interface ITagRepository {
     Tag getById(int taskTagId);
 
     /**
+     * 获取标签
+     * @param tagName 标签名
+     * @return
+     */
+    Tag getByName(String tagName);
+
+    /**
      * 按条件搜索标签
      * @param searchTagRequest 包含搜索条件的各项条件，条件内按与逻辑搜索
      * @return

@@ -10,10 +10,10 @@ public interface ITaskConditionDAO {
 
     @Insert({"INSERT INTO task_condition",
             "(task_id, composer_id, sort, title, sub_title, image_url, redirect_desc, redirect_url, type, detail, target_num, ",
-            "condition_match_rules, deleted)",
+            "custom_param, condition_match_rules, deleted)",
             "VALUES(",
             "#{taskId}, #{composerId}, #{sort}, #{title}, #{subTitle}, #{imageUrl}, #{redirectDesc}, #{redirectUrl}, #{type}, #{detail}, #{targetNum},",
-            "#{conditionMatchRules, typeHandler=com.maoyan.movie.taskcenter.dao.fieldhandler.TaskConditionEventRuleWrapperHandler}, 0",
+            "#{customParam}, #{conditionMatchRules, typeHandler=com.maoyan.movie.taskcenter.dao.fieldhandler.TaskConditionEventRuleWrapperHandler}, 0",
             ")"
     })
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
@@ -31,6 +31,7 @@ public interface ITaskConditionDAO {
             "type = #{type}, ",
             "detail = #{detail}, ",
             "target_num = #{targetNum}, ",
+            "custom_param = #{customParam}, ",
             "condition_match_rules = #{conditionMatchRules, typeHandler=com.maoyan.movie.taskcenter.dao.fieldhandler.TaskConditionEventRuleWrapperHandler} ",
             "WHERE id = #{id}"})
     int update(TaskConditionPO taskRewardPO);

@@ -4,7 +4,7 @@ import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.TransactionUtils;
-import com.maoyan.movie.taskcenter.service.support.ISquirrelTransactionBindingCacheService;
+import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import org.apache.commons.collections.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,10 +16,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-@Service("squirrelTransactionBindingCacheService")
-public class SquirrelTransactionBindingCacheServiceImpl implements ISquirrelTransactionBindingCacheService {
+@Service("cacheService")
+public class TransactionCacheServiceImpl implements ITransactionCacheService {
 
-    private Logger LOGGER = LoggerFactory.getLogger(SquirrelTransactionBindingCacheServiceImpl.class);
+    private Logger LOGGER = LoggerFactory.getLogger(TransactionCacheServiceImpl.class);
 
     @Resource
     private RedisStoreClient redisClient;

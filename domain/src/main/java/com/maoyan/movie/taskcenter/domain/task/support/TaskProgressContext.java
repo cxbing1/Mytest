@@ -1,8 +1,6 @@
 package com.maoyan.movie.taskcenter.domain.task.support;
 
-import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.domain.event.Event;
-import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
@@ -31,70 +29,16 @@ public class TaskProgressContext {
     private int currentUserDataBizType;
     private String currentUserDataUniqueId;
     private long addConditionProgressCount;
-    private boolean isRollback;
+
+    /**
+     * 上层数据源中的恶回滚信息，但计算过程中可能改变该状态
+     */
+    private boolean isRollbackRequest;
     private UserEventStatusEnum currentUserDataStatus;
     private final Map<String, String> sourceExtInfo; // 源事件的扩展参数
     private TaskProgressContext previousContext;
 
-    /**
-     * 创建以用户事件为基础的上下文
-     * @param currentTask 当前任务
-     * @param userEvent 当前用户事件
-     * @param event
-     * @return
-     */
-    public static TaskProgressContext createFromUserEvent(Task currentTask, UserEvent userEvent, Event event) {
-        return new TaskProgressContext(
-                currentTask,
-                userEvent.getUserId(),
-                userEvent.getChannelId(),
-                userEvent.getTimestamp(),
-                userEvent.getEventTime(),
-                TaskConditionTypeEnum.EVENT,
-                userEvent,
-                event,
-                userEvent.getEventId(),
-                userEvent.getBizId(),
-                userEvent.getValueCount(),
-                userEvent.isRollbackMsg(),
-                userEvent.getStatus(),
-                userEvent.getExtInfo(),
-                null);
-    }
-
-    /**
-     * 创建以子任务为基础的上下文
-     * @param currentTask 当前任务
-     * @param subTask 当前子任务
-     * @param timestamp 当前子任务产生影响的时间
-     * @param eventTime 当前子任务的业务时间
-     * @param previousContext 前一个上下文，子任务计算流程都是由某个刚刚完成的任务进度产生的
-     * @return
-     */
-    public static TaskProgressContext createFromSubTaskPreviousContext(Task currentTask, Task subTask,
-                                                                       long timestamp, long eventTime,
-                                                                       TaskProgressContext previousContext,
-                                                                       UserTaskProcessResult subTaskProcessResult) {
-        Preconditions.checkArgument(previousContext != null, "previousContext cannot be null");
-        return new TaskProgressContext(
-                currentTask,
-                previousContext.getUserId(),
-                previousContext.getChannelId(),
-                timestamp,
-                eventTime,
-                TaskConditionTypeEnum.SUB_TASK,
-                subTask,
-                null,
-                0,
-                String.valueOf(subTaskProcessResult.getTaskProgressId()),
-                1,
-                previousContext.isRollback(),
-                previousContext.getCurrentUserDataStatus(),
-                previousContext.getSourceExtInfo(),
-                previousContext);
-    }
-
-    private TaskProgressContext(Task currentTask,
+    public TaskProgressContext(Task currentTask,
                                 long userId,
                                 int channelId,
                                 long timestamp,
@@ -105,7 +49,7 @@ public class TaskProgressContext {
                                 int currentUserDataBizType,
                                 String currentUserDataUniqueId,
                                 long addConditionProgressCount,
-                                boolean isRollback,
+                                boolean isRollbackRequest,
                                 UserEventStatusEnum currentUserDataStatus,
                                 final Map<String, String> sourceExtInfo,
                                 TaskProgressContext previousContext) {
@@ -120,7 +64,7 @@ public class TaskProgressContext {
         this.currentUserDataBizType = currentUserDataBizType;
         this.currentUserDataUniqueId = currentUserDataUniqueId;
         this.addConditionProgressCount = addConditionProgressCount;
-        this.isRollback = isRollback;
+        this.isRollbackRequest = isRollbackRequest;
         this.currentUserDataStatus = currentUserDataStatus;
         this.sourceExtInfo = sourceExtInfo;
         this.previousContext = previousContext;
@@ -170,8 +114,8 @@ public class TaskProgressContext {
         return addConditionProgressCount;
     }
 
-    public boolean isRollback() {
-        return isRollback;
+    public boolean isRollbackRequest() {
+        return isRollbackRequest;
     }
 
     public Map<String, String> getSourceExtInfo() {
@@ -200,7 +144,7 @@ public class TaskProgressContext {
                 ", currentUserDataBizType=" + currentUserDataBizType +
                 ", currentUserDataUniqueId='" + currentUserDataUniqueId + '\'' +
                 ", addConditionProgressCount=" + addConditionProgressCount +
-                ", isRollback=" + isRollback +
+                ", isRollback=" + isRollbackRequest +
                 ", currentUserDataStatus=" + currentUserDataStatus +
                 ", sourceExtInfo=" + sourceExtInfo +
                 ", previousContext=" + previousContext +

@@ -8,7 +8,9 @@ import com.maoyan.movie.taskcenter.biz.task.impl.rollback.AbstractRollbackStrate
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.RollbackStrategyFactory;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.common.util.Consts;
+import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
@@ -20,6 +22,7 @@ import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventIdempotenceMatchRule;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventRollbackRule;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
@@ -28,14 +31,8 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserPro
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+
+import java.util.*;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
@@ -67,10 +64,119 @@ class TaskProgressProcessor {
     @Resource
     private EventConditionMatchProcessor eventConditionMatchProcessor;
 
+    private static class TargetConditionProgressPair {
+        private TaskCondition condition = null;
+        private TaskConditionUserProgress progress = null;
+
+        TargetConditionProgressPair(TaskCondition condition, TaskConditionUserProgress progress) {
+            this.condition = condition;
+            this.progress = progress;
+        }
+
+        TaskCondition getCondition() {
+            return condition;
+        }
+
+        void setCondition(TaskCondition condition) {
+            this.condition = condition;
+        }
+
+        TaskConditionUserProgress getProgress() {
+            return progress;
+        }
+
+        void setProgress(TaskConditionUserProgress progress) {
+            this.progress = progress;
+        }
+    }
+
+    /**
+     * 创建以用户事件为基础的上下文
+     * @param currentTask 当前任务
+     * @param userEvent 当前用户事件
+     * @param event
+     * @return
+     */
+    public TaskProgressContext createFromUserEvent(Task currentTask, UserEvent userEvent, Event event) {
+        return new TaskProgressContext(
+                currentTask,
+                userEvent.getUserId(),
+                userEvent.getChannelId(),
+                userEvent.getTimestamp(),
+                userEvent.getEventTime(),
+                TaskConditionTypeEnum.EVENT,
+                userEvent,
+                event,
+                userEvent.getEventId(),
+                userEvent.getBizId(),
+                userEvent.getValueCount(),
+                userEvent.isRollbackMsg(),
+                userEvent.getStatus(),
+                userEvent.getExtInfo(),
+                null);
+    }
+
+    /**
+     * 创建以子任务为基础的上下文
+     * @param currentTask 当前任务
+     * @param subTask 当前子任务
+     * @param timestamp 当前子任务产生影响的时间
+     * @param eventTime 当前子任务的业务时间
+     * @param previousContext 前一个上下文，子任务计算流程都是由某个刚刚完成的任务进度产生的
+     * @return
+     */
+    public TaskProgressContext createFromSubTaskPreviousContext(Task currentTask, Task subTask,
+                                                                 long timestamp, long eventTime,
+                                                                 TaskProgressContext previousContext,
+                                                                 UserTaskProcessResult subTaskProcessResult) {
+        Preconditions.checkArgument(previousContext != null, "previousContext cannot be null");
+        return new TaskProgressContext(
+                currentTask,
+                previousContext.getUserId(),
+                previousContext.getChannelId(),
+                timestamp,
+                eventTime,
+                TaskConditionTypeEnum.SUB_TASK,
+                subTask,
+                null,
+                0,
+                String.valueOf(subTaskProcessResult.getTaskProgressId()),
+                1,
+                subTaskProcessResult.isRollbackResult(),
+                previousContext.getCurrentUserDataStatus(),
+                previousContext.getSourceExtInfo(),
+                previousContext);
+    }
+
+    /**
+     * 创建一个指定回滚的上下文
+     * @param context 原上下文
+     * @param isRollback 指定的回滚类型
+     * @return
+     */
+    public TaskProgressContext createInvertRollbackContext(TaskProgressContext context, boolean isRollback) {
+        return new TaskProgressContext(
+                context.getCurrentTask(),
+                context.getUserId(),
+                context.getChannelId(),
+                context.getTimestamp(),
+                context.getEventTime(),
+                context.getCurrentUserDataType(),
+                context.getCurrentUserData(),
+                context.getMatchedEvent(),
+                context.getCurrentUserDataBizType(),
+                context.getCurrentUserDataUniqueId(),
+                context.getAddConditionProgressCount(),
+                isRollback,
+                context.getCurrentUserDataStatus(),
+                context.getSourceExtInfo(),
+                context.getPreviousContext());
+    }
+
     /**
      * 计算一个动态的任务进度
      */
-    TaskUserProgress calculateCurrentDynamicProgress(long userId, int channelId, Task task, long progressAtTime) {
+    public TaskUserProgress calculateCurrentDynamicProgress(long userId, int channelId, Task task, long progressAtTime) {
         Date progressDate = new Date(progressAtTime);
 
         TaskUserProgress progress = null;
@@ -100,32 +206,6 @@ class TaskProgressProcessor {
         }
 
         return progress;
-    }
-
-    private static class TargetConditionProgressPair {
-        private TaskCondition condition = null;
-        private TaskConditionUserProgress progress = null;
-
-        TargetConditionProgressPair(TaskCondition condition, TaskConditionUserProgress progress) {
-            this.condition = condition;
-            this.progress = progress;
-        }
-
-        TaskCondition getCondition() {
-            return condition;
-        }
-
-        void setCondition(TaskCondition condition) {
-            this.condition = condition;
-        }
-
-        TaskConditionUserProgress getProgress() {
-            return progress;
-        }
-
-        void setProgress(TaskConditionUserProgress progress) {
-            this.progress = progress;
-        }
     }
 
     /**
@@ -164,9 +244,15 @@ class TaskProgressProcessor {
             return null;
         }
 
+        boolean willRollbackForTask = getRollbackForTask(context);
+        if (willRollbackForTask != context.isRollbackRequest()) {
+            // 重建当前的context，不修改原始context(保留原始数据)，但后续计算步骤以此为准
+            context = createInvertRollbackContext(context, willRollbackForTask);
+        }
+
         // 回滚流程或一般流程
-        if (context.isRollback()) {
-             // TODO 条件组合新增了进度类型，需要处理连续进度的回滚方式
+        if (context.isRollbackRequest()) {
+            // TODO 条件组合新增了进度类型，需要处理连续进度的回滚方式
             return tryDecreaseProgress(context, task);
         } else {
             // TODO 可以在一个tryIncrease中融合连续和其他类型的条件，也可以把连续的单独写计算流程，最好是可以融合在一起
@@ -176,6 +262,37 @@ class TaskProgressProcessor {
                 return tryIncreaseStaticProgress(context, task);
             }
         }
+    }
+
+    /**
+     * 获取任务在此事件中的回滚操作
+     * @param context
+     * @return
+     */
+    private boolean getRollbackForTask(TaskProgressContext context) {
+        // 仅处理spam类回滚，不处理取消类回滚，但一些老的消息可能没有区分spam状态和cancel状态，就会导致数据不正确，以后在必要时修正
+        if (context.isRollbackRequest() && context.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM) {
+            if (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT) {
+                TargetConditionProgressPair conditionProgressPair = searchTargetConditionWithProgress(context, null, context.isRollbackRequest());
+                if (conditionProgressPair != null && conditionProgressPair.getCondition() != null) {
+                    TaskCondition condition = conditionProgressPair.getCondition();
+                    if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
+                        Optional<EventConditionMatchRule> ruleOpt = condition.getEventConditionMatchRules().stream().
+                                filter(r -> r.getType() == EventConditionMatchRuleTypeEnum.ROLLBACK).findFirst();
+                        if (ruleOpt.isPresent()) {
+                            EventRollbackRule rollbackRule = (EventRollbackRule) ruleOpt.get();
+                            boolean isMatch = rollbackRule.isMatch(context.getMatchedEvent(), (UserEvent) context.getCurrentUserData());
+                            if (rollbackRule.isRollback()) {
+                                return isMatch;
+                            } else {
+                                return !isMatch;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return context.isRollbackRequest();
     }
 
     /**
@@ -264,7 +381,7 @@ class TaskProgressProcessor {
         // 收集计算过程中会被占用的用户记录，如果任务达成导致这些记录被使用，就需要删除掉
         List<UserRecord> justUsedRecordList = Lists.newArrayList();
 
-        UserTaskProcessResult processResult = initUserTaskProcessResult(task, taskUserProgress, condition, null);
+        UserTaskProcessResult processResult = initUserTaskProcessResult(task, false, taskUserProgress, condition, null);
 
         // 检查任务的进度是否达成；这里隐含着一种特殊情况，一个任务同时包含了连续类型的无进度条件，也包含了其他的有进度条件，下面初步处理了
         // 这种情况，但业务上的应该不会包含这种情况，如果真的包含，需要考虑业务合理性和下面的实现合理性
@@ -637,7 +754,7 @@ class TaskProgressProcessor {
             targetConditionProgress = userProgressBiz.newTaskConditionProgress(targetCondition.getId());
         }
 
-        UserTaskProcessResult processResult = initUserTaskProcessResult(task, taskUserProgress, targetCondition, targetConditionProgress);
+        UserTaskProcessResult processResult = initUserTaskProcessResult(task, false, taskUserProgress, targetCondition, targetConditionProgress);
 
         // 1、检测该条件是否已达成
         if (targetConditionProgress.isFinished()) {
@@ -700,12 +817,13 @@ class TaskProgressProcessor {
                 newValue = targetConditionProgress.getCurrentValue() + eventValue;
 
             } else if (task.getConditionComposer().getProgressType() == ConditionProgressTypeEnum.EVENT_OVERWRITE) {
-                //UserEvent event = (UserEvent)context.getCurrentUserData();
-                // TODO 参数名应该是配置的：currentValue
-                String currentValueStr = context.getSourceExtInfo().get("currentValue");
-                Preconditions.checkArgument(StringUtils.isNotBlank(currentValueStr) && StringUtils.isNumeric(currentValueStr),
-                        "currentValue in event extInfo must be number format");
-                long currentValue = Long.parseLong(currentValueStr);
+                UserEvent event = (UserEvent)context.getCurrentUserData();
+                long currentValue = event.getValueCount();
+                // TODO 参数名应该是配置的，或者直接用context.getAddConditionProgressCount()
+//                String currentValueStr = context.getSourceExtInfo().get("currentValue");
+//                Preconditions.checkArgument(StringUtils.isNotBlank(currentValueStr) && StringUtils.isNumeric(currentValueStr),
+//                        "currentValue in event extInfo must be number format");
+//                currentValue = Long.parseLong(currentValueStr);
                 Preconditions.checkArgument(currentValue >= 0, "currentValue must not be negative");
 
                 newValue = eventValue;
@@ -801,7 +919,7 @@ class TaskProgressProcessor {
         TaskConditionUserProgress targetConditionProgress = targetConditionPair.getProgress();
         TaskConditionUserProgressRecord record = targetConditionProgress.getRelatedBizRecordMap().get(new TaskConditionUserProgressRecordKey(context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId()));
 
-        UserTaskProcessResult processResult = initUserTaskProcessResult(task, targetTaskUserProgress, targetCondition, targetConditionProgress);
+        UserTaskProcessResult processResult = initUserTaskProcessResult(task, true, targetTaskUserProgress, targetCondition, targetConditionProgress);
 
         // 确定可以回滚了
 
@@ -880,9 +998,10 @@ class TaskProgressProcessor {
         return lastFinishedTime;
     }
 
-    private UserTaskProcessResult initUserTaskProcessResult(Task task, TaskUserProgress taskUserProgress, TaskCondition targetCondition, TaskConditionUserProgress targetConditionProgress) {
+    private UserTaskProcessResult initUserTaskProcessResult(Task task, boolean isRollback, TaskUserProgress taskUserProgress, TaskCondition targetCondition, TaskConditionUserProgress targetConditionProgress) {
         UserTaskProcessResult processResult = new UserTaskProcessResult();
         processResult.setTaskId(task.getId());
+        processResult.setRollbackResult(isRollback);
         if (taskUserProgress != null) {
             processResult.setTaskProgressId(taskUserProgress.getTaskProgressId());
             processResult.setProgressCompletedOldStatus(taskUserProgress.isFinished());

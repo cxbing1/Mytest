@@ -9,6 +9,9 @@ import java.util.List;
 public class UserTaskProcessResult {
 
     private int taskId; // 任务ID
+
+    private boolean isRollbackResult; // 处理过程是否为回滚
+
     private long taskProgressId; // 用户的任务进度的ID，任务可重复完成时，用户会有多个进度ID
     private boolean progressCompletedNewStatus; // 用户事件后的任务完成状态
     private boolean progressCompletedOldStatus; // 用户事件前的任务完成状态
@@ -44,6 +47,14 @@ public class UserTaskProcessResult {
 
     public void setTaskId(int taskId) {
         this.taskId = taskId;
+    }
+
+    public boolean isRollbackResult() {
+        return isRollbackResult;
+    }
+
+    public void setRollbackResult(boolean rollbackResult) {
+        isRollbackResult = rollbackResult;
     }
 
     public long getTaskProgressId() {
@@ -146,6 +157,7 @@ public class UserTaskProcessResult {
     public String toString() {
         return "UserTaskProcessResult{" +
                 "taskId=" + taskId +
+                ", isRollback=" + isRollbackResult +
                 ", taskProgressId=" + taskProgressId +
                 ", progressCompletedNewStatus=" + progressCompletedNewStatus +
                 ", progressCompletedOldStatus=" + progressCompletedOldStatus +

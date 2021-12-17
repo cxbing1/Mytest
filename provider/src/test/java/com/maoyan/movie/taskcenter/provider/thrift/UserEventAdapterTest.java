@@ -34,7 +34,8 @@ public class UserEventAdapterTest {
 
     @Test
     public void test_ShareEvent() {
-        TGetUserTaskProgressRequest firstGetReq = new TGetUserTaskProgressRequest(32, 2210268607L, 1);
+        final int taskId = 491;
+        TGetUserTaskProgressRequest firstGetReq = new TGetUserTaskProgressRequest(taskId, 2210268607L, 1);
         TGetUserTaskProgressResponse firstGetResp = taskCenterRemoteService.getUserTaskProgress(firstGetReq);
         Assert.assertNotNull(firstGetResp);
         Assert.assertTrue(firstGetResp.isSuccess());
@@ -56,7 +57,7 @@ public class UserEventAdapterTest {
         userEventAdapter.process(JSON.toJSONString(shareShortVideo));
 
 
-        TGetUserTaskProgressRequest secondGetReq = new TGetUserTaskProgressRequest(32, 2210268607L, 1);
+        TGetUserTaskProgressRequest secondGetReq = new TGetUserTaskProgressRequest(taskId, 2210268607L, 1);
         TGetUserTaskProgressResponse secondGetResp = taskCenterRemoteService.getUserTaskProgress(secondGetReq);
         Assert.assertNotNull(secondGetResp);
         Assert.assertTrue(secondGetResp.isSuccess());

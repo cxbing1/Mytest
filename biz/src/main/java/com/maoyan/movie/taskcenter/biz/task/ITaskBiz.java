@@ -3,6 +3,8 @@ package com.maoyan.movie.taskcenter.biz.task;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskSrcType;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
@@ -18,15 +20,13 @@ import java.util.List;
  */
 public interface ITaskBiz {
 
-    void addTask(Task task, String mis);
+    void addTask(Task task, String mis, TaskSrcType addType);
 
-    void updateTask(Task task, String mis, boolean forceUpdate);
+    void updateTask(Task task, String mis, boolean forceUpdate, TaskSrcType updateSource);
 
-    void removeTask(int taskId, String mis);
+    void removeTask(int taskId, String mis, TaskSrcType updateSource);
 
-    void onlineTask(int taskId, String mis);
-
-    void offlineTask(int taskId, String mis);
+    void setTaskStatus(Task task, TaskStatusEnum status, String mis, TaskSrcType updateSource);
 
     Task getTask(int taskId);
 
@@ -130,4 +130,11 @@ public interface ITaskBiz {
     Date calculateTaskThisPeriodStartTime(Task task, long eventTime);
 
     Date calculateTaskThisPeriodEndTime(Task task, long eventTime);
+
+    /**
+     * 获取应用相关的任务
+     * @param appId
+     * @return
+     */
+    List<Task> getTaskByAppId(int appId);
 }

@@ -1,10 +1,10 @@
 package com.maoyan.movie.taskcenter.domain.task.condition.matchrule;
 
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Sets;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import org.apache.commons.collections4.CollectionUtils;
-import org.assertj.core.util.Sets;
 
 import java.io.Serializable;
 import java.util.List;
@@ -25,6 +25,11 @@ public class ChannelMatchRule implements EventConditionMatchRule, Serializable {
 
     public void setChannelIdList(List<Integer> channelIdList) {
         this.channelIdList = channelIdList;
+    }
+
+    @Override
+    public boolean isMatchRule() {
+        return true;
     }
 
     @Override

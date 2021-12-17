@@ -21,10 +21,7 @@ import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.monitor.MonitorReportData;
 import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
-import com.maoyan.movie.taskcenter.domain.task.TaskTag;
+import com.maoyan.movie.taskcenter.domain.task.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
@@ -46,6 +43,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
+
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -61,31 +59,27 @@ public class TaskBizImpl implements ITaskBiz {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TaskBizImpl.class);
 
-    @Value("${is_prod}")
-    private String isProd;
-
     @Resource
     public ITaskPoolBiz taskPoolBiz;
     @Resource
     public ITaskRepository taskRepository;
     @Resource
-    private TaskProgressProcessor taskProgressProcessor;
+    private TaskProgressScheduler taskProgressScheduler;
     @Resource
-    private TaskPostCompleteProcessor taskPostCompleteProcessor;
+    private TaskProgressProcessor taskProgressProcessor;
     @Resource
     private ITagBiz tagBiz;
     @Resource
     private IUserEventBiz userEventBiz;
     @Resource
-    private ITaskCenterMonitorBiz taskCenterMonitorBiz;
-    @Resource
     private RedisStoreClient redisClient;
 
     @Override
-    @Transactional
-    public void addTask(Task task, String mis) {
+    @Transactional(rollbackFor = Exception.class)
+    public void addTask(Task task, String mis, TaskSrcType addType) {
         checkTags(task);
-        task.setOnlineStatus(TaskStatusEnum.NEW);
+        task.setSrcType(addType);
+        task.setOnlineStatus(TaskStatusEnum.NOT_SET);
         task.setCreatorMis(mis);
         task.setLastUpdaterMis(mis);
         taskRepository.add(task);
@@ -109,10 +103,13 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
-    @Transactional
-    public void updateTask(Task task, String mis, boolean forceUpdate) {
+    @Transactional(rollbackFor = Exception.class)
+    public void updateTask(Task task, String mis, boolean forceUpdate, TaskSrcType updateSource) {
         Task oldTask = taskRepository.getById(task.getId());
         Preconditions.checkArgument(oldTask != null, "任务不存在");
+        if (oldTask.getSrcType() != TaskSrcType.STANDALONE) {
+            Preconditions.checkArgument(oldTask.getSrcType() == updateSource, "任务来源不同，禁止更新，请从%s操作", oldTask.getSrcType().getBizPage());
+        }
         checkAdminMis(oldTask, mis);
         if (!forceUpdate) {
             checkDangerousChanges(task, oldTask);
@@ -212,11 +209,12 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
-    @Transactional
-    public void removeTask(int taskId, String mis) {
+    @Transactional(rollbackFor = Exception.class)
+    public void removeTask(int taskId, String mis, TaskSrcType updateSource) {
         Task task = taskRepository.getById(taskId);
         Preconditions.checkArgument(task != null, "任务不存在");
         Preconditions.checkArgument(task.getOnlineStatus() != TaskStatusEnum.ONLINE, "不能删除上线中的任务，必须先谨慎下线");
+        Preconditions.checkArgument(task.getSrcType() == updateSource, "任务来源不同，禁止删除，请从%s操作", task.getSrcType().getBizPage());
         checkAdminMis(task, mis);
         task.setLastUpdaterMis(mis);
         taskRepository.remove(task);
@@ -226,26 +224,12 @@ public class TaskBizImpl implements ITaskBiz {
 
     @Override
     @Transactional
-    public void onlineTask(int taskId, String mis) {
-        Task task = taskRepository.getById(taskId);
+    public void setTaskStatus(Task task, TaskStatusEnum status, String mis, TaskSrcType updateSource) {
         Preconditions.checkArgument(task != null, "任务不存在");
-        Preconditions.checkArgument(task.getOnlineStatus() != TaskStatusEnum.ONLINE, "任务已上线，无需再次上线");
+        Preconditions.checkArgument(task.getOnlineStatus() != status, "任务状态未发生改变");
+        Preconditions.checkArgument(task.getSrcType() == updateSource, "任务来源不同，禁止上下线，请从%s操作", task.getSrcType().getBizPage());
         checkAdminMis(task, mis);
-        task.setOnlineStatus(TaskStatusEnum.ONLINE);
-        task.setLastUpdaterMis(mis);
-        taskRepository.update(task);
-        taskPoolBiz.updateTaskRelations(task, false);
-        updateTaskByTagCache(task);
-    }
-
-    @Override
-    @Transactional
-    public void offlineTask(int taskId, String mis) {
-        Task task = taskRepository.getById(taskId);
-        Preconditions.checkArgument(task != null, "任务不存在");
-        Preconditions.checkArgument(task.getOnlineStatus() != TaskStatusEnum.OFFLINE, "任务已下线，无需再次下线");
-        checkAdminMis(task, mis);
-        task.setOnlineStatus(TaskStatusEnum.OFFLINE);
+        task.setOnlineStatus(status);
         task.setLastUpdaterMis(mis);
         taskRepository.update(task);
         taskPoolBiz.updateTaskRelations(task, false);
@@ -254,6 +238,9 @@ public class TaskBizImpl implements ITaskBiz {
 
     @Override
     public Task getTask(int taskId) {
+        if (taskId <= 0) {
+            return null;
+        }
         return taskRepository.getById(taskId);
     }
 
@@ -387,9 +374,8 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public UserTaskProcessResult processTaskByEvent(Task task, UserEvent userEvent, Event event) {
-        return processTaskProgress(task, TaskProgressContext.createFromUserEvent(task, userEvent, event));
+        return taskProgressScheduler.processTaskProgress(task, userEvent, event);
     }
 
     @Override
@@ -397,151 +383,11 @@ public class TaskBizImpl implements ITaskBiz {
         return taskProgressProcessor.calculateCurrentDynamicProgress(userId, channelId, task, progressAtTime);
     }
 
-    private UserTaskProcessResult processTaskProgress(Task task, TaskProgressContext currentProgressContext) {
-        if (isSkippingProdEnv(task, currentProgressContext.getUserId())) {
-            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.skipProd", "0", "eventId="+currentProgressContext.getMatchedEvent().getId()+"&taskId="+task.getId());
-            return null;
-        }
-
-        // 处理事件对任务的影响
-        UserTaskProcessResult currentProcessResult = taskProgressProcessor.process(currentProgressContext);
-        if (currentProcessResult != null) {
-
-            monitorTaskResult(task, currentProgressContext, currentProcessResult);
-            onMetricTaskResult(task, currentProgressContext, currentProcessResult);
-
-            onMetricTaskSpamReason(task, currentProgressContext, currentProcessResult);
-
-            // 任务完成后的后续处理
-            taskPostCompleteProcessor.postProcessTaskProgress(currentProgressContext, currentProcessResult);
-
-            // 仅在任务刚刚完成时，处理父任务
-            if (!currentProcessResult.isProgressCompletedOldStatus() && currentProcessResult.isProgressCompletedNewStatus()) {
-                // 逐一检查父任务是否能够完成
-                List<UserTaskProcessResult> resultList = null;
-                List<Task> parentTaskList = taskPoolBiz.getRunningParentTaskList(task, new Date(currentProgressContext.getEventTime()));
-                if (parentTaskList != null) {
-                    resultList = parentTaskList.stream()
-                            .map(parentTask -> processTaskByCompletedTask(parentTask, task, currentProgressContext, currentProcessResult))
-                            .filter(Objects::nonNull)
-                            .collect(Collectors.toList());
-                }
-                if (CollectionUtils.isNotEmpty(resultList)) {
-                    currentProcessResult.setParentUserTaskProcessResultList(resultList);
-                }
-            }
-        }
-        return currentProcessResult;
-    }
-
-    // 记下任务进度发生回滚时的事件的风控原因
-    private void onMetricTaskSpamReason(Task task, TaskProgressContext currentProgressContext, UserTaskProcessResult currentProcessResult) {
-        try {
-            if (currentProcessResult.getTaskConditionProgressNewValue() < currentProcessResult.getTaskConditionProgressOldValue()) {
-                Object currentUserData = currentProgressContext.getCurrentUserData();
-                if (currentUserData instanceof UserEvent) {
-                    UserEvent userEvent = (UserEvent) currentUserData;
-                    String spamReason = MapUtils.getString(userEvent.getExtInfo(), Consts.USER_EVENT_EXT_INFO_CUSTOM_KEY_SPAM_REASON);
-                    if (userEvent.isRollbackMsg() && StringUtils.isNotBlank(spamReason)) {
-                        MetricHelper.build()
-                                .name("taskSpamReason")
-                                .tag("taskId", String.valueOf(task.getId()))
-                                .tag("channelId", String.valueOf(currentProgressContext.getChannelId()))
-                                .tag("spamReason", spamReason)
-                                .count();
-                    }
-                }
-            }
-        } catch (Exception e) {
-            LOGGER.error("onMetricTaskSpamReason error, taskId: {}, context: {}, result: {}", task.getId(), currentProgressContext, currentProcessResult, e);
-        }
-    }
-
-    private void monitorTaskResult(Task task, TaskProgressContext progressContext, UserTaskProcessResult processResult) {
-        if (processResult.taskProgressCompletedStatusChanged()) {
-            TaskCenterMonitorTypeEnum monitorType = null;
-            if (processResult.isProgressCompletedNewStatus()) {
-                monitorType = TaskCenterMonitorTypeEnum.TASK_COMPLETED_COUNT;
-            } else if (progressContext.isRollback()) {
-                if (progressContext.getCurrentUserDataStatus() == UserEventStatusEnum.CANCELLED) {
-                    monitorType = TaskCenterMonitorTypeEnum.TASK_CANCEL_COUNT;
-                } else if (progressContext.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM) {
-                    monitorType = TaskCenterMonitorTypeEnum.TASK_SPAM_COUNT;
-                }
-            }
-
-            if (monitorType != null) {
-                Map<String, String> dimensionsMap = Maps.newHashMapWithExpectedSize(2);
-                dimensionsMap.put("taskId", String.valueOf(task.getId()));
-                dimensionsMap.put("channelId", String.valueOf(progressContext.getChannelId()));
-                boolean success = taskCenterMonitorBiz.reportMonitorData(new MonitorReportData(monitorType, task, dimensionsMap));
-                if (!success) {
-                    // TODO 是否要入库重试
-                    LOGGER.error("reportMonitorData failed, task: {}, monitorType: {}, dimensionsMap: {}",
-                            task, monitorType, dimensionsMap);
-                }
-            }
-        }
-    }
-
-    // 简单的记一下任务结果，后面要整理成系统化的监控
-    private void onMetricTaskResult(Task task, TaskProgressContext currentProgressContext, UserTaskProcessResult currentProcessResult) {
-        try {
-            String result = null;
-            if (!currentProcessResult.isProgressCompletedOldStatus() && currentProcessResult.isProgressCompletedNewStatus()) {
-                result = "completed";
-            } else if (currentProcessResult.isProgressCompletedOldStatus() && !currentProcessResult.isProgressCompletedNewStatus()) {
-                if (currentProgressContext.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM) {
-                    result = "rollbackSpam";
-                } else if (currentProgressContext.getCurrentUserDataStatus() == UserEventStatusEnum.CANCELLED) {
-                    result = "rollbackCancel";
-                } else {
-                    result = "rollback";
-                }
-            }
-            if (result != null) {
-                MetricHelper.build()
-                        .name("taskCompleted")
-                        .tag("taskId", String.valueOf(task.getId()))
-                        .tag("channelId", String.valueOf(currentProgressContext.getChannelId()))
-                        .tag("result", result)
-                        .count();
-
-                int channelId = currentProgressContext.getChannelId();
-
-                MetricHelper.build().name("total").tag("status", result).tag("channelId", String.valueOf(channelId)).count();
-                MetricHelper.build().name("status-"+result+taskRangePostfix(task.getId())).tag("taskId", String.valueOf(task.getId())).count();
-                MetricHelper.build().name("channel-"+channelId+"-task"+taskRangePostfix(task.getId())).tag("status", result).tag("taskId", String.valueOf(task.getId())).count();
-            }
-        } catch (Exception e) {
-            LOGGER.error("onMetricTaskResult error, taskId: {}, context: {}, result: {}", task.getId(), currentProgressContext, currentProcessResult, e);
-        }
-    }
-
-    private String taskRangePostfix(int taskId) {
-        return "-" + (taskId / 3000);
-    }
-
     @Override
     public boolean isSkippingProdEnv(Task task, long userId) {
-        EnvSetting envSetting = task.getEnvSetting();
-        if (envSetting != null && envSetting.getProdDisable() && StringUtils.equals(this.isProd, "true")) {
-            if (envSetting.getProdWhiteList() == null || !envSetting.getProdWhiteList().contains(userId)) {
-                return true;
-            }
-        }
-        return false;
+        return taskProgressScheduler.isSkippingProdEnv(task, userId);
     }
 
-    // 子任务达成后，计算父任务的新进度状态
-    private UserTaskProcessResult processTaskByCompletedTask(Task task, Task subTask,
-                                                             TaskProgressContext preProcessContext,
-                                                             UserTaskProcessResult subTaskProcessResult) {
-        TaskProgressContext currentProgressContext = TaskProgressContext.createFromSubTaskPreviousContext(task, subTask,
-                preProcessContext.getTimestamp(), preProcessContext.getEventTime(), preProcessContext, subTaskProcessResult);
-        return processTaskProgress(task, currentProgressContext);
-    }
 
     private void checkAdminMis(Task task, String mis) {
         Preconditions.checkArgument(StringUtils.isNotBlank(mis), "管理员mis不能为空");
@@ -627,6 +473,11 @@ public class TaskBizImpl implements ITaskBiz {
         } else {
             return new Date(endTime);
         }
+    }
+
+    @Override
+    public List<Task> getTaskByAppId(int appId) {
+        return taskRepository.getByAppId(appId);
     }
 
     // 自定义周期类型时，eventTime所在周期的开始时间

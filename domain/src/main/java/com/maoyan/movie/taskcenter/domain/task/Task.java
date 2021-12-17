@@ -92,11 +92,6 @@ public class Task implements Serializable {
     private long repeatablePeriod;
 
     /**
-     * 自定义重复周期长度的单位 TODO 晚点实现
-     */
-    private long repeatablePeriodUnit;
-
-    /**
      * 单周期内可重复完成的次数
      */
     private int repeatableCountInPeriod;
@@ -140,6 +135,18 @@ public class Task implements Serializable {
      * 环境相关的设置
      */
     private EnvSetting envSetting;
+
+    /**
+     * 任务来源
+     */
+    private TaskSrcType srcType;
+
+    /**
+     * 任务来源的ID
+     * srcType=0时，不使用
+     * srcType=1时，应用ID
+     */
+    private int srcId;
 
     /**
      * 创建人mis号
@@ -385,6 +392,22 @@ public class Task implements Serializable {
         this.updated = updated;
     }
 
+    public TaskSrcType getSrcType() {
+        return srcType;
+    }
+
+    public void setSrcType(TaskSrcType srcType) {
+        this.srcType = srcType;
+    }
+
+    public int getSrcId() {
+        return srcId;
+    }
+
+    public void setSrcId(int srcId) {
+        this.srcId = srcId;
+    }
+
     @Override
     public String toString() {
         return "Task{" +
@@ -412,6 +435,8 @@ public class Task implements Serializable {
                 ", taskTagList=" + taskTagList +
                 ", adminMisList=" + adminMisList +
                 ", envSetting=" + envSetting +
+                ", srcType=" + srcType +
+                ", srcId=" + srcId +
                 ", creatorMis='" + creatorMis + '\'' +
                 ", lastUpdaterMis='" + lastUpdaterMis + '\'' +
                 ", created=" + created +

@@ -11,6 +11,7 @@ import com.maoyan.movie.taskcenter.domain.task.po.TaskRewardPO;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardDetail;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -157,11 +158,11 @@ class TaskRewardRepository {
         TaskRewardPO taskRewardPO = new TaskRewardPO();
         taskRewardPO.setId(taskReward.getId());
         taskRewardPO.setTaskId(taskReward.getTaskId());
-        taskRewardPO.setTitle(taskReward.getTitle());
-        taskRewardPO.setSubTitle(taskReward.getSubTitle());
-        taskRewardPO.setImageUrl(taskReward.getImageUrl());
-        taskRewardPO.setRedirectDesc(taskReward.getRedirectDesc());
-        taskRewardPO.setRedirectUrl(taskReward.getRedirectUrl());
+        taskRewardPO.setTitle(StringUtils.defaultIfEmpty(taskReward.getTitle(), ""));
+        taskRewardPO.setSubTitle(StringUtils.defaultIfEmpty(taskReward.getSubTitle(), ""));
+        taskRewardPO.setImageUrl(StringUtils.defaultIfEmpty(taskReward.getImageUrl(), ""));
+        taskRewardPO.setRedirectDesc(StringUtils.defaultIfEmpty(taskReward.getRedirectDesc(), ""));
+        taskRewardPO.setRedirectUrl(StringUtils.defaultIfEmpty(taskReward.getRedirectUrl(), ""));
         taskRewardPO.setType(taskReward.getType().getCode());
         if (taskReward.getDetail() != null) {
             taskRewardPO.setDetail(JSON.toJSONString(taskReward.getDetail()));

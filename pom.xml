@@ -11,7 +11,7 @@
     <packaging>pom</packaging>
 
     <properties>
-        <maoyan-inf-bom.version>1.2.15.2-SPRINGBOOT.RELEASE</maoyan-inf-bom.version>
+        <maoyan-inf-bom.version>1.2.18-SPRINGBOOT.RELEASE</maoyan-inf-bom.version>
         <movie-common-thrift.version>1.3.21</movie-common-thrift.version>
         <reflections.version>0.9.10</reflections.version>
         <movie-tair-serializer.version>0.0.4</movie-tair-serializer.version>
@@ -53,7 +53,7 @@
             <dependency>
                 <groupId>com.cip.crane</groupId>
                 <artifactId>crane-client</artifactId>
-                <version>1.4.1</version>
+                <version>1.4.1.1</version>
             </dependency>
             <dependency>
                 <groupId>com.dianping.zebra</groupId>
@@ -107,7 +107,7 @@
             <dependency>
                 <groupId>com.maoyan</groupId>
                 <artifactId>movie-taskcenter-export</artifactId>
-                <version>1.1.3</version>
+                <version>1.1.6</version>
             </dependency>
 
             <dependency>
@@ -309,6 +309,12 @@
                 <groupId>com.maoyan</groupId>
                 <artifactId>movie-oceanus-sdk</artifactId>
                 <version>${movie-oceanus-sdk.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <artifactId>servlet-api</artifactId>
+                        <groupId>javax.servlet</groupId>
+                    </exclusion>
+                </exclusions>
             </dependency>
 
             <dependency>
