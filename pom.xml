@@ -165,7 +165,7 @@
             <dependency>
                 <groupId>com.maoyan</groupId>
                 <artifactId>inf-user-center.export</artifactId>
-                <version>1.5.54-SNAPSHOT</version>
+                <version>1.5.57-SNAPSHOT</version>
                 <exclusions>
                     <exclusion>
                         <artifactId>thrift-generator</artifactId>
