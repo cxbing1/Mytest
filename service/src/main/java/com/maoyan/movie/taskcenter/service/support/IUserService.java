@@ -25,4 +25,6 @@ public interface IUserService {
     Map<Long, UserV1> getMap(Set<Long> ids);
 
     String getUserMobile(long userId);
+
+    void confirmTaskCenterCancellation(long userId);
 }

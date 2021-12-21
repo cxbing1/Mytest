@@ -4,7 +4,6 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans
        http://www.springframework.org/schema/beans/spring-beans.xsd">
 
-    <import resource="classpath:crane/crane-config.xml"/>
     <import resource="classpath:cache/spring-cache.xml"/>
     <!--<import resource="classpath:mafka/mafka-producer-config.xml"/>-->
     <import resource="classpath:mcc/mcc.xml"/>
