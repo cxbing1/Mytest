@@ -431,7 +431,7 @@ public class TaskRepositoryImpl implements ITaskRepository {
         TaskPO taskPO = new TaskPO();
 
         taskPO.setId(task.getId());
-        taskPO.setGid(task.getGid());
+        taskPO.setGid(StringUtils.defaultIfEmpty(task.getGid(), ""));
         taskPO.setName(StringUtils.defaultIfEmpty(task.getName(), ""));
         taskPO.setOnlineStatus(task.getOnlineStatus().getCode());
         taskPO.setStartTime(task.getStartTime());
