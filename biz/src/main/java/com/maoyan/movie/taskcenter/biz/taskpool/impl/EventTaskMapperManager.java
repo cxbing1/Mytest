@@ -11,7 +11,6 @@ import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
-import com.maoyan.movie.taskcenter.domain.taskpool.po.EventTaskMapPO;
 import com.maoyan.movie.taskcenter.service.taskpool.IEventTaskMapRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -54,7 +53,7 @@ class EventTaskMapperManager {
                 return null;
             }
         }
-        List<Integer> taskIdList = eventTaskMapRepository.getTasksByEvent(event.getId());
+        List<Integer> taskIdList = eventTaskMapRepository.getOnlineTasksByEvent(event.getId());
         if (taskIdList == null) {
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT, "event.noRelatedTask", "0", "eventId="+userEvent.getEventId());
             return null;
@@ -74,7 +73,7 @@ class EventTaskMapperManager {
      * @return
      */
     List<Task> getRunningTaskByRelatedEvent(Event event) {
-        List<Integer> taskIdList = eventTaskMapRepository.getTasksByEvent(event.getId());
+        List<Integer> taskIdList = eventTaskMapRepository.getOnlineTasksByEvent(event.getId());
         if (taskIdList == null) {
             return null;
         }
