@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
@@ -13,29 +14,14 @@ import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposer;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
-import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventIdempotenceMatchRule;
-import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventRollbackRule;
+import com.maoyan.movie.taskcenter.domain.task.condition.*;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.*;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecordKey;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.*;
 import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
-
-import java.util.*;
-import java.util.stream.Collectors;
-import javax.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.assertj.core.util.Lists;
 import org.joda.time.DateTime;
@@ -44,6 +30,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 任务进度处理器
@@ -118,17 +108,18 @@ class TaskProgressProcessor {
 
     /**
      * 创建以子任务为基础的上下文
-     * @param currentTask 当前任务
-     * @param subTask 当前子任务
-     * @param timestamp 当前子任务产生影响的时间
-     * @param eventTime 当前子任务的业务时间
+     *
+     * @param currentTask     当前任务
+     * @param subTask         当前子任务
+     * @param timestamp       当前子任务产生影响的时间
+     * @param eventTime       当前子任务的业务时间
      * @param previousContext 前一个上下文，子任务计算流程都是由某个刚刚完成的任务进度产生的
      * @return
      */
     public TaskProgressContext createFromSubTaskPreviousContext(Task currentTask, Task subTask,
-                                                                 long timestamp, long eventTime,
-                                                                 TaskProgressContext previousContext,
-                                                                 UserTaskProcessResult subTaskProcessResult) {
+                                                                long timestamp, long eventTime,
+                                                                TaskProgressContext previousContext,
+                                                                UserTaskProcessResult subTaskProcessResult) {
         Preconditions.checkArgument(previousContext != null, "previousContext cannot be null");
         return new TaskProgressContext(
                 currentTask,
@@ -796,6 +787,32 @@ class TaskProgressProcessor {
         return processResult;
     }
 
+    /**
+     * 获取自定义事件计数参数字段对应的计数值
+     */
+    private Long getCustomEventCountValue(TaskCondition targetCondition, TaskProgressContext context) {
+        Long customEventCount = null;
+
+        List<EventConditionMatchRule> eventConditionMatchRules = targetCondition.getEventConditionMatchRules();
+        Map<String, String> sourceExtInfo = context.getSourceExtInfo();
+
+        if (CollectionUtils.isNotEmpty(eventConditionMatchRules) && MapUtils.isNotEmpty(sourceExtInfo)) {
+            // 获取用于计算【事件进度】的参数名称
+            Optional<EventConditionMatchRule> progressCountingRuleOptional = eventConditionMatchRules.stream()
+                    .filter(t -> t instanceof EventProgressCountingRule)
+                    .findFirst();
+
+            if (progressCountingRuleOptional.isPresent()) {
+                EventProgressCountingRule eventConditionMatchRule = (EventProgressCountingRule) progressCountingRuleOptional.get();
+                String countValue = sourceExtInfo.get(eventConditionMatchRule.getCountParamName());
+                if (StringUtils.isNotEmpty(countValue) && StringUtils.isNumeric(countValue)) {
+                    customEventCount = Long.parseLong(countValue);
+                }
+            }
+        }
+        return customEventCount;
+    }
+
     private boolean recalcStaticConditionProgress(TaskProgressContext context,
                                                   Task task,
                                                   TaskUserProgress taskUserProgress,
@@ -806,7 +823,8 @@ class TaskProgressProcessor {
         String idempotentKey = "";
         if (targetCondition.getType() == TaskConditionTypeEnum.EVENT) {
             if (task.getConditionComposer().getProgressType() == ConditionProgressTypeEnum.COUNTER) {
-                eventValue = context.getAddConditionProgressCount();
+                Long customEventCountValue = getCustomEventCountValue(targetCondition, context);
+                eventValue = customEventCountValue != null ? customEventCountValue : context.getAddConditionProgressCount();
                 if (eventValue <= 0) {
                     eventValue = 1;
                 }
