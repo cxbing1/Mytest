@@ -1,6 +1,5 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
-import com.alibaba.fastjson.JSON;
 import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
@@ -348,6 +347,10 @@ class TaskProgressProcessor {
         UserRecord userRecord = null;
         if (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT) {
             UserEvent userEvent = (UserEvent) context.getCurrentUserData();
+            Long customEventCountValue = getCustomEventCountValue(condition, context);
+            if (customEventCountValue != null) {
+                userEvent.setValueCount(customEventCountValue);
+            }
             userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(), userEvent, getIdempotentKey(userEvent, condition));
         } else if (context.getCurrentUserDataType() == TaskConditionTypeEnum.SUB_TASK) {
             userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(),
