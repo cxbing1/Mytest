@@ -31,7 +31,7 @@ public enum EventConditionMatchRuleTypeEnum {
     ROLLBACK(4, "回滚", "判定回滚事件是否确定反转", 4, EventRollbackRule.class),
 
 
-    EVENT_PROGRESS_COUNTING_PARAM(5, "事件进度计数参数", "用于特定场景的任务进度计数", 5, EventProgressCountingRule.class);
+    EVENT_PROGRESS_COUNTING_PARAM(5, "进度计数参数", "用于特定场景的任务进度计数", 5, EventProgressCountingRule.class);
 
     private int code;
     private String name;

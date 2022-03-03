@@ -348,10 +348,7 @@ class TaskProgressProcessor {
         if (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT) {
             UserEvent userEvent = (UserEvent) context.getCurrentUserData();
             Long customEventCountValue = getCustomEventCountValue(condition, context);
-            if (customEventCountValue != null) {
-                userEvent.setValueCount(customEventCountValue);
-            }
-            userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(), userEvent, getIdempotentKey(userEvent, condition));
+            userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(), userEvent, customEventCountValue, getIdempotentKey(userEvent, condition));
         } else if (context.getCurrentUserDataType() == TaskConditionTypeEnum.SUB_TASK) {
             userRecord = userConditionRecordRepository.newUserRecord(task.getId(), condition.getId(),
                     context.getUserId(), context.getChannelId(),

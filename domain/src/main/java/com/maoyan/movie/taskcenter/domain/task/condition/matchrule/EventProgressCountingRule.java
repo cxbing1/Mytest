@@ -14,7 +14,7 @@ import java.io.Serializable;
  */
 @Data
 public class EventProgressCountingRule implements EventConditionMatchRule, Serializable {
-
+	private static final long serialVersionUID = 767522638678371372L;
 	private String countParamName;
 
 	@Override
