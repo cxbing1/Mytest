@@ -5,12 +5,17 @@ import com.maoyan.movie.taskcenter.export.task.enums.TUserEventStatusEnum;
 import com.maoyan.movie.taskcenter.export.task.models.*;
 import com.maoyan.movie.taskcenter.export.task.params.TAddUserEventRequest;
 import com.maoyan.movie.taskcenter.export.task.params.TAddUserEventResponse;
+import com.maoyan.movie.taskcenter.export.task.params.TGetTaskRequest;
+import com.maoyan.movie.taskcenter.export.task.params.TGetTaskResponse;
 import com.maoyan.movie.taskcenter.export.task.services.ITaskCenterRemoteService;
+import org.apache.http.util.Asserts;
 import org.junit.Assert;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.annotation.Resource;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * @author yangying14
@@ -22,6 +27,18 @@ public class TaskCenterTestBase {
     protected ITaskCenterRemoteService taskCenterRemoteService;
     @Resource
     protected ITaskBiz taskBiz;
+
+    protected TTask getTask(int taskId) {
+        TGetTaskResponse resp = taskCenterRemoteService.getTask(new TGetTaskRequest(taskId));
+        Asserts.check(resp != null && resp.isSuccess(), "getTask failed");
+        return resp.getData();
+    }
+
+    protected List<Integer> getTaskConditionIds(int taskId) {
+        TTask task = getTask(taskId);
+        Asserts.check(task != null, "task cannot be null");
+        return task.getConditionComposer().getTaskConditionList().stream().map(TTaskCondition::getConditionId).collect(Collectors.toList());
+    }
 
     protected void testAddUserEventTaskResult(TAddUserEventResponse addResp, int taskId, int conditionId,
                                               boolean expectProgressOldFinished, boolean expectProgressNewFinished,

@@ -86,7 +86,8 @@ public enum EventConditionMatchRuleTypeEnum {
             Lists.newArrayList(
                     EventConditionMatchRuleTypeEnum.BIZ_ID,
                     EventConditionMatchRuleTypeEnum.CHANNEL_ID,
-                    EventConditionMatchRuleTypeEnum.ROLLBACK);
+                    EventConditionMatchRuleTypeEnum.ROLLBACK,
+                    EventConditionMatchRuleTypeEnum.EVENT_PROGRESS_COUNTING_PARAM);
 
     public static List<EventConditionMatchRuleTypeEnum> getSingletonRuleType() {
         return singletonRuleType;

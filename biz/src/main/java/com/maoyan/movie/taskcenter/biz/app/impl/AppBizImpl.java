@@ -1059,6 +1059,11 @@ public class AppBizImpl implements IAppBiz {
                             aRule.setRollback(tRule.isRollback());
                             aRule.setDesc(tRule.getDesc());
                             return aRule;
+                        } else if (type == EventConditionMatchRuleTypeEnum.EVENT_PROGRESS_COUNTING_PARAM) {
+                            EventProgressCountingRule tRule = (EventProgressCountingRule) r;
+                            EventProgressCountingRule aRule = new EventProgressCountingRule();
+                            aRule.setCountParamName(tRule.getCountParamName());
+                            return aRule;
                         }
                         return null;
                     }).filter(Objects::nonNull).collect(Collectors.toList()));
