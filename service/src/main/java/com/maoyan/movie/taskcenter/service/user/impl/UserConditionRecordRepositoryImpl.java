@@ -13,19 +13,16 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.UserRecordPO;
 import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
-import javax.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author yangying14
@@ -68,12 +65,13 @@ public class UserConditionRecordRepositoryImpl implements IUserConditionRecordRe
     };
 
     @Override
-    public UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent, String idempotentKey) {
+    public UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent, Long customEventCountValue, String idempotentKey) {
+        long valueCount = customEventCountValue != null ? customEventCountValue : userEvent.getValueCount();
         return new UserRecord(userEvent.getUserId(), userEvent.getChannelId(), taskId, conditionId,
                 TaskConditionTypeEnum.EVENT, generateEventRecordUniqueKey(userEvent),
                 userEvent,
                 0, 0,
-                userEvent.getValueCount(), new Date(userEvent.getTimestamp()), new Date(userEvent.getEventTime()), idempotentKey, null);
+                valueCount, new Date(userEvent.getTimestamp()), new Date(userEvent.getEventTime()), idempotentKey, null);
     }
 
     @Override

@@ -513,6 +513,13 @@ public class AppBizImpl implements IAppBiz {
                     rules.add(dr);
                     break;
                 }
+                case EVENT_PROGRESS_COUNTING_PARAM: {
+                    EventProgressCountingRule sr = (EventProgressCountingRule)srcRule;
+                    EventProgressCountingRule dr = new EventProgressCountingRule();
+                    dr.setCountParamName(sr.getCountParamName());
+                    rules.add(dr);
+                    break;
+                }
             }
         }
         return rules;
@@ -799,6 +806,7 @@ public class AppBizImpl implements IAppBiz {
             }
             case CHANNEL_ID:
             case EVENT_IDEMPOTENCE:
+            case EVENT_PROGRESS_COUNTING_PARAM:
                 break;
         }
     }
@@ -1058,6 +1066,11 @@ public class AppBizImpl implements IAppBiz {
                             aRule.setValues(tRule.getValues());
                             aRule.setRollback(tRule.isRollback());
                             aRule.setDesc(tRule.getDesc());
+                            return aRule;
+                        } else if (type == EventConditionMatchRuleTypeEnum.EVENT_PROGRESS_COUNTING_PARAM) {
+                            EventProgressCountingRule tRule = (EventProgressCountingRule) r;
+                            EventProgressCountingRule aRule = new EventProgressCountingRule();
+                            aRule.setCountParamName(tRule.getCountParamName());
                             return aRule;
                         }
                         return null;

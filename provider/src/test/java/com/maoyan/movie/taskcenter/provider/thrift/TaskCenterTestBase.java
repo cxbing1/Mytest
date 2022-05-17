@@ -5,12 +5,16 @@ import com.maoyan.movie.taskcenter.export.task.enums.TUserEventStatusEnum;
 import com.maoyan.movie.taskcenter.export.task.models.*;
 import com.maoyan.movie.taskcenter.export.task.params.TAddUserEventRequest;
 import com.maoyan.movie.taskcenter.export.task.params.TAddUserEventResponse;
+import com.maoyan.movie.taskcenter.export.task.params.TGetTaskRequest;
+import com.maoyan.movie.taskcenter.export.task.params.TGetTaskResponse;
 import com.maoyan.movie.taskcenter.export.task.services.ITaskCenterRemoteService;
 import org.junit.Assert;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.annotation.Resource;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * @author yangying14
@@ -22,6 +26,18 @@ public class TaskCenterTestBase {
     protected ITaskCenterRemoteService taskCenterRemoteService;
     @Resource
     protected ITaskBiz taskBiz;
+
+    protected TTask getTask(int taskId) {
+        TGetTaskResponse resp = taskCenterRemoteService.getTask(new TGetTaskRequest(taskId));
+        Assert.assertTrue("getTask failed", resp != null && resp.isSuccess());
+        return resp.getData();
+    }
+
+    protected List<Integer> getTaskConditionIds(int taskId) {
+        TTask task = getTask(taskId);
+        Assert.assertNotNull("task cannot be null", task);
+        return task.getConditionComposer().getTaskConditionList().stream().map(TTaskCondition::getConditionId).collect(Collectors.toList());
+    }
 
     protected void testAddUserEventTaskResult(TAddUserEventResponse addResp, int taskId, int conditionId,
                                               boolean expectProgressOldFinished, boolean expectProgressNewFinished,
@@ -82,17 +98,23 @@ public class TaskCenterTestBase {
 
     protected TAddUserEventResponse addUserEvent(long userId, int channelId, int eventId, String bizId, boolean rollback,
                                                  long eventTime, Map<String, String> extInfo, boolean expectOk) {
+        return addUserEvent(userId, channelId, eventId, bizId, 1, rollback, eventTime, extInfo, expectOk);
+    }
+
+    protected TAddUserEventResponse addUserEvent(long userId, int channelId, int eventId, String bizId, long valueCount, boolean rollback,
+                                                 long eventTime, Map<String, String> extInfo, boolean expectOk) {
         TUserEvent ue = new TUserEvent();
         ue.setUserId(userId);
         ue.setChannelId(channelId);
         ue.setEventId(eventId);
         ue.setBizId(bizId);
+        ue.setValueCount(valueCount);
         ue.setEventTime(eventTime);
         ue.setTimestamp(System.currentTimeMillis());
         ue.setRollbackMsg(rollback);
         ue.setExtInfo(extInfo);
         if (rollback) {
-            ue.setStatus(TUserEventStatusEnum.CANCEL);
+            ue.setStatus(TUserEventStatusEnum.SPAM);
         } else {
             ue.setStatus(TUserEventStatusEnum.NORMAL);
         }

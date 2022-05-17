@@ -17,12 +17,13 @@ public interface IUserConditionRecordRepository {
 
     /**
      * 创建新的用户事件类的用户记录
+     *
      * @param taskId
      * @param conditionId
      * @param userEvent
      * @param idempotentKey
      */
-    UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent, String idempotentKey);
+    UserRecord newUserRecord(int taskId, int conditionId, UserEvent userEvent, Long customEventCountValue, String idempotentKey);
 
     /**
      * 创建新的子任务类的用户记录
