@@ -513,6 +513,13 @@ public class AppBizImpl implements IAppBiz {
                     rules.add(dr);
                     break;
                 }
+                case EVENT_PROGRESS_COUNTING_PARAM: {
+                    EventProgressCountingRule sr = (EventProgressCountingRule)srcRule;
+                    EventProgressCountingRule dr = new EventProgressCountingRule();
+                    dr.setCountParamName(sr.getCountParamName());
+                    rules.add(dr);
+                    break;
+                }
             }
         }
         return rules;
@@ -799,6 +806,7 @@ public class AppBizImpl implements IAppBiz {
             }
             case CHANNEL_ID:
             case EVENT_IDEMPOTENCE:
+            case EVENT_PROGRESS_COUNTING_PARAM:
                 break;
         }
     }

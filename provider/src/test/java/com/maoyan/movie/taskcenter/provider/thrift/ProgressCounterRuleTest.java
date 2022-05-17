@@ -129,7 +129,7 @@ public class ProgressCounterRuleTest extends TaskCenterTestBase {
     @Test
     public void test_t2_2_success() {
         final long userId = System.currentTimeMillis();
-        TaskParam p = createParam(502, 1, 67, "2021-12-07 14:00:00", false);
+        TaskParam p = createParam(500, 1, 67, "2021-12-07 14:00:00", false);
         System.out.println("[---test---] userId: " + userId);
         testTaskStep(p, userId, "biz1", 1, EXTPARAM_TICKET_2, true,
                 0, 2, false, true,
