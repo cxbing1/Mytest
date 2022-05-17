@@ -115,7 +115,7 @@ public class TaskCenterTestBase {
         ue.setRollbackMsg(rollback);
         ue.setExtInfo(extInfo);
         if (rollback) {
-            ue.setStatus(TUserEventStatusEnum.CANCEL);
+            ue.setStatus(TUserEventStatusEnum.SPAM);
         } else {
             ue.setStatus(TUserEventStatusEnum.NORMAL);
         }
