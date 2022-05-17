@@ -8,7 +8,6 @@ import com.maoyan.movie.taskcenter.export.task.params.TAddUserEventResponse;
 import com.maoyan.movie.taskcenter.export.task.params.TGetTaskRequest;
 import com.maoyan.movie.taskcenter.export.task.params.TGetTaskResponse;
 import com.maoyan.movie.taskcenter.export.task.services.ITaskCenterRemoteService;
-import org.apache.http.util.Asserts;
 import org.junit.Assert;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -30,13 +29,13 @@ public class TaskCenterTestBase {
 
     protected TTask getTask(int taskId) {
         TGetTaskResponse resp = taskCenterRemoteService.getTask(new TGetTaskRequest(taskId));
-        Asserts.check(resp != null && resp.isSuccess(), "getTask failed");
+        Assert.assertTrue("getTask failed", resp != null && resp.isSuccess());
         return resp.getData();
     }
 
     protected List<Integer> getTaskConditionIds(int taskId) {
         TTask task = getTask(taskId);
-        Asserts.check(task != null, "task cannot be null");
+        Assert.assertNotNull("task cannot be null", task);
         return task.getConditionComposer().getTaskConditionList().stream().map(TTaskCondition::getConditionId).collect(Collectors.toList());
     }
 
