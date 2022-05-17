@@ -99,11 +99,17 @@ public class TaskCenterTestBase {
 
     protected TAddUserEventResponse addUserEvent(long userId, int channelId, int eventId, String bizId, boolean rollback,
                                                  long eventTime, Map<String, String> extInfo, boolean expectOk) {
+        return addUserEvent(userId, channelId, eventId, bizId, 1, rollback, eventTime, extInfo, expectOk);
+    }
+
+    protected TAddUserEventResponse addUserEvent(long userId, int channelId, int eventId, String bizId, long valueCount, boolean rollback,
+                                                 long eventTime, Map<String, String> extInfo, boolean expectOk) {
         TUserEvent ue = new TUserEvent();
         ue.setUserId(userId);
         ue.setChannelId(channelId);
         ue.setEventId(eventId);
         ue.setBizId(bizId);
+        ue.setValueCount(valueCount);
         ue.setEventTime(eventTime);
         ue.setTimestamp(System.currentTimeMillis());
         ue.setRollbackMsg(rollback);

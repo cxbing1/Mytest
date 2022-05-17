@@ -31,6 +31,7 @@ public class ProgressCounterRuleTest extends TaskCenterTestBase {
     private static final Map<String, String> EXTPARAM_TICKET_NONE = ImmutableMap.<String, String>builder().build();
     private static final Map<String, String> EXTPARAM_TICKET_1 = ImmutableMap.<String, String>builder().put("ticketNum", "1").build();
     private static final Map<String, String> EXTPARAM_TICKET_2 = ImmutableMap.<String, String>builder().put("ticketNum", "2").build();
+    private static final Map<String, String> EXTPARAM_TICKET_3 = ImmutableMap.<String, String>builder().put("ticketNum", "3").build();
 
     private static class TaskParam {
         private final int taskId;
@@ -96,7 +97,7 @@ public class ProgressCounterRuleTest extends TaskCenterTestBase {
     @Test
     public void test_t1_1_success() {
         final long userId = System.currentTimeMillis();
-        TaskParam p = createParam(499, 1, 67, "2021-12-07 14:00:00", false);
+        TaskParam p = createParam(503, 1, 67, "2021-12-07 14:00:00", false);
         System.out.println("[---test---] userId: " + userId);
         testTaskStep(p, userId, "biz1", 1, EXTPARAM_TICKET_1, true,
                 0, 1, false, true,
@@ -106,7 +107,7 @@ public class ProgressCounterRuleTest extends TaskCenterTestBase {
     @Test
     public void test_t1_2_success() {
         final long userId = System.currentTimeMillis();
-        TaskParam p = createParam(499, 1, 67, "2021-12-07 14:00:00", false);
+        TaskParam p = createParam(503, 1, 67, "2021-12-07 14:00:00", false);
         System.out.println("[---test---] userId: " + userId);
         testTaskStep(p, userId, "biz1", 1, EXTPARAM_TICKET_2, true,
                 0, 1, false, true,
@@ -116,7 +117,7 @@ public class ProgressCounterRuleTest extends TaskCenterTestBase {
     @Test
     public void test_t2_1_1_success() {
         final long userId = System.currentTimeMillis();
-        TaskParam p = createParam(500, 1, 67, "2021-12-07 14:00:00", false);
+        TaskParam p = createParam(504, 1, 67, "2021-12-07 14:00:00", false);
         System.out.println("[---test---] userId: " + userId);
         testTaskStep(p, userId, "biz1", 1, EXTPARAM_TICKET_1, true,
                 0, 1, false, false,
@@ -129,7 +130,7 @@ public class ProgressCounterRuleTest extends TaskCenterTestBase {
     @Test
     public void test_t2_2_success() {
         final long userId = System.currentTimeMillis();
-        TaskParam p = createParam(500, 1, 67, "2021-12-07 14:00:00", false);
+        TaskParam p = createParam(504, 1, 67, "2021-12-07 14:00:00", false);
         System.out.println("[---test---] userId: " + userId);
         testTaskStep(p, userId, "biz1", 1, EXTPARAM_TICKET_2, true,
                 0, 2, false, true,
@@ -138,22 +139,84 @@ public class ProgressCounterRuleTest extends TaskCenterTestBase {
 
     @Test
     public void test_t3_1_1_1_success() {
+        final long userId = System.currentTimeMillis();
+        TaskParam p = createParam(505, 1, 67, "2021-12-07 14:00:00", false);
+        System.out.println("[---test---] userId: " + userId);
+        testTaskStep(p, userId, "biz1", 1, EXTPARAM_TICKET_1, true,
+                0, 1, false, false,
+                false, false);
+        testTaskStep(p, userId, "biz2", 1, EXTPARAM_TICKET_1, true,
+                1, 2, false, false,
+                false, false);
+        testTaskStep(p, userId, "biz3", 1, EXTPARAM_TICKET_1, true,
+                2, 3, false, true,
+                false, true);
     }
 
     @Test
     public void test_t3_1_2_success() {
+        final long userId = System.currentTimeMillis();
+        TaskParam p = createParam(505, 1, 67, "2021-12-07 14:00:00", false);
+        System.out.println("[---test---] userId: " + userId);
+        testTaskStep(p, userId, "biz1", 1, EXTPARAM_TICKET_1, true,
+                0, 1, false, false,
+                false, false);
+        testTaskStep(p, userId, "biz2", 1, EXTPARAM_TICKET_2, true,
+                1, 3, false, true,
+                false, true);
     }
 
     @Test
     public void test_t3_2_1_success() {
+        final long userId = System.currentTimeMillis();
+        TaskParam p = createParam(505, 1, 67, "2021-12-07 14:00:00", false);
+        System.out.println("[---test---] userId: " + userId);
+        testTaskStep(p, userId, "biz1", 1, EXTPARAM_TICKET_2, true,
+                0, 2, false, false,
+                false, false);
+        testTaskStep(p, userId, "biz2", 1, EXTPARAM_TICKET_1, true,
+                2, 3, false, true,
+                false, true);
     }
 
     @Test
     public void test_t3_3_success() {
+        final long userId = System.currentTimeMillis();
+        TaskParam p = createParam(505, 1, 67, "2021-12-07 14:00:00", false);
+        System.out.println("[---test---] userId: " + userId);
+        testTaskStep(p, userId, "biz1", 1, EXTPARAM_TICKET_3, true,
+                0, 3, false, true,
+                false, true);
     }
 
     @Test
-    public void test_missingExtValue_failed() {
+    public void test_missingExtValue_t1_workingTo_1of1() {
+        final long userId = System.currentTimeMillis();
+        TaskParam p = createParam(503, 1, 67, "2021-12-07 14:00:00", false);
+        System.out.println("[---test---] userId: " + userId);
+        testTaskStep(p, userId, "biz1", 1, EXTPARAM_TICKET_NONE, true,
+                0, 1, false, true,
+                false, true);
+    }
+
+    @Test
+    public void test_missingExtValue_t2_workingTo_1of2() {
+        final long userId = System.currentTimeMillis();
+        TaskParam p = createParam(504, 1, 67, "2021-12-07 14:00:00", false);
+        System.out.println("[---test---] userId: " + userId);
+        testTaskStep(p, userId, "biz1", 1, EXTPARAM_TICKET_NONE, true,
+                0, 1, false, false,
+                false, false);
+    }
+
+    @Test
+    public void test_missingExtValue_t3_workingTo_2of3() {
+        final long userId = System.currentTimeMillis();
+        TaskParam p = createParam(505, 1, 67, "2021-12-07 14:00:00", false);
+        System.out.println("[---test---] userId: " + userId);
+        testTaskStep(p, userId, "biz1", 2, 1, EXTPARAM_TICKET_NONE, true,
+                0, 2, false, false,
+                false, false);
     }
 
     private void testTaskStep(final TaskParam taskParam, long userId,
@@ -162,9 +225,21 @@ public class ProgressCounterRuleTest extends TaskCenterTestBase {
                               int expectConditionValueOld, int expectConditionValue,
                               boolean expectConditionFinishedOld, boolean expectConditionFinished,
                               boolean expectFinishedOld, boolean expectFinished) {
+        testTaskStep(taskParam, userId, bizId, 1, conditionIndex, extParam, expectAddOk,
+                expectConditionValueOld, expectConditionValue,
+                expectConditionFinishedOld, expectConditionFinished,
+                expectFinishedOld, expectFinished);
+    }
+
+    private void testTaskStep(final TaskParam taskParam, long userId,
+                              String bizId, long valueCount, int conditionIndex, Map<String, String> extParam,
+                              boolean expectAddOk,
+                              int expectConditionValueOld, int expectConditionValue,
+                              boolean expectConditionFinishedOld, boolean expectConditionFinished,
+                              boolean expectFinishedOld, boolean expectFinished) {
         long eventTime = taskParam.getEventTime();
         TAddUserEventResponse addResp1 = addUserEvent(userId, taskParam.getChannelId(),
-                taskParam.getEvent(), bizId, taskParam.isRollback(),
+                taskParam.getEvent(), bizId, valueCount, taskParam.isRollback(),
                 eventTime, extParam, expectAddOk);
         testAddUserEventTaskResult(addResp1,
                 expectAddOk,
