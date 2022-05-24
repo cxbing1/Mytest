@@ -8,7 +8,11 @@ JVM_GC=$JVM_GC" -XX:CMSFullGCsBeforeCompaction=0 -XX:+UseCMSCompactAtFullCollect
 # jdk1.8中, 持久代被MetaSpace取代。PermSize参数废弃
 JVM_HEAP="-XX:SurvivorRatio=8 -XX:+HeapDumpOnOutOfMemoryError -XX:ReservedCodeCacheSize=128m
 -XX:InitialCodeCacheSize=128m"
-JVM_SIZE="-Xmx4g -Xms4g"
+if [[ "$ENV" == "staging" || "$ENV" == "qatest" ]]; then
+  JVM_SIZE="-Xmx2g -Xms2g"
+else
+  JVM_SIZE="-Xmx4g -Xms4g"
+fi
 
 
 # ------------------------------------
