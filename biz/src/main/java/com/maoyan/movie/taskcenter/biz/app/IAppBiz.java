@@ -17,7 +17,7 @@ public interface IAppBiz {
 
     void removeApp(int taskId, String mis);
 
-    void setAppStatus(String appId, AppStatusEnum appStatus, String mis);
+    void setAppStatus(String appId, AppStatusEnum appStatus, String mis, String adminLogEvent);
 
     // TODO 是否仍然使用应用的状态？
     void setAppTaskStatus(String appId, int appTaskId, TaskStatusEnum appStatus, String mis);

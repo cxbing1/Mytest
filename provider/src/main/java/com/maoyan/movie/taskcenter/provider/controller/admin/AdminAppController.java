@@ -117,7 +117,7 @@ public class AdminAppController {
         // 操作日志在appBiz的方法内实现了
         switch (typeEnum) {
             case APP:
-                appBiz.setAppStatus(appId, appStatusEnum, loginMis);
+                appBiz.setAppStatus(appId, appStatusEnum, loginMis, null);
                 break;
             case APP_TASK:
                 appBiz.setAppTaskStatus(appId, appTaskId, appStatusEnum.getTaskStatus(), loginMis);

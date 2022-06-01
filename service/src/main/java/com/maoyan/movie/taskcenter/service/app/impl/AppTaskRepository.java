@@ -245,6 +245,11 @@ class AppTaskRepository {
         }
         po.setStartTime(appTask.getStartTime());
         po.setEndTime(appTask.getEndTime());
+        if (appTask.getDisabled() != null) {
+            po.setDisabled(appTask.getDisabled() ? 1 : 0);
+        } else {
+            po.setDisabled(null);
+        }
         if (appTask.getAutoStart() != null) {
             po.setAutoStart(appTask.getAutoStart() ? 1 : 0);
         } else {

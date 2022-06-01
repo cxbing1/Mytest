@@ -24,6 +24,11 @@ public interface IAdminLogService {
     String EVENT_ONLINE_STAGING = "上线staging";
     String EVENT_OFFLINE = "下线";
     String EVENT_SYNC = "同步";
+    String EVENT_TANGRAM_ADD = "唐图新增";
+    String EVENT_TANGRAM_EDIT = "唐图编辑";
+    String EVENT_TANGRAM_DELETE = "唐图删除";
+    String EVENT_TANGRAM_ONLINE = "唐图上线";
+    String EVENT_TANGRAM_OFFLINE = "唐图下线";
 
     /**
      * 添加操作日志

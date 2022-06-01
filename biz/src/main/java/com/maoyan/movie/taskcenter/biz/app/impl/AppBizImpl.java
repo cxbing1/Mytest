@@ -139,8 +139,13 @@ public class AppBizImpl implements IAppBiz {
         List<Task> realTasks = Lists.newArrayList();
         if (CollectionUtils.isNotEmpty(appTaskList)) {
             for (AppTask appTask : appTaskList) {
-                Task oldRealTask = taskBiz.getTask(appTask.getInstanceTaskId());
-                if (generateInstance) {
+                boolean bindRealTask = generateInstance;
+                if (appTask.getDisabled() != null && appTask.getDisabled()) {
+                    // 禁用了，则不创建任务，并稍后删除可能已创建好的任务
+                    bindRealTask = false;
+                }
+                if (bindRealTask) {
+                    Task oldRealTask = taskBiz.getTask(appTask.getInstanceTaskId());
                     Task realTask = newTaskInstance(app, appTask, oldRealTask);
                     if (realTask.getId() <= 0) {
                         taskBiz.addTask(realTask, mis, TaskSrcType.APP_TASK);
@@ -318,6 +323,9 @@ public class AppBizImpl implements IAppBiz {
     }
 
     private Task newTaskInstance(App app, AppTask appTask, Task oldRealTask) {
+        if (appTask.getDisabled() != null && appTask.getDisabled()) {
+            return null;
+        }
         Task task = new Task();
 
         task.setId(ObjectUtils.defaultIfNull(appTask.getInstanceTaskId(), 0));
@@ -583,7 +591,7 @@ public class AppBizImpl implements IAppBiz {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void setAppStatus(String appId, AppStatusEnum appStatus, String mis) {
+    public void setAppStatus(String appId, AppStatusEnum appStatus, String mis, String adminLogEvent) {
         Preconditions.checkArgument(StringUtils.isNotBlank(appId), "应用ID不能是空");
         Preconditions.checkArgument(appStatus != null, "无效的状态参数");
         Preconditions.checkArgument(StringUtils.isNotBlank(mis), "操作人mis不能是空");
@@ -609,17 +617,19 @@ public class AppBizImpl implements IAppBiz {
                 }
             }
         }
-        String logEvent = "";
-        switch (appStatus) {
-            case ONLINE:
-                logEvent = IAdminLogService.EVENT_ONLINE;
-                break;
-            case ONLINE_STAGING:
-                logEvent = IAdminLogService.EVENT_ONLINE_STAGING;
-                break;
-            case OFFLINE:
-                logEvent = IAdminLogService.EVENT_OFFLINE;
-                break;
+        String logEvent = adminLogEvent;
+        if (adminLogEvent == null) {
+            switch (appStatus) {
+                case ONLINE:
+                    logEvent = IAdminLogService.EVENT_ONLINE;
+                    break;
+                case ONLINE_STAGING:
+                    logEvent = IAdminLogService.EVENT_ONLINE_STAGING;
+                    break;
+                case OFFLINE:
+                    logEvent = IAdminLogService.EVENT_OFFLINE;
+                    break;
+            }
         }
         adminLogService.addLog(mis, String.valueOf(app.getId()), app.getName(), appWithTasks.toString(),
                 logEvent, IAdminLogService.PLATFORM_APP);
@@ -990,6 +1000,8 @@ public class AppBizImpl implements IAppBiz {
         if (task.getEndTime() != null) {
             at.setEndTime(task.getEndTime());
         }
+        // 已经有Task了，则将disabled设置为默认的null
+        at.setDisabled(null);
         at.setAutoStart(task.isAutoStart());
         at.setRollbackType(task.getRollbackType());
         at.setTitle(task.getTitle());
