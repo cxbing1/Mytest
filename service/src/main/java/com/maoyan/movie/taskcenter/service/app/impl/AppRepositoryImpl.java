@@ -39,7 +39,7 @@ public class AppRepositoryImpl implements IAppRepository {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AppRepositoryImpl.class);
 
-    private static final Pattern GID_PATTERN = Pattern.compile("^[0-9a-zA-Z{}_-]+$");
+    private static final Pattern GID_PATTERN = Pattern.compile("^[0-9a-zA-Z{}\\[\\]._-]+$");
     private static final Pattern APP_ID_PATTERN = Pattern.compile("^[0-9a-zA-Z{}_-]+$");
     private static final Pattern MIS_PATTERN = Pattern.compile("^[a-z]+[0-9]*$");
 
