@@ -95,7 +95,7 @@ class TaskConditionRepository {
                             Preconditions.checkArgument(rule.getType() != null, "不正确的条件规则类型");
                             Preconditions.checkArgument(rule.shouldProcessEventType(event), "条件规则%s不能处理事件ID=%s", rule.getType().getName(), event.getId());
                             Preconditions.checkArgument(ruleTypeCount.get(rule.getType()) == null || ruleTypeCount.get(rule.getType()) == 0,
-                                    "条件%s的规则类型【%s】不能同时填多个", condition.getTitle(), rule.getType().getName());
+                                    "条件\"%s\"的规则类型【%s】不能同时填多个", condition.getTitle(), rule.getType().getName());
                             if (ruleTypeCount.get(rule.getType()) != null) {
                                 ruleTypeCount.put(rule.getType(), ruleTypeCount.get(rule.getType()) + 1);
                             }

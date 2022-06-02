@@ -51,24 +51,31 @@ public class TangramAdapterController {
     @RequestMapping(value = "/app/get.json", method = RequestMethod.GET)
     public ApiResponse getApp(@RequestParam(value = "appId", required = false, defaultValue = "") String appId,
                               @RequestParam(value = "appTemplateId", required = false, defaultValue = "") String appTemplateId) throws IOException {
-        Preconditions.checkArgument(StringUtils.isNotBlank(appId) || StringUtils.isNotBlank(appTemplateId),
-                "请提供应用ID(appId)或应用模板ID(appTemplateId)");
         AppVO appVO;
         AppWithTasks appWithTasks = null;
-        boolean isClone = false;
         if (StringUtils.isNotBlank(appId)) {
             // 读取应用
-            isClone = false;
             appWithTasks = appBiz.getAppWithTasks(appId);
+            if (appWithTasks == null || appWithTasks.getApp() == null) {
+                throw new BizException(HttpStatus.NOT_FOUND.value(), "应用不存在");
+            }
+            if (appWithTasks.getApp().isTemplate()) {
+                throw new BizException(HttpStatus.NOT_FOUND.value(), "appId不是应用：" + appId);
+            }
+            appVO = new AppVO(appWithTasks, false, 0);
         } else if (StringUtils.isNotBlank(appTemplateId)) {
             // 生成应用
-            isClone = true;
             appWithTasks = appBiz.getAppWithTasks(appTemplateId);
+            if (appWithTasks == null || appWithTasks.getApp() == null) {
+                throw new BizException(HttpStatus.NOT_FOUND.value(), "模板不存在");
+            }
+            if (!appWithTasks.getApp().isTemplate()) {
+                throw new BizException(HttpStatus.NOT_FOUND.value(), "appTemplateId不是模板：" + appTemplateId);
+            }
+            appVO = new AppVO(appWithTasks, true, 0);
+        } else {
+            throw new IllegalArgumentException("请提供应用ID(appId)或应用模板ID(appTemplateId)");
         }
-        if (appWithTasks == null || appWithTasks.getApp() == null) {
-            throw new BizException(HttpStatus.NOT_FOUND.value(), "应用或模板不存在");
-        }
-        appVO = new AppVO(appWithTasks, isClone, 0);
         return ApiResponse.buildSuccess(appVO);
     }
 
