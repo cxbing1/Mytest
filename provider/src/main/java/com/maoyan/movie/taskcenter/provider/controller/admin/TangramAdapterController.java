@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.provider.controller.admin;
 
+import com.dianping.lion.client.util.CollectionUtils;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Sets;
 import com.maoyan.movie.taskcenter.biz.app.IAppBiz;
@@ -12,6 +13,7 @@ import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.lang3.StringUtils;
+import org.assertj.core.util.Lists;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -120,6 +122,7 @@ public class TangramAdapterController {
 
     private void onAddApp(Tangram tangram) {
         AppVO appVO = tangram.getServer().getTaskCenterApp();
+        beforeSave(tangram, appVO);
         AppWithTasks appWithTasks = appVO.toApp();
         appBiz.addApp(appWithTasks, true, tangram.getCommon().getCreater());
         App app = appWithTasks.getApp();
@@ -129,6 +132,7 @@ public class TangramAdapterController {
 
     private void onEditApp(Tangram tangram) {
         AppVO appVO = tangram.getServer().getTaskCenterApp();
+        beforeSave(tangram, appVO);
         AppWithTasks appWithTasks = appVO.toApp();
         App app = appWithTasks.getApp();
 
@@ -186,6 +190,22 @@ public class TangramAdapterController {
             }
         }
 
+    }
+
+    // 保存前的一些通用处理
+    private void beforeSave(Tangram tangram, AppVO appVO) {
+        // 如果唐图的活动ID、名称、渠道不为空，则与其保持一致
+        if (StringUtils.isNotBlank(tangram.getId())) {
+            appVO.setAppId(tangram.getId());
+        }
+        if (tangram.getCommon() != null) {
+            if (StringUtils.isNotBlank(tangram.getCommon().getName())) {
+                appVO.setName(tangram.getCommon().getName());
+            }
+            if (CollectionUtils.isNotEmpty(tangram.getCommon().getChannel())) {
+                appVO.setChannelList(Lists.newArrayList(tangram.getCommon().getChannel()));
+            }
+        }
     }
 
     private void doUpdateApp(Tangram tangram, AppWithTasks appWithTasks) {

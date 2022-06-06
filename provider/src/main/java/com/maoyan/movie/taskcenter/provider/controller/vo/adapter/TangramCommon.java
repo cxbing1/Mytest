@@ -9,7 +9,7 @@ public class TangramCommon {
     // `${type}`
     private String type;
     // ['wx','i','app']
-    private List<String> channel;
+    private List<Integer> channel;
     // `${misId}`
     private String creater;
     // TODO 稍后唐图会提供新字段，`${misId}`
@@ -43,11 +43,11 @@ public class TangramCommon {
         this.type = type;
     }
 
-    public List<String> getChannel() {
+    public List<Integer> getChannel() {
         return channel;
     }
 
-    public void setChannel(List<String> channel) {
+    public void setChannel(List<Integer> channel) {
         this.channel = channel;
     }
 
