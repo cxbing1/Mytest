@@ -61,11 +61,6 @@ public class AppTask implements Serializable {
     private Date endTime;
 
     /**
-     * 是否禁用，null/false: 启用，true：禁用
-     */
-    private Boolean disabled;
-
-    /**
      * 用户是否自动领取，false：用户需要手动领取，true：用户无需手动领取
      */
     private Boolean autoStart;
@@ -233,14 +228,6 @@ public class AppTask implements Serializable {
 
     public void setEndTime(Date endTime) {
         this.endTime = endTime;
-    }
-
-    public Boolean getDisabled() {
-        return disabled;
-    }
-
-    public void setDisabled(Boolean disabled) {
-        this.disabled = disabled;
     }
 
     public Boolean getAutoStart() {
@@ -489,7 +476,6 @@ public class AppTask implements Serializable {
                 ", onlineStatus=" + onlineStatus +
                 ", startTime=" + startTime +
                 ", endTime=" + endTime +
-                ", disabled=" + disabled +
                 ", autoStart=" + autoStart +
                 ", rollbackType=" + rollbackType +
                 ", title='" + title + '\'' +

@@ -1,6 +1,5 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 
-import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.RepeatedPeriodUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
@@ -40,9 +39,6 @@ public class AppTaskVO {
 
     // 任务结束时间
     private long endTime;
-
-    // 是否禁用，null/false: 启用，true：禁用
-    private Boolean disabled;
 
     // 用户是否自动领取，null: 未设置，false：用户需要手动领取，true：用户无需手动领取
     private Boolean autoStart;
@@ -159,14 +155,6 @@ public class AppTaskVO {
 
     public void setEndTime(long endTime) {
         this.endTime = endTime;
-    }
-
-    public Boolean getDisabled() {
-        return disabled;
-    }
-
-    public void setDisabled(Boolean disabled) {
-        this.disabled = disabled;
     }
 
     public Boolean getAutoStart() {
@@ -375,7 +363,6 @@ public class AppTaskVO {
         if (task.getEndTime() != null && task.getEndTime().getTime() > 0) {
             this.endTime = task.getEndTime().getTime();
         }
-        this.disabled = task.getDisabled();
         this.autoStart = task.getAutoStart();
         this.rollbackType = task.getRollbackType().getCode();
         this.title = task.getTitle();
@@ -440,7 +427,6 @@ public class AppTaskVO {
         if (this.endTime > 0) {
             task.setEndTime(new Date(this.endTime));
         }
-        task.setDisabled(this.disabled);
         task.setAutoStart(this.autoStart);
         task.setRollbackType(TaskRollbackTypeEnum.getByCode(this.rollbackType));
         task.setTitle(this.title);

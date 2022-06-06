@@ -139,12 +139,7 @@ public class AppBizImpl implements IAppBiz {
         List<Task> realTasks = Lists.newArrayList();
         if (CollectionUtils.isNotEmpty(appTaskList)) {
             for (AppTask appTask : appTaskList) {
-                boolean bindRealTask = generateInstance;
-                if (appTask.getDisabled() != null && appTask.getDisabled()) {
-                    // 禁用了，则不创建任务，并稍后删除可能已创建好的任务
-                    bindRealTask = false;
-                }
-                if (bindRealTask) {
+                if (generateInstance) {
                     Task oldRealTask = taskBiz.getTask(appTask.getInstanceTaskId());
                     Task realTask = newTaskInstance(app, appTask, oldRealTask);
                     if (realTask.getId() <= 0) {
@@ -323,9 +318,6 @@ public class AppBizImpl implements IAppBiz {
     }
 
     private Task newTaskInstance(App app, AppTask appTask, Task oldRealTask) {
-        if (appTask.getDisabled() != null && appTask.getDisabled()) {
-            return null;
-        }
         Task task = new Task();
 
         task.setId(ObjectUtils.defaultIfNull(appTask.getInstanceTaskId(), 0));
@@ -1000,8 +992,6 @@ public class AppBizImpl implements IAppBiz {
         if (task.getEndTime() != null) {
             at.setEndTime(task.getEndTime());
         }
-        // 已经有Task了，则将disabled设置为默认的null
-        at.setDisabled(null);
         at.setAutoStart(task.isAutoStart());
         at.setRollbackType(task.getRollbackType());
         at.setTitle(task.getTitle());

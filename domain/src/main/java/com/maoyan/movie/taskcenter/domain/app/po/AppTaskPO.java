@@ -14,7 +14,6 @@ public class AppTaskPO {
     private Date startTime;
     private Date endTime;
     private Integer rollbackType;
-    private Integer disabled;
     private Integer autoStart;
     private String title;
     private String subTitle;
@@ -116,14 +115,6 @@ public class AppTaskPO {
 
     public void setRollbackType(Integer rollbackType) {
         this.rollbackType = rollbackType;
-    }
-
-    public Integer getDisabled() {
-        return disabled;
-    }
-
-    public void setDisabled(Integer disabled) {
-        this.disabled = disabled;
     }
 
     public Integer getAutoStart() {
