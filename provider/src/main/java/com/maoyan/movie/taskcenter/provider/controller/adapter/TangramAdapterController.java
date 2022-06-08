@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.provider.controller.admin;
+package com.maoyan.movie.taskcenter.provider.controller.adapter;
 
 import com.dianping.lion.client.util.CollectionUtils;
 import com.google.common.base.Preconditions;
