@@ -503,6 +503,9 @@ public class AppRepositoryImpl implements IAppRepository {
     }
 
     private AppWithTasks getAppWithTasks(App app) {
+        if (app == null) {
+            return null;
+        }
         List<AppTask> appTasks = cacheService.getCache(app.getId(), appTasksCacheFn);
         return new AppWithTasks(app, appTasks);
     }

@@ -85,7 +85,7 @@ public class TangramAdapterController {
     @RequestMapping(value = "/app/post.json", method = RequestMethod.POST)
     public ApiResponse saveApp(@RequestBody Tangram tangram) throws IOException {
         check(tangram);
-        if (SAVE_TYPE_ADD.equals(tangram.getSaveType())) {
+        if (SAVE_TYPE_ADD.equals(tangram.getSaveType()) || tangram.getServer().getTaskCenterApp().getId() <= 0) {
             onAddApp(tangram);
         } else if (SAVE_TYPE_EDIT.equals(tangram.getSaveType())) {
             onEditApp(tangram);
