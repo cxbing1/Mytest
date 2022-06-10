@@ -88,10 +88,14 @@ public class TangramAdapterController {
     @RequestMapping(value = "/app/post.json", method = RequestMethod.POST)
     public ApiResponse saveApp(@RequestBody Tangram tangram) throws IOException {
         check(tangram);
-        if (SAVE_TYPE_ADD.equals(tangram.getSaveType()) || tangram.getServer().getTaskCenterApp().getId() <= 0) {
+        if (SAVE_TYPE_ADD.equals(tangram.getSaveType())) {
             onAddApp(tangram);
         } else if (SAVE_TYPE_EDIT.equals(tangram.getSaveType())) {
-            onEditApp(tangram);
+            if (tangram.getServer().getTaskCenterApp().getId() <= 0) {
+                onAddApp(tangram);
+            } else {
+                onEditApp(tangram);
+            }
         } else if (SAVE_TYPE_DELETE.equals(tangram.getSaveType())) {
             onDeleteApp(tangram);
         } else {
@@ -222,9 +226,13 @@ public class TangramAdapterController {
     private void onDeleteApp(Tangram tangram) {
         AppVO appVO = tangram.getServer().getTaskCenterApp();
         AppWithTasks appWithTasks = appBiz.getAppWithTasks(appVO.getAppId());
-        Preconditions.checkArgument(appWithTasks != null, "应用不存在");
+        if (appWithTasks == null || appWithTasks.getApp() == null) {
+            // 兼容唐图的动态通知，因为唐图在创建活动时，动态通知同步过来的应用请求可能是失败的，导致任务中心这边并没有对应应用，但唐图会
+            // 继续保存这个活动，运营发现问题后，可能会删除改活动，就发起了删除请求到这里，此时就要忽略删除请求，并返回成功，否则返回失败
+            // 会导致唐图认定"动态通知"失败，停止删除活动。
+            return;
+        }
         App app = appWithTasks.getApp();
-        Preconditions.checkArgument(app != null, "应用不存在");
         appBiz.removeApp(app.getId(), tangram.getCommon().getUpdater());
         adminLogService.addLog(tangram.getCommon().getUpdater(), String.valueOf(app.getId()), app.getName(), app.toString(),
                 IAdminLogService.EVENT_TANGRAM_DELETE, IAdminLogService.PLATFORM_APP);
