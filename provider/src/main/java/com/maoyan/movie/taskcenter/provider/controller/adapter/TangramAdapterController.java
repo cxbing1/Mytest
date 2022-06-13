@@ -137,7 +137,7 @@ public class TangramAdapterController {
         appBiz.addApp(appWithTasks, true, tangram.getCommon().getCreater());
         App app = appWithTasks.getApp();
         adminLogService.addLog(tangram.getCommon().getCreater(), String.valueOf(app.getId()), app.getName(), app.toString(),
-                IAdminLogService.EVENT_TANGRAM_ADD, IAdminLogService.PLATFORM_TANGRAM);
+                IAdminLogService.EVENT_NEW, IAdminLogService.PLATFORM_TANGRAM);
     }
 
     private void onEditApp(Tangram tangram) {
@@ -223,7 +223,7 @@ public class TangramAdapterController {
         appBiz.updateApp(appWithTasks, true, tangram.getCommon().getUpdater(), false);
         App app = appWithTasks.getApp();
         adminLogService.addLog(tangram.getCommon().getUpdater(), String.valueOf(app.getId()), app.getName(), app.toString(),
-                IAdminLogService.EVENT_TANGRAM_EDIT, IAdminLogService.PLATFORM_TANGRAM);
+                IAdminLogService.EVENT_EDIT, IAdminLogService.PLATFORM_TANGRAM);
 
         // 将那些独立上下线的任务，初始化为对应的上下线状态
         doSetTasksStatus(tangram, appWithTasks);
@@ -241,17 +241,17 @@ public class TangramAdapterController {
         App app = appWithTasks.getApp();
         appBiz.removeApp(app.getId(), tangram.getCommon().getUpdater());
         adminLogService.addLog(tangram.getCommon().getUpdater(), String.valueOf(app.getId()), app.getName(), app.toString(),
-                IAdminLogService.EVENT_TANGRAM_DELETE, IAdminLogService.PLATFORM_TANGRAM);
+                IAdminLogService.EVENT_DELETE, IAdminLogService.PLATFORM_TANGRAM);
     }
 
     private void doOnlineApp(Tangram tangram, AppWithTasks appWithTasks) {
         App app = appWithTasks.getApp();
-        appBiz.setAppStatus(app.getAppId(), AppStatusEnum.ONLINE, tangram.getCommon().getUpdater(), IAdminLogService.EVENT_TANGRAM_ONLINE, IAdminLogService.PLATFORM_TANGRAM);
+        appBiz.setAppStatus(app.getAppId(), AppStatusEnum.ONLINE, tangram.getCommon().getUpdater(), IAdminLogService.EVENT_ONLINE, IAdminLogService.PLATFORM_TANGRAM);
     }
 
     private void doOfflineApp(Tangram tangram, AppWithTasks appWithTasks) {
         App app = appWithTasks.getApp();
-        appBiz.setAppStatus(app.getAppId(), AppStatusEnum.OFFLINE, tangram.getCommon().getUpdater(), IAdminLogService.EVENT_TANGRAM_OFFLINE, IAdminLogService.PLATFORM_TANGRAM);
+        appBiz.setAppStatus(app.getAppId(), AppStatusEnum.OFFLINE, tangram.getCommon().getUpdater(), IAdminLogService.EVENT_OFFLINE, IAdminLogService.PLATFORM_TANGRAM);
     }
 
     private void doSetTasksStatus(Tangram tangram, AppWithTasks appWithTasks) {
