@@ -90,6 +90,7 @@ public class AdminAppController {
         adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
                 isForce ? IAdminLogService.EVENT_EDIT_FORCE : IAdminLogService.EVENT_EDIT,
                 IAdminLogService.PLATFORM_APP);
+        appBiz.batchSetAppTaskStatus(appWithTasks, loginMis, IAdminLogService.PLATFORM_APP);
         return ApiResponse.buildSuccess();
     }
 
@@ -117,10 +118,10 @@ public class AdminAppController {
         // 操作日志在appBiz的方法内实现了
         switch (typeEnum) {
             case APP:
-                appBiz.setAppStatus(appId, appStatusEnum, loginMis, null);
+                appBiz.setAppStatus(appId, appStatusEnum, loginMis, null, IAdminLogService.PLATFORM_APP);
                 break;
             case APP_TASK:
-                appBiz.setAppTaskStatus(appId, appTaskId, appStatusEnum.getTaskStatus(), loginMis);
+                appBiz.setAppTaskStatus(appId, appTaskId, appStatusEnum.getTaskStatus(), loginMis, IAdminLogService.PLATFORM_APP);
                 break;
             default:
                 throw new IllegalArgumentException("不支持的修改操作类型");

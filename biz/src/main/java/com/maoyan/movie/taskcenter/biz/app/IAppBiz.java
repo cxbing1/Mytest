@@ -4,7 +4,6 @@ import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
-import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 
 import java.util.List;
@@ -17,10 +16,13 @@ public interface IAppBiz {
 
     void removeApp(int taskId, String mis);
 
-    void setAppStatus(String appId, AppStatusEnum appStatus, String mis, String adminLogEvent);
+    void setAppStatus(String appId, AppStatusEnum appStatus, String mis, String adminLogEvent, String platform);
 
-    // TODO 是否仍然使用应用的状态？
-    void setAppTaskStatus(String appId, int appTaskId, TaskStatusEnum appStatus, String mis);
+    void setAppTaskStatus(String appId, int appTaskId, TaskStatusEnum appStatus, String mis, String platform);
+
+    void setAppTaskStatus(AppWithTasks appWithTasks, int appTaskId, TaskStatusEnum appStatus, String mis, String platform);
+
+    void batchSetAppTaskStatus(AppWithTasks appWithTasks, String mis, String platform);
 
     App getApp(int id);
 

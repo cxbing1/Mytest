@@ -1,18 +1,20 @@
 package com.maoyan.movie.taskcenter.provider.controller.adapter;
 
-import com.dianping.lion.client.util.CollectionUtils;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.maoyan.movie.taskcenter.biz.app.IAppBiz;
 import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
+import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
+import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.provider.controller.vo.adapter.Tangram;
 import com.maoyan.movie.taskcenter.provider.controller.vo.app.AppVO;
 import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.io.IOException;
+import java.util.List;
 import java.util.Set;
 
 @RestController
@@ -134,7 +137,7 @@ public class TangramAdapterController {
         appBiz.addApp(appWithTasks, true, tangram.getCommon().getCreater());
         App app = appWithTasks.getApp();
         adminLogService.addLog(tangram.getCommon().getCreater(), String.valueOf(app.getId()), app.getName(), app.toString(),
-                IAdminLogService.EVENT_TANGRAM_ADD, IAdminLogService.PLATFORM_APP);
+                IAdminLogService.EVENT_TANGRAM_ADD, IAdminLogService.PLATFORM_TANGRAM);
     }
 
     private void onEditApp(Tangram tangram) {
@@ -220,7 +223,10 @@ public class TangramAdapterController {
         appBiz.updateApp(appWithTasks, true, tangram.getCommon().getUpdater(), false);
         App app = appWithTasks.getApp();
         adminLogService.addLog(tangram.getCommon().getUpdater(), String.valueOf(app.getId()), app.getName(), app.toString(),
-                IAdminLogService.EVENT_TANGRAM_EDIT, IAdminLogService.PLATFORM_APP);
+                IAdminLogService.EVENT_TANGRAM_EDIT, IAdminLogService.PLATFORM_TANGRAM);
+
+        // 将那些独立上下线的任务，初始化为对应的上下线状态
+        doSetTasksStatus(tangram, appWithTasks);
     }
 
     private void onDeleteApp(Tangram tangram) {
@@ -235,17 +241,20 @@ public class TangramAdapterController {
         App app = appWithTasks.getApp();
         appBiz.removeApp(app.getId(), tangram.getCommon().getUpdater());
         adminLogService.addLog(tangram.getCommon().getUpdater(), String.valueOf(app.getId()), app.getName(), app.toString(),
-                IAdminLogService.EVENT_TANGRAM_DELETE, IAdminLogService.PLATFORM_APP);
+                IAdminLogService.EVENT_TANGRAM_DELETE, IAdminLogService.PLATFORM_TANGRAM);
     }
 
     private void doOnlineApp(Tangram tangram, AppWithTasks appWithTasks) {
         App app = appWithTasks.getApp();
-        appBiz.setAppStatus(app.getAppId(), AppStatusEnum.ONLINE, tangram.getCommon().getUpdater(), IAdminLogService.EVENT_TANGRAM_ONLINE);
+        appBiz.setAppStatus(app.getAppId(), AppStatusEnum.ONLINE, tangram.getCommon().getUpdater(), IAdminLogService.EVENT_TANGRAM_ONLINE, IAdminLogService.PLATFORM_TANGRAM);
     }
 
     private void doOfflineApp(Tangram tangram, AppWithTasks appWithTasks) {
         App app = appWithTasks.getApp();
-        appBiz.setAppStatus(app.getAppId(), AppStatusEnum.OFFLINE, tangram.getCommon().getUpdater(), IAdminLogService.EVENT_TANGRAM_OFFLINE);
+        appBiz.setAppStatus(app.getAppId(), AppStatusEnum.OFFLINE, tangram.getCommon().getUpdater(), IAdminLogService.EVENT_TANGRAM_OFFLINE, IAdminLogService.PLATFORM_TANGRAM);
     }
 
+    private void doSetTasksStatus(Tangram tangram, AppWithTasks appWithTasks) {
+        appBiz.batchSetAppTaskStatus(appWithTasks, tangram.getCommon().getUpdater(), IAdminLogService.PLATFORM_TANGRAM);
+    }
 }
