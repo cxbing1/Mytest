@@ -52,7 +52,7 @@ public class AppBizImpl implements IAppBiz {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void addApp(AppWithTasks appWithTasks, boolean replaceAndGenerateTasks, String mis) {
+    public void addApp(AppWithTasks appWithTasks, boolean replaceAndGenerateTasks, String mis, String platform) {
         Preconditions.checkArgument(appWithTasks != null, "应用不能是null");
         Preconditions.checkArgument(appWithTasks.getApp() != null, "应用不能是null");
 
@@ -71,11 +71,19 @@ public class AppBizImpl implements IAppBiz {
                 appRepository.update(appWithTasks, mis, false);
             }
         }
+
+        App app = appWithTasks.getApp();
+        adminLogService.addLog(mis, String.valueOf(app.getId()), app.getName(), app.toString(),
+                IAdminLogService.EVENT_NEW, platform);
+
+        if (!app.isTemplate()) {
+            batchSetAppTaskStatus(appWithTasks, mis, platform);
+        }
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void updateApp(AppWithTasks appWithTasks, boolean replaceAndGenerateTasks, String mis, boolean forceUpdate) {
+    public void updateApp(AppWithTasks appWithTasks, boolean replaceAndGenerateTasks, String mis, boolean forceUpdate, String platform) {
         AppWithTasks oldApp = appRepository.getById(appWithTasks.getApp().getId());
         Preconditions.checkArgument(oldApp != null, "应用不存在");
         Preconditions.checkArgument(oldApp.getApp() != null, "应用不存在");
@@ -104,6 +112,15 @@ public class AppBizImpl implements IAppBiz {
             if (saveRealTasks(appWithTasks.getApp(), appWithTasks.getTaskList(), false, mis, forceUpdate)) {
                 appRepository.update(appWithTasks, mis, forceUpdate);
             }
+        }
+
+        App app = appWithTasks.getApp();
+        adminLogService.addLog(mis, String.valueOf(app.getId()), app.getName(), app.toString(),
+                forceUpdate ? IAdminLogService.EVENT_EDIT_FORCE : IAdminLogService.EVENT_EDIT,
+                platform);
+
+        if (!app.isTemplate()) {
+            batchSetAppTaskStatus(appWithTasks, mis, platform);
         }
     }
 
@@ -657,8 +674,9 @@ public class AppBizImpl implements IAppBiz {
         List<AppTask> taskList = appWithTasks.getTaskList();
         if (taskList != null) {
             for (AppTask appTask : taskList) {
-                if (appTask != null && appTask.getId() == appTaskId) {
-                    Preconditions.checkArgument(appTask.getInstanceTaskId() != null && appTask.getInstanceTaskId() > 0, "应用任务未正确绑定实例");
+                if (appTask != null && appTask.getId() == appTaskId &&
+                        appTask.getInstanceTaskId() != null && appTask.getInstanceTaskId() > 0) {
+                    Preconditions.checkArgument(appTask.getInstanceTaskId() != null, "应用任务未正确绑定实例");
                     if (appTask.getOnlineStatus() != newStatus) {
                         appTask.setOnlineStatus(newStatus);
                         appRepository.update(appWithTasks, mis, false);

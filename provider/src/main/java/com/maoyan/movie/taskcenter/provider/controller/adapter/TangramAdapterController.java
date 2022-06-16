@@ -134,10 +134,7 @@ public class TangramAdapterController {
         AppVO appVO = tangram.getServer().getTaskCenterApp();
         beforeSave(tangram, appVO);
         AppWithTasks appWithTasks = appVO.toApp();
-        appBiz.addApp(appWithTasks, true, tangram.getCommon().getCreater());
-        App app = appWithTasks.getApp();
-        adminLogService.addLog(tangram.getCommon().getCreater(), String.valueOf(app.getId()), app.getName(), app.toString(),
-                IAdminLogService.EVENT_NEW, IAdminLogService.PLATFORM_TANGRAM);
+        appBiz.addApp(appWithTasks, true, tangram.getCommon().getCreater(), IAdminLogService.PLATFORM_TANGRAM);
     }
 
     private void onEditApp(Tangram tangram) {
@@ -220,13 +217,7 @@ public class TangramAdapterController {
 
     private void doUpdateApp(Tangram tangram, AppWithTasks appWithTasks) {
         // TODO 需要测试和联调时，仔细考虑是否有forceUpdate的情况，包括字段和场景
-        appBiz.updateApp(appWithTasks, true, tangram.getCommon().getUpdater(), false);
-        App app = appWithTasks.getApp();
-        adminLogService.addLog(tangram.getCommon().getUpdater(), String.valueOf(app.getId()), app.getName(), app.toString(),
-                IAdminLogService.EVENT_EDIT, IAdminLogService.PLATFORM_TANGRAM);
-
-        // 将那些独立上下线的任务，初始化为对应的上下线状态
-        doSetTasksStatus(tangram, appWithTasks);
+        appBiz.updateApp(appWithTasks, true, tangram.getCommon().getUpdater(), false, IAdminLogService.PLATFORM_TANGRAM);
     }
 
     private void onDeleteApp(Tangram tangram) {
@@ -252,9 +243,5 @@ public class TangramAdapterController {
     private void doOfflineApp(Tangram tangram, AppWithTasks appWithTasks) {
         App app = appWithTasks.getApp();
         appBiz.setAppStatus(app.getAppId(), AppStatusEnum.OFFLINE, tangram.getCommon().getUpdater(), IAdminLogService.EVENT_OFFLINE, IAdminLogService.PLATFORM_TANGRAM);
-    }
-
-    private void doSetTasksStatus(Tangram tangram, AppWithTasks appWithTasks) {
-        appBiz.batchSetAppTaskStatus(appWithTasks, tangram.getCommon().getUpdater(), IAdminLogService.PLATFORM_TANGRAM);
     }
 }

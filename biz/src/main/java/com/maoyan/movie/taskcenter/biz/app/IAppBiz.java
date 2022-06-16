@@ -10,9 +10,9 @@ import java.util.List;
 
 public interface IAppBiz {
     
-    void addApp(AppWithTasks task, boolean replaceAndGenerateTasks, String mis);
+    void addApp(AppWithTasks task, boolean replaceAndGenerateTasks, String mis, String platform);
 
-    void updateApp(AppWithTasks task, boolean replaceAndGenerateTasks, String mis, boolean forceUpdate);
+    void updateApp(AppWithTasks task, boolean replaceAndGenerateTasks, String mis, boolean forceUpdate, String platform);
 
     void removeApp(int taskId, String mis);
 
