@@ -72,7 +72,7 @@ public class AdminAppController {
         AppWithTasks appWithTasks = appVO.toApp();
         //LOGGER.info("App Entity: {}", JSON.toJSONString(appWithTasks, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         appBiz.addApp(appWithTasks, rgt == 1, loginMis, IAdminLogService.PLATFORM_APP);
-        return ApiResponse.buildSuccess(app.getId());
+        return ApiResponse.buildSuccess(appWithTasks.getApp().getId());
     }
 
     @RequestMapping(value = "update.json", method = RequestMethod.POST)
