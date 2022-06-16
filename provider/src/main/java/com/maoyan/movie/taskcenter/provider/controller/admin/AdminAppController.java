@@ -90,7 +90,9 @@ public class AdminAppController {
         adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
                 isForce ? IAdminLogService.EVENT_EDIT_FORCE : IAdminLogService.EVENT_EDIT,
                 IAdminLogService.PLATFORM_APP);
-        appBiz.batchSetAppTaskStatus(appWithTasks, loginMis, IAdminLogService.PLATFORM_APP);
+        if (!app.isTemplate()) {
+            appBiz.batchSetAppTaskStatus(appWithTasks, loginMis, IAdminLogService.PLATFORM_APP);
+        }
         return ApiResponse.buildSuccess();
     }
 
