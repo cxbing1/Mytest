@@ -1,5 +1,7 @@
 package com.maoyan.movie.taskcenter.provider.controller.adapter;
 
+import com.dianping.cat.Cat;
+import com.dianping.cat.message.Transaction;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
@@ -134,10 +136,19 @@ public class TangramAdapterController {
     }
 
     private void onAddApp(Tangram tangram) {
-        AppVO appVO = tangram.getServer().getTaskCenterApp();
-        beforeSave(tangram, appVO);
-        AppWithTasks appWithTasks = appVO.toApp();
-        appBiz.addApp(appWithTasks, true, tangram.getCommon().getCreater(), IAdminLogService.PLATFORM_TANGRAM);
+        Transaction t = Cat.newTransaction("Business.Tangram", "addApp");
+        try {
+            AppVO appVO = tangram.getServer().getTaskCenterApp();
+            beforeSave(tangram, appVO);
+            AppWithTasks appWithTasks = appVO.toApp();
+            appBiz.addApp(appWithTasks, true, tangram.getCommon().getCreater(), IAdminLogService.PLATFORM_TANGRAM);
+            t.setSuccessStatus();
+        } catch (Exception e) {
+            t.setStatus(e);
+            throw e;
+        } finally {
+            t.complete();
+        }
     }
 
     // 唐图的status有多种，原因是每个活动数据，有2份，线上和测试，在上线后进行的编辑，会先存储测试数据库，此时得到的状态是3未同步线上，
@@ -158,29 +169,53 @@ public class TangramAdapterController {
     //
     // 综合处理为，此处仅做更新
     private void onEditApp(Tangram tangram) {
-        AppVO appVO = tangram.getServer().getTaskCenterApp();
-        beforeSave(tangram, appVO);
-        AppWithTasks appWithTasks = appVO.toApp();
-        doUpdateApp(tangram, appWithTasks);
+        Transaction t = Cat.newTransaction("Business.Tangram", "editApp");
+        try {
+            AppVO appVO = tangram.getServer().getTaskCenterApp();
+            beforeSave(tangram, appVO);
+            AppWithTasks appWithTasks = appVO.toApp();
+            doUpdateApp(tangram, appWithTasks);
+            t.setSuccessStatus();
+        } catch (Exception e) {
+            t.setStatus(e);
+            throw e;
+        } finally {
+            t.complete();
+        }
     }
 
     private void onAppStatus(Tangram tangram) {
-        AppVO appVO = tangram.getServer().getTaskCenterApp();
-        beforeSave(tangram, appVO);
+        Transaction t = Cat.newTransaction("Business.Tangram", "setAppStatus");
+        try {
+            AppVO appVO = tangram.getServer().getTaskCenterApp();
+            beforeSave(tangram, appVO);
 
-        AppWithTasks appWithTasks = appBiz.getAppWithTasks(appVO.getAppId());
-        Preconditions.checkArgument(appWithTasks != null && appWithTasks.getApp() != null, "应用不存在：" + appVO.getAppId());
-        App app = appWithTasks.getApp();
+            AppWithTasks appWithTasks = appBiz.getAppWithTasks(appVO.getAppId());
+            Preconditions.checkArgument(appWithTasks != null && appWithTasks.getApp() != null, "应用不存在：" + appVO.getAppId());
+            App app = appWithTasks.getApp();
 
-        int tangramStatus = tangram.getCommon().getStatus();
-        if (tangramStatus == STATUS_ONLINE) {
-            if (app.getOnlineStatus() != AppStatusEnum.ONLINE) {
-                doOnlineApp(tangram, appWithTasks);
+            int tangramStatus = tangram.getCommon().getStatus();
+            if (tangramStatus == STATUS_ONLINE) {
+                if (app.getOnlineStatus() != AppStatusEnum.ONLINE) {
+                    Cat.logEvent("Business.Tangram", "online", "0", "appId="+app.getAppId());
+                    doOnlineApp(tangram, appWithTasks);
+                } else {
+                    Cat.logEvent("Business.Tangram", "online.ignored", "0", "appId="+app.getAppId());
+                }
+            } else if (tangramStatus == STATUS_OFFLINE) {
+                if (app.getOnlineStatus() == AppStatusEnum.ONLINE) {
+                    Cat.logEvent("Business.Tangram", "offline", "0", "appId="+app.getAppId());
+                    doOfflineApp(tangram, appWithTasks);
+                } else {
+                    Cat.logEvent("Business.Tangram", "offline.ignored", "0", "appId="+app.getAppId());
+                }
             }
-        } else if (tangramStatus == STATUS_OFFLINE) {
-            if (app.getOnlineStatus() == AppStatusEnum.ONLINE) {
-                doOfflineApp(tangram, appWithTasks);
-            }
+            t.setSuccessStatus();
+        } catch (Exception e) {
+            t.setStatus(e);
+            throw e;
+        } finally {
+            t.complete();
         }
     }
 
