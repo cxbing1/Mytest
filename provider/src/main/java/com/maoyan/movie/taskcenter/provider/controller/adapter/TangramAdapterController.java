@@ -94,7 +94,10 @@ public class TangramAdapterController {
         if (SAVE_TYPE_ADD.equals(tangram.getSaveType())) {
             onAddApp(tangram);
         } else if (SAVE_TYPE_EDIT.equals(tangram.getSaveType())) {
-            if (tangram.getServer().getTaskCenterApp().getId() <= 0) {
+            if (CollectionUtils.size(tangram.getChangedFields()) == 1 && tangram.getChangedFields().contains("common.status")) {
+                // 只有状态变了，认为仅做了上下线；后面保存接口就不再做应用的上下线了
+                onAppStatus(tangram);
+            } else if (tangram.getServer().getTaskCenterApp().getId() <= 0) {
                 onAddApp(tangram);
             } else {
                 onEditApp(tangram);
@@ -137,66 +140,48 @@ public class TangramAdapterController {
         appBiz.addApp(appWithTasks, true, tangram.getCommon().getCreater(), IAdminLogService.PLATFORM_TANGRAM);
     }
 
+    // 唐图的status有多种，原因是每个活动数据，有2份，线上和测试，在上线后进行的编辑，会先存储测试数据库，此时得到的状态是3未同步线上，
+    // 点击"同步线上"后，新状态是"已上线"：
+    // 1.未上线 （status: 0）
+    // 2.已上线 （status: 2）
+    // 3.未同步线上 （status: 1）
+    // 4.已下线 （status: -1）
+    // 5.已删除（status: -2）
+    // 文档：https://wiki.maoyan.com/pages/viewpage.action?pageId=96064000  状态操作与状态
+    //
+    // 任务中心没有这样的2套数据机制，必须需要对这些状态进行特殊处理：
+    // 未上线：新建或保存
+    // 已上线：忽略，走专门的上下线流程
+    // 未同步线上：忽略，唐图已经做了适配，不会发送这种状态的数据
+    // 已下线：忽略，走专门的上下线流程
+    // 已删除：已上线的，下线+删除；未上线的，删除
+    //
+    // 综合处理为，此处仅做更新
     private void onEditApp(Tangram tangram) {
         AppVO appVO = tangram.getServer().getTaskCenterApp();
         beforeSave(tangram, appVO);
         AppWithTasks appWithTasks = appVO.toApp();
+        doUpdateApp(tangram, appWithTasks);
+    }
+
+    private void onAppStatus(Tangram tangram) {
+        AppVO appVO = tangram.getServer().getTaskCenterApp();
+        beforeSave(tangram, appVO);
+
+        AppWithTasks appWithTasks = appBiz.getAppWithTasks(appVO.getAppId());
+        Preconditions.checkArgument(appWithTasks != null && appWithTasks.getApp() != null, "应用不存在：" + appVO.getAppId());
         App app = appWithTasks.getApp();
 
-        // 唐图的status有多种，原因是每个活动数据，有2份，线上和测试，在上线后进行的编辑，会先存储测试数据库，此时得到的状态是3未同步线上，
-        // 点击"同步线上"后，新状态是"已上线"：
-        // 1.未上线 （status: 0）
-        // 2.已上线 （status: 2）
-        // 3.未同步线上 （status: 1）
-        // 4.已下线 （status: -1）
-        // 5.已删除（status: -2）
-        // 文档：https://wiki.maoyan.com/pages/viewpage.action?pageId=96064000  状态操作与状态
-        //
-        // 任务中心没有这样的2套数据机制，必须需要对这些状态进行特殊处理：
-        // 未上线：新建或保存
-        // 已上线：之前不是上线状态的，保存+上线；之前已是上线的，保存
-        // 未同步线上：之前不是上线状态的，保存；之前已是上线的，忽略
-        // 已下线：当前是上线状态，转为下线
-        // 已删除：已上线的，下线+删除；未上线的，删除
         int tangramStatus = tangram.getCommon().getStatus();
-        switch (tangramStatus) {
-            case STATUS_NOT_ONLINE: {
-                // 保存
-                doUpdateApp(tangram, appWithTasks);
-                break;
+        if (tangramStatus == STATUS_ONLINE) {
+            if (app.getOnlineStatus() != AppStatusEnum.ONLINE) {
+                doOnlineApp(tangram, appWithTasks);
             }
-            case STATUS_NOT_SYNC_ONLINE: {
-                // 未同步线上：之前不是上线状态的，保存；之前已是上线的，忽略
-                App oldApp = appBiz.getApp(app.getId());
-                if (oldApp.getOnlineStatus() != AppStatusEnum.ONLINE) {
-                    doUpdateApp(tangram, appWithTasks);
-                }
-                break;
-            }
-            case STATUS_ONLINE: {
-                // 已上线：之前不是上线状态的，保存+上线；之前已是上线的，保存
-                App oldApp = appBiz.getApp(app.getId());
-                // TODO 这个可能需要进一步细化，也许app内容并没有变，只是点击了上线
-                doUpdateApp(tangram, appWithTasks);
-                if (oldApp.getOnlineStatus() != AppStatusEnum.ONLINE) {
-                    doOnlineApp(tangram, appWithTasks);
-                }
-                break;
-            }
-            case STATUS_OFFLINE: {
-                // 已下线：当前是上线状态，转为下线
-                App oldApp = appBiz.getApp(app.getId());
-                if (oldApp.getOnlineStatus() == AppStatusEnum.ONLINE) {
-                    doOfflineApp(tangram, appWithTasks);
-                }
-                break;
-            }
-            default: {
-                // 删除状态或其他无法识别的状态；删除状态不在这里操作，有单独的删除saveType
-                throw new IllegalArgumentException("不支持的唐图状态status:"+tangram);
+        } else if (tangramStatus == STATUS_OFFLINE) {
+            if (app.getOnlineStatus() == AppStatusEnum.ONLINE) {
+                doOfflineApp(tangram, appWithTasks);
             }
         }
-
     }
 
     // 保存前的一些通用处理
