@@ -232,6 +232,19 @@ public class TangramAdapterController {
             if (CollectionUtils.isNotEmpty(tangram.getCommon().getChannel())) {
                 appVO.setChannelList(Lists.newArrayList(tangram.getCommon().getChannel()));
             }
+
+            List<String> adminMisList = Lists.newArrayList(appVO.getAdminMisList());
+            if (!adminMisList.contains(tangram.getCommon().getCreater())) {
+                adminMisList.add(tangram.getCommon().getCreater());
+            }
+            if (CollectionUtils.isNotEmpty(tangram.getCommon().getReviewers())) {
+                for (String reviewer : tangram.getCommon().getReviewers()) {
+                    if (StringUtils.isNotBlank(reviewer) && !adminMisList.contains(reviewer)) {
+                        adminMisList.add(reviewer);
+                    }
+                }
+            }
+            appVO.setAdminMisList(adminMisList);
         }
     }
 
