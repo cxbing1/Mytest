@@ -8,14 +8,16 @@ import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
-import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.*;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.text.StrSubstitutor;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
 
 public class AppTaskConditionVO {
 
@@ -138,47 +140,51 @@ public class AppTaskConditionVO {
     public AppTaskConditionVO() {
     }
 
-    public AppTaskConditionVO(AppTaskCondition taskCondition, boolean isClone) {
+    public AppTaskConditionVO(AppTaskCondition taskCondition, boolean isClone, AppTaskConditionVO originCondition) {
         this.instanceConditionId = isClone ? 0 : taskCondition.getInstanceConditionId();
-        this.title = taskCondition.getTitle();
-        this.subTitle = taskCondition.getSubTitle();
+        this.title = originCondition != null ? originCondition.getTitle() : taskCondition.getTitle();
+        this.subTitle = originCondition != null ? originCondition.getSubTitle() : taskCondition.getSubTitle();
         this.imageUrl = taskCondition.getImageUrl();
-        this.redirectDesc = taskCondition.getRedirectDesc();
-        this.redirectUrl = taskCondition.getRedirectUrl();
+        this.redirectDesc = originCondition != null ? originCondition.getRedirectDesc() : taskCondition.getRedirectDesc();
+        this.redirectUrl = originCondition != null ? originCondition.getRedirectUrl() : taskCondition.getRedirectUrl();
 
         this.type = taskCondition.getType().getCode();
         this.eventId = taskCondition.getEventId();
         this.subTaskId = taskCondition.getSubTaskId();
 
-        this.targetNum = taskCondition.getTargetNum();
+        this.targetNum = originCondition != null ? originCondition.getTargetNum() : taskCondition.getTargetNum();
 
-        this.customParam = taskCondition.getCustomParam();
+        this.customParam = originCondition != null ? originCondition.getCustomParam() : taskCondition.getCustomParam();
 
         // 简单的用JSON来回转换，将多态类型结构的字段存入了Map，将会依赖接口文档的描述
-        if (CollectionUtils.isEmpty(taskCondition.getEventConditionMatchRules())) {
-            this.eventConditionMatchRules = Collections.emptyList();
+        if (originCondition != null) {
+            this.eventConditionMatchRules = originCondition.getEventConditionMatchRules();
         } else {
-            this.eventConditionMatchRules = taskCondition.getEventConditionMatchRules().stream().
-                    map(rule -> ImmutableMap.<String, Object>builder().
-                            put(RULE_TYPE, rule.getType().getCode()).
-                            put(RULE_BODY, JSON.parseObject(JSON.toJSONString(rule))).build()).
-                    collect(Collectors.toList());
+            if (CollectionUtils.isEmpty(taskCondition.getEventConditionMatchRules())) {
+                this.eventConditionMatchRules = Collections.emptyList();
+            } else {
+                this.eventConditionMatchRules = taskCondition.getEventConditionMatchRules().stream().
+                        map(rule -> ImmutableMap.<String, Object>builder().
+                                put(RULE_TYPE, rule.getType().getCode()).
+                                put(RULE_BODY, JSON.parseObject(JSON.toJSONString(rule))).build()).
+                        collect(Collectors.toList());
+            }
         }
     }
 
-    public AppTaskCondition toAppTaskCondition() {
+    public AppTaskCondition toAppTaskCondition(StrSubstitutor substitutor) {
         AppTaskCondition taskCondition = new AppTaskCondition();
         taskCondition.setInstanceConditionId(this.instanceConditionId);
-        taskCondition.setTitle(this.title);
-        taskCondition.setSubTitle(this.subTitle);
+        taskCondition.setTitle(replaceVariable(substitutor, this.title));
+        taskCondition.setSubTitle(replaceVariable(substitutor, this.subTitle));
         taskCondition.setImageUrl(this.imageUrl);
-        taskCondition.setRedirectDesc(this.redirectDesc);
-        taskCondition.setRedirectUrl(this.redirectUrl);
+        taskCondition.setRedirectDesc(replaceVariable(substitutor, this.redirectDesc));
+        taskCondition.setRedirectUrl(replaceVariable(substitutor, this.redirectUrl));
         taskCondition.setType(TaskConditionTypeEnum.getByCode(this.type));
         taskCondition.setEventId(this.eventId);
         taskCondition.setSubTaskId(this.subTaskId);
-        taskCondition.setTargetNum(this.targetNum);
-        taskCondition.setCustomParam(this.customParam);
+        taskCondition.setTargetNum(replaceVariable(substitutor, this.targetNum));
+        taskCondition.setCustomParam(replaceVariable(substitutor, this.customParam));
 
         if (CollectionUtils.isNotEmpty(this.eventConditionMatchRules)) {
             List<EventConditionMatchRule> ruleList = Lists.newArrayList();
@@ -186,6 +192,30 @@ public class AppTaskConditionVO {
                 EventConditionMatchRuleTypeEnum type = EventConditionMatchRuleTypeEnum.getByCode((Integer) rule.get(RULE_TYPE));
                 String body = JSON.toJSONString(rule.get(RULE_BODY));
                 EventConditionMatchRule eventConditionMatchRule = JSON.parseObject(body, type.getRuleClass());
+                switch (type) {
+                    case BIZ_ID: {
+                        TargetBizIDMatchRule dr = (TargetBizIDMatchRule)eventConditionMatchRule;
+                        dr.setTargetBizId(replaceVariable(substitutor, dr.getTargetBizId()));
+                        break;
+                    }
+                    case EVENT_CUSTOM_PARAM: {
+                        EventCustomParamMatchRule sr = (EventCustomParamMatchRule) eventConditionMatchRule;
+                        sr.setValue(replaceVariable(substitutor, sr.getValue()));
+                        sr.setDesc(replaceVariable(substitutor, sr.getDesc()));
+                        break;
+                    }
+                    case ROLLBACK: {
+                        EventRollbackRule sr = (EventRollbackRule) eventConditionMatchRule;
+                        sr.setValues(replaceVariable(substitutor, sr.getValues()));
+                        sr.setDesc(replaceVariable(substitutor, sr.getDesc()));
+                        break;
+                    }
+                    case CHANNEL_ID:
+                    case EVENT_IDEMPOTENCE:
+                    case EVENT_PROGRESS_COUNTING_PARAM:
+                    default:
+                        break;
+                }
                 ruleList.add(eventConditionMatchRule);
             });
             taskCondition.setEventConditionMatchRules(ruleList);

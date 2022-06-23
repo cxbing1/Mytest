@@ -4,9 +4,13 @@ import com.alibaba.fastjson.JSON;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskReward;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskRewardCouponDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.text.StrSubstitutor;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
 
 public class AppTaskRewardVO {
 
@@ -86,31 +90,46 @@ public class AppTaskRewardVO {
     public AppTaskRewardVO() {
     }
 
-    public AppTaskRewardVO(AppTaskReward taskReward, boolean isClone) {
+    public AppTaskRewardVO(AppTaskReward taskReward, boolean isClone, AppTaskRewardVO originReward) {
         this.instanceRewardId = isClone ? 0 : taskReward.getInstanceRewardId();
-        this.title = taskReward.getTitle();
-        this.subTitle = taskReward.getSubTitle();
+        this.title = originReward != null ? originReward.getTitle() : taskReward.getTitle();
+        this.subTitle = originReward != null ? originReward.getSubTitle() : taskReward.getSubTitle();
         this.imageUrl = taskReward.getImageUrl();
-        this.redirectDesc = taskReward.getRedirectDesc();
-        this.redirectUrl = taskReward.getRedirectUrl();
+        this.redirectDesc = originReward != null ? originReward.getRedirectDesc() : taskReward.getRedirectDesc();
+        this.redirectUrl = originReward != null ? originReward.getRedirectUrl() : taskReward.getRedirectUrl();
         this.type = taskReward.getType().getCode();
-        if (taskReward.getCouponDetail() == null) {
-            this.couponDetail = new HashMap<>();
+        if (originReward != null) {
+            this.couponDetail = originReward.getCouponDetail();
         } else {
-            this.couponDetail = JSON.parseObject(JSON.toJSONString(taskReward.getCouponDetail()));
+            if (taskReward.getCouponDetail() == null) {
+                this.couponDetail = new HashMap<>();
+            } else {
+                this.couponDetail = JSON.parseObject(JSON.toJSONString(taskReward.getCouponDetail()));
+            }
         }
     }
 
-    public AppTaskReward toTaskReward() {
+    public AppTaskReward toTaskReward(StrSubstitutor substitutor) {
         AppTaskReward taskReward = new AppTaskReward();
         taskReward.setInstanceRewardId(this.instanceRewardId);
-        taskReward.setTitle(this.title);
-        taskReward.setSubTitle(this.subTitle);
+        taskReward.setTitle(replaceVariable(substitutor, this.title));
+        taskReward.setSubTitle(replaceVariable(substitutor, this.subTitle));
         taskReward.setImageUrl(this.imageUrl);
-        taskReward.setRedirectDesc(this.redirectDesc);
-        taskReward.setRedirectUrl(this.redirectUrl);
+        taskReward.setRedirectDesc(replaceVariable(substitutor, this.redirectDesc));
+        taskReward.setRedirectUrl(replaceVariable(substitutor, this.redirectUrl));
         taskReward.setType(TaskRewardTypeEnum.getByCode(this.getType()));
         taskReward.setCouponDetail(JSON.parseObject(JSON.toJSONString(this.couponDetail), AppTaskRewardCouponDetail.class));
+        if (taskReward.getType() == TaskRewardTypeEnum.COUPON) {
+            if (taskReward.getCouponDetail() != null) {
+                String couponProjectIdStr = replaceVariable(substitutor, taskReward.getCouponDetail().getCouponProjectId());
+                taskReward.getCouponDetail().setCouponProjectId(couponProjectIdStr);
+
+                if (StringUtils.isNotBlank(taskReward.getCouponDetail().getRiskCouponProjectId())) {
+                    String riskCouponProjectIdStr = replaceVariable(substitutor, taskReward.getCouponDetail().getRiskCouponProjectId());
+                    taskReward.getCouponDetail().setRiskCouponProjectId(riskCouponProjectIdStr);
+                }
+            }
+        }
         return taskReward;
     }
 

@@ -1,20 +1,26 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 
 import com.alibaba.fastjson.JSON;
-import com.dianping.cat.util.StringUtils;
 import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
+import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodLengthUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
+import com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.EnvSettingVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskNoticeVO;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.text.StrSubstitutor;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
 
 /**
  * 应用的VO
@@ -382,16 +388,25 @@ public class AppVO {
     public AppVO() {
     }
 
-    public AppVO(AppWithTasks appWithTasks) {
-        this(appWithTasks, false, 0);
+    public AppVO(AppWithTasks appWithTasks, boolean isClone, boolean recoverOriginVariables) {
+        this(appWithTasks, isClone, appWithTasks.getApp().isTemplate() ? 1 : 0, recoverOriginVariables);
     }
 
-    public AppVO(AppWithTasks appWithTasks, boolean isClone) {
-        this(appWithTasks, isClone, appWithTasks.getApp().isTemplate() ? 1 : 0);
-    }
-
-    public AppVO(AppWithTasks appWithTasks, boolean isClone, int cloneToTemplate) {
+    /**
+     * 生成AppVO
+     * @param appWithTasks 应用及其应用任务
+     * @param isClone 是否复制为新的AppVO，即是否移除数据库中的表ID
+     * @param cloneToTemplate 是否复制为模板
+     * @param recoverOriginVariables 是否恢复原始的带有变量的配置项
+     */
+    public AppVO(AppWithTasks appWithTasks, boolean isClone, int cloneToTemplate, boolean recoverOriginVariables) {
         App app = appWithTasks.getApp();
+
+        AppVO originAppVO = null;
+        if (!app.isTemplate() && recoverOriginVariables && StringUtils.isNotBlank(app.getOriginAppJson())) {
+            originAppVO = JSON.parseObject(app.getOriginAppJson(), AppVO.class);
+        }
+
         if (!isClone) {
             this.id = app.getId();
         }
@@ -402,10 +417,10 @@ public class AppVO {
                 this.appId = app.getAppId() + "-" + (System.currentTimeMillis() / 1000);
             }
         } else {
-            this.appId = app.getAppId();
+            this.appId = originAppVO != null ? originAppVO.getAppId() : app.getAppId();
         }
-        this.name = app.getName();
-        this.description = app.getDescription();
+        this.name = originAppVO != null ? originAppVO.getName() : app.getName();
+        this.description = originAppVO != null ? originAppVO.getDescription() : app.getDescription();
         if (isClone) {
             // 复制时，如果cloneToTemplate有值0或1，则请求转换为对应类型，如果没有(-1)，则希望保持不变
             this.template = (cloneToTemplate == 0 || cloneToTemplate == 1) ? cloneToTemplate == 1 : app.isTemplate();
@@ -418,8 +433,8 @@ public class AppVO {
         } else {
             this.onlineStatus = app.getOnlineStatus().getCode();
         }
-        this.title = app.getTitle();
-        this.subTitle = app.getSubTitle();
+        this.title = originAppVO != null ? originAppVO.getTitle() : app.getTitle();
+        this.subTitle = originAppVO != null ? originAppVO.getSubTitle() : app.getSubTitle();
         this.imageUrl = app.getImageUrl();
         this.startTime = app.getStartTime() != null ? app.getStartTime().getTime() : 0;
         this.endTime = app.getEndTime() != null ? app.getEndTime().getTime() : 0;
@@ -437,7 +452,15 @@ public class AppVO {
             this.appParamList = app.getAppParamList().stream().map(p -> new AppParamVO(p, isClone)).collect(Collectors.toList());
         }
         if (app.getNoticeList() != null) {
-            this.noticeList = app.getNoticeList().stream().map(n -> new TaskNoticeVO(n, isClone)).collect(Collectors.toList());
+            List<TaskNoticeVO> list = new ArrayList<>();
+            List<TaskNotice> appNoticeList = app.getNoticeList();
+            for (int i = 0, size = appNoticeList.size(); i < size; i++) {
+                TaskNotice n = appNoticeList.get(i);
+                TaskNoticeVO taskNoticeVO = new TaskNoticeVO(n, isClone,
+                        originAppVO != null ? originAppVO.getNoticeList().get(i): null);
+                list.add(taskNoticeVO);
+            }
+            this.noticeList = list;
         }
         this.adminMisList = app.getAdminMisList();
         if (app.getEnvSetting() != null) {
@@ -452,9 +475,15 @@ public class AppVO {
             this.updated = isClone ? 0 : app.getUpdated().getTime();
         }
         if (CollectionUtils.isNotEmpty(appWithTasks.getTaskList())) {
-            this.taskList = appWithTasks.getTaskList().stream().
-                    map(t -> new AppTaskVO(t, isClone)).
-                    collect(Collectors.toList());
+            List<AppTaskVO> list = new ArrayList<>();
+            List<AppTask> appWithTasksTaskList = appWithTasks.getTaskList();
+            for (int i = 0, size = appWithTasksTaskList.size(); i < size; i++) {
+                AppTask t = appWithTasksTaskList.get(i);
+                AppTaskVO appTaskVO = new AppTaskVO(t, isClone,
+                        originAppVO != null ? originAppVO.getTaskList().get(i): null);
+                list.add(appTaskVO);
+            }
+            this.taskList = list;
         }
     }
 
@@ -463,15 +492,23 @@ public class AppVO {
 
         App app = new App();
         appWithTasks.setApp(app);
+
+        if (!this.template) {
+            String originAppString = JSON.toJSONString(this);
+            appWithTasks.getApp().setOriginAppJson(originAppString);
+        }
+
+        StrSubstitutor substitutor = SubstitutorUtils.createSubstitutor(app);
+
         app.setId(this.id);
-        app.setAppId(this.appId);
-        app.setName(this.name);
-        app.setDescription(this.description);
+        app.setAppId(replaceVariable(substitutor, this.appId));
+        app.setName(replaceVariable(substitutor, this.name));
+        app.setDescription(replaceVariable(substitutor, this.description));
         app.setTemplate(this.template);
         app.setChannelList(this.channelList);
         app.setOnlineStatus(AppStatusEnum.getByCode(this.onlineStatus));
-        app.setTitle(this.title);
-        app.setSubTitle(this.subTitle);
+        app.setTitle(replaceVariable(substitutor, this.title));
+        app.setSubTitle(replaceVariable(substitutor, this.subTitle));
         app.setImageUrl(this.imageUrl);
         if (this.startTime != null && this.startTime > 0) {
             app.setStartTime(new Date(this.startTime));
@@ -489,7 +526,7 @@ public class AppVO {
             app.setAppParamList(this.appParamList.stream().map(AppParamVO::toParam).collect(Collectors.toList()));
         }
         if (this.noticeList != null) {
-            app.setNoticeList(this.noticeList.stream().map(TaskNoticeVO::toTaskNotice).collect(Collectors.toList()));
+            app.setNoticeList(this.noticeList.stream().map(n -> n.toTaskNotice(substitutor)).collect(Collectors.toList()));
         }
         app.setAdminMisList(this.adminMisList);
         if (this.envSetting != null) {
@@ -501,7 +538,7 @@ public class AppVO {
         app.setUpdated(new Date(this.updated));
 
         if (CollectionUtils.isNotEmpty(this.taskList)) {
-            appWithTasks.setTaskList(this.taskList.stream().map(AppTaskVO::toAppTask).collect(Collectors.toList()));
+            appWithTasks.setTaskList(this.taskList.stream().map(t -> t.toAppTask(substitutor)).collect(Collectors.toList()));
         }
 
         return appWithTasks;

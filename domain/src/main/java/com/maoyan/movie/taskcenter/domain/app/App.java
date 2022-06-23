@@ -128,6 +128,11 @@ public class App implements Serializable {
     private EnvSetting envSetting;
 
     /**
+     * app原始信息，AppVO类序列化为json结构字符串
+     */
+    private String originAppJson;
+
+    /**
      * 创建人mis号
      */
     private String creatorMis;
@@ -323,6 +328,14 @@ public class App implements Serializable {
         this.envSetting = envSetting;
     }
 
+    public String getOriginAppJson() {
+        return originAppJson;
+    }
+
+    public void setOriginAppJson(String originAppJson) {
+        this.originAppJson = originAppJson;
+    }
+
     public String getCreatorMis() {
         return creatorMis;
     }
@@ -380,6 +393,7 @@ public class App implements Serializable {
                 ", noticeList=" + noticeList +
                 ", adminMisList=" + adminMisList +
                 ", envSetting=" + envSetting +
+                ", originAppJson=" + originAppJson +
                 ", creatorMis='" + creatorMis + '\'' +
                 ", lastUpdaterMis='" + lastUpdaterMis + '\'' +
                 ", created=" + created +

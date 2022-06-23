@@ -68,7 +68,7 @@ public class TangramAdapterController {
                 if (appWithTasks.getApp().isTemplate()) {
                     throw new BizException(HttpStatus.NOT_FOUND.value(), "appId不是应用：" + appId);
                 }
-                appVO = new AppVO(appWithTasks, false, 0);
+                appVO = new AppVO(appWithTasks, false, 0, true);
             }
         }
         if (appVO == null) {
@@ -81,7 +81,7 @@ public class TangramAdapterController {
                 if (!appWithTasks.getApp().isTemplate()) {
                     throw new BizException(HttpStatus.NOT_FOUND.value(), "appTemplateId不是模板：" + appTemplateId);
                 }
-                appVO = new AppVO(appWithTasks, true, 0);
+                appVO = new AppVO(appWithTasks, true, 0, false);
             } else {
                 throw new IllegalArgumentException("请提供应用ID(appId)或应用模板ID(appTemplateId)");
             }

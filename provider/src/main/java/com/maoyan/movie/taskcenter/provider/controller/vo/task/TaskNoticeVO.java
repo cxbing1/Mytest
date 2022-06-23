@@ -3,7 +3,11 @@ package com.maoyan.movie.taskcenter.provider.controller.vo.task;
 import com.alibaba.fastjson.JSON;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeTypeEnum;
+import com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils;
+import org.apache.commons.lang3.text.StrSubstitutor;
+import org.springframework.beans.BeanUtils;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class TaskNoticeVO {
@@ -32,12 +36,32 @@ public class TaskNoticeVO {
     }
 
     public TaskNoticeVO(TaskNotice taskNotice, boolean isClone) {
+        this(taskNotice, isClone, null);
+    }
+
+    public TaskNoticeVO(TaskNotice taskNotice, boolean isClone, TaskNoticeVO originTaskNotice) {
         this.type = taskNotice.getType().getCode();
         this.notice = JSON.parseObject(JSON.toJSONString(taskNotice));
+        if (originTaskNotice != null) {
+            this.notice.put("customParam", originTaskNotice.getNotice().get("customParam"));
+        }
     }
 
     public TaskNotice toTaskNotice() {
+        return toTaskNotice(null);
+    }
+
+    public TaskNotice toTaskNotice(StrSubstitutor substitutor) {
         TaskNoticeTypeEnum typeEnum = TaskNoticeTypeEnum.getByCode(this.type);
-        return JSON.parseObject(JSON.toJSONString(this.notice), typeEnum.getNoticeClass());
+        TaskNotice tn = JSON.parseObject(JSON.toJSONString(this.notice), typeEnum.getNoticeClass());
+        if (substitutor != null && tn != null && tn.getCustomParams() != null && !tn.getCustomParams().isEmpty()) {
+            Map<String, String> replaceMap = new HashMap<>();
+            for (Map.Entry<String, String> entry : tn.getCustomParams().entrySet()) {
+                String value = SubstitutorUtils.replaceVariable(substitutor, entry.getValue());
+                replaceMap.put(entry.getKey(), value);
+            }
+            tn.setCustomParams(replaceMap);
+        }
+        return tn;
     }
 }

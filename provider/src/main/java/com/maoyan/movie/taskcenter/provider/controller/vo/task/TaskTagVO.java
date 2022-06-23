@@ -1,6 +1,8 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.task;
 
 import com.maoyan.movie.taskcenter.domain.task.TaskTag;
+import com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils;
+import org.apache.commons.lang3.text.StrSubstitutor;
 
 public class TaskTagVO {
 
@@ -45,16 +47,28 @@ public class TaskTagVO {
     }
 
     public TaskTagVO(TaskTag taskTag, boolean isClone) {
+        this(taskTag, isClone, null);
+    }
+
+    public TaskTagVO(TaskTag taskTag, boolean isClone, TaskTagVO originTag) {
         this.instanceTaskTagId = isClone ? 0 : taskTag.getId();
         this.tagId = taskTag.getTagId();
-        this.tagKey = taskTag.getTagKey();
+        this.tagKey = originTag != null ? originTag.getTagKey() : taskTag.getTagKey();
     }
 
     public TaskTag toTaskTag() {
+        return toTaskTag(null);
+    }
+
+    public TaskTag toTaskTag(StrSubstitutor substitutor) {
         TaskTag taskTag = new TaskTag();
         taskTag.setId(this.instanceTaskTagId);
         taskTag.setTagId(this.tagId);
-        taskTag.setTagKey(this.tagKey);
+        if (substitutor == null) {
+            taskTag.setTagKey(this.tagKey);
+        } else {
+            taskTag.setTagKey(SubstitutorUtils.replaceVariable(substitutor, this.tagKey));
+        }
 
         return taskTag;
     }
