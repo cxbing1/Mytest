@@ -68,8 +68,14 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     public TGetTaskResponse getTask(TGetTaskRequest request) {
         TGetTaskResponse response = new TGetTaskResponse();
         try {
-            Preconditions.checkArgument(request != null && request.getTaskId() > 0, "请求参数无效");
-            Task task = taskCenterApp.getTask(request.getTaskId());
+            Preconditions.checkArgument(request != null, "请求参数无效");
+            Preconditions.checkArgument(request.getTaskId() > 0 || StringUtils.isNotBlank(request.getGid()), "任务ID不能都为0和空");
+            Task task = null;
+            if (request.getTaskId() > 0) {
+                task = taskCenterApp.getTask(request.getTaskId());
+            } else if (StringUtils.isNotBlank(request.getGid())) {
+                task = taskCenterApp.getTask(request.getGid());
+            }
             Preconditions.checkArgument(task != null, "任务不存在");
             response.setData(Transformer.buildTTask(task));
             response.setSuccess(true);
