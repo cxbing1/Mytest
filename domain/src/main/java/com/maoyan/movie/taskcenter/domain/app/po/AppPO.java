@@ -27,6 +27,7 @@ public class AppPO {
     private String taskNoticeList; // json
     private String adminMisList; // json
     private String envSetting; // json
+    private String originAppJson;
 
     private String creatorMis;
     private String lastUpdaterMis;
@@ -208,6 +209,14 @@ public class AppPO {
 
     public void setEnvSetting(String envSetting) {
         this.envSetting = envSetting;
+    }
+
+    public String getOriginAppJson() {
+        return originAppJson;
+    }
+
+    public void setOriginAppJson(String originAppJson) {
+        this.originAppJson = originAppJson;
     }
 
     public String getCreatorMis() {

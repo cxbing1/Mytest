@@ -344,7 +344,8 @@ public class AppTaskVO {
         }
         if (isClone) {
             if (StringUtils.isNotBlank(task.getGid())) {
-                this.gid = task.getGid() + "-" + (System.currentTimeMillis() / 1000);
+                this.gid = (originTask != null ? originTask.getGid() : task.getGid())
+                        + "-" + (System.currentTimeMillis() / 1000);
             }
         } else {
             this.gid = originTask != null ? originTask.getGid() : task.getGid();

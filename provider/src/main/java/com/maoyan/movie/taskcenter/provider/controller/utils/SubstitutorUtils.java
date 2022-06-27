@@ -1,6 +1,5 @@
 package com.maoyan.movie.taskcenter.provider.controller.utils;
 
-import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppParam;
 import com.maoyan.movie.taskcenter.domain.app.AppParamType;
 import org.apache.commons.collections4.CollectionUtils;
@@ -19,8 +18,7 @@ public class SubstitutorUtils {
     public static final String VARIABLE_BEGIN = "{{";
     public static final String VARIABLE_END = "}}";
 
-    public static StrSubstitutor createSubstitutor(App app) {
-        List<AppParam> appParamList = app.getAppParamList();
+    public static StrSubstitutor createSubstitutor(List<AppParam> appParamList) {
         if (CollectionUtils.isEmpty(appParamList)) {
             return null;
         }

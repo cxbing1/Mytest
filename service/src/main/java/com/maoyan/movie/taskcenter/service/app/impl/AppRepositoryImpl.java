@@ -381,6 +381,7 @@ public class AppRepositoryImpl implements IAppRepository {
         appPO.setTaskNoticeList(app.getNoticeList() == null ? StringUtils.EMPTY : formatNoticeList(app.getNoticeList()));
         appPO.setAdminMisList(formatStringList(app.getAdminMisList(), "|"));
         appPO.setEnvSetting(JSON.toJSONString(app.getEnvSetting()));
+        appPO.setOriginAppJson(StringUtils.defaultIfEmpty(app.getOriginAppJson(), StringUtils.EMPTY));
         appPO.setCreatorMis(app.getCreatorMis());
         appPO.setLastUpdaterMis(app.getLastUpdaterMis());
         appPO.setDeleted(0);
@@ -454,6 +455,7 @@ public class AppRepositoryImpl implements IAppRepository {
         app.setNoticeList(parseNoticeList(appPO.getTaskNoticeList()));
         app.setAdminMisList(parseStringList(appPO.getAdminMisList(), "|"));
         app.setEnvSetting(JSON.parseObject(appPO.getEnvSetting(), EnvSetting.class));
+        app.setOriginAppJson(appPO.getOriginAppJson());
         app.setCreatorMis(appPO.getCreatorMis());
         app.setLastUpdaterMis(appPO.getLastUpdaterMis());
         app.setCreated(appPO.getCreated());

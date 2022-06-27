@@ -1,10 +1,8 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 
 import com.alibaba.fastjson.JSON;
-import com.maoyan.movie.taskcenter.domain.app.App;
-import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
-import com.maoyan.movie.taskcenter.domain.app.AppTask;
-import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
+import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.maoyan.movie.taskcenter.domain.app.*;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodLengthUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
@@ -412,9 +410,10 @@ public class AppVO {
         }
         if (isClone) {
             if (StringUtils.isBlank(app.getAppId())) {
-                this.appId = "app_" + (System.currentTimeMillis() / 1000);
+                this.appId = "app-" + (System.currentTimeMillis() / 1000);
             } else {
-                this.appId = app.getAppId() + "-" + (System.currentTimeMillis() / 1000);
+                this.appId = (originAppVO != null ? originAppVO.getAppId() : app.getAppId())
+                        + "-" + (System.currentTimeMillis() / 1000);
             }
         } else {
             this.appId = originAppVO != null ? originAppVO.getAppId() : app.getAppId();
@@ -493,12 +492,20 @@ public class AppVO {
         App app = new App();
         appWithTasks.setApp(app);
 
-        if (!this.template) {
-            String originAppString = JSON.toJSONString(this);
-            appWithTasks.getApp().setOriginAppJson(originAppString);
+
+        List<AppParam> appParamList = null;
+        if (this.appParamList != null) {
+            appParamList = this.appParamList.stream().map(AppParamVO::toParam).collect(Collectors.toList());
         }
 
-        StrSubstitutor substitutor = SubstitutorUtils.createSubstitutor(app);
+        if (!this.template) {
+            String originAppString = JSON.toJSONString(this,
+                    SerializerFeature.NotWriteDefaultValue,
+                    SerializerFeature.IgnoreNonFieldGetter);
+            appWithTasks.getApp().setOriginAppJson(originAppString);
+        }
+        // 模板不替换变量
+        StrSubstitutor substitutor = this.template ? null : SubstitutorUtils.createSubstitutor(appParamList);
 
         app.setId(this.id);
         app.setAppId(replaceVariable(substitutor, this.appId));
@@ -522,9 +529,7 @@ public class AppVO {
         app.setPeriodLengthUnit(TaskPeriodLengthUnitEnum.getByCode(this.periodLengthUnit));
         app.setPeriodCountIn(this.periodCountIn);
         app.setPeriodCountTotal(this.periodCountTotal);
-        if (this.appParamList != null) {
-            app.setAppParamList(this.appParamList.stream().map(AppParamVO::toParam).collect(Collectors.toList()));
-        }
+        app.setAppParamList(appParamList);
         if (this.noticeList != null) {
             app.setNoticeList(this.noticeList.stream().map(n -> n.toTaskNotice(substitutor)).collect(Collectors.toList()));
         }

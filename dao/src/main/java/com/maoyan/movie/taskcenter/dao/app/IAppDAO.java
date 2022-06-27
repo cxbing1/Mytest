@@ -31,6 +31,7 @@ public interface IAppDAO {
             "period_count_total, ",
             "task_notice_list, ",
             "env_setting, ",
+            "origin_app_json, ",
             "creator_mis, ",
             "last_updater_mis, ",
             "deleted",
@@ -57,6 +58,7 @@ public interface IAppDAO {
             "#{periodCountTotal}, ",
             "#{taskNoticeList}, ",
             "#{envSetting}, ",
+            "#{originAppJson}, ",
             "#{creatorMis}, ",
             "#{lastUpdaterMis}, ",
             "0",
@@ -87,6 +89,7 @@ public interface IAppDAO {
             "period_count_total = #{periodCountTotal}, ",
             "task_notice_list = #{taskNoticeList}, ",
             "env_setting = #{envSetting}, ",
+            "origin_app_json = #{originAppJson}, ",
             "last_updater_mis = #{lastUpdaterMis} ",
             "WHERE id  = #{id}"})
     void update(AppPO appPO);

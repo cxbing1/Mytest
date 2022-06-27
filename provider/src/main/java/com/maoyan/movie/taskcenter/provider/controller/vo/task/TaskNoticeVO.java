@@ -43,7 +43,8 @@ public class TaskNoticeVO {
         this.type = taskNotice.getType().getCode();
         this.notice = JSON.parseObject(JSON.toJSONString(taskNotice));
         if (originTaskNotice != null) {
-            this.notice.put("customParam", originTaskNotice.getNotice().get("customParam"));
+            // warning: 注意customParams的名称，对应同名的字段，不要拼写错
+            this.notice.put("customParams", originTaskNotice.getNotice().get("customParams"));
         }
     }
 
