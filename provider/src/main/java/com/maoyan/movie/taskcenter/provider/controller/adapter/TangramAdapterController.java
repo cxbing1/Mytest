@@ -117,17 +117,15 @@ public class TangramAdapterController {
         Preconditions.checkArgument(tangram != null, "请求参数body不能为空");
         Preconditions.checkArgument(StringUtils.isNotBlank(tangram.getId()), "唐图活动id不能为空");
         Preconditions.checkArgument(StringUtils.isNotBlank(tangram.getName()), "唐图活动name不能为空");
-        Preconditions.checkArgument(tangram.getEndTime() >= 0, "唐图活动结束时间不能小于0");
 
         Preconditions.checkArgument(tangram.getCommon() != null, "请求参数common不能为空");
         Preconditions.checkArgument(StringUtils.isNotBlank(tangram.getCommon().getName()), "请求参数common不能为空");
 
         Preconditions.checkArgument(StringUtils.isNotBlank(tangram.getCommon().getType()), "请求参数common不能为空");
         Preconditions.checkArgument(TANGRAM_STATUS_SET.contains(tangram.getCommon().getStatus()), "请求参数的status值无效：" + tangram.getCommon().getStatus());
-        // TODO channel
+
         Preconditions.checkArgument(StringUtils.isNotBlank(tangram.getCommon().getCreater()), "请求参数common.creater不能为空");
         Preconditions.checkArgument(StringUtils.isNotBlank(tangram.getCommon().getUpdater()), "请求参数common.updater不能为空");
-        Preconditions.checkArgument(tangram.getCommon().getIsTemplate() == 0, "请求参数common.isTemplate必须是0，不能是模板");
 
         Preconditions.checkArgument(tangram.getServer() != null, "请求参数server不能为空");
         Preconditions.checkArgument(tangram.getServer().getTaskCenterApp() != null, "请求参数server.taskCenterApp不能为空");
