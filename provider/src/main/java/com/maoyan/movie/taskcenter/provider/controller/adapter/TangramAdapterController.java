@@ -254,8 +254,7 @@ public class TangramAdapterController {
     }
 
     private void onDeleteApp(Tangram tangram) {
-        AppVO appVO = tangram.getServer().getTaskCenterApp();
-        AppWithTasks appWithTasks = appBiz.getAppWithTasks(appVO.getAppId());
+        AppWithTasks appWithTasks = appBiz.getAppWithTasks(tangram.getId());
         if (appWithTasks == null || appWithTasks.getApp() == null) {
             // 兼容唐图的动态通知，因为唐图在创建活动时，动态通知同步过来的应用请求可能是失败的，导致任务中心这边并没有对应应用，但唐图会
             // 继续保存这个活动，运营发现问题后，可能会删除改活动，就发起了删除请求到这里，此时就要忽略删除请求，并返回成功，否则返回失败
