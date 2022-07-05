@@ -1,21 +1,28 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 
 import com.maoyan.movie.taskcenter.domain.app.AppTask;
+import com.maoyan.movie.taskcenter.domain.app.AppTaskCondition;
+import com.maoyan.movie.taskcenter.domain.app.AppTaskReward;
 import com.maoyan.movie.taskcenter.domain.app.RepeatedPeriodUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskRollbackTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.TaskTag;
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.*;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.text.StrSubstitutor;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
 
 public class AppTaskVO {
 
@@ -328,11 +335,7 @@ public class AppTaskVO {
     public AppTaskVO() {
     }
 
-    public AppTaskVO(AppTask task) {
-        this(task, false);
-    }
-
-    public AppTaskVO(AppTask task, boolean isClone) {
+    public AppTaskVO(AppTask task, boolean isClone, AppTaskVO originTask) {
         if (!isClone) {
             this.id = task.getId();
             if (task.getInstanceTaskId() != null) {
@@ -341,12 +344,13 @@ public class AppTaskVO {
         }
         if (isClone) {
             if (StringUtils.isNotBlank(task.getGid())) {
-                this.gid = task.getGid() + "-" + (System.currentTimeMillis() / 1000);
+                this.gid = (originTask != null ? originTask.getGid() : task.getGid())
+                        + "-" + (System.currentTimeMillis() / 1000);
             }
         } else {
-            this.gid = task.getGid();
+            this.gid = originTask != null ? originTask.getGid() : task.getGid();
         }
-        this.name = task.getName();
+        this.name = originTask != null ? originTask.getName() : task.getName();
 
         if (task.getOnlineStatus() != null) {
             if (isClone) {
@@ -365,11 +369,11 @@ public class AppTaskVO {
         }
         this.autoStart = task.getAutoStart();
         this.rollbackType = task.getRollbackType().getCode();
-        this.title = task.getTitle();
-        this.subTitle = task.getSubTitle();
+        this.title = originTask != null ? originTask.getTitle() : task.getTitle();
+        this.subTitle = originTask != null ? originTask.getSubTitle() : task.getSubTitle();
         this.imageUrl = task.getImageUrl();
-        this.redirectDesc = task.getRedirectDesc();
-        this.redirectUrl = task.getRedirectUrl();
+        this.redirectDesc = originTask != null ? originTask.getRedirectDesc() : task.getRedirectDesc();
+        this.redirectUrl = originTask != null ? originTask.getRedirectUrl() : task.getRedirectUrl();
         if (task.getRepeatablePeriodType() != null) {
             this.repeatablePeriodType = task.getRepeatablePeriodType().getCode();
         }
@@ -392,33 +396,57 @@ public class AppTaskVO {
         if (CollectionUtils.isEmpty(task.getConditionList())) {
             this.conditionList = Collections.emptyList();
         } else {
-            this.conditionList = task.getConditionList().stream().map(c -> new AppTaskConditionVO(c, isClone)).collect(Collectors.toList());
+            List<AppTaskConditionVO> list = new ArrayList<>();
+            List<AppTaskCondition> taskConditionList = task.getConditionList();
+            for (int i = 0, size = taskConditionList.size(); i < size; i++) {
+                AppTaskCondition c = taskConditionList.get(i);
+                AppTaskConditionVO appTaskConditionVO = new AppTaskConditionVO(c, isClone,
+                        originTask != null ? originTask.getConditionList().get(i) : null);
+                list.add(appTaskConditionVO);
+            }
+            this.conditionList = list;
         }
 
         if (CollectionUtils.isEmpty(task.getRewardList())) {
             this.rewardList = Collections.emptyList();
         } else {
-            this.rewardList = task.getRewardList().stream().map(r -> new AppTaskRewardVO(r, isClone)).collect(Collectors.toList());
+            List<AppTaskRewardVO> list = new ArrayList<>();
+            List<AppTaskReward> taskRewardList = task.getRewardList();
+            for (int i = 0, size = taskRewardList.size(); i < size; i++) {
+                AppTaskReward r = taskRewardList.get(i);
+                AppTaskRewardVO appTaskRewardVO = new AppTaskRewardVO(r, isClone,
+                        originTask != null ? originTask.getRewardList().get(i) : null);
+                list.add(appTaskRewardVO);
+            }
+            this.rewardList = list;
         }
 
         if (CollectionUtils.isEmpty(task.getTagList())) {
             this.tagList = Collections.emptyList();
         } else {
-            this.tagList = task.getTagList().stream().map(t -> new TaskTagVO(t, isClone)).collect(Collectors.toList());
+            List<TaskTagVO> list = new ArrayList<>();
+            List<TaskTag> taskTagList = task.getTagList();
+            for (int i = 0, size = taskTagList.size(); i < size; i++) {
+                TaskTag t = taskTagList.get(i);
+                TaskTagVO taskTagVO = new TaskTagVO(t, isClone,
+                        originTask != null ? originTask.getTagList().get(i) : null);
+                list.add(taskTagVO);
+            }
+            this.tagList = list;
         }
 
-        this.customParam = task.getCustomParam();
+        this.customParam = originTask != null ? originTask.getCustomParam() : task.getCustomParam();
 
         this.created = isClone ? null : task.getCreated();
         this.updated = isClone ? null : task.getUpdated();
     }
 
-    public AppTask toAppTask() {
+    public AppTask toAppTask(StrSubstitutor substitutor) {
         AppTask task = new AppTask();
 
         task.setId(this.id);
-        task.setGid(this.gid);
-        task.setName(this.name);
+        task.setGid(replaceVariable(substitutor, this.gid));
+        task.setName(replaceVariable(substitutor, this.name));
         task.setInstanceTaskId(this.instanceTaskId);
         task.setOnlineStatus(this.onlineStatus == null ? null : TaskStatusEnum.getByCode(this.onlineStatus));
         if (this.startTime > 0) {
@@ -429,11 +457,11 @@ public class AppTaskVO {
         }
         task.setAutoStart(this.autoStart);
         task.setRollbackType(TaskRollbackTypeEnum.getByCode(this.rollbackType));
-        task.setTitle(this.title);
-        task.setSubTitle(this.subTitle);
+        task.setTitle(replaceVariable(substitutor, this.title));
+        task.setSubTitle(replaceVariable(substitutor, this.subTitle));
         task.setImageUrl(this.imageUrl);
-        task.setRedirectDesc(this.redirectDesc);
-        task.setRedirectUrl(this.redirectUrl);
+        task.setRedirectDesc(replaceVariable(substitutor, this.redirectDesc));
+        task.setRedirectUrl(replaceVariable(substitutor, this.redirectUrl));
         if (this.repeatablePeriodType != null) {
             task.setRepeatablePeriodType(TaskPeriodTypeEnum.getByCode(this.repeatablePeriodType));
         }
@@ -449,18 +477,18 @@ public class AppTaskVO {
         task.setContinuousRecordType(ContinuousRecordType.getByCode(this.continuousRecordType));
 
         if (CollectionUtils.isNotEmpty(this.conditionList)) {
-            task.setConditionList(this.conditionList.stream().map(AppTaskConditionVO::toAppTaskCondition).collect(Collectors.toList()));
+            task.setConditionList(this.conditionList.stream().map(c -> c.toAppTaskCondition(substitutor)).collect(Collectors.toList()));
         }
 
         if (CollectionUtils.isNotEmpty(this.rewardList)) {
-            task.setRewardList(this.rewardList.stream().map(AppTaskRewardVO::toTaskReward).collect(Collectors.toList()));
+            task.setRewardList(this.rewardList.stream().map(r -> r.toTaskReward(substitutor)).collect(Collectors.toList()));
         }
 
         if (CollectionUtils.isNotEmpty(this.tagList)) {
-            task.setTagList(this.tagList.stream().map(TaskTagVO::toTaskTag).collect(Collectors.toList()));
+            task.setTagList(this.tagList.stream().map(tt -> tt.toTaskTag(substitutor)).collect(Collectors.toList()));
         }
 
-        task.setCustomParam(this.customParam);
+        task.setCustomParam(replaceVariable(substitutor, this.customParam));
         task.setCreated(this.created);
         task.setUpdated(this.updated);
 

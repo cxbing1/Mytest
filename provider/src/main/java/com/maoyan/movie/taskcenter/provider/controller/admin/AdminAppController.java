@@ -66,23 +66,21 @@ public class AdminAppController {
 
     @RequestMapping(value = "add.json", method = RequestMethod.POST)
     public ApiResponse addApp(@RequestParam("loginMis") String loginMis,
-                              @RequestParam(value = "rgt", required = false, defaultValue = "1") int rgt,
                               @RequestBody AppVO appVO) throws IOException {
         //LOGGER.info("App VO: {}", JSON.toJSONString(appVO, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         AppWithTasks appWithTasks = appVO.toApp();
         //LOGGER.info("App Entity: {}", JSON.toJSONString(appWithTasks, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
-        appBiz.addApp(appWithTasks, rgt == 1, loginMis, IAdminLogService.PLATFORM_APP);
+        appBiz.addApp(appWithTasks, true, loginMis, IAdminLogService.PLATFORM_APP);
         return ApiResponse.buildSuccess(appWithTasks.getApp().getId());
     }
 
     @RequestMapping(value = "update.json", method = RequestMethod.POST)
     public ApiResponse updateApp(@RequestParam("loginMis") String loginMis,
                                  @RequestParam(value = "forceUpdate", required = false, defaultValue = "0") int forceUpdate,
-                                 @RequestParam(value = "rgt", required = false, defaultValue = "1") int rgt,
                                  @RequestBody AppVO appVO) throws IOException {
         AppWithTasks appWithTasks = appVO.toApp();
         boolean isForce = forceUpdate == 1;
-        appBiz.updateApp(appWithTasks, rgt == 1, loginMis, isForce, IAdminLogService.PLATFORM_APP);
+        appBiz.updateApp(appWithTasks, true, loginMis, isForce, IAdminLogService.PLATFORM_APP);
 
         return ApiResponse.buildSuccess();
     }
@@ -175,7 +173,7 @@ public class AdminAppController {
             list = Collections.emptyList();
         } else {
             list = appWithTasksList.stream().map(appWithTasks -> {
-                AppVO appVO = new AppVO(appWithTasks, false, 0);
+                AppVO appVO = new AppVO(appWithTasks, false, 0, false);
                 fillTagNames(appVO);
                 return appVO;
             }).collect(Collectors.toList());
@@ -191,7 +189,8 @@ public class AdminAppController {
                               @RequestParam(value = "id", required = false, defaultValue = "0") int id,
                               @RequestParam(value = "appId", required = false, defaultValue = "") String appId,
                               @RequestParam(value = "isClone", defaultValue = "0", required = false) int isClone,
-                              @RequestParam(value = "cloneToType", defaultValue = "-1", required = false) int cloneToType) throws IOException {
+                              @RequestParam(value = "cloneToType", defaultValue = "-1", required = false) int cloneToType,
+                              @RequestParam(value = "edit", defaultValue = "0", required = false) int edit) throws IOException {
         AppWithTasks appWithTasks = null;
         if (id > 0) {
             appWithTasks = appBiz.getAppWithTasks(id);
@@ -203,7 +202,7 @@ public class AdminAppController {
         if (appWithTasks == null || appWithTasks.getApp() == null) {
             throw new BizException(HttpStatus.NOT_FOUND.value(), "应用不存在");
         }
-        AppVO appVO = new AppVO(appWithTasks, isClone == 1, cloneToType);
+        AppVO appVO = new AppVO(appWithTasks, isClone == 1, cloneToType, edit == 1);
         fillTagNames(appVO);
         return ApiResponse.buildSuccess(appVO);
     }
@@ -225,7 +224,7 @@ public class AdminAppController {
             Preconditions.checkArgument(isCopy == 1, "生成模板时，只允许复制任务实例，不能直接绑定至实例");
         }
         AppWithTasks appWithTasks = appBiz.newAppFromInstance(idList, isCopy == 1, isTemplate == 1);
-        AppVO appVO = new AppVO(appWithTasks);
+        AppVO appVO = new AppVO(appWithTasks, false, 0, false);
         fillTagNames(appVO);
         return ApiResponse.buildSuccess(appVO);
     }
@@ -291,7 +290,7 @@ public class AdminAppController {
         Preconditions.checkArgument(appWithTasks != null && appWithTasks.getApp() != null, "应用不存在");
         App app = appWithTasks.getApp();
         Preconditions.checkArgument(app.getId() > 0, "应用不存在");
-        AppVO vo = new AppVO(appWithTasks, true);
+        AppVO vo = new AppVO(appWithTasks, true, true);
         String appJson = JSON.toJSONString(vo);
 
         addUrl += "?loginMis=" + loginMis;
