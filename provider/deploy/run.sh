@@ -63,6 +63,10 @@ function run() {
     rm -f jdk_verson_info.log
     #----判断服务器java版本号--end-----
 
+  if [ "$ENABLE_CODE_COVERAGE" != "" ]; then
+    JVM_ARGS=$JVM_ARGS" -javaagent:/opt/meituan/qa_test/jacocoagent.jar=includes=com.maoyan.movie.taskcenter.*,output=tcpserver,port=6300,address=*,classdumpdir=/opt/meituan/mobile/mergeclasses"
+  fi
+
 	EXEC_JAVA="$EXEC $JDK_V $JVM_ARGS $JVM_SIZE $JVM_HEAP $JVM_JIT $JVM_GC"
 	EXEC_JAVA=$EXEC_JAVA" -Xloggc:$LOG_PATH/$MODULE.gc.log -XX:ErrorFile=$LOG_PATH/$MODULE.vmerr.log -XX:HeapDumpPath=$LOG_PATH/$MODULE.heaperr.log"
 	EXEC_JAVA=$EXEC_JAVA" -Ddruid.logType=log4j2"

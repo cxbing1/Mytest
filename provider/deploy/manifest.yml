@@ -25,3 +25,7 @@ autodeploy:
     check: sh deploy/check.sh
     checkRetry: 3                               # 缺省值为1，可加大增加check命令执行次数，拉长检查时间，check.sh中为30s，这样check的时间就为60s
     checkInterval: 1s                           # 两次 check 的时间间隔, 缺省值为1s，建议此数值不宜过大。
+    lifeCycleHook:
+      - lifeCycleEventName: BeforeStartService
+        run: chmod +x deploy/coverage.sh && sh deploy/coverage.sh
+        timeout: 5s
