@@ -12,6 +12,7 @@ public interface IAdminLogService {
     String PLATFORM_TASK = "任务中心v2-任务管理";
     String PLATFORM_EVENT = "任务中心v2-事件管理";
     String PLATFORM_TAG = "任务中心v2-标签管理";
+    String PLATFORM_TANGRAM = "任务中心v2-唐图适配器";
 
     /**
      * 事件名称

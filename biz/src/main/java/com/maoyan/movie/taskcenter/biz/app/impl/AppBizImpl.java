@@ -52,7 +52,7 @@ public class AppBizImpl implements IAppBiz {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void addApp(AppWithTasks appWithTasks, boolean replaceAndGenerateTasks, String mis) {
+    public void addApp(AppWithTasks appWithTasks, boolean replaceAndGenerateTasks, String mis, String platform) {
         Preconditions.checkArgument(appWithTasks != null, "应用不能是null");
         Preconditions.checkArgument(appWithTasks.getApp() != null, "应用不能是null");
 
@@ -71,11 +71,19 @@ public class AppBizImpl implements IAppBiz {
                 appRepository.update(appWithTasks, mis, false);
             }
         }
+
+        App app = appWithTasks.getApp();
+        adminLogService.addLog(mis, String.valueOf(app.getId()), app.getName(), app.toString(),
+                IAdminLogService.EVENT_NEW, platform);
+
+        if (!app.isTemplate()) {
+            batchSetAppTaskStatus(appWithTasks, mis, platform);
+        }
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void updateApp(AppWithTasks appWithTasks, boolean replaceAndGenerateTasks, String mis, boolean forceUpdate) {
+    public void updateApp(AppWithTasks appWithTasks, boolean replaceAndGenerateTasks, String mis, boolean forceUpdate, String platform) {
         AppWithTasks oldApp = appRepository.getById(appWithTasks.getApp().getId());
         Preconditions.checkArgument(oldApp != null, "应用不存在");
         Preconditions.checkArgument(oldApp.getApp() != null, "应用不存在");
@@ -105,6 +113,15 @@ public class AppBizImpl implements IAppBiz {
                 appRepository.update(appWithTasks, mis, forceUpdate);
             }
         }
+
+        App app = appWithTasks.getApp();
+        adminLogService.addLog(mis, String.valueOf(app.getId()), app.getName(), app.toString(),
+                forceUpdate ? IAdminLogService.EVENT_EDIT_FORCE : IAdminLogService.EVENT_EDIT,
+                platform);
+
+        if (!app.isTemplate()) {
+            batchSetAppTaskStatus(appWithTasks, mis, platform);
+        }
     }
 
     @Override
@@ -112,7 +129,12 @@ public class AppBizImpl implements IAppBiz {
     public void removeApp(int appId, String mis) {
         AppWithTasks appWithTasks = appRepository.getById(appId);
         Preconditions.checkArgument(appWithTasks != null, "应用不存在");
-        Preconditions.checkArgument(appWithTasks.getApp().getOnlineStatus() != AppStatusEnum.ONLINE, "应用删除上线中的任务，必须先谨慎下线");
+        Preconditions.checkArgument(appWithTasks.getApp().getOnlineStatus() != AppStatusEnum.ONLINE, "应用已上线，必须先谨慎下线");
+        if (CollectionUtils.isNotEmpty(appWithTasks.getTaskList())) {
+            for (AppTask appTask : appWithTasks.getTaskList()) {
+                Preconditions.checkArgument(appTask.getOnlineStatus() != TaskStatusEnum.ONLINE, "应用包含已上线的任务(%s)，必须先谨慎下线", appTask.getName());
+            }
+        }
         checkAdminMis(appWithTasks.getApp(), mis);
         appWithTasks.getApp().setLastUpdaterMis(mis);
         appRepository.remove(appWithTasks, mis);
@@ -139,8 +161,8 @@ public class AppBizImpl implements IAppBiz {
         List<Task> realTasks = Lists.newArrayList();
         if (CollectionUtils.isNotEmpty(appTaskList)) {
             for (AppTask appTask : appTaskList) {
-                Task oldRealTask = taskBiz.getTask(appTask.getInstanceTaskId());
                 if (generateInstance) {
+                    Task oldRealTask = taskBiz.getTask(appTask.getInstanceTaskId());
                     Task realTask = newTaskInstance(app, appTask, oldRealTask);
                     if (realTask.getId() <= 0) {
                         taskBiz.addTask(realTask, mis, TaskSrcType.APP_TASK);
@@ -583,7 +605,7 @@ public class AppBizImpl implements IAppBiz {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void setAppStatus(String appId, AppStatusEnum appStatus, String mis) {
+    public void setAppStatus(String appId, AppStatusEnum appStatus, String mis, String adminLogEvent, String platform) {
         Preconditions.checkArgument(StringUtils.isNotBlank(appId), "应用ID不能是空");
         Preconditions.checkArgument(appStatus != null, "无效的状态参数");
         Preconditions.checkArgument(StringUtils.isNotBlank(mis), "操作人mis不能是空");
@@ -609,41 +631,56 @@ public class AppBizImpl implements IAppBiz {
                 }
             }
         }
-        String logEvent = "";
-        switch (appStatus) {
-            case ONLINE:
-                logEvent = IAdminLogService.EVENT_ONLINE;
-                break;
-            case ONLINE_STAGING:
-                logEvent = IAdminLogService.EVENT_ONLINE_STAGING;
-                break;
-            case OFFLINE:
-                logEvent = IAdminLogService.EVENT_OFFLINE;
-                break;
+        String logEvent = adminLogEvent;
+        if (adminLogEvent == null) {
+            switch (appStatus) {
+                case ONLINE:
+                    logEvent = IAdminLogService.EVENT_ONLINE;
+                    break;
+                case ONLINE_STAGING:
+                    logEvent = IAdminLogService.EVENT_ONLINE_STAGING;
+                    break;
+                case OFFLINE:
+                    logEvent = IAdminLogService.EVENT_OFFLINE;
+                    break;
+            }
         }
         adminLogService.addLog(mis, String.valueOf(app.getId()), app.getName(), appWithTasks.toString(),
-                logEvent, IAdminLogService.PLATFORM_APP);
+                logEvent, platform);
     }
 
     @Override
-    public void setAppTaskStatus(String appId, int appTaskId, TaskStatusEnum newStatus, String mis) {
+    public void setAppTaskStatus(String appId, int appTaskId, TaskStatusEnum newStatus, String mis, String platform) {
         Preconditions.checkArgument(StringUtils.isNotBlank(appId), "应用ID不能是空");
         Preconditions.checkArgument(newStatus != null, "无效的状态参数");
         Preconditions.checkArgument(StringUtils.isNotBlank(mis), "操作人mis不能是空");
         AppWithTasks appWithTasks = appRepository.getById(appId);
+
+        setAppTaskStatus(appWithTasks, appTaskId, newStatus, mis, platform);
+    }
+
+    @Override
+    public void setAppTaskStatus(AppWithTasks appWithTasks, int appTaskId, TaskStatusEnum newStatus, String mis, String platform) {
+        Preconditions.checkArgument(appWithTasks != null, "应用不能是空");
+        Preconditions.checkArgument(newStatus != null, "无效的状态参数");
+        Preconditions.checkArgument(StringUtils.isNotBlank(mis), "操作人mis不能是空");
         App app = appWithTasks.getApp();
         Preconditions.checkArgument(app != null, "应用不存在");
         Preconditions.checkArgument(!app.isTemplate(), "模板不能上下线任务");
+        String appId = app.getAppId();
+        Preconditions.checkArgument(StringUtils.isNotBlank(appId), "应用ID不能是空");
 
         // 同步关联的任务实例的状态，除非应用任务已经单独设置过状态
         List<AppTask> taskList = appWithTasks.getTaskList();
         if (taskList != null) {
             for (AppTask appTask : taskList) {
-                if (appTask != null && appTask.getId() == appTaskId) {
-                    Preconditions.checkArgument(appTask.getInstanceTaskId() != null && appTask.getInstanceTaskId() > 0, "应用任务未正确绑定实例");
-                    Preconditions.checkArgument(appTask.getOnlineStatus() != newStatus, "应用任务的状态无需改变");
-                    appTask.setOnlineStatus(newStatus);
-                    appRepository.update(appWithTasks, mis, false);
+                if (appTask != null && appTask.getId() == appTaskId &&
+                        appTask.getInstanceTaskId() != null && appTask.getInstanceTaskId() > 0) {
+                    Preconditions.checkArgument(appTask.getInstanceTaskId() != null, "应用任务未正确绑定实例");
+                    if (appTask.getOnlineStatus() != newStatus) {
+                        appTask.setOnlineStatus(newStatus);
+                        appRepository.update(appWithTasks, mis, false);
+                    }
 
                     TaskStatusEnum instanceTaskStatus = app.getOnlineStatus().getTaskStatus();
                     if (newStatus != TaskStatusEnum.NOT_SET) {
@@ -652,26 +689,45 @@ public class AppBizImpl implements IAppBiz {
                     Task task = taskBiz.getTask(appTask.getInstanceTaskId());
                     if (task.getOnlineStatus() != instanceTaskStatus) {
                         taskBiz.setTaskStatus(task, instanceTaskStatus, mis, TaskSrcType.APP_TASK);
+
+                        String logEvent = "";
+                        switch (newStatus) {
+                            case ONLINE:
+                                logEvent = IAdminLogService.EVENT_ONLINE;
+                                break;
+                            case ONLINE_STAGING:
+                                logEvent = IAdminLogService.EVENT_ONLINE_STAGING;
+                                break;
+                            case OFFLINE:
+                                logEvent = IAdminLogService.EVENT_OFFLINE;
+                                break;
+                        }
+                        adminLogService.addLog(mis,
+                                String.format("应用ID: %s 任务ID: %d", app.getId(), appTaskId),
+                                String.format("应用名: %s 任务名: %s", app.getName(), appTask.getName()), appTask.toString(),
+                                logEvent, platform);
                     }
-                    String logEvent = "";
-                    switch (newStatus) {
-                        case ONLINE:
-                            logEvent = IAdminLogService.EVENT_ONLINE;
-                            break;
-                        case ONLINE_STAGING:
-                            logEvent = IAdminLogService.EVENT_ONLINE_STAGING;
-                            break;
-                        case OFFLINE:
-                            logEvent = IAdminLogService.EVENT_OFFLINE;
-                            break;
-                    }
-                    adminLogService.addLog(mis,
-                            String.format("应用ID: %s 任务ID: %d", app.getId(), appTaskId),
-                            String.format("应用名: %s 任务名: %s", app.getName(), appTask.getName()), appTask.toString(),
-                            logEvent, IAdminLogService.PLATFORM_APP);
                     break;
                 }
             }
+        }
+    }
+
+    @Override
+    public void batchSetAppTaskStatus(AppWithTasks appWithTasks, String mis, String platform) {
+        App app = appWithTasks.getApp();
+        if (app == null) {
+            return;
+        }
+        List<AppTask> taskList = appWithTasks.getTaskList();
+        if (CollectionUtils.isEmpty(taskList)) {
+            return;
+        }
+        for (AppTask appTask : taskList) {
+            if (appTask == null) {
+                continue;
+            }
+            setAppTaskStatus(app.getAppId(), appTask.getId(), appTask.getOnlineStatus(), mis, platform);
         }
     }
 

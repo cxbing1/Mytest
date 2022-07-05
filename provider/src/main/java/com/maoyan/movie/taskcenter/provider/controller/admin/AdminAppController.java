@@ -71,11 +71,8 @@ public class AdminAppController {
         //LOGGER.info("App VO: {}", JSON.toJSONString(appVO, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         AppWithTasks appWithTasks = appVO.toApp();
         //LOGGER.info("App Entity: {}", JSON.toJSONString(appWithTasks, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
-        appBiz.addApp(appWithTasks, rgt == 1, loginMis);
-        App app = appWithTasks.getApp();
-        adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
-                IAdminLogService.EVENT_NEW, IAdminLogService.PLATFORM_APP);
-        return ApiResponse.buildSuccess(app.getId());
+        appBiz.addApp(appWithTasks, rgt == 1, loginMis, IAdminLogService.PLATFORM_APP);
+        return ApiResponse.buildSuccess(appWithTasks.getApp().getId());
     }
 
     @RequestMapping(value = "update.json", method = RequestMethod.POST)
@@ -85,11 +82,8 @@ public class AdminAppController {
                                  @RequestBody AppVO appVO) throws IOException {
         AppWithTasks appWithTasks = appVO.toApp();
         boolean isForce = forceUpdate == 1;
-        appBiz.updateApp(appWithTasks, rgt == 1, loginMis, isForce);
-        App app = appWithTasks.getApp();
-        adminLogService.addLog(loginMis, String.valueOf(app.getId()), app.getName(), app.toString(),
-                isForce ? IAdminLogService.EVENT_EDIT_FORCE : IAdminLogService.EVENT_EDIT,
-                IAdminLogService.PLATFORM_APP);
+        appBiz.updateApp(appWithTasks, rgt == 1, loginMis, isForce, IAdminLogService.PLATFORM_APP);
+
         return ApiResponse.buildSuccess();
     }
 
@@ -117,10 +111,10 @@ public class AdminAppController {
         // 操作日志在appBiz的方法内实现了
         switch (typeEnum) {
             case APP:
-                appBiz.setAppStatus(appId, appStatusEnum, loginMis);
+                appBiz.setAppStatus(appId, appStatusEnum, loginMis, null, IAdminLogService.PLATFORM_APP);
                 break;
             case APP_TASK:
-                appBiz.setAppTaskStatus(appId, appTaskId, appStatusEnum.getTaskStatus(), loginMis);
+                appBiz.setAppTaskStatus(appId, appTaskId, appStatusEnum.getTaskStatus(), loginMis, IAdminLogService.PLATFORM_APP);
                 break;
             default:
                 throw new IllegalArgumentException("不支持的修改操作类型");

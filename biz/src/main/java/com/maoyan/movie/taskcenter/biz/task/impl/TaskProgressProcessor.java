@@ -805,8 +805,12 @@ class TaskProgressProcessor {
             if (progressCountingRuleOptional.isPresent()) {
                 EventProgressCountingRule eventConditionMatchRule = (EventProgressCountingRule) progressCountingRuleOptional.get();
                 String countValue = sourceExtInfo.get(eventConditionMatchRule.getCountParamName());
-                if (StringUtils.isNotEmpty(countValue) && StringUtils.isNumeric(countValue)) {
-                    customEventCount = Long.parseLong(countValue);
+                if (StringUtils.isNotEmpty(countValue)) {
+                    Event matchedEvent = context.getMatchedEvent();
+                    Long value = eventConditionMatchRule.parseValue(matchedEvent, countValue);
+                    if (value != null && value > 0) {
+                        customEventCount = value;
+                    }
                 }
             }
         }
