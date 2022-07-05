@@ -28,9 +28,6 @@ function auto_add_pub_key() {
             echo "$coverageserver_prod01_pub_key" >> $authorized_keys_path
           fi
         fi
-    else
-      echo "coverage: only adding public keys in staging environment or test environment is supported"
-      exit 1
     fi
 }
 
