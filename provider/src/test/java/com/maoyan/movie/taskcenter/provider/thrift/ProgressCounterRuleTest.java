@@ -7,17 +7,13 @@ import com.maoyan.movie.taskcenter.export.task.params.TAddUserEventResponse;
 import com.maoyan.movie.taskcenter.export.task.params.TGetUserTaskProgressRequest;
 import com.maoyan.movie.taskcenter.export.task.params.TGetUserTaskProgressResponse;
 import com.maoyan.movie.taskcenter.provider.utils.TimeUtils;
-import org.assertj.core.util.Lists;
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 import java.text.ParseException;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 

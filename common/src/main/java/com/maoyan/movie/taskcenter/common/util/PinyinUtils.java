@@ -1,8 +1,8 @@
 package com.maoyan.movie.taskcenter.common.util;
 
+import com.google.common.collect.Lists;
 import net.sourceforge.pinyin4j.PinyinHelper;
 import org.apache.commons.lang3.ArrayUtils;
-import org.assertj.core.util.Lists;
 
 import java.text.Collator;
 import java.util.Comparator;

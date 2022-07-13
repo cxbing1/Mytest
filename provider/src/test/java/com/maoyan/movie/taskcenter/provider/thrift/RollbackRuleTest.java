@@ -1,12 +1,12 @@
 package com.maoyan.movie.taskcenter.provider.thrift;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.AppBootstrap;
 import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
 import com.maoyan.movie.taskcenter.export.task.params.TAddUserEventResponse;
 import com.maoyan.movie.taskcenter.export.task.params.TGetUserTaskProgressRequest;
 import com.maoyan.movie.taskcenter.export.task.params.TGetUserTaskProgressResponse;
-import org.assertj.core.util.Lists;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
