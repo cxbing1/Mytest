@@ -4,7 +4,6 @@ import com.maoyan.movie.monitor.LOG;
 import com.maoyan.movie.monitor.collector.IMonitorCollector;
 import com.maoyan.movie.monitor.config.MonitorConfig;
 import com.maoyan.movie.monitor.store.MonitorStore;
-import javafx.util.Pair;
 
 import java.util.Map;
 

@@ -94,9 +94,7 @@ class TaskTagRepository {
      */
     void validate(List<TaskTag> taskTagList) {
         if (CollectionUtils.isNotEmpty(taskTagList)) {
-            taskTagList.forEach(taskTag -> {
-                Preconditions.checkArgument(taskTag.getTagId() > 0, "无效的标签ID:" + taskTag.getTagId());
-            });
+            taskTagList.forEach(taskTag -> Preconditions.checkArgument(taskTag.getTagId() > 0, "无效的标签ID:" + taskTag.getTagId()));
         }
     }
 

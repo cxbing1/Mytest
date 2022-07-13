@@ -133,7 +133,7 @@ class TaskProgressScheduler {
                 dimensionsMap.put("channelId", String.valueOf(progressContext.getChannelId()));
                 boolean success = taskCenterMonitorBiz.reportMonitorData(new MonitorReportData(monitorType, task, dimensionsMap));
                 if (!success) {
-                    // TODO 是否要入库重试
+                    // 不要入库重试
                     LOGGER.error("reportMonitorData failed, task: {}, monitorType: {}, dimensionsMap: {}",
                             task, monitorType, dimensionsMap);
                 }

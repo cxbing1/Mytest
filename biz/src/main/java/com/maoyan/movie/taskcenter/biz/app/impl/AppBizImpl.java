@@ -22,7 +22,6 @@ import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.text.StrSubstitutor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -198,10 +197,26 @@ public class AppBizImpl implements IAppBiz {
         }
         appTask.setInstanceTaskId(taskInstanceId);
         // 条件
+        if (bindConditionInstanceIdsInTask(appTask, realTask)) {
+            changed = true;
+        }
+        // 奖励
+        if (bindRewardInstanceIdsInTask(appTask, realTask)) {
+            changed = true;
+        }
+        // 任务标签
+        if (bindTagInstanceIdsInTask(appTask, realTask)) {
+            changed = true;
+        }
+        return changed;
+    }
+
+    private boolean bindConditionInstanceIdsInTask(AppTask appTask, Task realTask) {
         if (realTask != null && realTask.getConditionComposer() != null) {
             Preconditions.checkArgument(CollectionUtils.size(appTask.getConditionList()) == CollectionUtils.size(realTask.getConditionComposer().getTaskConditionList()),
                     "任务实例的条件数和应用任务的条件数不同，任务：%s", appTask);
         }
+        boolean changed = false;
         if (CollectionUtils.isNotEmpty(appTask.getConditionList())) {
             for (int i = 0; i < appTask.getConditionList().size(); i++) {
                 int id = 0;
@@ -217,11 +232,15 @@ public class AppBizImpl implements IAppBiz {
                 appTaskCondition.setInstanceConditionId(id);
             }
         }
-        // 奖励
+        return changed;
+    }
+
+    private boolean bindRewardInstanceIdsInTask(AppTask appTask, Task realTask) {
         if (realTask != null) {
             Preconditions.checkArgument(CollectionUtils.size(appTask.getRewardList()) == CollectionUtils.size(realTask.getRewardList()),
                     "任务实例的奖励数和应用任务的奖励数不同，任务：%s", appTask);
         }
+        boolean changed = false;
         if (CollectionUtils.isNotEmpty(appTask.getRewardList())) {
             for (int i = 0; i < appTask.getRewardList().size(); i++) {
                 int id = 0;
@@ -237,11 +256,15 @@ public class AppBizImpl implements IAppBiz {
                 appTaskReward.setInstanceRewardId(id);
             }
         }
-        // 任务标签
+        return changed;
+    }
+
+    private boolean bindTagInstanceIdsInTask(AppTask appTask, Task realTask) {
         if (realTask != null) {
             Preconditions.checkArgument(CollectionUtils.size(appTask.getTagList()) == CollectionUtils.size(realTask.getTaskTagList()),
                     "任务实例的标签数和应用任务的标签数不同，任务：%s", appTask);
         }
+        boolean changed = false;
         if (CollectionUtils.isNotEmpty(appTask.getTagList())) {
             for (int i = 0; i < appTask.getTagList().size(); i++) {
                 int id = 0;
@@ -574,6 +597,7 @@ public class AppBizImpl implements IAppBiz {
         Preconditions.checkArgument(appStatus != null, "无效的状态参数");
         Preconditions.checkArgument(StringUtils.isNotBlank(mis), "操作人mis不能是空");
         AppWithTasks appWithTasks = appRepository.getById(appId);
+        Preconditions.checkArgument(appWithTasks != null, "应用不存在");
         App app = appWithTasks.getApp();
         Preconditions.checkArgument(app != null, "应用不存在");
         Preconditions.checkArgument(!app.isTemplate(), "模板不能上下线");

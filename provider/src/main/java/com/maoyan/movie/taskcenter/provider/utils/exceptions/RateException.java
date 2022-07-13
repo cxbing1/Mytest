@@ -9,7 +9,7 @@ public class RateException extends RuntimeException {
 
     private static final long serialVersionUID = 2473248028031473450L;
 
-    private String message;
+    private final String message;
 
     public RateException(String message) {
         super(message);
@@ -19,9 +19,5 @@ public class RateException extends RuntimeException {
     @Override
     public String getMessage() {
         return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
     }
 }

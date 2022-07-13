@@ -32,7 +32,7 @@ public enum AssignCouponResultCode {
     int code;
     String desc;
 
-    public static Map<Integer, AssignCouponResultCode> map = new HashMap<Integer, AssignCouponResultCode>();
+    public static final Map<Integer, AssignCouponResultCode> map = new HashMap<Integer, AssignCouponResultCode>();
 
     static {
         map.put(0, CODE_USER_CAN_GET);

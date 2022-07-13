@@ -67,9 +67,7 @@ public class AdminAppController {
     @RequestMapping(value = "add.json", method = RequestMethod.POST)
     public ApiResponse addApp(@RequestParam("loginMis") String loginMis,
                               @RequestBody AppVO appVO) throws IOException {
-        //LOGGER.info("App VO: {}", JSON.toJSONString(appVO, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         AppWithTasks appWithTasks = appVO.toApp();
-        //LOGGER.info("App Entity: {}", JSON.toJSONString(appWithTasks, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue, SerializerFeature.WriteDateUseDateFormat));
         appBiz.addApp(appWithTasks, true, loginMis, IAdminLogService.PLATFORM_APP);
         return ApiResponse.buildSuccess(appWithTasks.getApp().getId());
     }

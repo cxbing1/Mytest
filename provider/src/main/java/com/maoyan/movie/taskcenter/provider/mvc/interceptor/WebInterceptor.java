@@ -13,21 +13,22 @@ import javax.servlet.http.HttpServletResponse;
  */
 public class WebInterceptor implements HandlerInterceptor {
 
-    private static final String ThreadTimeKey="traceId";
+    private static final String THREAD_TIME_KEY ="traceId";
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        MDC.put(ThreadTimeKey,System.currentTimeMillis()+"_"+Thread.currentThread().getId());
+        MDC.put(THREAD_TIME_KEY,System.currentTimeMillis()+"_"+Thread.currentThread().getId());
         return true;
     }
 
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
-        MDC.remove(ThreadTimeKey);
+        MDC.remove(THREAD_TIME_KEY);
         MDC.clear();
     }
 
     @Override
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
+        // nothing to do here
     }
 }

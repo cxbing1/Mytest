@@ -14,7 +14,7 @@ public class UserEvent {
     private String bizId; // 业务记录ID
     private long valueCount; // 事件包含的数量，不填则默认1
     private long timestamp; // 事件发生的时间戳
-    private long eventTime; // 事件的业务，与timestamp相同时可不填，不同时需要填入，任务计算将以eventTime为准 TODO 修改流程，支持eventTime
+    private long eventTime; // 事件的业务，与timestamp相同时可不填，不同时需要填入，任务计算将以eventTime为准
     private boolean isRollbackMsg; // 是否为回滚事件
     private UserEventStatusEnum status; // 事件的状态，0：正常；1：取消；2：风控
     private String sourceAppkey; // 事件源的appkey

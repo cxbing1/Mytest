@@ -19,7 +19,7 @@ import java.util.concurrent.BlockingQueue;
 public class HttpAgentSender {
 
 	public static final int MAX_CHECK_CONNECTION_INTERVAL = 1000;// mills
-	public static final int SEND_ITEM_INTEVAL = 100;// mills
+	public static final long SEND_ITEM_INTEVAL = 100L;// mills
 	public static final int MAX_SEND_ITEM_PER_WRITE = 1024;
 	public final static int MAX_TOTAL_CONNECTION = 300;
 	public final static int MAX_CONNECTION_PER_ROUTE = 50;
@@ -138,11 +138,12 @@ public class HttpAgentSender {
 						try {
 							// 做一个随机防止大面积io写agent
 							Thread.sleep(SEND_ITEM_INTEVAL
-									+ (int) (Math.random() * SEND_ITEM_INTEVAL));
+									+ (long) (Math.random() * SEND_ITEM_INTEVAL));
 						} catch (InterruptedException e) {
 							LOG.error(
 									"monitor http agent sender-thread is interrupted,then the sender-thread will exit.",
 									e);
+							Thread.currentThread().interrupt();
 							break;
 						}
 
@@ -152,7 +153,6 @@ public class HttpAgentSender {
 						}
 						// 期望在没有连接时能暂存数据，所以不使用take，take会出队列
 						if (null != queue.peek()) {// 若无数据就不必进行io检查
-							// checkConnection();
 							try {
 								List<Item> list = new ArrayList<Item>();
 								for (int i = 0; i < config.getMaxItemHold(); i++) {
@@ -183,7 +183,6 @@ public class HttpAgentSender {
 			}
 		});
 		t.setName("Monitor Http Agent Sender for app["+ config.getUrl() + "]");
-		// t.setDaemon(true);
 		running = true;
 		t.start();
 	}
@@ -195,6 +194,7 @@ public class HttpAgentSender {
 				this.t.join(3000);
 			} catch (InterruptedException e) {
 				LOG.error("HttpAgentSender stop exception.", e);
+				Thread.currentThread().interrupt();
 			}
 		}
 	}

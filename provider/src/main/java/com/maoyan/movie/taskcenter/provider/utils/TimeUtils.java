@@ -33,11 +33,11 @@ public class TimeUtils {
     public final static String YYYY_MM__FORMAT = "yyyy-MM";
     public final static String YYYY_MM_DD_FORMAT = "yyyy-MM-dd";
     public final static String YYYY_MM_DD_HH_MM_SS_FORMAT = "yyyy-MM-dd hh:mm:ss";
-    public final static long ONE_DAY = 1000 * 60 * 60 * 24;
+    public final static long ONE_DAY = 1000L * 60 * 60 * 24;
     // 只符合“年-月” “年-月-日” “年-月-日 时:分:秒”
     private final static String DATE_PATTERN = "^(\\d){4}-(\\d){2}(-(\\d){2})?(\\s(\\d){2}:(\\d){2}:(\\d){2})?$";
 
-    public final static boolean isSameDay(Date date1, Date date2) {
+    public static boolean isSameDay(Date date1, Date date2) {
         if (date1 == null || date2 == null) {
             return false;
         }
@@ -50,7 +50,7 @@ public class TimeUtils {
                 && cal1.get(Calendar.DATE) == cal2.get(Calendar.DATE);
     }
 
-    public final static boolean isSameHour(Date date1, Date date2) {
+    public static boolean isSameHour(Date date1, Date date2) {
         if (date1 == null || date2 == null) {
             return false;
         }
@@ -72,7 +72,7 @@ public class TimeUtils {
      * @param ts2 单位ms
      * @return
      */
-    public final static boolean isSameDay(long ts1, long ts2) {
+    public static boolean isSameDay(long ts1, long ts2) {
         return isSameDay(new Date(ts1), new Date(ts2));
     }
 
@@ -80,7 +80,8 @@ public class TimeUtils {
 
     @SuppressWarnings("rawtypes")
     private static ThreadLocal dateThreadLocal = new ThreadLocal() {
-        protected synchronized Object initialValue() {
+        @Override
+        protected Object initialValue() {
             return new SimpleDateFormat(DATE_FORMAT);
         }
     };
@@ -105,7 +106,8 @@ public class TimeUtils {
 
     @SuppressWarnings("rawtypes")
     private static ThreadLocal simpleDateThreadLocal = new ThreadLocal() {
-        protected synchronized Object initialValue() {
+        @Override
+        protected Object initialValue() {
             return new SimpleDateFormat(SIMPLE_DATE_FORMAT);
         }
     };
@@ -126,7 +128,8 @@ public class TimeUtils {
 
     @SuppressWarnings("rawtypes")
     private static ThreadLocal minThreadLocal = new ThreadLocal() {
-        protected synchronized Object initialValue() {
+        @Override
+        protected Object initialValue() {
             return new SimpleDateFormat(MIN_FORMAT);
         }
     };
@@ -151,7 +154,7 @@ public class TimeUtils {
     @SuppressWarnings("rawtypes")
     private static ThreadLocal mdThreadLocal = new ThreadLocal() {
         @Override
-        protected synchronized Object initialValue() {
+        protected Object initialValue() {
             return new SimpleDateFormat(M_D_FORMAT);
         }
     };
@@ -172,7 +175,7 @@ public class TimeUtils {
     @SuppressWarnings("rawtypes")
     private static ThreadLocal yyMMddThreadLocal = new ThreadLocal() {
         @Override
-        protected synchronized Object initialValue() {
+        protected Object initialValue() {
             return new SimpleDateFormat(yy_MM_dd_FORMAT);
         }
     };
@@ -193,7 +196,8 @@ public class TimeUtils {
 
     @SuppressWarnings("rawtypes")
     private static ThreadLocal monthMinThreadLocal = new ThreadLocal() {
-        protected synchronized Object initialValue() {
+        @Override
+        protected Object initialValue() {
             return new SimpleDateFormat(MONTH_MIN_FORMAT);
         }
     };
@@ -211,7 +215,8 @@ public class TimeUtils {
 
     @SuppressWarnings("rawtypes")
     private static ThreadLocal threadLocal = new ThreadLocal() {
-        protected synchronized Object initialValue() {
+        @Override
+        protected Object initialValue() {
             return new SimpleDateFormat(HHMM_FORMAT);
         }
     };
@@ -238,14 +243,16 @@ public class TimeUtils {
 
     @SuppressWarnings("rawtypes")
     private static ThreadLocal secThreadLocal = new ThreadLocal() {
-        protected synchronized Object initialValue() {
+        @Override
+        protected Object initialValue() {
             return new SimpleDateFormat(SEC_FORMAT);
         }
     };
 
     @SuppressWarnings("rawtypes")
     private static ThreadLocal timeStampThreadLocal = new ThreadLocal() {
-        protected synchronized Object initialValue() {
+        @Override
+        protected Object initialValue() {
             return new SimpleDateFormat(TIMESTAMP_FORMAT);
         }
     };
@@ -412,6 +419,7 @@ public class TimeUtils {
             try {
                 date = parseDate(dateStr);
             } catch (Exception ex) {
+                logger.warn("getSpecifiedFormatDate failed, data: {}", dateStr, ex);
                 return null;
             }
             Calendar cal = Calendar.getInstance();
@@ -458,7 +466,7 @@ public class TimeUtils {
                 return sdf.parse(time + "-12-31 23:59:59");
             case 1:
                 String[] ym = time.split("-");
-                int month = Integer.valueOf(ym[1]);
+                int month = Integer.parseInt(ym[1]);
                 if (month > 12 || month < 0) {
                     return null;
                 }

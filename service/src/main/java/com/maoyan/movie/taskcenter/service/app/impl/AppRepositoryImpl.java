@@ -364,7 +364,7 @@ public class AppRepositoryImpl implements IAppRepository {
         appPO.setName(StringUtils.defaultIfEmpty(app.getName(), StringUtils.EMPTY));
         appPO.setDescription(StringUtils.defaultIfEmpty(app.getDescription(), StringUtils.EMPTY));
         appPO.setIsTemplate(app.isTemplate() ? 1 : 0);
-        appPO.setChannelIds(formatIntList(app.getChannelList(), "|")); // TODO 改成单独的表
+        appPO.setChannelIds(formatIntList(app.getChannelList(), "|")); // 如果需要，可以改成单独的表
         appPO.setOnlineStatus(app.getOnlineStatus().getCode());
         appPO.setTitle(StringUtils.defaultIfEmpty(app.getTitle(), StringUtils.EMPTY));
         appPO.setSubTitle(StringUtils.defaultIfEmpty(app.getSubTitle(), StringUtils.EMPTY));
@@ -438,7 +438,7 @@ public class AppRepositoryImpl implements IAppRepository {
         app.setName(appPO.getName());
         app.setDescription(appPO.getDescription());
         app.setTemplate(appPO.getIsTemplate() == 1);
-        app.setChannelList(parseIntList(appPO.getChannelIds(), "|")); // TODO 改成单独的表
+        app.setChannelList(parseIntList(appPO.getChannelIds(), "|")); // 如果需要，可以改成单独的表
         app.setOnlineStatus(AppStatusEnum.getByCode(appPO.getOnlineStatus()));
         app.setTitle(appPO.getTitle());
         app.setSubTitle(appPO.getSubTitle());

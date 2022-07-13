@@ -26,9 +26,9 @@ public class TaskCondition implements Serializable {
     private TaskConditionDetail detail; // 条件类型相关的基类
 
     private int targetNum; // 目标数量
-    private ConditionTargetNumTypeEnum eventTargetNumSumType; // 统计数量的方式
 
     // TODO 修改数据库表，增加新列
+    private ConditionTargetNumTypeEnum eventTargetNumSumType; // 统计数量的方式
 
     // 仅progressType=EVENT_OVERWRITE
     private String eventProgressParamName; // 事件中的进度参数名，位于UserEvent中的extInfo
