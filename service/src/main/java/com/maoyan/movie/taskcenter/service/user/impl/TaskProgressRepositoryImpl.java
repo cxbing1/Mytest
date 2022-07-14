@@ -514,16 +514,12 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
 
         // 删
         List<TaskConditionUserProgressRecordPO> deleteList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.removeAll(oldList, newList, EQUATOR_CONDITION_PROGRESS_RECORD_ID);
-        deleteList.forEach(t -> {
-            taskConditionUserProgressRecordDAO.delete(t);
-        });
+        deleteList.forEach(t -> taskConditionUserProgressRecordDAO.delete(t));
 
         // 改
         List<TaskConditionUserProgressRecordPO> updateList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.retainAll(newList, oldList, EQUATOR_CONDITION_PROGRESS_RECORD_ID);
         updateList = (List<TaskConditionUserProgressRecordPO>) CollectionUtils.removeAll(updateList, oldList);
-        updateList.forEach(t -> {
-            taskConditionUserProgressRecordDAO.update(t);
-        });
+        updateList.forEach(t -> taskConditionUserProgressRecordDAO.update(t));
     }
 
     private TaskConditionUserProgressPO transformConditionProgressToPO(TaskUserProgress taskUserProgress, TaskConditionUserProgress progress) {

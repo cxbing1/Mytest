@@ -20,7 +20,7 @@ public class MisInfoAdvice {
             loginMis = StringUtils.trimToEmpty(request.getParameter("loginMis"));
         }
         String requestMethod = request.getMethod().toUpperCase();
-        boolean mustLogin = !requestMethod.equalsIgnoreCase("GET") && !requestMethod.equalsIgnoreCase("HEAD");
+        boolean mustLogin = !"GET".equalsIgnoreCase(requestMethod) && !"HEAD".equalsIgnoreCase(requestMethod);
         if (mustLogin && StringUtils.isBlank(loginMis)) {
             throw new NeedLoginMisException();
         }

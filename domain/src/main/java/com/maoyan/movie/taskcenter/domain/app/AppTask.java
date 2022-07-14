@@ -6,10 +6,8 @@ import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskTag;
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
-import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
 
 import java.io.Serializable;
 import java.lang.reflect.Field;
@@ -405,21 +403,6 @@ public class AppTask implements Serializable {
     public void setUpdated(Date updated) {
         this.updated = updated;
     }
-//
-//    public static void main(String[] args) throws IllegalAccessException, InstantiationException {
-//        AppTask t = new AppTask();
-//        t.setInstanceTaskId(1);
-//        t.setGid("{{gid}}");
-//        t.setStartTime(new Date());
-//        t.setCustomParam("{\"aa\":{{a1}}}");
-//        TaskCondition c = new TaskCondition();
-//        c.setType(TaskConditionTypeEnum.EVENT);
-//        TaskConditionEventDetail d = new TaskConditionEventDetail();
-//        d.setEventId(100);
-//        c.setDetail(d);
-//        t.setTaskConditionList(Lists.newArrayList(c));
-//        scanFields(t, 0);
-//    }
 
     private static void scanFields(Object obj, int deep) throws IllegalAccessException, InstantiationException {
         Class tClass = obj.getClass();
@@ -435,7 +418,7 @@ public class AppTask implements Serializable {
             Class<?> fClass = f.getType();
             String fTypeName = fClass.getName();
             if ("java.lang.String".equals(fTypeName)) {
-                // TODO replace
+                // replace below this line if needed
                 f.set(obj, "{{ooo}}");
             } else if (f.getType().isEnum()) {
                 continue;

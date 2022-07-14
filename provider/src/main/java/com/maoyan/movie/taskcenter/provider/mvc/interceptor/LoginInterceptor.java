@@ -23,7 +23,7 @@ public class LoginInterceptor extends HandlerInterceptorAdapter {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String token = getHeaderValue(request, WebConsts.HEADER_TOKEN);
         String requestMethod = request.getMethod().toUpperCase();
-        boolean mustLogin = !requestMethod.equalsIgnoreCase("GET") && !requestMethod.equalsIgnoreCase("HEAD");
+        boolean mustLogin = !"GET".equalsIgnoreCase(requestMethod) && !"HEAD".equalsIgnoreCase(requestMethod);
         if (mustLogin && StringUtils.isBlank(token)) {
             throw new NeedLoginException();
         }

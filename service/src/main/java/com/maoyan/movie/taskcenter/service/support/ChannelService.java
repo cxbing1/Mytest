@@ -1,13 +1,14 @@
 package com.maoyan.movie.taskcenter.service.support;
 
+import com.google.common.collect.Lists;
 import com.maoyan.movie.mario.client.ChannelClient;
 import com.maoyan.movie.mario.model.MarioChannel;
 import com.maoyan.movie.taskcenter.domain.support.ChannelModel;
 import org.apache.commons.collections4.CollectionUtils;
-import org.assertj.core.util.Lists;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,7 +28,7 @@ public class ChannelService {
     public List<ChannelModel> getAllChannels() {
         List<MarioChannel> marioChannels = channelClient.queryAllChannels();
         if (CollectionUtils.isEmpty(marioChannels)) {
-            return Lists.emptyList();
+            return Collections.emptyList();
         }
         return marioChannels.stream().
                 filter(c -> c.getId() > 0).

@@ -1,6 +1,5 @@
 package com.maoyan.movie.taskcenter.provider.controller.advice;
 
-import com.maoyan.movie.taskcenter.provider.utils.exceptions.NeedLoginMisException;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
 import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
 import org.slf4j.Logger;

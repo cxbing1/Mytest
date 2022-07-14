@@ -2,7 +2,6 @@ package com.maoyan.movie.taskcenter.domain.app;
 
 import com.dianping.zebra.util.StringUtils;
 import com.google.common.base.Preconditions;
-import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardDetail;
 
 import java.io.Serializable;
 

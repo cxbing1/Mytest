@@ -47,6 +47,7 @@ public class VersionUtils {
             BigDecimal high = new BigDecimal(convertVersionToFloatString(highVersion));
             return v.compareTo(low) >= 0 && v.compareTo(high) <= 0;
         } catch (Exception e) {
+            LOGGER.warn("isInRange failed, version: {}, lowVersion: {}, highVersion: {}", version, lowVersion, highVersion, e);
             return false;
         }
     }
@@ -57,15 +58,13 @@ public class VersionUtils {
             BigDecimal low = new BigDecimal(convertVersionToFloatString(lowVersion));
             return v.compareTo(low) >= 0;
         } catch (Exception e) {
+            LOGGER.warn("isInRange failed, version: {}, lowVersion: {}", version, lowVersion, e);
             return false;
         }
     }
 
     private static class VersionArray implements Comparable<VersionArray> {
         int[] verArray = null;
-
-        public VersionArray() {
-        }
 
         public boolean buildFrom(String dottedVersion) {
             if (StringUtils.isEmpty(dottedVersion)) {
@@ -120,25 +119,6 @@ public class VersionUtils {
             // never reach here, always end by conditions in for
         }
     }
-
-    /**
-     * compareVersion 用于比较两个版本号，内部使用compreTo方法实现
-     *
-     * @param version1
-     * @param version2
-     * @return compareTo返回结果，负值、0值、正值分别表示version1小于、等于、大于version2
-     */
-//    public static Integer compareVersion(String version1, String version2) {
-//        VersionArray v1 = new VersionArray();
-//        if (!v1.buildFrom(version1)) {
-//            return null;
-//        }
-//        VersionArray v2 = new VersionArray();
-//        if (!v2.buildFrom(version2)) {
-//            return null;
-//        }
-//        return v1.compareTo(v2);
-//    }
 
     /**
      * compareVersion 用于比较两个版本号，内部使用compreTo方法实现

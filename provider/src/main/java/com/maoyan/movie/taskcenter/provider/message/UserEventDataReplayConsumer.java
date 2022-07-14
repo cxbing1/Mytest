@@ -92,18 +92,7 @@ public class UserEventDataReplayConsumer {
                         logger.info("replay : {}", JSON.toJSONString(userEventMsg));
 
                         if (userEventMsg.getEventId() == UserEventTypeEnum.ADD_ACCOUNT_NICKNAME.getCode()) {
-                            try {
-                                List<Address> addressListV1 = userThriftService.getAddressListV1(userEventMsg.getUserId());
-                                if (CollectionUtils.isNotEmpty(addressListV1)) {
-                                    UserEventMsg addAccountAddressEventMsg = new UserEventMsg();
-                                    BeanUtils.copyProperties(userEventMsg, addAccountAddressEventMsg);
-                                    addAccountAddressEventMsg.setEventId(UserEventTypeEnum.ADD_ACCOUNT_ADD_ADDRESS.getCode());
-                                    userEventAdapter.process(JSON.toJSONString(addAccountAddressEventMsg));
-                                    logger.info("replay : {}", JSON.toJSONString(addAccountAddressEventMsg));
-                                }
-                            } catch (Exception e) {
-                                logger.error("get user address failed: {}", userEventMsg, e);
-                            }
+                            processAddressMsgFromNickname(userEventMsg);
                         }
                     } catch (IllegalArgumentException e) {
                         Cat.logEvent(Consts.USER_EVENT_CONSUME_ERROR_TYPE, Consts.ILLEGAL_ARGUMENT_NAME);
@@ -119,6 +108,21 @@ public class UserEventDataReplayConsumer {
 
         } catch (Exception e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    private void processAddressMsgFromNickname(UserEventMsg userEventMsg) {
+        try {
+            List<Address> addressListV1 = userThriftService.getAddressListV1(userEventMsg.getUserId());
+            if (CollectionUtils.isNotEmpty(addressListV1)) {
+                UserEventMsg addAccountAddressEventMsg = new UserEventMsg();
+                BeanUtils.copyProperties(userEventMsg, addAccountAddressEventMsg);
+                addAccountAddressEventMsg.setEventId(UserEventTypeEnum.ADD_ACCOUNT_ADD_ADDRESS.getCode());
+                userEventAdapter.process(JSON.toJSONString(addAccountAddressEventMsg));
+                logger.info("replay : {}", JSON.toJSONString(addAccountAddressEventMsg));
+            }
+        } catch (Exception e) {
+            logger.error("get user address failed: {}", userEventMsg, e);
         }
     }
 

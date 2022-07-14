@@ -51,7 +51,7 @@ public class EventRollbackRule implements EventConditionMatchRule, Serializable 
         Preconditions.checkArgument(event != null, "事件不能为空");
         Preconditions.checkArgument(CollectionUtils.isNotEmpty(event.getCustomParamList()), "事件未包含预定义参数");
         EventParamConfig eventParamConfig = event.getCustomParamAsMap().get(this.key);
-        // TODO 要对变量被后期删除的情况做容错的处理
+        // 如果变量被后期删除，保存时应该抛出错误，运行时应该进行容错
         Preconditions.checkArgument(eventParamConfig != null, "事件的预定义参数不包括该参数:" + this.key);
 
         // 检测value的类型是否匹配、是否在Event的合法值范围内

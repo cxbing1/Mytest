@@ -8,9 +8,7 @@ import com.google.common.collect.Sets;
 import com.maoyan.movie.taskcenter.biz.app.IAppBiz;
 import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
-import com.maoyan.movie.taskcenter.domain.app.AppTask;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
-import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.provider.controller.vo.adapter.Tangram;
 import com.maoyan.movie.taskcenter.provider.controller.vo.app.AppVO;
 import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
@@ -64,7 +62,6 @@ public class TangramAdapterController {
             // 读取应用
             appWithTasks = appBiz.getAppWithTasks(appId);
             if (appWithTasks != null && appWithTasks.getApp() != null) {
-                //throw new BizException(HttpStatus.NOT_FOUND.value(), "应用不存在");
                 if (appWithTasks.getApp().isTemplate()) {
                     throw new BizException(HttpStatus.NOT_FOUND.value(), "appId不是应用：" + appId);
                 }
@@ -247,7 +244,7 @@ public class TangramAdapterController {
     }
 
     private void doUpdateApp(Tangram tangram, AppWithTasks appWithTasks) {
-        // TODO 需要测试和联调时，仔细考虑是否有forceUpdate的情况，包括字段和场景
+        // 目前没有forceUpdate的字段和场景
         appBiz.updateApp(appWithTasks, true, tangram.getCommon().getUpdater(), false, IAdminLogService.PLATFORM_TANGRAM);
     }
 

@@ -17,7 +17,7 @@ import javax.annotation.Resource;
 
 import com.maoyan.movie.user.behavior.export.util.AbstractUserEventProcessor;
 import com.maoyan.movie.user.behavior.export.util.ProcessorContext;
-import deps.redis.clients.util.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -98,6 +98,7 @@ public class UserEventAdapter extends AbstractUserEventProcessor implements IUse
             catTransaction.setStatus("0");
         } catch (Exception e) {
             catTransaction.setStatus(e.getMessage());
+            LOGGER.error("onBeforeProcessAllUserEvent failed", e);
         } finally {
             catTransaction.complete();
         }

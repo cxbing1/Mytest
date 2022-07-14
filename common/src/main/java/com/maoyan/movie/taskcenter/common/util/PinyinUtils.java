@@ -1,8 +1,8 @@
 package com.maoyan.movie.taskcenter.common.util;
 
+import com.google.common.collect.Lists;
 import net.sourceforge.pinyin4j.PinyinHelper;
 import org.apache.commons.lang3.ArrayUtils;
-import org.assertj.core.util.Lists;
 
 import java.text.Collator;
 import java.util.Comparator;
@@ -46,7 +46,7 @@ public class PinyinUtils {
                 pinyin2 = (codePoint2 + "");
             }
             // 忽略大小写比较
-            if (!pinyin1.toLowerCase().equals(pinyin2.toLowerCase())) {
+            if (!pinyin1.equalsIgnoreCase(pinyin2)) {
                 return pinyin1.toLowerCase().compareTo(pinyin2.toLowerCase());
             } else {
                 //不忽略大小写比较

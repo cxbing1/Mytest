@@ -67,15 +67,4 @@ public interface ITaskCenterApp {
      */
     List<TaskUserProgress> getProgressList(long userId, int channelId, Task task, long progressAtTime);
 
-//    // 获取用户的简要任务进度
-//    void getUserTaskBriefProgress();
-//
-//    // 获取任务的已完成用户数
-//    void getTaskCompletedUserCount();
-//
-//    // 获取任务的已完成次数
-//    void getTaskCompletedCount();
-//
-//    // 获取分组内的运行中的任务
-//    void getActiveTaskByGroup();
 }

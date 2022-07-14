@@ -104,13 +104,12 @@ public class EventTaskMapRepository implements IEventTaskMapRepository {
 
     @Override
     public List<Integer> getOnlineTasksByEvent(int eventId) {
-        // TODO 这里需要优化，否则一个eventId可能与非常多的任务相关，而很多任务都是业务上已经下线或结束的
-        // 优化方法：
+        // 一个eventId可能与非常多的任务相关，而很多任务都是业务上已经下线或结束的
+        // 优化方法之一：
         // 1、每天删除N天前的已过了结束时间的任务关系(比如3天)
         // 2、管理后台修改任务接口中，如果修改了任务时间，导致任务处于上线状态，也要添加任务关系(上线接口已处理过，剩下修改接口)
 
-        // TODO 这里尝试在sql中加入了对任务上线状态的检测，目的是暂时观察线上的性能效果；
-        //  使用了left join，是因为先看看效果，好的话，后面可能会为event_task_map表增加任务时间和状态的冗余字段；
+        // 这里在sql中加入了对任务上线状态的检测，使用了left join，目前效果还行，后面可能会为event_task_map表增加任务时间和状态的冗余字段；
         return cacheService.getCache(eventId, eventToOnlineTaskFn);
     }
 

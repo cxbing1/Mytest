@@ -2,8 +2,8 @@ package com.maoyan.movie.taskcenter.provider.utils.exceptions;
 
 public class BizException extends RuntimeException {
 
-    private int code;
-    private String message;
+    private final int code;
+    private final String message;
 
     public BizException(int code, String message) {
         super(message);
@@ -20,16 +20,8 @@ public class BizException extends RuntimeException {
         return code;
     }
 
-    public void setCode(int code) {
-        this.code = code;
-    }
-
     @Override
     public String getMessage() {
         return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
     }
 }

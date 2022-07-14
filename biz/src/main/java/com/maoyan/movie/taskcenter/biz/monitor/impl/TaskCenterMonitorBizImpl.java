@@ -179,6 +179,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
             countDownLatch.await(2000, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             LOGGER.error("getCounters thread error", e);
+            Thread.currentThread().interrupt();
         }
 
         // 2.查询监控数据
@@ -296,6 +297,7 @@ public class TaskCenterMonitorBizImpl implements ITaskCenterMonitorBiz {
             countDownLatch.await(2000, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             LOGGER.error("getCounters thread error", e);
+            Thread.currentThread().interrupt();
         }
 
         // 2.查询监控数据

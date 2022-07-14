@@ -1,7 +1,6 @@
 package com.maoyan.movie.taskcenter.domain.app;
 
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionTargetNumTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
 

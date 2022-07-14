@@ -4,7 +4,7 @@ import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 
 /**
  * 应用的状态
- * 注意要与AppStatusEnum保持一致; TODO 稍后统一为一个，
+ * 注意要与AppStatusEnum保持一致
  * @author yangying14
  */
 public enum AppStatusEnum {

@@ -3,18 +3,12 @@ package com.maoyan.movie.taskcenter.provider.utils.web;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableMap;
 
-import java.util.HashMap;
-import java.util.Map;
-
 public class ApiResponse {
 
     private boolean success;
     private Object data;
     private Error error;
     private Paging paging;
-
-    public ApiResponse() {
-    }
 
     public static ApiResponse buildSuccess(Object data, Paging paging) {
         ApiResponse response = new ApiResponse();

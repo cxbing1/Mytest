@@ -56,8 +56,6 @@ public class ChannelMatchRule implements EventConditionMatchRule, Serializable {
         Preconditions.checkArgument(CollectionUtils.isNotEmpty(channelIdList), "匹配规则中的渠道ID不能为空");
         Set<Integer> channelSet = Sets.newHashSet(channelIdList);
         Preconditions.checkArgument(channelIdList.size() == channelSet.size(), "匹配规则不能包含重复的渠道ID");
-        channelIdList.forEach(channelId -> {
-            Preconditions.checkArgument(channelId > 0, "匹配规则不能包含无效的渠道ID: " + channelId);
-        });
+        channelIdList.forEach(channelId -> Preconditions.checkArgument(channelId > 0, "匹配规则不能包含无效的渠道ID: " + channelId));
     }
 }

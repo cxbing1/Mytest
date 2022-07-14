@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.service.task.impl;
 
 
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.task.ITaskPermissionsDAO;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskPermissionsPO;
@@ -9,7 +10,6 @@ import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
 import org.apache.commons.lang.StringUtils;
-import org.assertj.core.util.Lists;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -82,14 +82,10 @@ class TaskPermissionsRepository {
         }
 
         List<TaskPermissionsPO> addList = (List<TaskPermissionsPO>) CollectionUtils.removeAll(newPermissionsList, oldPermissionsList, EQUATOR_ADMIN_MIS);
-        addList.forEach(taskPermissionsPO -> {
-            taskPermissionsDAO.add(taskPermissionsPO);
-        });
+        addList.forEach(taskPermissionsPO -> taskPermissionsDAO.add(taskPermissionsPO));
 
         List<TaskPermissionsPO> deleteList = (List<TaskPermissionsPO>) CollectionUtils.removeAll(oldPermissionsList, newPermissionsList, EQUATOR_ADMIN_MIS);
-        deleteList.forEach(taskPermissionsPO -> {
-            taskPermissionsDAO.delete(taskPermissionsPO.getId());
-        });
+        deleteList.forEach(taskPermissionsPO -> taskPermissionsDAO.delete(taskPermissionsPO.getId()));
 
         if (CollectionUtils.isNotEmpty(addList) || CollectionUtils.isNotEmpty(deleteList)) {
             cacheService.evict(taskId, taskToAdminMisListFn);

@@ -1,58 +1,37 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
-import com.dianping.cat.Cat;
-import com.dianping.cat.util.MetricHelper;
 import com.dianping.squirrel.client.StoreKey;
 import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Strings;
-import com.google.common.collect.Maps;
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
-import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
-import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.common.util.TransactionUtils;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
-import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
-import com.maoyan.movie.taskcenter.domain.monitor.MonitorReportData;
-import com.maoyan.movie.taskcenter.domain.monitor.TaskCenterMonitorTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.*;
-import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
+import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
-import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.service.task.ITaskRepository;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Resource;
-
-import org.apache.commons.collections.MapUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.assertj.core.util.Lists;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service("taskBiz")
 public class TaskBizImpl implements ITaskBiz {
@@ -277,10 +256,11 @@ public class TaskBizImpl implements ITaskBiz {
                 tasks = tasks.stream().filter(this::isTaskRunning).collect(Collectors.toList());
                 if (CollectionUtils.isNotEmpty(tasks)) {
                     for (Task t : tasks) {
-                        if (t.getEndTime() != null) {
-                            if (earliestTaskEndTime == null || t.getEndTime().getTime() < earliestTaskEndTime.getTime()) {
-                                earliestTaskEndTime = t.getEndTime();
-                            }
+                        if (t.getEndTime() == null) {
+                            continue;
+                        }
+                        if (earliestTaskEndTime == null || t.getEndTime().getTime() < earliestTaskEndTime.getTime()) {
+                            earliestTaskEndTime = t.getEndTime();
                         }
                     }
                 }
@@ -482,7 +462,7 @@ public class TaskBizImpl implements ITaskBiz {
 
     // 自定义周期类型时，eventTime所在周期的开始时间
     private long getStartTimeForCustomPeriodType(long eventTime, long taskStartTime, long taskPeriodSeconds) {
-        // TODO 存在一个闰秒的BUG，晚点修复
+        // 潜在一个闰秒的问题，但是这里没有什么能做的
         long periodInMill = taskPeriodSeconds;
         long durFromStartMS = eventTime - taskStartTime; // 距离任务开始的时间
         long pastFullPeriodCount = durFromStartMS / periodInMill; // 任务开始后已产生的完整的周期数

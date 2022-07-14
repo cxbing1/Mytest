@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.biz.task.impl;
 
 import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.AbstractRollbackStrategy;
@@ -22,7 +23,6 @@ import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.assertj.core.util.Lists;
 import org.joda.time.DateTime;
 import org.joda.time.Period;
 import org.slf4j.Logger;
@@ -176,7 +176,6 @@ class TaskProgressProcessor {
 
         // 检查当前事件所在的单周期，是否被某个已完成的进度覆盖到了
         final ContinuousPeriodTime cpt = initContinuousPeriodTime(task, 1, new DateTime(progressDate));
-        // TODO 任务进度表要增加索引，finished_time
         TaskUserProgress finishedProgress = userProgressBiz.getFinishedProgressListOverPeriod(userId, task, cpt.thisPeriodBeginTime.toDate(), cpt.thisPeriodEndTime.toDate());
         if (finishedProgress != null && finishedProgress.isFinished() && finishedProgress.getFinishedTime() != null) {
             progress = finishedProgress;
@@ -205,12 +204,6 @@ class TaskProgressProcessor {
      */
     @Transactional(rollbackFor = Exception.class)
     public UserTaskProcessResult process(TaskProgressContext context) {
-        /*
-          TODO 需要考虑的几个功能：
-          任务的自定义匹配规则：考虑能否类似于条件的规则，下一版本再迭代
-          以后可能会有发放奖励的同步、异步配置：继续观察实际需求并迭代
-         */
-
         // 一些静态参数检查，比如是否已过期、回滚消息而且任务启用了
         Preconditions.checkArgument(context != null, "context cannot be null");
         Preconditions.checkArgument(context.getCurrentTask() != null, "current task cannot be null");
@@ -242,10 +235,9 @@ class TaskProgressProcessor {
 
         // 回滚流程或一般流程
         if (context.isRollbackRequest()) {
-            // TODO 条件组合新增了进度类型，需要处理连续进度的回滚方式
+            // 条件组合新增了进度类型，也许需要处理连续进度的回滚方式
             return tryDecreaseProgress(context, task);
         } else {
-            // TODO 可以在一个tryIncrease中融合连续和其他类型的条件，也可以把连续的单独写计算流程，最好是可以融合在一起
             if (task.getConditionComposer().getProgressType() == ConditionProgressTypeEnum.CONTINUOUS) {
                 return tryIncreaseDynamicProgress(context, task);
             } else {
@@ -293,10 +285,10 @@ class TaskProgressProcessor {
      *
      * 检查：静态检查任务，前面通用检查之外的、本类型计算流程要求的特殊限制
      *
-     * 检查：事件是否已在该任务中处理过 TODO 未来做幂等性规则时，也需要检查幂等规则
+     * 检查：事件是否已在该任务中处理过
      * 检查：任务是否已达到完成的上限
      *
-     * 存储：事件记录 TODO 如果后面不会丢弃该事件，才能存储
+     * 存储：事件记录
      *
      * 计算：事件记录的范围
      * 读取：范围内的全部可用事件记录，
@@ -376,7 +368,7 @@ class TaskProgressProcessor {
 
         // 检查任务的进度是否达成；这里隐含着一种特殊情况，一个任务同时包含了连续类型的无进度条件，也包含了其他的有进度条件，下面初步处理了
         // 这种情况，但业务上的应该不会包含这种情况，如果真的包含，需要考虑业务合理性和下面的实现合理性
-        // TODO 一个潜在的优化，当计算过程中发现任务无法满足了，可能就不需要计算其他条件了
+        // tip: 一个潜在的优化，当计算过程中发现任务无法满足了，可能就不需要计算其他条件了
         boolean isTaskProgressFinished = doCalculateDynamicTaskProgress(context.getUserId(), context.getEventTime(),
                 task, taskUserProgress, justUsedRecordList);
         if (isTaskProgressFinished) {
@@ -392,15 +384,14 @@ class TaskProgressProcessor {
             isCurrentConditionFinished = currentConditionProgress.isFinished();
         }
 
-        // TODO 如果事件时间是历史时间，则通知任务达成时，对应的时间，可能不是当前时间了
-
-        // TODO 这里没有输出旧的进度，直接算作未完成和0进度，暂时没有地方需要，后面可以优化，增加出旧进度
+        // 这里没有输出旧的进度，直接算作未完成和0进度，暂时没有地方需要，后面可以优化，增加出旧进度
         processResult.setTaskConditionProgressOldFinishedStatus(false);
         processResult.setTaskConditionProgressOldValue(0);
         processResult.setTaskConditionProgressNewValue(currentProgressValue);
         processResult.setTaskConditionProgressNewFinishedStatus(isCurrentConditionFinished);
 
         processResult.setProgressCompletedNewStatus(taskUserProgress.isFinished());
+        // 如果事件时间是历史时间，则通知任务达成时，对应的时间，可能不是当前时间了
         processResult.setTaskProgressCompletedTime(taskUserProgress.getFinishedTime());
         processResult.setTaskProgressId(taskUserProgress.getTaskProgressId());
 
@@ -1112,7 +1103,6 @@ class TaskProgressProcessor {
         return target;
     }
 
-    // TODO 没用处
     private Date calcTaskPeriodStartTime(Task task, long eventTime) {
         long startTime = 0;
         if (task.getRepeatablePeriodType() == TaskPeriodTypeEnum.CUSTOM) {
