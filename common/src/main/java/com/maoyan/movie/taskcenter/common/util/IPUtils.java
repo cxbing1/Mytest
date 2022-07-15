@@ -31,10 +31,7 @@ public class IPUtils {
 
         userIp = getFirstPublicIp(request.getHeader("X-Forwarded-For"));
         if (StringUtils.isNotBlank(userIp)) {
-            tempIp = userIp;
-            if (userIp != null) {
-                return userIp;
-            }
+            return userIp;
         }
 
         //防止内网测试情况下一直返回null

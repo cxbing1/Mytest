@@ -119,10 +119,14 @@ public class CustomMQServiceImpl implements ICustomMQService {
                            // 设置生产者appkey
                            properties.setProperty(ConsumerConstants.MafkaClientAppkey, customProducerKey.getAppkey());
                            //新增参数，设置同步生产连接池的大小,最大值为64
-                           // 任务中心目前消费partition数量是24*4=96，最小机器数是3，即96/3=32，由于mafka内部是预创建方式，不适合太大；
-                           // 另外考虑到mafka可能不再允许增加更多的partition了，所以96可能是上限，如果以后机器数更多，则32是个浪费的，可以
-                           // 以后再观察效果并调整。
-                           properties.setProperty(ConsumerConstants.SYNC_PRODUCER_POOL_SIZE, "32");
+                           // 1、任务中心目前消费partition数量是24*4=96，最小机器数是3，即96/3=32，由于mafka内部是预创建方式，不适合太大；
+                           // 另外考虑到mafka可能不再允许增加更多的partition了，所以96可能是上限，如果以后机器数更多，则32是个浪费的;
+                           // 2、目前mafka的计算一个任务结果平均时长50ms，计算两个任务结果平均时长80ms，发送一个mafka消息平均时长5ms，则以
+                           // 最少机器数2台算的话，一台机器需要的producer线程数最大为96/2/(50/5)=4.8。
+                           // 3、在设置32时，可以在堆栈看到128个线程，可能是sdk为每个集群都生成了32个线程，由于一般会配置均匀发送到各集群，
+                           // 所以可以进一步除以集群数，美大mafka通常最多用4个（目前北京4，上海2）；但是mafka平台的sonar检测建议最大10，
+                           // 否则在集群抖动时会有丢失消息风险，所以直接用10；
+                           properties.setProperty(ConsumerConstants.SYNC_PRODUCER_POOL_SIZE, "10");
                            //添加自己写的partitioner
                            properties.put("partitioner.class", CustomizePartitioner.class.getName());
 

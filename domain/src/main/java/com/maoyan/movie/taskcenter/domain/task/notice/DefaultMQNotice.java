@@ -10,7 +10,9 @@ public class DefaultMQNotice extends TaskNotice implements Serializable {
     private static final long serialVersionUID = -1301158677245180088L;
 
     @Override
-    public void validate() {}
+    public void validate() {
+        // nothing to validate here
+    }
 
     @Override
     public TaskNoticeTypeEnum getType() {

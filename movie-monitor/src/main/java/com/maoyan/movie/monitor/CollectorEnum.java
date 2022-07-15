@@ -31,7 +31,7 @@ public enum CollectorEnum {
 
 
     public static List<CollectorEnum> getAutoStartCollectorEnum() {
-        List<CollectorEnum> collectorEnumList = new ArrayList<CollectorEnum>();
+        List<CollectorEnum> collectorEnumList = new ArrayList<>();
         for (CollectorEnum collectorEnum : CollectorEnum.values()) {
             if (collectorEnum.isAutoStart) {
                 collectorEnumList.add(collectorEnum);

@@ -18,17 +18,17 @@ public class Monitor {
 	private static final String emptyString = "";
 	private static final int MAX_TAG_VALUE_LENGTH = 200;
 
-	private ConcurrentHashMap<String, Item> map = new ConcurrentHashMap<String, Item>();
+	private ConcurrentHashMap<String, Item> map = new ConcurrentHashMap<>();
 
 	public MonitorAgent agent = null;
 
 	private boolean enable = true;
 
 	public Monitor(MonitorConfig config) {
-		MonitorAgent agent = new MonitorAgent(config);
-		this.agent = agent;
+		MonitorAgent ag = new MonitorAgent(config);
+		this.agent = ag;
 
-		MonitorConfig cfg = agent.getConfig();
+		MonitorConfig cfg = ag.getConfig();
 		if (cfg.isDisabled()) {
 			enable = false;
 		} else if (!cfg.getCollector().contains(CollectorEnum.appdata.name())) {
@@ -51,7 +51,7 @@ public class Monitor {
 	public Map<String, Item> getAndReset() {
 		Map<String, Item> cloned = map;
 		synchronized (Monitor.class) {
-			map = new ConcurrentHashMap<String, Item>();
+			map = new ConcurrentHashMap<>();
 			for (Map.Entry<String, Item> entry : cloned.entrySet()) {
 				Item item = new Item();
 				item.key = entry.getKey();

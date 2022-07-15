@@ -117,7 +117,11 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             }
             response.setData(taskList);
             response.setSuccess(true);
-        } catch (InterruptedException | ExecutionException e) {
+        } catch (InterruptedException e) {
+            LOGGER.error("getTaskList failed, request : {}", request, e);
+            Thread.currentThread().interrupt();
+            response.setError(new Error(ErrorCodeEnum.SERVER_ERROR, e.getMessage()));
+        } catch (ExecutionException e) {
             LOGGER.error("getTaskList failed, request : {}", request, e);
             response.setError(new Error(ErrorCodeEnum.SERVER_ERROR, e.getMessage()));
         }
@@ -268,7 +272,11 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
         } catch (IllegalArgumentException e) {
             LOGGER.warn("getUserTaskProgressList failed, request: {}", request, e);
             response.setError(new Error(ErrorCodeEnum.INVALID_PARAM, e.getMessage()));
-        } catch (InterruptedException | ExecutionException e) {
+        } catch (InterruptedException e) {
+            LOGGER.error("getUserTaskProgressList failed, request : {}", request, e);
+            Thread.currentThread().interrupt();
+            response.setError(new Error(ErrorCodeEnum.SERVER_ERROR, e.getMessage()));
+        } catch (ExecutionException e) {
             LOGGER.error("getUserTaskProgressList failed, request : {}", request, e);
             response.setError(new Error(ErrorCodeEnum.SERVER_ERROR, e.getMessage()));
         } catch (Exception e) {

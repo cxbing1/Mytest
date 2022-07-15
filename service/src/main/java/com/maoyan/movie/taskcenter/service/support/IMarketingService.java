@@ -9,7 +9,7 @@ import java.util.Map;
  */
 public interface IMarketingService {
 
-    // TODO 发放优惠券，稍后重构，修改返回对象
+    // 发放优惠券
     AssignProjectResultDO assignCoupon(Long userId, Integer channelId, Integer assignProjectId,
                                        String uniqueNo, Map<String, String> extParam);
 }

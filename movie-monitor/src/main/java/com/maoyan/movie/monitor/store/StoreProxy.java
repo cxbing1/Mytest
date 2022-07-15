@@ -11,7 +11,7 @@ import java.util.Map;
  */
 public final class StoreProxy implements MonitorStore {
 
-    List<MonitorStore> storeList = new ArrayList<MonitorStore>();
+    List<MonitorStore> storeList = new ArrayList<>();
 
     public void addStorage(MonitorStore store) {
         storeList.add(store);

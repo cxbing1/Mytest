@@ -33,7 +33,7 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
     // 最大超时秒数，目前是预估的可接受数
     private static final int MAX_THRIFT_TIMEOUT = 10*1000;
 
-    // TODO 关闭标志，在停止进程时可能刚好丢失一些尚未发送出去的消息，需要考虑这个的必达性，否则thrift方式不健壮
+    // 关闭标志
     private AtomicBoolean closed = new AtomicBoolean(false);
 
     private static class ThriftClientPair {
@@ -100,7 +100,7 @@ public class OctoThriftServiceImpl implements IOctoThriftService {
                 public ThriftClientProxy load(@SuppressWarnings("NullableProblems") ThriftClientPair thriftClientPair) throws Exception {
                     ThriftClientProxy thriftClientProxy = new ThriftClientProxy();
                     thriftClientProxy.setMtThriftPoolConfig(mtThriftPoolConfig);
-                    thriftClientProxy.setServiceInterface(ITaskNoticeRemoteService.class); // TODO 在export中定义thrift服务接口
+                    thriftClientProxy.setServiceInterface(ITaskNoticeRemoteService.class);
 
                     // TODO 目前异步调用会报错，稍后再找解决方法
 //                thriftClientProxy.setAsync(true);

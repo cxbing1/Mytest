@@ -161,9 +161,9 @@ public class TagRepositoryImpl implements ITagRepository {
         Set<String> adminMisSet = Sets.newHashSet(tag.getAdminMisList());
         Preconditions.checkArgument(CollectionUtils.isNotEmpty(adminMisSet), "标签管理员不能为空");
         Preconditions.checkArgument(adminMisSet.size() >= 2, "标签管理员至少包含2人");
-        adminMisSet.forEach(mis -> {
+        for (String mis : adminMisSet) {
             Preconditions.checkArgument(StringUtils.isNotBlank(mis), "标签管理员不能包含空白mis");
-        });
+        }
         tag.setAdminMisList(Lists.newArrayList(adminMisSet));
 
         Preconditions.checkArgument(StringUtils.isNotBlank(tag.getCreatorMis()), "标签创建人不能为空");

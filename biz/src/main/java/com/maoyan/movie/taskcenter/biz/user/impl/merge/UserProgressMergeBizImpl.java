@@ -108,7 +108,11 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
             for (Future<Boolean> future : futures) {
                 future.get();
             }
-        } catch (InterruptedException | ExecutionException e) {
+        } catch (InterruptedException e) {
+            LOGGER.error("执行融合备用记录的线程抛出异常", e);
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        } catch (ExecutionException e) {
             LOGGER.error("执行融合备用记录的线程抛出异常", e);
             throw new RuntimeException(e);
         }
@@ -143,7 +147,10 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
                 for (Future<Boolean> future : futures) {
                     future.get();
                 }
-            } catch (InterruptedException | ExecutionException e) {
+            } catch (InterruptedException e) {
+                LOGGER.error("执行融合任务进度的线程抛出异常", e);
+                Thread.currentThread().interrupt();
+            } catch (ExecutionException e) {
                 LOGGER.error("执行融合任务进度的线程抛出异常", e);
             }
         }

@@ -1,7 +1,5 @@
 package com.maoyan.movie.taskcenter.domain.task.support;
 
-import com.maoyan.movie.taskcenter.domain.task.TaskSrcType;
-
 import java.util.Date;
 import java.util.List;
 
