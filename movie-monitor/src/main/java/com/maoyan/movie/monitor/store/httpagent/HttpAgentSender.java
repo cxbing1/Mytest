@@ -28,7 +28,7 @@ public class HttpAgentSender {
 	public final static int GET_CONNECTION_TIMEOUT = 1000;
 
 	private final MonitorConfig config;
-	private BlockingQueue<Item> queue = new ArrayBlockingQueue<Item>(10000);
+	private BlockingQueue<Item> queue = new ArrayBlockingQueue<>(10000);
 	private Thread t;
 	private volatile boolean running;
 
@@ -154,7 +154,7 @@ public class HttpAgentSender {
 						// 期望在没有连接时能暂存数据，所以不使用take，take会出队列
 						if (null != queue.peek()) {// 若无数据就不必进行io检查
 							try {
-								List<Item> list = new ArrayList<Item>();
+								List<Item> list = new ArrayList<>();
 								for (int i = 0; i < config.getMaxItemHold(); i++) {
 									Item item = queue.poll();
 									if (null == item) {

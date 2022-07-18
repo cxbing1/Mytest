@@ -194,16 +194,16 @@ public class EventRepositoryImpl implements IEventRepository {
             Set<String> adminMisSet = Sets.newHashSet(event.getAdminMisList());
             Preconditions.checkArgument(CollectionUtils.isNotEmpty(adminMisSet), "管理员不能为空");
             Preconditions.checkArgument(adminMisSet.size() >= 2, "至少2名管理员");
-            adminMisSet.forEach(mis -> {
+            for (String mis : adminMisSet) {
                 Preconditions.checkArgument(StringUtils.isNotBlank(mis), "管理员mis不能为空白");
-            });
+            }
             event.setAdminMisList(Lists.newArrayList(adminMisSet));
 
             Set<String> appkeySet = Sets.newHashSet(event.getServiceAppkeyList());
             if (CollectionUtils.isNotEmpty(appkeySet)) {
-                appkeySet.forEach(appkey -> {
+                for (String appkey : appkeySet) {
                     Preconditions.checkArgument(StringUtils.isNotBlank(appkey), "事件源的服务appkey列表不能包含空白appkey");
-                });
+                }
             }
             event.setServiceAppkeyList(Lists.newArrayList(appkeySet));
         }

@@ -461,17 +461,16 @@ public class TaskBizImpl implements ITaskBiz {
     }
 
     // 自定义周期类型时，eventTime所在周期的开始时间
-    private long getStartTimeForCustomPeriodType(long eventTime, long taskStartTime, long taskPeriodSeconds) {
+    private long getStartTimeForCustomPeriodType(long eventTime, long taskStartTime, long taskPeriodMillisecond) {
         // 潜在一个闰秒的问题，但是这里没有什么能做的
-        long periodInMill = taskPeriodSeconds;
         long durFromStartMS = eventTime - taskStartTime; // 距离任务开始的时间
-        long pastFullPeriodCount = durFromStartMS / periodInMill; // 任务开始后已产生的完整的周期数
-        return taskStartTime + pastFullPeriodCount * periodInMill; // 本周期结束时间
+        long pastFullPeriodCount = durFromStartMS / taskPeriodMillisecond; // 任务开始后已产生的完整的周期数
+        return taskStartTime + pastFullPeriodCount * taskPeriodMillisecond; // 本周期结束时间
     }
 
     // 自定义周期类型时，eventTime所在周期的结束时间
-    private long getEndTimeForCustomPeriodType(long eventTime, long taskStartTime, long taskPeriodSeconds) {
+    private long getEndTimeForCustomPeriodType(long eventTime, long taskStartTime, long taskPeriodMillisecond) {
         // 简单的在周期开始时间上加一个周期
-        return getStartTimeForCustomPeriodType(eventTime, taskStartTime, taskPeriodSeconds) + taskPeriodSeconds;
+        return getStartTimeForCustomPeriodType(eventTime, taskStartTime, taskPeriodMillisecond) + taskPeriodMillisecond;
     }
 }

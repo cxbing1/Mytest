@@ -1,6 +1,5 @@
 package com.maoyan.movie.taskcenter.service.support;
 
-import com.google.common.collect.Lists;
 import com.maoyan.movie.mario.client.ChannelClient;
 import com.maoyan.movie.mario.model.MarioChannel;
 import com.maoyan.movie.taskcenter.domain.support.ChannelModel;

@@ -116,7 +116,6 @@ class AppTaskRepository {
         List<AppTask> appTaskList = Lists.newArrayList();
         poList.forEach(po -> {
             if (po != null) {
-                //Task task = taskRepositoryDelegate.getTask(po.getInnerTaskId());
                 AppTask appTask = transformFromPO(po);
                 appTaskList.add(appTask);
             }
@@ -202,22 +201,7 @@ class AppTaskRepository {
                 }
                 c.setEventProgressParamName(co.getString("eventProgressParamName"));
 
-                List<EventConditionMatchRule> ruleList = Lists.newArrayList();
-                JSONArray ruleJsonArray = co.getJSONArray("eventConditionMatchRules");
-                if (ruleJsonArray != null) {
-                    for (int j = 0; j < ruleJsonArray.size(); j++) {
-                        try {
-                            JSONObject ro = ruleJsonArray.getJSONObject(j);
-                            EventConditionMatchRuleTypeEnum ruleType = EventConditionMatchRuleTypeEnum.valueOf(ro.getString("type"));
-                            EventConditionMatchRule rule = ro.toJavaObject(ruleType.getRuleClass());
-                            if (rule != null) {
-                                ruleList.add(rule);
-                            }
-                        } catch (Exception e) {
-                            LOGGER.error("parse app task condition rule failed, {} of rules, all: {}", j, ruleJsonArray, e);
-                        }
-                    }
-                }
+                List<EventConditionMatchRule> ruleList = parseRuleList(co.getJSONArray("eventConditionMatchRules"));
                 c.setEventConditionMatchRules(ruleList);
 
                 conditionList.add(c);
@@ -226,6 +210,25 @@ class AppTaskRepository {
             }
         }
         return conditionList;
+    }
+
+    private List<EventConditionMatchRule> parseRuleList(JSONArray ruleJsonArray) {
+        List<EventConditionMatchRule> ruleList = Lists.newArrayList();
+        if (ruleJsonArray != null) {
+            for (int j = 0; j < ruleJsonArray.size(); j++) {
+                try {
+                    JSONObject ro = ruleJsonArray.getJSONObject(j);
+                    EventConditionMatchRuleTypeEnum ruleType = EventConditionMatchRuleTypeEnum.valueOf(ro.getString("type"));
+                    EventConditionMatchRule rule = ro.toJavaObject(ruleType.getRuleClass());
+                    if (rule != null) {
+                        ruleList.add(rule);
+                    }
+                } catch (Exception e) {
+                    LOGGER.error("parse app task condition rule failed, {} of rules, all: {}", j, ruleJsonArray, e);
+                }
+            }
+        }
+        return ruleList;
     }
 
     private AppTaskPO transformToPO(int innerAppId, AppTask appTask) {

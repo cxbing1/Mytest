@@ -10,7 +10,6 @@ import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
-import com.maoyan.movie.taskcenter.common.mcc.MccConfig;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.domain.event.Event;

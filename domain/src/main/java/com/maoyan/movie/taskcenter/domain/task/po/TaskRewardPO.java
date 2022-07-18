@@ -1,7 +1,6 @@
 package com.maoyan.movie.taskcenter.domain.task.po;
 
 import java.util.Date;
-import java.util.Objects;
 
 /**
  * 任务的单个奖励属性

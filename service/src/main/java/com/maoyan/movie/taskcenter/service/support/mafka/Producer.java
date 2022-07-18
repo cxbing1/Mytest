@@ -24,7 +24,7 @@ public class Producer {
         // 设置生产者appkey
         properties.setProperty(ConsumerConstants.MafkaClientAppkey, producerClientKey);
         // 线程池大小
-        properties.setProperty(ConsumerConstants.SYNC_PRODUCER_POOL_SIZE, "32");
+        properties.setProperty(ConsumerConstants.SYNC_PRODUCER_POOL_SIZE, "10");
         //添加自己写的partitioner
         properties.put("partitioner.class", CustomizePartitioner.class.getName());
 

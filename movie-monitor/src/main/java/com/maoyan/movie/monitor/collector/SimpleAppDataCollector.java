@@ -22,7 +22,7 @@ public class SimpleAppDataCollector implements IMonitorCollector {
     public void doCollect(MonitorStore store) {
         long mills = System.currentTimeMillis();
         Map<String, Monitor.Item> data = this.monitor.getAndReset();
-        Map<String, Map<String, Number>> map = new HashMap<String, Map<String, Number>>();
+        Map<String, Map<String, Number>> map = new HashMap<>();
         for (Map.Entry<String, Monitor.Item> each : data.entrySet()) {
             Monitor.Item item = each.getValue();
             Map<String, Number> tagItems = new HashMap<>();

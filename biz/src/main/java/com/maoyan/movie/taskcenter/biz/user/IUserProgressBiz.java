@@ -155,45 +155,4 @@ public interface IUserProgressBiz {
      */
     boolean isUserConditionRecordExisted(long userId, int taskId, int bizType, String bizId);
 
-//    /**
-//     * 获取已完成的用户任务进度的总数
-//     * @param userId
-//     * @param channelId
-//     * @param taskId
-//     * @return
-//     */
-//    int getFinishedProgressCount(long userId, int channelId, int taskId);
-//
-//    /**
-//     * 获取一个指定时间段内的用户任务进度
-//     * @param userId 用户ID
-//     * @param channelId 用户渠道号
-//     * @param taskId 任务ID
-//     * @param beginTime 时间段的开始时间，包含与beginTime相等的时
-//     * @param endTime 时间段的结束时间，不包含与endTime相等的时间
-//     * @return
-//     */
-//    TaskUserProgress getProgressInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime);
-//
-//    /**
-//     * 获取一个指定时间段内的用户任务进度的总数，包括已完成的和进行中的
-//     * @param userId 用户ID
-//     * @param channelId 用户渠道号
-//     * @param taskId 任务ID
-//     * @param beginTime 时间段的开始时间，包含与beginTime相等的时
-//     * @param endTime 时间段的结束时间，不包含与endTime相等的时间
-//     * @return
-//     */
-//    int getProgressCountInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime);
-//
-//    /**
-//     * 获取一个指定时间段内的用户任务进度
-//     * @param userId 用户ID
-//     * @param channelId 用户渠道号
-//     * @param taskId 任务ID
-//     * @param beginTime 时间段的开始时间，包含与beginTime相等的时
-//     * @param endTime 时间段的结束时间，不包含与endTime相等的时间
-//     * @return
-//     */
-//    TaskUserProgress getUnfinishedProgressInTimeRange(long userId, int channelId, int taskId, Date beginTime, Date endTime);
 }

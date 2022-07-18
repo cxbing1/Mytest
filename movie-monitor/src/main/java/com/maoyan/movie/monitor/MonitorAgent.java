@@ -23,7 +23,7 @@ public final class MonitorAgent {
 
 	private volatile boolean s_init = false;
 
-	private Map<String, Object> propertiesMap = new HashMap<String, Object>();
+	private Map<String, Object> propertiesMap = new HashMap<>();
 
 	private final MonitorConfig config;
 
@@ -39,7 +39,7 @@ public final class MonitorAgent {
 
 	@SuppressWarnings("unchecked")
 	private IMonitorCollector[] findCollector() {
-		Map<String, IMonitorCollector> monitorCollectorMap = new HashMap<String, IMonitorCollector>();
+		Map<String, IMonitorCollector> monitorCollectorMap = new HashMap<>();
 		String[] ary = config.getCollector().split(MonitorConfig.MULTI_PROPS_SEPERATOR);
 		for (String str : ary) {
 			IMonitorCollector collector = null;
@@ -83,13 +83,14 @@ public final class MonitorAgent {
 
 	@SuppressWarnings("unchecked")
 	private MonitorStore[] findStorage() {
-		List<MonitorStore> list = new ArrayList<MonitorStore>();
+		List<MonitorStore> list = new ArrayList<>();
 		MonitorStore defaultStore = new HttpAgentStore(config);// 无论何种配置都默认有一个本地agent收集
 		list.add(defaultStore);
 
 		// 如果store为空,直接返回
-		if (config.getStore().trim().equals(""))
-			return list.toArray(new MonitorStore[] {});
+		if ("".equals(config.getStore().trim())) {
+			return list.toArray(new MonitorStore[]{});
+		}
 		String[] ary = config.getStore().split(MonitorConfig.MULTI_PROPS_SEPERATOR);
 
 		for (String str : ary) {

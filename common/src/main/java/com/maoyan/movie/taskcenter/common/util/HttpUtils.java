@@ -29,6 +29,7 @@ import java.io.*;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.zip.GZIPInputStream;
@@ -118,6 +119,7 @@ public class HttpUtils {
             IOUtils.closeQuietly(gzin);
             return sb.toString();
         } catch (Exception e) {
+            logger.error("getUnZipContent failed, httpUrl: {}", httpUrl, e);
         } finally {
             if (null != inputStream) {
                 inputStream.close();
@@ -228,7 +230,9 @@ public class HttpUtils {
             }
             return EntityUtils.toString(response.getEntity());
         } catch (IllegalArgumentException e) {
+            throw e;
         } catch (Exception e) {
+            logger.error("excuteWithBA failed, url: {}", url, e);
         }
         return StringUtils.EMPTY;
     }
@@ -289,12 +293,8 @@ public class HttpUtils {
 
         byte[] sha1 = hmac_sha1(sign.toString(), secret);
         String signature;
-        try {
-            signature = new String(Base64.encodeBase64(sha1), "UTF-8");
-            return signature;
-        } catch (UnsupportedEncodingException e) {
-            return "";
-        }
+        signature = new String(Base64.encodeBase64(sha1), StandardCharsets.UTF_8);
+        return signature;
     }
 
     /**
@@ -316,7 +316,7 @@ public class HttpUtils {
             // Compute the hmac on input data bytes
             return mac.doFinal(value.getBytes());
         } catch (Exception e) {
-            //return "";
+            logger.error("hmac_sha1 failed", e);
             return null;
         }
     }
