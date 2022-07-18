@@ -208,6 +208,10 @@
             <artifactId>movie-common-thrift</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.sankuai.octo</groupId>
+            <artifactId>mns-invoker</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.meituan.service.mobile</groupId>
             <artifactId>mtthrift</artifactId>
             <exclusions>
@@ -257,7 +261,6 @@
         <dependency>
             <groupId>com.sankuai.octo</groupId>
             <artifactId>mns-invoker</artifactId>
-            <version>1.10.0</version>
             <exclusions>
                 <exclusion>
                     <artifactId>spring-asm</artifactId>
