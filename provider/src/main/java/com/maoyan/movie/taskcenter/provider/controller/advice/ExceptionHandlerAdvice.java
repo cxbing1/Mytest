@@ -21,7 +21,11 @@ import javax.servlet.http.HttpServletResponse;
  */
 @ControllerAdvice(
         annotations = {RestController.class},
-        basePackages = {"com.maoyan.movie.taskcenter.provider.controller.admin"}
+        basePackages = {
+                "com.maoyan.movie.taskcenter.provider.controller.admin",
+                "com.maoyan.movie.taskcenter.provider.controller.adapter",
+                "com.maoyan.movie.taskcenter.provider.controller.api"
+        }
 )
 public class ExceptionHandlerAdvice {
     private static final Logger LOGGER = LoggerFactory.getLogger(ExceptionHandlerAdvice.class);
