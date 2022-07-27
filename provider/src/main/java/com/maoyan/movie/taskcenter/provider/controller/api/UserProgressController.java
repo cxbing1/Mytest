@@ -20,16 +20,13 @@ import com.maoyan.movie.taskcenter.service.support.IUserService;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.*;
 
 @RestController
-@RequestMapping("/api/sns")
+@RequestMapping("/api/taskcenter")
 public class UserProgressController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UserProgressController.class);
@@ -43,6 +40,7 @@ public class UserProgressController {
     @Resource
     private IUserProgressBiz userProgressBiz;
 
+    @RequestMapping(value = "/progress.json", method = RequestMethod.GET)
     public Object getUserProgress(@RequestHeader(value = "token") String token,
                                   @RequestParam(value = "appId", required = false, defaultValue = "") String appId,
                                   @RequestParam(value = "taskGid", required = false, defaultValue = "") String taskGid,
