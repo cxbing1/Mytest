@@ -163,7 +163,10 @@ public class UserProgressBizImpl implements IUserProgressBiz {
 
     @Override
     public List<TaskUserProgress> getProgressListAtTimeForRunningTask(long userId, Task task, long progressAtTime) {
-        Preconditions.checkArgument(taskBiz.isTaskRunning(task, new Date(progressAtTime)), "参数错误，只能查找运行中的任务");
+        Preconditions.checkArgument(userId > 0, "用户ID无效");
+        Preconditions.checkArgument(task != null, "无效的任务");
+        Preconditions.checkArgument(task.getOnlineStatus() == TaskStatusEnum.ONLINE, "任务已下线");
+        Preconditions.checkArgument(progressAtTime > 0, "无效的时间参数");
 
         Date periodBeginTimeForEvent = taskBiz.calculateTaskThisPeriodStartTime(task, progressAtTime);
         Date periodEndTimeForEvent = taskBiz.calculateTaskThisPeriodEndTime(task, progressAtTime);

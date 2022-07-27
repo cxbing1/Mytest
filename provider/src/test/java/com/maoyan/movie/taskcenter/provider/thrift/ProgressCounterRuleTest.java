@@ -25,9 +25,9 @@ import java.util.Map;
 public class ProgressCounterRuleTest extends TaskCenterTestBase {
 
     private static final Map<String, String> EXTPARAM_TICKET_NONE = ImmutableMap.<String, String>builder().build();
-    private static final Map<String, String> EXTPARAM_TICKET_1 = ImmutableMap.<String, String>builder().put("ticketNum", "1").build();
-    private static final Map<String, String> EXTPARAM_TICKET_2 = ImmutableMap.<String, String>builder().put("ticketNum", "2").build();
-    private static final Map<String, String> EXTPARAM_TICKET_3 = ImmutableMap.<String, String>builder().put("ticketNum", "3").build();
+    private static final Map<String, String> EXTPARAM_TICKET_1 = ImmutableMap.<String, String>builder().put("seatNum", "1").build();
+    private static final Map<String, String> EXTPARAM_TICKET_2 = ImmutableMap.<String, String>builder().put("seatNum", "2").build();
+    private static final Map<String, String> EXTPARAM_TICKET_3 = ImmutableMap.<String, String>builder().put("seatNum", "3").build();
 
     private static class TaskParam {
         private final int taskId;
