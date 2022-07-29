@@ -7,6 +7,9 @@ import java.util.List;
 public class WebConsts {
     public static final String PARAM_CITY_ID = "ci";
     public static final String HEADER_TOKEN = "token";
+    public static final String USER_AGENT = "User-Agent";
+
+    public static final String USER_AGENT_MTDP_INF_SEC_SCAN = "mtdp-infosec/scan";
 
     public static final String REQUEST_ATTR_USER = "user";
     public static final String REQUEST_ATTR_REQUEST_INFO = "requestInfo";
