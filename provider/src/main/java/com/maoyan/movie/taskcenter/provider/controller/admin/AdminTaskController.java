@@ -207,7 +207,8 @@ public class AdminTaskController {
         if (CollectionUtils.isEmpty(taskList)) {
             list = Collections.emptyList();
         } else {
-            List<Integer> appTaskIdList = taskList.stream().filter(t -> t.getSrcType() == TaskSrcType.APP_TASK).map(Task::getSrcId).collect(Collectors.toList());
+            List<Integer> appTaskIdList = taskList.stream().filter(t -> t.getSrcType() == TaskSrcType.APP_TASK)
+                    .map(Task::getSrcId).distinct().collect(Collectors.toList());
             Map<Integer, String> appNames = appBiz.getAppNames(appTaskIdList);
             list = taskList.stream().map(t -> {
                 TaskVO vo = new TaskVO(t);

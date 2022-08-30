@@ -90,7 +90,7 @@ public class TransactionCacheServiceImpl implements ITransactionCacheService {
             });
             Map<StoreKey, V> smap = redisClient.multiGet(storeKeyList);
             if (smap.size() != keys.size()) {
-                smap.forEach((skey, value) -> {
+                skeyMap.forEach((skey, value) -> {
                     V v = smap.get(skey);
                     if (v != null) {
                         return;
