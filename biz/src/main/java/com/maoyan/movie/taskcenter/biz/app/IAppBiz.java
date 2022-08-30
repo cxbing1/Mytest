@@ -7,6 +7,7 @@ import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 
 import java.util.List;
+import java.util.Map;
 
 public interface IAppBiz {
     
@@ -27,6 +28,8 @@ public interface IAppBiz {
     App getApp(int id);
 
     App getApp(String appId);
+
+    Map<Integer, String> getAppNames(List<Integer> appIdList);
 
     AppWithTasks getAppWithTasks(int id);
 

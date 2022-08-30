@@ -736,6 +736,11 @@ public class AppBizImpl implements IAppBiz {
     }
 
     @Override
+    public Map<Integer, String> getAppNames(List<Integer> appIdList) {
+        return appRepository.getAppNames(appIdList);
+    }
+
+    @Override
     public AppWithTasks getAppWithTasks(int appId) {
         return appRepository.getById(appId);
     }

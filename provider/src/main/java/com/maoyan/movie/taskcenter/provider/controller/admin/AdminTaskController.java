@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.provider.controller.admin;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
+import com.maoyan.movie.taskcenter.biz.app.IAppBiz;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
@@ -25,6 +26,7 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -39,6 +41,8 @@ public class AdminTaskController {
     private IAdminLogService adminLogService;
     @Resource
     private ChannelService channelService;
+    @Resource
+    private IAppBiz appBiz;
 
     @RequestMapping(value = "channel/list.json", method = RequestMethod.GET)
     public ApiResponse getAllChannels(@RequestParam("loginMis") String loginMis) throws IOException {
@@ -203,7 +207,16 @@ public class AdminTaskController {
         if (CollectionUtils.isEmpty(taskList)) {
             list = Collections.emptyList();
         } else {
-            list = taskList.stream().map(TaskVO::new).collect(Collectors.toList());
+            List<Integer> appTaskIdList = taskList.stream().filter(t -> t.getSrcType() == TaskSrcType.APP_TASK).map(Task::getSrcId).collect(Collectors.toList());
+            Map<Integer, String> appNames = appBiz.getAppNames(appTaskIdList);
+            list = taskList.stream().map(t -> {
+                TaskVO vo = new TaskVO(t);
+                if (t.getSrcType() == TaskSrcType.APP_TASK && appNames.containsKey(t.getId())) {
+                    vo.setSrcName(appNames.get(t.getId()));
+                }
+                fillTagNames(vo);
+                return vo;
+            }).collect(Collectors.toList());
         }
 
         ApiResponse response = ApiResponse.buildSuccessData("list", list);
