@@ -212,8 +212,8 @@ public class AdminTaskController {
             Map<Integer, String> appNames = appBiz.getAppNames(appTaskIdList);
             list = taskList.stream().map(t -> {
                 TaskVO vo = new TaskVO(t);
-                if (t.getSrcType() == TaskSrcType.APP_TASK && appNames.containsKey(t.getId())) {
-                    vo.setSrcName(appNames.get(t.getId()));
+                if (t.getSrcType() == TaskSrcType.APP_TASK && appNames.containsKey(t.getSrcId())) {
+                    vo.setSrcName(appNames.get(t.getSrcId()));
                 }
                 fillTagNames(vo);
                 return vo;
