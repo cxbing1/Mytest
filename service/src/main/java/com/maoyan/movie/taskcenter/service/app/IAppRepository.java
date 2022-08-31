@@ -6,6 +6,7 @@ import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 
 import java.util.List;
+import java.util.Map;
 
 public interface IAppRepository {
 
@@ -58,6 +59,11 @@ public interface IAppRepository {
      * 获取应用
      */
     App getAppById(String appId);
+
+    /**
+     * 获取应用名
+     */
+    Map<Integer, String> getAppNames(List<Integer> appIdList);
 
     /**
      * 搜索应用列表

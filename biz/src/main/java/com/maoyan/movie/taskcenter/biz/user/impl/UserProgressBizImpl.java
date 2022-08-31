@@ -8,7 +8,11 @@ import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.ChannelMatchRule;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
+import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.CanStartNewStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
@@ -16,11 +20,11 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserPro
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
+
+import java.util.*;
 import javax.annotation.Resource;
+
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -228,6 +232,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         TaskRunningStatusEnum runningStatus = taskBiz.getTaskRunningStatus(task);
         Preconditions.checkArgument(runningStatus == TaskRunningStatusEnum.RUNNING, "任务" + runningStatus.getName());
         Preconditions.checkArgument(!task.isAutoStart(), "任务会为用户自动开始，不需要手动领取");
+        verifyChannel(channelId, task);
 
         CanStartNewStatusEnum canStartNewStatusEnum = calculateCanStartNewProgress(userId, task, new Date());
         Preconditions.checkArgument(canStartNewStatusEnum == CanStartNewStatusEnum.CAN, "不能开启任务，" + canStartNewStatusEnum.getName());
@@ -235,6 +240,39 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         TaskUserProgress progress = newTaskProgress(userId, channelId, task.getId(), new Date());
         save(progress);
         return progress;
+    }
+
+    private void verifyChannel(int channelId, Task task) {
+        if (task.getConditionComposer() == null || CollectionUtils.isEmpty(task.getConditionComposer().getTaskConditionList())) {
+            // 不会有未配置条件的，这种不会上线，但这里不做这个验证了
+            return;
+        }
+        // 只要符合任一条件的渠道要求，就算通过，允许开启，但大部分业务只会配置一个条件
+        boolean isAnyMatch = false;
+        for (TaskCondition taskCondition : task.getConditionComposer().getTaskConditionList()) {
+            Preconditions.checkArgument(taskCondition != null, "任务条件配置错误");
+            if (CollectionUtils.isEmpty(taskCondition.getEventConditionMatchRules())) {
+                // 没配置规则的，算通过
+                isAnyMatch = true;
+                break;
+            } else {
+                Optional<EventConditionMatchRule> channelRuleOpt = taskCondition.getEventConditionMatchRules().stream()
+                        .filter(r -> r.getType() == EventConditionMatchRuleTypeEnum.CHANNEL_ID).findFirst();
+                if (!channelRuleOpt.isPresent()) {
+                    // 没配置渠道规则的，算通过
+                    isAnyMatch = true;
+                    break;
+                }
+                ChannelMatchRule cr = (ChannelMatchRule) channelRuleOpt.get();
+                Preconditions.checkArgument(CollectionUtils.isNotEmpty(cr.getChannelIdList()), "渠道规则配置错误");
+                if (cr.getChannelIdList().contains(channelId)) {
+                    // 满足渠道规则的，算通过
+                    isAnyMatch = true;
+                    break;
+                }
+            }
+        }
+        Preconditions.checkArgument(isAnyMatch, "用户渠道不满足任务要求(%s)", channelId);
     }
 
     @Override

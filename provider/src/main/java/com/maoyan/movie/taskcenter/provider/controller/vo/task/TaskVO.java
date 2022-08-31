@@ -30,6 +30,9 @@ public class TaskVO {
     // 任务来源的ID
     private int srcId;
 
+    // 任务来源的名称
+    private String srcName;
+
     // 任务开始时间
     private long startTime;
 
@@ -146,6 +149,14 @@ public class TaskVO {
 
     public void setSrcId(int srcId) {
         this.srcId = srcId;
+    }
+
+    public String getSrcName() {
+        return srcName;
+    }
+
+    public void setSrcName(String srcName) {
+        this.srcName = srcName;
     }
 
     public long getStartTime() {

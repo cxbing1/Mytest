@@ -28,9 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.lang.reflect.InvocationTargetException;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -200,6 +198,26 @@ public class AppRepositoryImpl implements IAppRepository {
     @Override
     public App getAppById(String appId) {
         return cacheService.getCache(appId, appCacheFn);
+    }
+
+    @Override
+    public Map<Integer, String> getAppNames(List<Integer> appIdList) {
+        if (CollectionUtils.isEmpty(appIdList)) {
+            return Collections.emptyMap();
+        }
+        if (appIdList.stream().anyMatch(id -> id <= 0)) {
+            appIdList = appIdList.stream().filter(id -> id > 0).collect(Collectors.toList());
+        }
+        if (CollectionUtils.isEmpty(appIdList)) {
+            return Collections.emptyMap();
+        }
+        Map<Integer, App> appMap = cacheService.getCacheMap(appIdList, appInnerIdCacheFn);
+        if (appMap == null) {
+            return Collections.emptyMap();
+        }
+        Map<Integer, String> appNameMap = new HashMap<>();
+        appMap.forEach((id, app) -> appNameMap.put(id, app.getName()));
+        return appNameMap;
     }
 
     @Override
