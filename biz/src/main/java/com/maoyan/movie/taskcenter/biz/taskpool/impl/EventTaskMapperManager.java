@@ -1,18 +1,18 @@
 package com.maoyan.movie.taskcenter.biz.taskpool.impl;
 
-import com.dianping.cat.Cat;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
-import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
-import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
+import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.service.taskpool.IEventTaskMapRepository;
 import org.apache.commons.collections4.CollectionUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +30,8 @@ import java.util.stream.Collectors;
 @Service
 class EventTaskMapperManager {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(EventTaskMapperManager.class);
+
     @Resource
     private IUserEventBiz userEventBiz;
     @Resource
@@ -44,18 +46,18 @@ class EventTaskMapperManager {
      */
     List<Task> getRelatedTasksByUserEvent(UserEvent userEvent, Event event) {
         if (event == null || event.getStatus() != EventStatusEnum.ONLINE) {
-            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT, "event.nullOrNotOnline", "0", "eventId="+userEvent.getEventId());
+            LOGGER.info("QuitPoint userId: {}, matchEventId: {}, reason: {}", userEvent.getUserId(), userEvent.getId(), "event.nullOrNotOnline");
             return null;
         }
         if (CollectionUtils.isNotEmpty(event.getServiceAppkeyList())) {
             if (!event.getServiceAppkeyList().contains(userEvent.getSourceAppkey())) {
-                Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT, "event.invalidSourceAppkey", "0", "eventId="+userEvent.getEventId());
+                LOGGER.info("QuitPoint userId: {}, matchEventId: {}, reason: {}", userEvent.getUserId(), userEvent.getId(), "event.invalidSourceAppkey: " + userEvent.getSourceAppkey());
                 return null;
             }
         }
         List<Integer> taskIdList = eventTaskMapRepository.getOnlineTasksByEvent(event.getId());
         if (taskIdList == null) {
-            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT, "event.noRelatedTask", "0", "eventId="+userEvent.getEventId());
+            LOGGER.info("QuitPoint userId: {}, matchEventId: {}, reason: {}", userEvent.getUserId(), userEvent.getId(), "event.noRelatedTask");
             return null;
         }
         // 读取当前进行中的任务，检查进行中状态，防止上游任务下线流程的不及时同步问题

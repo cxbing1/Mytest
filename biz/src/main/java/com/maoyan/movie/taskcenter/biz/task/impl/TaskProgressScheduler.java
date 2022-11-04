@@ -1,6 +1,5 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
-import com.dianping.cat.Cat;
 import com.dianping.cat.util.MetricHelper;
 import com.google.common.collect.Maps;
 import com.maoyan.movie.taskcenter.biz.monitor.ITaskCenterMonitorBiz;
@@ -78,8 +77,7 @@ class TaskProgressScheduler {
 
     private UserTaskProcessResult processTaskProgress(Task task, TaskProgressContext currentProgressContext) {
         if (isSkippingProdEnv(task, currentProgressContext.getUserId())) {
-            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.skipProd", "0", "eventId="+currentProgressContext.getMatchedEvent().getId()+"&taskId="+task.getId());
+            LOGGER.info("QuitPoint userId: {}, taskId: {}, matchEventId: {}, reason: {}", currentProgressContext.getUserId(), task.getId(), currentProgressContext.getMatchedEvent().getId(), "task.skipProd");
             return null;
         }
 

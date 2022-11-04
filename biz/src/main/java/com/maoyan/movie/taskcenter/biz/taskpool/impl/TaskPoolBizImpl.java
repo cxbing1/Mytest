@@ -64,7 +64,7 @@ public class TaskPoolBizImpl implements ITaskPoolBiz {
         // 与用户事件静态相关的任务
         List<Task> relatedTasks = getRelatedRunningTasksByUserEvent(userEvent, event);
         if (CollectionUtils.isEmpty(relatedTasks)) {
-            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT, "event.noRelatedOnlineTasks", "0", "eventId="+event.getId());
+            LOGGER.info("QuitPoint userId: {}, matchEventId: {}, reason: {}", userEvent.getUserId(), userEvent.getId(), "event.noRelatedOnlineTasks");
             return null;
         }
 

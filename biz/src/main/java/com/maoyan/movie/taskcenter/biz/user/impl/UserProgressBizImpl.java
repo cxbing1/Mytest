@@ -1,10 +1,8 @@
 package com.maoyan.movie.taskcenter.biz.user.impl;
 
-import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
-import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
@@ -20,16 +18,15 @@ import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserPro
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
-
-import java.util.*;
-import javax.annotation.Resource;
-
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.*;
 
 /**
  * 用户进度服务
@@ -121,8 +118,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
 
         CanStartNewStatusEnum canStatus = calculateCanProcessNewProgress(userId, task, time);
         if (canStatus != CanStartNewStatusEnum.CAN) {
-            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.noValidProgress."+canStatus, "0", "taskId="+task.getId());
+            LOGGER.info("QuitPoint userId: {}, taskId: {}, reason: {}", userId, task.getId(), "task.noValidProgress." + canStatus);
             return null;
         }
 
@@ -149,8 +145,7 @@ public class UserProgressBizImpl implements IUserProgressBiz {
             // 没有已开始且未完成的，而且没有超过最大数，生成一个新的
             return newTaskProgress(userId, channelId, task.getId(), new Date(progressAtTime));
         } else {
-            Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_EVENT_QUITPOINT,
-                    "task.noValidProgress.notAutoStart", "0", "taskId="+task.getId());
+            LOGGER.info("QuitPoint userId: {}, taskId: {}, reason: {}", userId, task.getId(), "task.noValidProgress.notAutoStart");
             return null;
         }
     }
