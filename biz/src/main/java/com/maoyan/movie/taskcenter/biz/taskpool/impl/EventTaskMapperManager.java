@@ -46,18 +46,18 @@ class EventTaskMapperManager {
      */
     List<Task> getRelatedTasksByUserEvent(UserEvent userEvent, Event event) {
         if (event == null || event.getStatus() != EventStatusEnum.ONLINE) {
-            LOGGER.info("QuitPoint userId: {}, matchEventId: {}, reason: {}", userEvent.getUserId(), userEvent.getId(), "event.nullOrNotOnline");
+            LOGGER.info("QuitPoint userId: {}, eventId: {}, reason: {}", userEvent.getUserId(), userEvent.getEventId(), "event.nullOrNotOnline");
             return null;
         }
         if (CollectionUtils.isNotEmpty(event.getServiceAppkeyList())) {
             if (!event.getServiceAppkeyList().contains(userEvent.getSourceAppkey())) {
-                LOGGER.info("QuitPoint userId: {}, matchEventId: {}, reason: {}", userEvent.getUserId(), userEvent.getId(), "event.invalidSourceAppkey: " + userEvent.getSourceAppkey());
+                LOGGER.info("QuitPoint userId: {}, matchEventId: {}, reason: {}", userEvent.getUserId(), userEvent.getEventId(), "event.invalidSourceAppkey: " + userEvent.getSourceAppkey());
                 return null;
             }
         }
         List<Integer> taskIdList = eventTaskMapRepository.getOnlineTasksByEvent(event.getId());
         if (taskIdList == null) {
-            LOGGER.info("QuitPoint userId: {}, matchEventId: {}, reason: {}", userEvent.getUserId(), userEvent.getId(), "event.noRelatedTask");
+            LOGGER.info("QuitPoint userId: {}, matchEventId: {}, reason: {}", userEvent.getUserId(), userEvent.getEventId(), "event.noRelatedTask");
             return null;
         }
         // 读取当前进行中的任务，检查进行中状态，防止上游任务下线流程的不及时同步问题
