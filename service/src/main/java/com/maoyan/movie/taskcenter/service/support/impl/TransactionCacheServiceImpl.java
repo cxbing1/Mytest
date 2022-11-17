@@ -90,18 +90,38 @@ public class TransactionCacheServiceImpl implements ITransactionCacheService {
             });
             Map<StoreKey, V> smap = redisClient.multiGet(storeKeyList);
             if (smap.size() != keys.size()) {
-                skeyMap.forEach((skey, value) -> {
+                // 不直接使用smap新增数据，是因为smap可能是emptyMap常量，修改它会导致报错
+                // 惰性初始化newMap，防止在未命中缓存且数据不存在时，频繁创建无效的新map；同时要注意处理key重复的情况
+                Map<StoreKey, V> newMap = null;
+                for (Map.Entry<StoreKey, K> entry : skeyMap.entrySet()) {
+                    StoreKey skey = entry.getKey();
+                    K key = entry.getValue();
                     V v = smap.get(skey);
                     if (v != null) {
-                        return;
+                        continue;
                     }
-                    v = getWithPut(skeyMap.get(skey), fn);
+                    if (newMap != null && newMap.get(skey) != null) {
+                        continue;
+                    }
+                    v = getWithPut(key, fn);
                     if (v != null) {
-                        smap.put(skey, v);
+                        if (newMap == null) {
+                            newMap = new HashMap<>(smap);
+                        }
+                        newMap.put(skey, v);
                     } else {
-                        smap.remove(skey);
+                        // 如果缓存没命中，smap是不包含该key的null值，但是这属于squirrel sdk内部逻辑，我们还是要预防性的处理
+                        if (smap.containsKey(skey)) {
+                            if (newMap == null) {
+                                newMap = new HashMap<>(smap);
+                            }
+                            newMap.remove(skey);
+                        }
                     }
-                });
+                }
+                if (newMap != null) {
+                    smap = newMap;
+                }
             }
             return smap.entrySet().stream().collect(Collectors.toMap(e -> skeyMap.get(e.getKey()), Map.Entry::getValue));
         } catch (Exception e) {

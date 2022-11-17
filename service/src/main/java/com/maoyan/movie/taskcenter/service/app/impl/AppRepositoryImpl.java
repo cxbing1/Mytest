@@ -69,7 +69,7 @@ public class AppRepositoryImpl implements IAppRepository {
 
         @Override
         public int timeOut() {
-            return 30 * MinuteUnit;
+            return 1 * MinuteUnit;
         }
     };
 
