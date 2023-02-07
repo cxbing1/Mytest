@@ -29,18 +29,19 @@ public enum EventConditionMatchRuleTypeEnum {
      * 回滚
      */
     ROLLBACK(4, "回滚", "判定回滚事件是否确定反转", 4, EventRollbackRule.class),
+    /**
+     * 进度计数参数
+     */
+    EVENT_PROGRESS_COUNTING_PARAM(5, "进度计数参数", "选定计算进度使用的参数", 5, EventProgressCountingRule.class);
 
-
-    EVENT_PROGRESS_COUNTING_PARAM(5, "进度计数参数", "用于特定场景的任务进度计数", 5, EventProgressCountingRule.class);
-
-    private int code;
-    private String name;
-    private String desc;
+    private final int code;
+    private final String name;
+    private final String desc;
     /**
      * 排序序号
      */
-    private int sort;
-    private Class<? extends EventConditionMatchRule> ruleClass;
+    private final int sort;
+    private final Class<? extends EventConditionMatchRule> ruleClass;
 
     public int getCode() {
         return code;

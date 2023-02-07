@@ -44,4 +44,22 @@ public class MccConfig {
      */
     @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "deleteAssetErrorSwitch")
     public volatile static boolean deleteAssetErrorSwitch = false;
+
+    /**
+     * 快速匹配开关
+     */
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "quickMatchUserEventTaskSwitch")
+    public volatile static boolean quickMatchUserEventTaskSwitch = true;
+
+    /**
+     * 统计：快速匹配结果
+     */
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "statQuickMatch")
+    public volatile static boolean statQuickMatch = false;
+
+    /**
+     * 统计：用户事件是否已计算过
+     */
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "statUserEventProcessed")
+    public volatile static boolean statUserEventProcessed = false;
 }

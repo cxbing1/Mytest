@@ -218,6 +218,11 @@ public class EventCustomParamMatchRule implements EventConditionMatchRule, Seria
         return true;
     }
 
+    @Override
+    public boolean isQuickMatch() {
+        return true;
+    }
+
     private boolean matchExpression(String userEventValue) {
         if (expressionType == null) {
             return Objects.equals(userEventValue, this.value);

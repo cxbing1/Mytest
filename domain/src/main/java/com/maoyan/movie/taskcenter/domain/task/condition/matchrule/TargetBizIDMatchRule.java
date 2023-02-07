@@ -56,4 +56,9 @@ public class TargetBizIDMatchRule implements EventConditionMatchRule, Serializab
     public boolean isMatch(Event event, UserEvent userEvent) {
         return targetBizId.equals(userEvent.getBizId());
     }
+
+    @Override
+    public boolean isQuickMatch() {
+        return true;
+    }
 }

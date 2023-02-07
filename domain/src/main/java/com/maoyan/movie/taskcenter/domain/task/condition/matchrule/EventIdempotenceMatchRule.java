@@ -50,6 +50,11 @@ public class EventIdempotenceMatchRule implements EventConditionMatchRule, Seria
         return true;
     }
 
+    @Override
+    public boolean isQuickMatch() {
+        return false;
+    }
+
     /**
      * 返回用户事件中携带的幂等值，如果没有则返回null
      *

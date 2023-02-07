@@ -157,6 +157,11 @@ public class EventRollbackRule implements EventConditionMatchRule, Serializable 
         return true;
     }
 
+    @Override
+    public boolean isQuickMatch() {
+        return true;
+    }
+
     private boolean matchExpression(String userEventValue) {
         return executeExpression(EventParamTypeEnum.STRING, userEventValue);
     }

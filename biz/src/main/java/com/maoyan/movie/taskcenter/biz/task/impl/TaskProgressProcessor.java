@@ -1,5 +1,6 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
+import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
@@ -7,6 +8,7 @@ import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.AbstractRollbackStrategy;
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.RollbackStrategyFactory;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
+import com.maoyan.movie.taskcenter.common.mcc.MccConfig;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
@@ -251,7 +253,7 @@ class TaskProgressProcessor {
         // 仅处理spam类回滚，不处理取消类回滚，但一些老的消息可能没有区分spam状态和cancel状态，就会导致数据不正确，以后在必要时修正
         if (context.isRollbackRequest() && context.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM) {
             if (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT) {
-                TargetConditionProgressPair conditionProgressPair = searchTargetConditionWithProgress(context, null, context.isRollbackRequest());
+                TargetConditionProgressPair conditionProgressPair = searchTargetCondition(context, null, context.isRollbackRequest(), false);
                 if (conditionProgressPair != null && conditionProgressPair.getCondition() != null) {
                     TaskCondition condition = conditionProgressPair.getCondition();
                     if (CollectionUtils.isNotEmpty(condition.getEventConditionMatchRules())) {
@@ -304,7 +306,7 @@ class TaskProgressProcessor {
         Preconditions.checkArgument(task.getConditionComposer().getContinuousRecordType() != ContinuousRecordType.DISABLED,
                 "continuousRecordType cannot be disabled, taskId: %s", task.getId());
 
-        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, null, false);
+        TargetConditionProgressPair targetConditionPair = searchTargetCondition(context, null, false, false);
         if (targetConditionPair == null || targetConditionPair.getCondition() == null) {
             // 没有可用的条件
             LOGGER.info("QuitPoint userId: {}, taskId: {}, matchEventId: {}, reason: {}", context.getUserId(), task.getId(), context.getMatchedEvent().getId(), "task.dynamicFoundNoTargetConditionPair");
@@ -683,13 +685,12 @@ class TaskProgressProcessor {
      *  返回
      */
     private UserTaskProcessResult tryIncreaseStaticProgress(TaskProgressContext context, Task task) {
-        // userId+channelId+eventId+bizId找到事件对应的条件进度和任务进度
-        boolean isConditionRecordExisted = userProgressBiz.isUserConditionRecordExisted(context.getUserId(),
-                task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
-        if (isConditionRecordExisted) {
-            LOGGER.info("QuitPoint userId: {}, taskId: {}, matchEventId: {}, reason: {}", context.getUserId(), task.getId(), context.getMatchedEvent().getId(), "task.userRecordProcessed");
+        // 快速检测事件是否匹配这个任务，有可能匹配时，再继续执行后续检查
+        if (!checkUserEventMatchTaskQuickly(context)) {
+            LOGGER.info("QuitPoint userId: {}, taskId: {}, matchEventId: {}, reason: {}", context.getUserId(), task.getId(), context.getMatchedEvent().getId(), "task.quickMatchSkipped");
             return null;
         }
+
         // 查找一个可继续使用的、未达成的进度
         TaskUserProgress taskUserProgress = userProgressBiz.getRunningProgressAtTimeForIncreasing(
                 context.getUserId(), context.getChannelId(), task, context.getEventTime());
@@ -700,8 +701,20 @@ class TaskProgressProcessor {
         }
         Preconditions.checkArgument(taskUserProgress.getConditionProgressMap() != null, "taskUserProgress conditionProgressMap cannot be null");
 
+        // userId+channelId+eventId+bizId找到事件对应的条件进度和任务进度
+        boolean isConditionRecordExisted = userProgressBiz.isUserConditionRecordExisted(context.getUserId(),
+                task.getId(), context.getCurrentUserDataBizType(), context.getCurrentUserDataUniqueId());
+        if (MccConfig.statUserEventProcessed) {
+            Cat.logEvent("Business.Stat",
+                    (isConditionRecordExisted ? "eventExist." : "eventNotExist.") + context.getCurrentUserDataBizType());
+        }
+        if (isConditionRecordExisted) {
+            LOGGER.info("QuitPoint userId: {}, taskId: {}, matchEventId: {}, reason: {}", context.getUserId(), task.getId(), context.getMatchedEvent().getId(), "task.userRecordProcessed");
+            return null;
+        }
+
         // 查找出userEvent对应的条件是哪个，并检查是否未完成；已处理过周期任务的周期性
-        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, taskUserProgress, false);
+        TargetConditionProgressPair targetConditionPair = searchTargetCondition(context, taskUserProgress, false, false);
         if (targetConditionPair == null) {
             // 没有可用的条件，包括：没有匹配的条件，有序条件组合中还没到达匹配的条件
             LOGGER.info("QuitPoint userId: {}, taskId: {}, matchEventId: {}, reason: {}", context.getUserId(), task.getId(), context.getMatchedEvent().getId(), "task.noMatchedTargetConditionPair");
@@ -762,6 +775,27 @@ class TaskProgressProcessor {
         processResult.setTaskProgressId(taskUserProgress.getTaskProgressId());
 
         return processResult;
+    }
+
+    /**
+     * 快速检测用户事件是否有可能匹配这个任务
+     */
+    private boolean checkUserEventMatchTaskQuickly(TaskProgressContext context) {
+        if (!MccConfig.quickMatchUserEventTaskSwitch) {
+            return true;
+        }
+        // 使用内存中已加载的任务、事件信息进行快速检测，完全不匹配时，可以立刻中断检查，避免执行慢速的IO检测
+        TargetConditionProgressPair targetConditionPair = searchTargetCondition(context, null, true, true);
+        boolean isMatch = targetConditionPair != null;
+        if (MccConfig.statQuickMatch) {
+            Cat.logEvent("Business.QuickMatch",
+                    (isMatch ? "pass" : "skip") + "-" +
+                            (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT ?
+                                    ("Event-" + context.getMatchedEvent().getId())
+                                    :
+                                    ("Task-"+  ((Task)context.getCurrentUserData()).getId())));
+        }
+        return isMatch;
     }
 
     /**
@@ -903,7 +937,7 @@ class TaskProgressProcessor {
             LOGGER.info("QuitPoint userId: {}, taskId: {}, matchEventId: {}, reason: {}", context.getUserId(), task.getId(), context.getMatchedEvent().getId(), "task.rollbackNotFoundThisRecord");
             return null;
         }
-        TargetConditionProgressPair targetConditionPair = searchTargetConditionWithProgress(context, targetTaskUserProgress, true);
+        TargetConditionProgressPair targetConditionPair = searchTargetCondition(context, targetTaskUserProgress, true, false);
 
         // 回滚前数据的检查
         if (!checkTaskProgress(context, task, targetTaskUserProgress, targetConditionPair, rollbackStrategy)) {
@@ -1036,13 +1070,16 @@ class TaskProgressProcessor {
      * @param taskUserProgress 用户的任务进度，传入null时，不会返回匹配的条件进度
      * @return
      */
-    private TargetConditionProgressPair searchTargetConditionWithProgress(TaskProgressContext context, TaskUserProgress taskUserProgress, boolean isRollback) {
+    private TargetConditionProgressPair searchTargetCondition(TaskProgressContext context,
+                                                              TaskUserProgress taskUserProgress,
+                                                              boolean isRollback,
+                                                              boolean isQuickGuess) {
         final TaskConditionComposer composer = context.getCurrentTask().getConditionComposer();
         TargetConditionProgressPair target = null;
         if (composer.getComposeType() == TaskConditionComposeTypeEnum.ANY ||
                 composer.getComposeType() == TaskConditionComposeTypeEnum.NON_ORDER) {
             for (TaskCondition c : composer.getTaskConditionList()) {
-                boolean foundCondition = eventConditionMatchProcessor.isTargetCondition(c, context, isRollback, composer.getProgressType());
+                boolean foundCondition = eventConditionMatchProcessor.isTargetCondition(c, context, isRollback, isQuickGuess, composer.getProgressType());
                 if (!foundCondition) {
                     continue;
                 }
@@ -1058,7 +1095,7 @@ class TaskProgressProcessor {
             final boolean checkProgress = taskUserProgress != null;
 
             for (TaskCondition c : composer.getTaskConditionList()) {
-                boolean conditionMatch = eventConditionMatchProcessor.isTargetCondition(c, context, isRollback, composer.getProgressType());
+                boolean conditionMatch = eventConditionMatchProcessor.isTargetCondition(c, context, isRollback, isQuickGuess, composer.getProgressType());
 
                 TaskConditionUserProgress p = null;
                 boolean progressFinished = false;
