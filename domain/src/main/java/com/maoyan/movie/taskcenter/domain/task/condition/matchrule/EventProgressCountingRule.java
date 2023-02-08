@@ -51,6 +51,11 @@ public class EventProgressCountingRule implements EventConditionMatchRule, Seria
 		return true;
 	}
 
+	@Override
+	public boolean isQuickMatch() {
+		return false;
+	}
+
 	public Long parseValue(Event event, String countValue) {
 		EventParamConfig eventParamConfig = event.getCustomParamAsMap().get(this.countParamName);
 		if (eventParamConfig.getType() == EventParamTypeEnum.LONG) {

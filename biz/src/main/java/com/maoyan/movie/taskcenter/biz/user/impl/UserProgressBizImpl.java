@@ -5,6 +5,7 @@ import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
@@ -353,17 +354,24 @@ public class UserProgressBizImpl implements IUserProgressBiz {
             }
         }
 
-        // 从已完成或已开始的进度中，找到一个已开始的且未完成的
-        // 单个周期可完成无限次时，行数量可能非常大，这里会查出很多数据，应该优化，只查最需要的
-        Date periodBeginTimeForEvent = taskBiz.calculateTaskThisPeriodStartTime(task, startProgressTime.getTime());
-        Date periodEndTimeForEvent = taskBiz.calculateTaskThisPeriodEndTime(task, startProgressTime.getTime());
+        if (task.getRepeatablePeriodType() != TaskPeriodTypeEnum.NONE) {
+            // 从已完成或已开始的进度中，找到一个已开始的且未完成的
+            // 单个周期可完成无限次时，行数量可能非常大，这里会查出很多数据，应该优化，只查最需要的
+            Date periodBeginTimeForEvent = taskBiz.calculateTaskThisPeriodStartTime(task, startProgressTime.getTime());
+            Date periodEndTimeForEvent = taskBiz.calculateTaskThisPeriodEndTime(task, startProgressTime.getTime());
 
-        // 检查已完成的是否超过本周期最大数
-        if (task.getRepeatableCountInPeriod() > 0) {
-            int finishedProgressCount = taskProgressRepository.getProgressCountInTimeRange(userId,
-                    task.getId(), true, periodBeginTimeForEvent, periodEndTimeForEvent);
-            if (finishedProgressCount >= task.getRepeatableCountInPeriod()) {
-                return CanStartNewStatusEnum.OVER_COUNT_IN_PERIOD;
+            // 如果单周期实际上等同于任务的整个上线时间，则跳过单周期的检查，避免重复（前面已检查整个任务上线时间）
+            boolean isPeriodEqualToWholePeriod = Objects.equals(task.getStartTime(), periodBeginTimeForEvent) &&
+                    Objects.equals(task.getEndTime(), periodEndTimeForEvent) &&
+                    totalCount == task.getRepeatableCountInPeriod();
+
+            // 检查已完成的是否超过本周期最大数
+            if (!isPeriodEqualToWholePeriod && task.getRepeatableCountInPeriod() > 0) {
+                int finishedProgressCount = taskProgressRepository.getProgressCountInTimeRange(userId,
+                        task.getId(), true, periodBeginTimeForEvent, periodEndTimeForEvent);
+                if (finishedProgressCount >= task.getRepeatableCountInPeriod()) {
+                    return CanStartNewStatusEnum.OVER_COUNT_IN_PERIOD;
+                }
             }
         }
 

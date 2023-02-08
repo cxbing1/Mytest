@@ -59,7 +59,7 @@ public class UserProgressController {
 
         boolean needConditionProgress = ncp == 1;
 
-        List<UserProgressVO> taskProgressList = Lists.newArrayList();;
+        List<UserProgressVO> taskProgressList = Lists.newArrayList();
 
         if (StringUtils.isNotEmpty(appId)) {
             AppWithTasks appWithTasks = appBiz.getAppWithTasks(appId);

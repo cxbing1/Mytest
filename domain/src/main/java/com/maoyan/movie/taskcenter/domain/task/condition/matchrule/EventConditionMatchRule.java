@@ -47,4 +47,10 @@ public interface EventConditionMatchRule {
      */
     boolean isMatch(Event event, UserEvent userEvent);
 
+    /**
+     * 是否快速匹配；轻量、内存话的匹配都是快速匹配，依赖DB或其他慢速IO的都不是快速匹配
+     *
+     * @return true: 快速匹配；false: 慢速匹配
+     */
+    boolean isQuickMatch();
 }

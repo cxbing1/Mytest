@@ -52,6 +52,11 @@ public class ChannelMatchRule implements EventConditionMatchRule, Serializable {
         return channelIdList.contains(userEvent.getChannelId());
     }
 
+    @Override
+    public boolean isQuickMatch() {
+        return true;
+    }
+
     private void validateChannels(List<Integer> channelIdList) {
         Preconditions.checkArgument(CollectionUtils.isNotEmpty(channelIdList), "匹配规则中的渠道ID不能为空");
         Set<Integer> channelSet = Sets.newHashSet(channelIdList);

@@ -41,7 +41,22 @@ public class EventConditionMatchProcessor {
     @Resource
     private IUserConditionRecordRepository userConditionRecordRepository;
 
-    public boolean isTargetCondition(TaskCondition condition, TaskProgressContext context, boolean isRollback, ConditionProgressTypeEnum progressType) {
+    /**
+     * 用户事件是否有可能匹配这个条件；该方法执行快，但跳过了执行慢的检查，所以返回值表示是否有可能匹配
+     *
+     * @param condition 待检查的条件
+     * @param context 任务和事件上下文
+     * @param isRollback 是否按回滚事件检查
+     * @param isQuickGuess 是否执行快速检测的方法进行检测，对于慢速检查，将认为是需要
+     * @param progressType 进度类型
+     * @return  false：不匹配；
+     *          true：isQuickGuess=true时表示有可能匹配，isQuickGuess=false时表示严格匹配
+     */
+    public boolean isTargetCondition(TaskCondition condition,
+                                     TaskProgressContext context,
+                                     boolean isRollback,
+                                     boolean isQuickGuess,
+                                     ConditionProgressTypeEnum progressType) {
         if (condition.getType() != context.getCurrentUserDataType()) {
             return false;
         }
@@ -54,7 +69,7 @@ public class EventConditionMatchProcessor {
             if (detail.getEventId() != userEvent.getEventId()) {
                 return false;
             }
-            if (!isEventConditionRuleMatch(condition, context.getCurrentUserDataBizType(), userEvent, event, isRollback, progressType)) {
+            if (!isEventConditionRuleMatch(condition, context.getCurrentUserDataBizType(), userEvent, event, isRollback, isQuickGuess, progressType)) {
                 return false;
             }
         } else {
@@ -70,7 +85,10 @@ public class EventConditionMatchProcessor {
     }
 
     // 如果有自定义的匹配条件，则检查是否有任一不匹配；
-    private boolean isEventConditionRuleMatch(TaskCondition condition, int eventId, UserEvent userEvent, Event event, boolean isRollback, ConditionProgressTypeEnum progressType) {
+    private boolean isEventConditionRuleMatch(TaskCondition condition,
+                                              int eventId, UserEvent userEvent, Event event,
+                                              boolean isRollback, boolean isQuickGuess,
+                                              ConditionProgressTypeEnum progressType) {
         if (event == null) {
             // 未知的事件，不应该出现
             LOGGER.error("isTargetCondition found unknown event, should not happened, condition: {}, userEvent: {}", condition, userEvent);
@@ -81,19 +99,29 @@ public class EventConditionMatchProcessor {
                 // 检查事件是否未处理过，通过条件内配置的幂等性规则判断
                 if (matchRule.getType() == EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE && !isRollback) {
                     if (ConditionProgressTypeEnum.CONTINUOUS.equals(progressType)) {
-                        if (!isNewUserRecord(condition, eventId, userEvent, matchRule)) {
+                        if (!isNewUserRecord(condition, eventId, userEvent, matchRule, isQuickGuess)) {
                             return false;
                         }
                     } else {
-                        if (!isNewProgressRecord(condition, eventId, userEvent, matchRule)) {
+                        if (!isNewProgressRecord(condition, eventId, userEvent, matchRule, isQuickGuess)) {
                             return false;
                         }
                     }
                 }
 
                 if (matchRule.isMatchRule()) {
-                    if (!matchRule.isMatch(event, userEvent)) {
-                        return false;
+                    if (isQuickGuess) {
+                        // 快速检查时，仅执行快速检查类型的规则，其他的按照匹配返回
+                        if (matchRule.isQuickMatch()) {
+                            if (!matchRule.isMatch(event, userEvent)) {
+                                return false;
+                            }
+                        }
+                    } else {
+                        // 不是快速检查时，执行全部规则
+                        if (!matchRule.isMatch(event, userEvent)) {
+                            return false;
+                        }
                     }
                 }
             }
@@ -109,7 +137,8 @@ public class EventConditionMatchProcessor {
      * @param matchRule
      * @return
      */
-    private boolean isNewProgressRecord(TaskCondition condition, int eventId, UserEvent userEvent, EventConditionMatchRule matchRule) {
+    private boolean isNewProgressRecord(TaskCondition condition, int eventId, UserEvent userEvent,
+                                        EventConditionMatchRule matchRule, boolean isQuickGuess) {
         if (matchRule.getType() != EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE) {
             return true;
         }
@@ -119,10 +148,13 @@ public class EventConditionMatchProcessor {
         if (userEventIdempotentKey == null) {
             return false;
         }
-
-        boolean isConditionRecordExisted = taskProgressRepository.isUserConditionRecordExistedByIdempotentKey(userEvent.getUserId(),
-                condition.getTaskId(), eventId, userEventIdempotentKey);
-        return !isConditionRecordExisted;
+        if (isQuickGuess) {
+            return true;
+        } else {
+            boolean isConditionRecordExisted = taskProgressRepository.isUserConditionRecordExistedByIdempotentKey(userEvent.getUserId(),
+                    condition.getTaskId(), eventId, userEventIdempotentKey);
+            return !isConditionRecordExisted;
+        }
     }
 
     /**
@@ -133,7 +165,8 @@ public class EventConditionMatchProcessor {
      * @param matchRule
      * @return
      */
-    private boolean isNewUserRecord(TaskCondition condition, int eventId, UserEvent userEvent, EventConditionMatchRule matchRule) {
+    private boolean isNewUserRecord(TaskCondition condition, int eventId, UserEvent userEvent,
+                                    EventConditionMatchRule matchRule, boolean isQuickGuess) {
         if (matchRule.getType() != EventConditionMatchRuleTypeEnum.EVENT_IDEMPOTENCE) {
             return true;
         }
@@ -144,8 +177,12 @@ public class EventConditionMatchProcessor {
             return false;
         }
 
-        boolean isRecordExisted = userConditionRecordRepository.isUserRecordExistedByIdempotentKey(userEvent.getUserId(),
-                condition.getTaskId(), condition.getId(), userEventIdempotentKey);
-        return !isRecordExisted;
+        if (isQuickGuess) {
+            return true;
+        } else {
+            boolean isRecordExisted = userConditionRecordRepository.isUserRecordExistedByIdempotentKey(userEvent.getUserId(),
+                    condition.getTaskId(), condition.getId(), userEventIdempotentKey);
+            return !isRecordExisted;
+        }
     }
 }
