@@ -276,11 +276,6 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- excel export support -->
-        <dependency>
-            <groupId>com.meituan.movie</groupId>
-            <artifactId>export-common</artifactId>
-        </dependency>
 
         <!--zebra-->
         <dependency>
