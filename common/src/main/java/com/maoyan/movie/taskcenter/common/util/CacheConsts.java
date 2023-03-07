@@ -5,7 +5,7 @@ package com.maoyan.movie.taskcenter.common.util;
  */
 public class CacheConsts {
 
-    // squirrel category
+    // redis category
     public static final String CATEGORY_TASKCENTER = "taskcenter";
 
     // 融合记录缓存key

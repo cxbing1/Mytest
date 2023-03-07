@@ -1,13 +1,13 @@
 package com.maoyan.movie.taskcenter.biz.taskpool.impl;
 
 import com.dianping.cat.Cat;
-import com.dianping.squirrel.client.StoreKey;
-import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
-import com.dianping.squirrel.common.exception.StoreException;
-import com.dianping.squirrel.common.exception.StoreTimeoutException;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.Uninterruptibles;
+import com.maoyan.hermes.client.StoreKey;
+import com.maoyan.hermes.client.impl.redis.RedisStoreClient;
+import com.maoyan.hermes.common.exception.StoreException;
+import com.maoyan.hermes.common.exception.StoreTimeoutException;
 import com.maoyan.movie.taskcenter.biz.taskpool.ITaskPoolBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;

@@ -1,8 +1,8 @@
 package com.maoyan.movie.taskcenter.service.user.impl;
 
-import com.dianping.squirrel.client.StoreKey;
-import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
+import com.maoyan.hermes.client.StoreKey;
+import com.maoyan.hermes.client.impl.redis.RedisStoreClient;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.user.reward.ICouponRewardRecordDAO;
 import com.maoyan.movie.taskcenter.dao.user.reward.IRewardRecordDAO;

@@ -1,8 +1,8 @@
 package com.maoyan.movie.taskcenter.service.support.impl;
 
-import com.dianping.squirrel.client.StoreKey;
-import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.collect.Lists;
+import com.maoyan.hermes.client.StoreKey;
+import com.maoyan.hermes.client.impl.redis.RedisStoreClient;
 import com.maoyan.movie.taskcenter.common.util.TransactionUtils;
 import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
 import org.apache.commons.collections.CollectionUtils;
@@ -44,9 +44,9 @@ public class TransactionCacheServiceImpl implements ITransactionCacheService {
                 return v;
             }
         } catch (Exception e) {
-            LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.put", e);
+            LOGGER.error("TransactionCacheServiceImpl.put", e);
         }
-        LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.put category: {}, key:{}, value:null", fn.category(), fn.key(k));
+        LOGGER.error("TransactionCacheServiceImpl.put category: {}, key:{}, value:null", fn.category(), fn.key(k));
         return null;
     }
 
@@ -70,7 +70,7 @@ public class TransactionCacheServiceImpl implements ITransactionCacheService {
             });
             return list;
         } catch (Exception e) {
-            LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.getCacheList", e);
+            LOGGER.error("TransactionCacheServiceImpl.getCacheList", e);
         }
         return null;
     }
@@ -110,7 +110,7 @@ public class TransactionCacheServiceImpl implements ITransactionCacheService {
                         }
                         newMap.put(skey, v);
                     } else {
-                        // 如果缓存没命中，smap是不包含该key的null值，但是这属于squirrel sdk内部逻辑，我们还是要预防性的处理
+                        // 如果缓存没命中，smap是不包含该key的null值，但是这属于redis sdk内部逻辑，我们还是要预防性的处理
                         if (smap.containsKey(skey)) {
                             if (newMap == null) {
                                 newMap = new HashMap<>(smap);
@@ -125,7 +125,7 @@ public class TransactionCacheServiceImpl implements ITransactionCacheService {
             }
             return smap.entrySet().stream().collect(Collectors.toMap(e -> skeyMap.get(e.getKey()), Map.Entry::getValue));
         } catch (Exception e) {
-            LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.getCacheMap", e);
+            LOGGER.error("TransactionCacheServiceImpl.getCacheMap", e);
         }
         return null;
     }
@@ -145,7 +145,7 @@ public class TransactionCacheServiceImpl implements ITransactionCacheService {
             List<StoreKey> storeKeys = keys.stream().map(key -> new StoreKey(fn.category(), key)).collect(Collectors.toList());
             TransactionUtils.appendAfterCommit(() -> redisClient.multiDelete(storeKeys));
         } catch (Exception e) {
-            LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.evict", e);
+            LOGGER.error("TransactionCacheServiceImpl.evict", e);
         }
     }
 
@@ -168,9 +168,9 @@ public class TransactionCacheServiceImpl implements ITransactionCacheService {
             }
             return put(k, v, fn);
         } catch (Exception e) {
-            LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.getCache", e);
+            LOGGER.error("TransactionCacheServiceImpl.getCache", e);
         }
-        LOGGER.error("SquirrelTransactionBindingCacheServiceImpl.put category: {}, key:{}, value:null", fn.category(), fn.key(k));
+        LOGGER.error("TransactionCacheServiceImpl.put category: {}, key:{}, value:null", fn.category(), fn.key(k));
         return null;
     }
 }
