@@ -9,7 +9,7 @@
 
     <import resource="classpath:squirrel/squirrel-config.xml" />
 
-    <bean id="cacheManager" class="com.sankuai.movie.cache.impl.SquirrelCacheManager">
+    <bean id="cacheManager" class="com.sankuai.movie.cache.impl.HermesCacheManager">
         <property name="nativeCache" ref="redisClient" />
         <property name="prefix" value="" />
         <property name="expireConfig" >
