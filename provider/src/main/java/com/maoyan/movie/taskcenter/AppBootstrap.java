@@ -19,7 +19,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication( exclude = {DataSourceAutoConfiguration.class, MybatisAutoConfiguration.class})
 @PropertySource({
         "classpath:config/oceanus-config.properties",
-        "classpath:config/squirrel-config.properties",
+        "classpath:config/hermes-config.properties",
         "classpath:config/common.properties"
 })
 @ImportResource(locations = {

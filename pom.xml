@@ -150,7 +150,7 @@
             <dependency>
                 <groupId>com.meituan.movie</groupId>
                 <artifactId>media-cache</artifactId>
-                <version>1.0.7-SNAPSHOT</version>
+                <version>1.0.7</version>
                 <exclusions>
                     <exclusion>
                         <artifactId>slf4j-api</artifactId>
