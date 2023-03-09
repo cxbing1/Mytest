@@ -27,7 +27,7 @@
         <movie-number-sdk.version>1.0.1</movie-number-sdk.version>
         <movie-marketing-thrift.version>1.5.10-video-assign-SNAPSHOT</movie-marketing-thrift.version>
         <movie-oceanus-sdk.version>1.6.2</movie-oceanus-sdk.version>
-        <mafka-client.version>3.6.4</mafka-client.version>
+        <mafka-client.version>3.7.5.1</mafka-client.version>
         <jackson.version>2.13.3</jackson.version>
     </properties>
 
@@ -150,7 +150,7 @@
             <dependency>
                 <groupId>com.meituan.movie</groupId>
                 <artifactId>media-cache</artifactId>
-                <version>1.0.6-SNAPSHOT</version>
+                <version>1.0.7</version>
                 <exclusions>
                     <exclusion>
                         <artifactId>slf4j-api</artifactId>
@@ -357,7 +357,11 @@
                 <artifactId>mns-invoker</artifactId>
                 <version>1.10.0</version>
             </dependency>
-
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-pool2</artifactId>
+                <version>2.11.1</version>
+            </dependency>
         </dependencies>
 
 

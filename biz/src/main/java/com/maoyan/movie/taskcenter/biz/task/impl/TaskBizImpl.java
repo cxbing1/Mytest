@@ -1,10 +1,10 @@
 package com.maoyan.movie.taskcenter.biz.task.impl;
 
-import com.dianping.squirrel.client.StoreKey;
-import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
+import com.maoyan.hermes.client.StoreKey;
+import com.maoyan.hermes.client.impl.redis.RedisStoreClient;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.event.IUserEventBiz;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;

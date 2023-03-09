@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 支持绑定事务的squirrel缓存服务
+ * 支持绑定事务的redis缓存服务
  */
 public interface ITransactionCacheService {
 

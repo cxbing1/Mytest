@@ -106,22 +106,11 @@
         </dependency>
 
 
-
-
-        <!-- squirrel -->
+        <!-- redis -->
         <dependency>
-            <groupId>com.dianping.squirrel</groupId>
-            <artifactId>squirrel-client</artifactId>
-            <exclusions>
-                <exclusion>
-                    <artifactId>jackson-annotations</artifactId>
-                    <groupId>com.fasterxml.jackson.core</groupId>
-                </exclusion>
-                <exclusion>
-                    <artifactId>jackson-databind</artifactId>
-                    <groupId>com.fasterxml.jackson.core</groupId>
-                </exclusion>
-            </exclusions>
+            <groupId>com.maoyan.myredis</groupId>
+            <artifactId>hermes-migrate-sdk</artifactId>
+            <version>1.0.9-RELEASE</version>
         </dependency>
 
         <!-- mafka -->

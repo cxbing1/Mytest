@@ -2,11 +2,11 @@ package com.maoyan.movie.taskcenter.biz.user.impl.delete;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.message.Transaction;
-import com.dianping.squirrel.client.StoreKey;
-import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Stopwatch;
 import com.google.common.util.concurrent.Uninterruptibles;
+import com.maoyan.hermes.client.StoreKey;
+import com.maoyan.hermes.client.impl.redis.RedisStoreClient;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressDeleteBiz;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.domain.user.delete.DeleteAssetFailedRecord;

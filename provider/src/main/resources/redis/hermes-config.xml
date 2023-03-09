@@ -5,15 +5,16 @@
         xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd"
         default-lazy-init="false">
 
-    <!--
-     squirrel 参考文档
-        https://wiki.maoyan.com/pages/viewpage.action?pageId=22042785
-     -->
-
-    <bean id="redisClient" class="com.dianping.squirrel.client.impl.redis.spring.RedisClientBeanFactory">
-        <property name="clusterName" value="${redis_cluster}"/>
+    <bean id="redisClient" class="com.maoyan.hermes.client.impl.redis.RedisClientBeanFactory">
+        <!-- 集群名称,必填 -->
+        <property name="clusterName" value="${hermes_redis_cluster}"/>
+        <!--读写的超时时间,缓存业务建议改成100，存储业务建议改成1000，默认值为1000。选填-->
         <property name="readTimeout" value="${readTimeout}"/>
+        <!--客户端连接池新建链接的超时时间，默认值为2000，不建议修改过小。选填-->
+        <property name="connTimeout" value="2000"/>
+        <!--路由策略,默认值是master-only表示只从主节点读取。slave-only表示只读从节点,master-slave表示主从都可以读。选填-->
         <property name="routerType" value="${routerType}"/>
+        <!--连接redis节点的连接池配置-->
         <property name="poolMaxIdle" value="${poolMaxIdle}"/>
         <property name="poolMaxTotal" value="${poolMaxTotal}"/>
         <property name="poolWaitMillis" value="${poolWaitMillis}"/>

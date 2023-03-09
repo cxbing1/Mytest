@@ -2,8 +2,6 @@ package com.maoyan.movie.taskcenter.biz.user.impl.merge;
 
 import com.alibaba.fastjson.JSON;
 import com.dianping.cat.util.MetricHelper;
-import com.dianping.squirrel.client.StoreKey;
-import com.dianping.squirrel.client.impl.redis.RedisStoreClient;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Stopwatch;
 import com.google.common.cache.CacheBuilder;
@@ -14,6 +12,8 @@ import com.google.common.cache.RemovalNotification;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.google.common.util.concurrent.Uninterruptibles;
+import com.maoyan.hermes.client.StoreKey;
+import com.maoyan.hermes.client.impl.redis.RedisStoreClient;
 import com.maoyan.merge.center.export.enums.AssetsCodeEnum;
 import com.maoyan.merge.center.export.enums.KeywordEnum;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;

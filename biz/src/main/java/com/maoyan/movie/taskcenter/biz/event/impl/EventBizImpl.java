@@ -124,7 +124,7 @@ public class EventBizImpl implements IEventBiz {
 
     @Override
     public Event getWithCache(int eventId) {
-        // 这里加了一级本地缓存，有助于提高线上处理性能，否则即使有squirrel，也会遭遇少量的计算开销，甚至遇到squirrel集群各类异常的风险
+        // 这里加了一级本地缓存，有助于提高线上处理性能，否则即使有redis，也会存在少量的计算开销，甚至遇到redis集群各类异常的风险
         // 事件在业务上的变动频率很低，而且一般不会出现严格的实时切换状态要求，所以允许一些缓存时间；
         // 如果真的需要实时更新缓存，可以用MccConfig.clearEventLocalCache进行干预，立即清理本地不活跃缓存，并稍后删除该配置
 
