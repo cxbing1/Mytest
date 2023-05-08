@@ -56,10 +56,25 @@
                 <artifactId>crane-client</artifactId>
                 <version>1.4.2</version>
             </dependency>
+<!--            <dependency>-->
+<!--                <groupId>com.dianping.zebra</groupId>-->
+<!--                <artifactId>zebra-api</artifactId>-->
+<!--                <version>3.1.8</version>-->
+<!--            </dependency>-->
             <dependency>
-                <groupId>com.dianping.zebra</groupId>
+                <groupId>com.maoyan.zebra</groupId>
                 <artifactId>zebra-api</artifactId>
-                <version>3.1.8</version>
+                <version>1.0.5</version>
+            </dependency>
+            <dependency>
+                <groupId>com.maoyan.zebra</groupId>
+                <artifactId>zebra-dao</artifactId>
+                <version>1.0.5</version>
+            </dependency>
+            <dependency>
+                <groupId>com.maoyan.zebra</groupId>
+                <artifactId>zebra-ds-monitor-client</artifactId>
+                <version>1.0.5</version>
             </dependency>
             <dependency>
                 <groupId>com.meituan.service.mobile</groupId>
