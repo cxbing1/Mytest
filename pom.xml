@@ -56,11 +56,11 @@
                 <artifactId>crane-client</artifactId>
                 <version>1.4.2</version>
             </dependency>
-<!--            <dependency>-->
-<!--                <groupId>com.dianping.zebra</groupId>-->
-<!--                <artifactId>zebra-api</artifactId>-->
-<!--                <version>3.1.8</version>-->
-<!--            </dependency>-->
+            <dependency>
+                <groupId>com.dianping.zebra</groupId>
+                <artifactId>zebra-api</artifactId>
+                <version>3.1.8</version>
+            </dependency>
             <dependency>
                 <groupId>com.maoyan.zebra</groupId>
                 <artifactId>zebra-api</artifactId>
