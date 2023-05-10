@@ -43,25 +43,6 @@ public class DataSourceConfig {
 
         @Bean(destroyMethod = "close", initMethod = "init", name = "userProgressDataSource")
         public javax.sql.DataSource userProgressDataSource() {
-            // 初始化源数据源
-            com.dianping.zebra.shard.jdbc.ShardDataSource originDataSource = new com.dianping.zebra.shard.jdbc.ShardDataSource();
-            originDataSource.setRuleName(shardRuleName);
-            originDataSource.setDefaultDatasource(jdbcRefDataCenter);
-            originDataSource.setPoolType(poolType);
-            originDataSource.setInitialPoolSize(1);
-            originDataSource.setMinPoolSize(10);
-            originDataSource.setMaxPoolSize(100);
-            originDataSource.setCheckoutTimeout(3000);
-            originDataSource.setConnectionInitSql("set names utf8mb4");
-            originDataSource.setExtraJdbcUrlParams("useSSL=false&zeroDateTimeBehavior=convertToNull");
-            //dataSource.setForbidNoShardKeyQuery(true); // 这个配置项，3.1.8版本有，2.11.1版本没有
-            originDataSource.setForbidNoShardKeyWrite(true);
-            // 设置客户端监控
-            com.dianping.zebra.filter.FilterManager filterManager = com.dianping.zebra.filter.FilterManagerFactory.getFilterManager();
-            filterManager.addFilter(FILTER_NAME, new com.dianping.zebra.monitor.filter.CatFilter());
-            originDataSource.setFilter(FILTER_NAME);
-            originDataSource.init();
-
             // 初始化目标数据源
             com.maoyan.zebra.shard.jdbc.ShardDataSource targetDataSource = new com.maoyan.zebra.shard.jdbc.ShardDataSource();
             targetDataSource.setRuleName(myShardRuleName);
@@ -78,33 +59,8 @@ public class DataSourceConfig {
             com.maoyan.zebra.filter.FilterManager myFilterManager = com.maoyan.zebra.filter.FilterManagerFactory.getFilterManager();
             myFilterManager.addFilter(FILTER_NAME, new com.maoyan.zebra.monitor.filter.CatFilter());
             targetDataSource.setFilter(FILTER_NAME);
-            targetDataSource.init();
-
-            // MigrateKey值需要替换！！！！下方值仅供参考
-            com.maoyan.zebra.migrate.jdbc.MigrateDataSource migrateDataSource = new com.maoyan.zebra.migrate.jdbc.MigrateDataSource();
-            migrateDataSource.setMigrateKey(myShardMigrateKey);
-            migrateDataSource.setOrigin(originDataSource);
-            migrateDataSource.setTarget(targetDataSource);
-            return migrateDataSource;
+            return targetDataSource;
         }
-
-        // 原美团集群的zebra配置
-//        @Bean(destroyMethod = "close", initMethod = "init", name = "userProgressDataSource")
-//        public ShardDataSource userProgressDataSourceOld() {
-//            ShardDataSource dataSource = new ShardDataSource();
-//            dataSource.setRuleName(shardRuleName);
-//            dataSource.setDefaultDatasource(jdbcRefDataCenter);
-//            dataSource.setPoolType(poolType);
-//            dataSource.setInitialPoolSize(1);
-//            dataSource.setMinPoolSize(10);
-//            dataSource.setMaxPoolSize(100);
-//            dataSource.setCheckoutTimeout(3000);
-//            dataSource.setConnectionInitSql("set names utf8mb4");
-//            dataSource.setExtraJdbcUrlParams("useSSL=false&zeroDateTimeBehavior=convertToNull");
-//            //dataSource.setForbidNoShardKeyQuery(true); // 这个配置项，3.1.8版本有，2.11.1版本没有
-//            dataSource.setForbidNoShardKeyWrite(true);
-//            return dataSource;
-//        }
 
         @Bean(name = "sqlSessionFactory")
         public SqlSessionFactory sqlSessionFactory() throws Exception {
