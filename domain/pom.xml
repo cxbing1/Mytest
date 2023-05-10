@@ -108,9 +108,9 @@
 
         <!-- redis -->
         <dependency>
-            <groupId>com.maoyan.myredis</groupId>
-            <artifactId>hermes-migrate-sdk</artifactId>
-            <version>1.0.9-RELEASE</version>
+            <groupId>com.maoyan.hermes</groupId>
+            <artifactId>hermes-client</artifactId>
+            <version>1.0.5-RELEASE</version>
         </dependency>
 
         <!-- mafka -->
