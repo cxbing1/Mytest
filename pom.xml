@@ -64,7 +64,7 @@
             <dependency>
                 <groupId>com.maoyan.zebra</groupId>
                 <artifactId>zebra-api</artifactId>
-                <version>1.0.5</version>
+                <version>1.0.6-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>com.maoyan.zebra</groupId>
