@@ -29,7 +29,7 @@
         <movie-oceanus-sdk.version>1.6.2</movie-oceanus-sdk.version>
         <mafka-client.version>3.7.5.1</mafka-client.version>
         <jackson.version>2.13.3</jackson.version>
-        <maoyan-zebra.version>2.13.3</maoyan-zebra.version>
+        <maoyan-zebra.version>1.0.6</maoyan-zebra.version>
     </properties>
 
     <dependencyManagement>
