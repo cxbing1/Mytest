@@ -11,6 +11,9 @@ zebra:
   jdbcRefDataCenter: movie_taskcenter_taskcenter_test
   poolType: druid
   shardRuleName: movie_taskcenter_test
+  myShardMigrateKey: shard-lkDWQZoG-fts-YaPXxZ9B
+  myJdbcRefDataCenter: my_movie_taskcenter_taskcenter_test
+  myShardRuleName: movie_taskcenter_test
 
 mybatis:
     configLocation: classpath:/mybatis-config.xml

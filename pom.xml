@@ -29,6 +29,7 @@
         <movie-oceanus-sdk.version>1.6.2</movie-oceanus-sdk.version>
         <mafka-client.version>3.7.5.1</mafka-client.version>
         <jackson.version>2.13.3</jackson.version>
+        <maoyan-zebra.version>1.0.6</maoyan-zebra.version>
     </properties>
 
     <dependencyManagement>
@@ -60,6 +61,21 @@
                 <groupId>com.dianping.zebra</groupId>
                 <artifactId>zebra-api</artifactId>
                 <version>3.1.8</version>
+            </dependency>
+            <dependency>
+                <groupId>com.maoyan.zebra</groupId>
+                <artifactId>zebra-api</artifactId>
+                <version>${maoyan-zebra.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.maoyan.zebra</groupId>
+                <artifactId>zebra-dao</artifactId>
+                <version>${maoyan-zebra.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.maoyan.zebra</groupId>
+                <artifactId>zebra-ds-monitor-client</artifactId>
+                <version>${maoyan-zebra.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.meituan.service.mobile</groupId>
@@ -298,11 +314,6 @@
                         <groupId>org.slf4j</groupId>
                     </exclusion>
                 </exclusions>
-            </dependency>
-            <dependency>
-                <groupId>com.dianping.rhino</groupId>
-                <artifactId>rhino-client</artifactId>
-                <version>1.2.6.1</version>
             </dependency>
 
             <dependency>
