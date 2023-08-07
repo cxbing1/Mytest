@@ -1,6 +1,6 @@
 package com.maoyan.movie.taskcenter.provider.config;
 
-import com.dianping.zebra.dao.mybatis.ZebraMapperScannerConfigurer;
+import com.maoyan.zebra.dao.mybatis.ZebraMapperScannerConfigurer;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.springframework.boot.context.properties.ConfigurationProperties;

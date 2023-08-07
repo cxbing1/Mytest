@@ -41,6 +41,7 @@
             <AppenderRef ref="infoLog"/>
             <AppenderRef ref="warnLog"/>
             <AppenderRef ref="errorLog"/>
+            <AppenderRef ref="Console" />
         </logger>
         <logger name="com.meituan.service.mobile.mtthrift.client.cluster.DynamicAgentCluster" level="warn" additivity="false">
             <AppenderRef ref="warnLog"/>
