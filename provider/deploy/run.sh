@@ -77,7 +77,7 @@ function run() {
 
 	if [ "$JVM_DEBUG" != "" ]; then
 		JVM_DEBUG_PORT=`expr $PORT '+' 20000`
-		EXEC_JAVA=$EXEC_JAVA" -Xdebug -Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=8412"
+		EXEC_JAVA=$EXEC_JAVA" -Xdebug -Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=127.0.0.1:8412"
 	fi
 
 	if [ "$UID" = "0" ]; then
