@@ -546,9 +546,20 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
         progress.setFinishedTime(progressPO.getFinishedTime());
 
         if (recordList != null) {
+            // 注意：下面的toMap处理了record对象重复的问题；原因是2023年7月～8月的全量数据修复过程中，产生了一小批重复数据，大致原因包含3类：
+            // 1、迁移腾讯云DB时的分库分表出现了错位问题，切换迁移任务的瞬间会出现老DB和新DB不一致；
+            // 2、DTS和titan kafka的问题导致了两次修复；
+            // 3、DTS导入工具的全量和增量之间有可能出现了重复数据；
+            // 4、而修复工具在设计时得到得的信息是DTS不会出现重复；
+            // 最终准确原因已经无法查证；
+            // 因为回滚消息遇到重复数据时报错，导致不能回滚，所以这里做了兼容，只使用其中ID小的一条数据，忽略另一条，在回滚计算完成后，保存
+            // 数据时，这条被忽略的数据会被自动删除掉（因为不存在于计算后的record列表中），相当于自动修复这个场景的数据；至于其他场景，还需
+            // 要再观察下，任务进度、任务条件进度、任务条件进度记录3套表都有可能出现重复
             Map<TaskConditionUserProgressRecordKey, TaskConditionUserProgressRecord> recordMap = recordList.stream().
                     map(this::transformConditionProgressRecordFromPO).
-                    collect(Collectors.toMap(r -> new TaskConditionUserProgressRecordKey(r.getBizType(), r.getBizId()), Function.identity()));
+                    collect(Collectors.toMap(r -> new TaskConditionUserProgressRecordKey(r.getBizType(), r.getBizId()),
+                            Function.identity(),
+                            (r1, r2) -> r1.getId() < r2.getId() ? r1 : r2));
             progress.setRelatedBizRecordMap(recordMap);
         }
 
