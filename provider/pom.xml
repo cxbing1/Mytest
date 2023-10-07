@@ -15,6 +15,12 @@
         <dependency>
             <groupId>com.maoyan</groupId>
             <artifactId>movie-taskcenter-biz</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>squirrel-client</artifactId>
+                    <groupId>com.dianping.squirrel</groupId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.maoyan</groupId>
