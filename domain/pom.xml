@@ -378,6 +378,10 @@
         </dependency>
         <dependency>
             <groupId>com.meituan.mtrace</groupId>
+            <artifactId>mtrace-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.meituan.mtrace</groupId>
             <artifactId>mtrace-http</artifactId>
         </dependency>
 
