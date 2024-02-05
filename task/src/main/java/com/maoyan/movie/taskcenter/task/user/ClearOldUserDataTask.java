@@ -176,8 +176,9 @@ public class ClearOldUserDataTask {
 
     private static int doClearRows(ClearPosition cp, int rowLimit, long clearRowBeforeTime, long clearDeadlineTime, ClearFunc clearFunc) {
         long routeFakeUserId = getRouteUserId(cp.getDbIndex(), cp.getTableIndex());
-        ShardDataSourceHelper.setShardParams("userId", Lists.newArrayList(routeFakeUserId));
+        ShardDataSourceHelper.setShardParams("user_id", Lists.newArrayList(routeFakeUserId));
         ShardDataSourceHelper.setGlobalParams(true);
+        ShardDataSourceHelper.setExtractParamsOnlyFromThreadLocal(true);
 
         int deletedRowNum = 0;
         try {
