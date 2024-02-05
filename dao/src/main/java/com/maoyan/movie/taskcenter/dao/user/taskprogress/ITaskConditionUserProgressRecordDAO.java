@@ -83,7 +83,7 @@ public interface ITaskConditionUserProgressRecordDAO {
     @Select("SELECT id FROM user_task_condition_progress_record WHERE user_id = #{userId} AND task_id = #{taskId} AND biz_type = #{bizType} AND idempotent_key = #{idempotentKey} AND idempotent_key_crc32 = #{idempotentKeyCrc32} LIMIT 1")
     Integer getUserRecordIdByIdempotentKey(@Param("userId") long userId, @Param("taskId") int taskId, @Param("bizType") int bizType, @Param("idempotentKey") String idempotentKey, @Param("idempotentKeyCrc32") int idempotentKeyCrc32);
 
-    @Select("SELECT * FROM user_task_condition_progress_record WHERE id >= #{startId} LIMIT #{count} ORDER BY id")
+    @Select("SELECT * FROM user_task_condition_progress_record WHERE id >= #{startId} ORDER BY id LIMIT #{count}")
     List<TaskConditionUserProgressRecordPO> getListByPage(@Param("startId") int startId, @Param("count") int count);
 
     @Delete({"<script>",

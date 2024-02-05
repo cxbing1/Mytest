@@ -96,7 +96,7 @@ public interface IUserRecordDAO {
     List<UserRecordPO> getUserAllRecord(@Param("userId") long userId);
 
 
-    @Select("SELECT * FROM user_record WHERE id >= #{startId} LIMIT #{count} ORDER BY id")
+    @Select("SELECT * FROM user_record WHERE id >= #{startId} ORDER BY id LIMIT #{count}")
     List<UserRecordPO> getListByPage(@Param("startId") int startId, @Param("count") int count);
 
     @Delete({"<script>",

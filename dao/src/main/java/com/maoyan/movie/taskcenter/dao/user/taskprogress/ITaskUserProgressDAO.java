@@ -113,7 +113,7 @@ public interface ITaskUserProgressDAO {
     @Select("SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND deleted = 0 order by id asc")
     List<Long> getAllUserProgressId(@Param("userId") long userId);
 
-    @Select("SELECT * FROM user_task_progress WHERE id >= #{startId} LIMIT #{count} ORDER BY id")
+    @Select("SELECT * FROM user_task_progress WHERE id >= #{startId} ORDER BY id LIMIT #{count}")
     List<TaskUserProgressPO> getListByPage(@Param("startId") int startId, @Param("count") int count);
 
     @Delete({"<script>",
