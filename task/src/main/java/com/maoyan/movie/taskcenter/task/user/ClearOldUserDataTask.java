@@ -1,7 +1,6 @@
 package com.maoyan.movie.taskcenter.task.user;
 
 import com.cip.crane.client.spring.annotation.Crane;
-import com.dianping.cat.Cat;
 import com.dianping.cat.util.MetricHelper;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
@@ -116,6 +115,8 @@ public class ClearOldUserDataTask {
 
         long clearBeforeTime = System.currentTimeMillis() - 2 * 365 * 24 * 60 * 60 * 1000L;
 
+        LOGGER.info("clear job start, cp: {}, deadline: {}, clearBeforeTime: {}", cp, clearDeadlineTime, clearBeforeTime);
+
         // 4套表
         // 1024张表
         try {
@@ -125,37 +126,39 @@ public class ClearOldUserDataTask {
                     if (++clearedTableNum > 4) {
                         break;
                     }
-                    scanWithClear(cp, rowLimit, clearBeforeTime, clearDeadlineTime, this::batchClearTaskProgress);
+                    scanWithClearWholeTable(cp, rowLimit, clearBeforeTime, clearDeadlineTime, this::batchClearTaskProgress);
                 }
                 if (cp.getTableType() == TABLE_TYPE_TASK_CONDITION_PROGRESS) {
                     if (++clearedTableNum > 4) {
                         break;
                     }
-                    scanWithClear(cp, rowLimit, clearBeforeTime, clearDeadlineTime, this::batchClearTaskConditionUserProgress);
+                    scanWithClearWholeTable(cp, rowLimit, clearBeforeTime, clearDeadlineTime, this::batchClearTaskConditionUserProgress);
                 }
                 if (cp.getTableType() == TABLE_TYPE_TASK_CONDITION_PROGRESS_RECORD) {
                     if (++clearedTableNum > 4) {
                         break;
                     }
-                    scanWithClear(cp, rowLimit, clearBeforeTime, clearDeadlineTime, this::batchClearTaskConditionUserProgressRecord);
+                    scanWithClearWholeTable(cp, rowLimit, clearBeforeTime, clearDeadlineTime, this::batchClearTaskConditionUserProgressRecord);
                 }
                 if (cp.getTableType() == TABLE_TYPE_USER_RECORD) {
                     if (++clearedTableNum > 4) {
                         break;
                     }
-                    scanWithClear(cp, rowLimit, clearBeforeTime, clearDeadlineTime, this::batchClearUserRecord);
+                    scanWithClearWholeTable(cp, rowLimit, clearBeforeTime, clearDeadlineTime, this::batchClearUserRecord);
                 }
             }
         } catch (ClearTimeoutException e) {
-            LOGGER.error("clear job timeout, cp: {}, deadline: {}", cp, clearDeadlineTime);
+            LOGGER.info("clear job timeout, cp: {}, deadline: {}", cp, clearDeadlineTime);
         } catch (Exception e) {
             LOGGER.error("clear failed, cp: {}", cp, e);
         }
         cp.setLastJobEndTime(new Date());
         redisClient.set(storeKey, cp);
+
+        LOGGER.info("clear job done, cp: {}, deadline: {}", cp, clearDeadlineTime);
     }
 
-    private void scanWithClear(ClearPosition cp, int rowLimit, long clearRowBeforeTime, long clearDeadlineTime, ClearFunc clearFunc) {
+    private void scanWithClearWholeTable(ClearPosition cp, int rowLimit, long clearRowBeforeTime, long clearDeadlineTime, ClearFunc clearFunc) {
         boolean allDone = true;
         try {
             int tableIndexMax = TABLE_INDEX_MAP.get(cp.getTableType());
@@ -171,7 +174,8 @@ public class ClearOldUserDataTask {
                     }
 
                     cp.setTableIndex(tableIndex);
-                    doClearRows(cp, rowLimit, clearRowBeforeTime, clearDeadlineTime, clearFunc);
+                    clearSingleTable(cp, rowLimit, clearRowBeforeTime, clearDeadlineTime, clearFunc);
+                    cp.setTableNextId(1);
                 }
                 onDbFinished(cp);
             }
@@ -184,7 +188,7 @@ public class ClearOldUserDataTask {
         }
     }
 
-    private static int doClearRows(ClearPosition cp, int rowLimit, long clearRowBeforeTime, long clearDeadlineTime, ClearFunc clearFunc) {
+    private static int clearSingleTable(ClearPosition cp, int rowLimit, long clearRowBeforeTime, long clearDeadlineTime, ClearFunc clearFunc) {
         long routeFakeUserId = getRouteUserId(cp.getDbIndex(), cp.getTableIndex());
         ShardDataSourceHelper.setShardParams("user_id", Lists.newArrayList(routeFakeUserId));
         ShardDataSourceHelper.setGlobalParams(true);
@@ -200,7 +204,7 @@ public class ClearOldUserDataTask {
 
                 deletedRowNum += clearReturn.clearRowNum;
 
-                LOGGER.info("doClearRows position: {}, deletedRowNum: {}", cp, clearReturn.clearRowNum);
+                LOGGER.info("clearTable position: {}, deletedRowNum: {}", cp, clearReturn.clearRowNum);
                 MetricHelper.build()
                         .name("clearDatabaseRows")
                         .tag("dbIndex", String.valueOf(cp.getDbIndex()))
@@ -214,8 +218,10 @@ public class ClearOldUserDataTask {
                 }
                 cp.setTableNextId(clearReturn.nextId);
             }
+        } catch (ClearTimeoutException e) {
+            throw e;
         } catch (Exception e) {
-            LOGGER.error("scan error, offsetId: {}", cp, e);
+            LOGGER.error("clearTable error, offsetId: {}", cp, e);
         } finally {
             ShardDataSourceHelper.clearAllThreadLocal();
         }
