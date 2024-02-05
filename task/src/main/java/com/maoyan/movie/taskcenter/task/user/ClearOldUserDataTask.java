@@ -163,22 +163,24 @@ public class ClearOldUserDataTask {
         try {
             int tableIndexMax = TABLE_INDEX_MAP.get(cp.getTableType());
             for (int dbIndex = cp.getDbIndex(); dbIndex < 4; dbIndex++) {
+                cp.setDbIndex(dbIndex);
                 if (System.currentTimeMillis() >= clearDeadlineTime) {
                     throw new ClearTimeoutException(cp, clearDeadlineTime);
                 }
 
-                cp.setDbIndex(dbIndex);
                 for (int tableIndex = cp.getTableIndex(); tableIndex < tableIndexMax; tableIndex++) {
+                    cp.setTableIndex(tableIndex);
                     if (System.currentTimeMillis() >= clearDeadlineTime) {
                         throw new ClearTimeoutException(cp, clearDeadlineTime);
                     }
 
-                    cp.setTableIndex(tableIndex);
                     clearSingleTable(cp, rowLimit, clearRowBeforeTime, clearDeadlineTime, clearFunc);
                     cp.setTableNextId(1);
                 }
                 onDbFinished(cp);
             }
+        } catch (ClearTimeoutException e) {
+            throw e;
         } catch (Exception e) {
             allDone = false;
             LOGGER.error("scan failed, cp: {}", cp, e);
@@ -188,7 +190,7 @@ public class ClearOldUserDataTask {
         }
     }
 
-    private static int clearSingleTable(ClearPosition cp, int rowLimit, long clearRowBeforeTime, long clearDeadlineTime, ClearFunc clearFunc) {
+    private int clearSingleTable(ClearPosition cp, int rowLimit, long clearRowBeforeTime, long clearDeadlineTime, ClearFunc clearFunc) {
         long routeFakeUserId = getRouteUserId(cp.getDbIndex(), cp.getTableIndex());
         ShardDataSourceHelper.setShardParams("user_id", Lists.newArrayList(routeFakeUserId));
         ShardDataSourceHelper.setGlobalParams(true);
@@ -209,7 +211,7 @@ public class ClearOldUserDataTask {
                         .name("clearDatabaseRows")
                         .tag("dbIndex", String.valueOf(cp.getDbIndex()))
                         .tag("table", String.valueOf(cp.getTableType()))
-                        .tag("tableIndex", String.valueOf(cp.getTableIndex()))
+                        .tag("tableIndex",getTableIndexTag(cp.getTableIndex()))
                         .count(clearReturn.clearRowNum);
 
                 Uninterruptibles.sleepUninterruptibly(MccConfig.clearTaskBatchInterval, TimeUnit.MILLISECONDS);
@@ -226,6 +228,12 @@ public class ClearOldUserDataTask {
             ShardDataSourceHelper.clearAllThreadLocal();
         }
         return deletedRowNum;
+    }
+
+    // 缩减tableIndex空间
+    private String getTableIndexTag(int tableIndex) {
+        int n = tableIndex / 10;
+        return String.format("%d-%d", 10 * n, 10 * (n + 1));
     }
 
     private ClearReturn testBatchClear(int offsetId, int rowLimit, long clearBeforeTime) {
