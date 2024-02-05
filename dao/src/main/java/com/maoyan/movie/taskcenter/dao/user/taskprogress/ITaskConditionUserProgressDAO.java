@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.dao.user.taskprogress;
 
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressPO;
 import java.util.List;
+
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
@@ -78,4 +79,16 @@ public interface ITaskConditionUserProgressDAO {
 
     @Select("SELECT * FROM user_task_condition_progress WHERE deleted = 0 AND task_condition_progress_id = #{taskConditionProgressId} AND user_id = #{userId} limit 1")
     TaskConditionUserProgressPO getUserConditionProgressById(@Param("taskConditionProgressId") long taskConditionProgressId, @Param("userId") long userId);
+
+    @Select("SELECT * FROM user_task_condition_progress WHERE id >= #{startId} LIMIT #{count} ORDER BY id")
+    List<TaskConditionUserProgressPO> getListByPage(@Param("startId") int startId, @Param("count") int count);
+
+    @Delete({"<script>",
+            "DELETE FROM user_task_condition_progress WHERE id IN ",
+            "(<foreach collection='ids' item='item' index='index' separator=','>",
+            "#{item}",
+            "</foreach>)",
+            "</script>"
+    })
+    void batchDeleteById(@Param("ids") List<Integer> ids);
 }

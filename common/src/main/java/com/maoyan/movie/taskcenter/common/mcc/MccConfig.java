@@ -62,4 +62,28 @@ public class MccConfig {
      */
     @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "statUserEventProcessed")
     public volatile static boolean statUserEventProcessed = false;
+
+    /**
+     * 清理任务：启用删除操作
+     */
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearTaskEnableDelete")
+    public volatile static boolean clearTaskEnableDelete = false;
+
+    /**
+     * 清理任务：批量扫描db行数
+     */
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearTaskBatchNum")
+    public volatile static int clearTaskBatchNum = 2000;
+
+    /**
+     * 清理任务：批量清理的间隔毫秒
+     */
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearTaskBatchNum")
+    public volatile static int clearTaskBatchInterval = 100;
+
+    /**
+     * 清理任务：执行最大时长
+     */
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearTaskMaxMinutes")
+    public volatile static int clearTaskMaxMinutes = 1;
 }
