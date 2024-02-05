@@ -141,6 +141,8 @@ public class ClearOldUserDataTask {
                     scanWithClear(cp, rowLimit, clearBeforeTime, clearDeadlineTime, this::batchClearUserRecord);
                 }
             }
+        } catch (ClearTimeoutException e) {
+            LOGGER.error("clear job timeout, cp: {}, deadline: {}", cp, clearDeadlineTime);
         } catch (Exception e) {
             LOGGER.error("clear failed, cp: {}", cp, e);
         }
@@ -166,6 +168,7 @@ public class ClearOldUserDataTask {
                     cp.setTableIndex(tableIndex);
                     doClearRows(cp, rowLimit, clearRowBeforeTime, clearDeadlineTime, clearFunc);
                 }
+                cp.setTableIndex(0);
             }
         } catch (Exception e) {
             allDone = false;
@@ -214,7 +217,21 @@ public class ClearOldUserDataTask {
         return deletedRowNum;
     }
 
+    private ClearReturn testBatchClear(int offsetId, int rowLimit, long clearBeforeTime) {
+        if (offsetId > 3 * rowLimit) {
+            return new ClearReturn(false, 0, 0);
+        }
+        offsetId = offsetId + rowLimit;
+        if (MccConfig.clearTaskLogRowIds) {
+            LOGGER.info("testBatchClear delete row ids: {}", rowLimit / 2);
+        }
+        return new ClearReturn(true, offsetId, rowLimit / 2);
+    }
+
     private ClearReturn batchClearTaskProgress(int offsetId, int rowLimit, long clearBeforeTime) {
+        if (MccConfig.clearTaskTestData) {
+            return testBatchClear(offsetId, rowLimit, clearBeforeTime);
+        }
         List<TaskUserProgressPO> listByPage = taskUserProgressDAO.getListByPage(offsetId, rowLimit);
         if (listByPage == null || listByPage.isEmpty()) {
             return new ClearReturn(false, 0, 0);
@@ -235,6 +252,9 @@ public class ClearOldUserDataTask {
     }
 
     private ClearReturn batchClearTaskConditionUserProgress(int offsetId, int rowLimit, long clearBeforeTime) {
+        if (MccConfig.clearTaskTestData) {
+            return testBatchClear(offsetId, rowLimit, clearBeforeTime);
+        }
         List<TaskConditionUserProgressPO> listByPage = taskConditionUserProgressDAO.getListByPage(offsetId, rowLimit);
         if (listByPage == null || listByPage.isEmpty()) {
             return new ClearReturn(false, 0, 0);
@@ -255,6 +275,9 @@ public class ClearOldUserDataTask {
     }
 
     private ClearReturn batchClearTaskConditionUserProgressRecord(int offsetId, int rowLimit, long clearBeforeTime) {
+        if (MccConfig.clearTaskTestData) {
+            return testBatchClear(offsetId, rowLimit, clearBeforeTime);
+        }
         List<TaskConditionUserProgressRecordPO> listByPage = taskConditionUserProgressRecordDAO.getListByPage(offsetId, rowLimit);
         if (listByPage == null || listByPage.isEmpty()) {
             return new ClearReturn(false, 0, 0);
@@ -275,6 +298,9 @@ public class ClearOldUserDataTask {
     }
 
     private ClearReturn batchClearUserRecord(int offsetId, int rowLimit, long clearBeforeTime) {
+        if (MccConfig.clearTaskTestData) {
+            return testBatchClear(offsetId, rowLimit, clearBeforeTime);
+        }
         List<UserRecordPO> listByPage = userRecordDAO.getListByPage(offsetId, rowLimit);
         if (listByPage == null || listByPage.isEmpty()) {
             return new ClearReturn(false, 0, 0);

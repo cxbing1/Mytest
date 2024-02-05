@@ -70,6 +70,12 @@ public class MccConfig {
     public volatile static boolean clearTaskEnableDelete = false;
 
     /**
+     * 清理任务：测试数据
+     */
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearTaskTestData")
+    public volatile static boolean clearTaskTestData = false;
+
+    /**
      * 清理任务：启用详细的日志，记录删除行ID
      */
     @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearTaskLogRowIds")
