@@ -84,7 +84,7 @@ public class MccConfig {
     /**
      * 清理任务：批量清理的间隔毫秒
      */
-    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearTaskBatchNum")
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearTaskBatchInterval")
     public volatile static int clearTaskBatchInterval = 100;
 
     /**
