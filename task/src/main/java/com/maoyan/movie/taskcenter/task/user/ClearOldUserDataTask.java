@@ -220,8 +220,13 @@ public class ClearOldUserDataTask {
         List<Integer> deleteIdList = listByPage.stream().filter(Objects::nonNull).
                 filter(p -> p.getCreatedTime() != null && p.getCreatedTime().getTime() < clearBeforeTime).
                 map(TaskUserProgressPO::getId).collect(Collectors.toList());
-        if (MccConfig.clearTaskEnableDelete && !deleteIdList.isEmpty()) {
-            taskUserProgressDAO.batchDeleteById(deleteIdList);
+        if (!deleteIdList.isEmpty()) {
+            if (MccConfig.clearTaskLogRowIds) {
+                LOGGER.info("batchClearTaskProgress delete row ids: {}", deleteIdList);
+            }
+            if (MccConfig.clearTaskEnableDelete) {
+                taskUserProgressDAO.batchDeleteById(deleteIdList);
+            }
         }
         return new ClearReturn(true, offsetId, deleteIdList.size());
     }
@@ -235,8 +240,13 @@ public class ClearOldUserDataTask {
         List<Integer> deleteIdList = listByPage.stream().filter(Objects::nonNull).
                 filter(p -> p.getFinishedTime() != null && p.getFinishedTime().getTime() < clearBeforeTime).
                 map(TaskConditionUserProgressPO::getId).collect(Collectors.toList());
-        if (MccConfig.clearTaskEnableDelete && !deleteIdList.isEmpty()) {
-            taskConditionUserProgressDAO.batchDeleteById(deleteIdList);
+        if (!deleteIdList.isEmpty()) {
+            if (MccConfig.clearTaskLogRowIds) {
+                LOGGER.info("batchClearTaskConditionUserProgress delete row ids: {}", deleteIdList);
+            }
+            if (MccConfig.clearTaskEnableDelete) {
+                taskConditionUserProgressDAO.batchDeleteById(deleteIdList);
+            }
         }
         return new ClearReturn(true, offsetId, deleteIdList.size());
     }
@@ -250,8 +260,13 @@ public class ClearOldUserDataTask {
         List<Integer> deleteIdList = listByPage.stream().filter(Objects::nonNull).
                 filter(p -> p.getEventTime() != null && p.getEventTime().getTime() < clearBeforeTime).
                 map(TaskConditionUserProgressRecordPO::getId).collect(Collectors.toList());
-        if (MccConfig.clearTaskEnableDelete && !deleteIdList.isEmpty()) {
-            taskConditionUserProgressRecordDAO.batchDeleteById(deleteIdList);
+        if (!deleteIdList.isEmpty()) {
+            if (MccConfig.clearTaskLogRowIds) {
+                LOGGER.info("batchClearTaskConditionUserProgressRecord delete row ids: {}", deleteIdList);
+            }
+            if (MccConfig.clearTaskEnableDelete) {
+                taskConditionUserProgressRecordDAO.batchDeleteById(deleteIdList);
+            }
         }
         return new ClearReturn(true, offsetId, deleteIdList.size());
     }
@@ -265,8 +280,13 @@ public class ClearOldUserDataTask {
         List<Integer> deleteIdList = listByPage.stream().filter(Objects::nonNull).
                 filter(p -> p.getEventTime() != null && p.getEventTime().getTime() < clearBeforeTime).
                 map(UserRecordPO::getId).collect(Collectors.toList());
-        if (MccConfig.clearTaskEnableDelete && !deleteIdList.isEmpty()) {
-            userRecordDAO.batchDeleteById(deleteIdList);
+        if (!deleteIdList.isEmpty()) {
+            if (MccConfig.clearTaskLogRowIds) {
+                LOGGER.info("batchClearUserRecord delete row ids: {}", deleteIdList);
+            }
+            if (MccConfig.clearTaskEnableDelete) {
+                userRecordDAO.batchDeleteById(deleteIdList);
+            }
         }
         return new ClearReturn(true, offsetId, deleteIdList.size());
     }

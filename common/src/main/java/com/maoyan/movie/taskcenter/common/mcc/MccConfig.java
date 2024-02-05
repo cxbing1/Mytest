@@ -70,6 +70,12 @@ public class MccConfig {
     public volatile static boolean clearTaskEnableDelete = false;
 
     /**
+     * 清理任务：启用详细的日志，记录删除行ID
+     */
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearTaskLogRowIds")
+    public volatile static boolean clearTaskLogRowIds = false;
+
+    /**
      * 清理任务：批量扫描db行数
      */
     @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearTaskBatchNum")
