@@ -94,6 +94,11 @@ public class ClearOldUserDataTask {
         cp.setTableNextId(1);
     }
 
+    private void onDbFinished(ClearPosition cp) {
+        cp.setTableIndex(0);
+        cp.setTableNextId(1);
+    }
+
     private void clear() {
         long clearDeadlineTime = System.currentTimeMillis() + MccConfig.clearTaskMaxMinutes * 60 * 1000L;
         int rowLimit = MccConfig.clearTaskBatchNum;
@@ -168,7 +173,7 @@ public class ClearOldUserDataTask {
                     cp.setTableIndex(tableIndex);
                     doClearRows(cp, rowLimit, clearRowBeforeTime, clearDeadlineTime, clearFunc);
                 }
-                cp.setTableIndex(0);
+                onDbFinished(cp);
             }
         } catch (Exception e) {
             allDone = false;
