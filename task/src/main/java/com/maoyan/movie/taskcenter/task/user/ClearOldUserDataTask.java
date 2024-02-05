@@ -89,6 +89,9 @@ public class ClearOldUserDataTask {
             nextTableType = TABLE_TYPE_TASK_PROGRESS;
         }
         cp.setTableType(nextTableType);
+        cp.setDbIndex(0);
+        cp.setTableIndex(0);
+        cp.setTableNextId(1);
     }
 
     private void clear() {
@@ -147,7 +150,6 @@ public class ClearOldUserDataTask {
 
     private void scanWithClear(ClearPosition cp, int rowLimit, long clearRowBeforeTime, long clearDeadlineTime, ClearFunc clearFunc) {
         boolean allDone = true;
-        long clearRowNum = 0;
         try {
             int tableIndexMax = TABLE_INDEX_MAP.get(cp.getTableType());
             for (int dbIndex = cp.getDbIndex(); dbIndex < 4; dbIndex++) {
@@ -162,7 +164,7 @@ public class ClearOldUserDataTask {
                     }
 
                     cp.setTableIndex(tableIndex);
-                    clearRowNum += doClearRows(cp, rowLimit, clearRowBeforeTime, clearDeadlineTime, clearFunc);
+                    doClearRows(cp, rowLimit, clearRowBeforeTime, clearDeadlineTime, clearFunc);
                 }
             }
         } catch (Exception e) {
@@ -229,7 +231,7 @@ public class ClearOldUserDataTask {
                 taskUserProgressDAO.batchDeleteById(deleteIdList);
             }
         }
-        return new ClearReturn(true, offsetId, deleteIdList.size());
+        return new ClearReturn(!deleteIdList.isEmpty(), offsetId, deleteIdList.size());
     }
 
     private ClearReturn batchClearTaskConditionUserProgress(int offsetId, int rowLimit, long clearBeforeTime) {
@@ -249,7 +251,7 @@ public class ClearOldUserDataTask {
                 taskConditionUserProgressDAO.batchDeleteById(deleteIdList);
             }
         }
-        return new ClearReturn(true, offsetId, deleteIdList.size());
+        return new ClearReturn(!deleteIdList.isEmpty(), offsetId, deleteIdList.size());
     }
 
     private ClearReturn batchClearTaskConditionUserProgressRecord(int offsetId, int rowLimit, long clearBeforeTime) {
@@ -269,7 +271,7 @@ public class ClearOldUserDataTask {
                 taskConditionUserProgressRecordDAO.batchDeleteById(deleteIdList);
             }
         }
-        return new ClearReturn(true, offsetId, deleteIdList.size());
+        return new ClearReturn(!deleteIdList.isEmpty(), offsetId, deleteIdList.size());
     }
 
     private ClearReturn batchClearUserRecord(int offsetId, int rowLimit, long clearBeforeTime) {
@@ -289,6 +291,6 @@ public class ClearOldUserDataTask {
                 userRecordDAO.batchDeleteById(deleteIdList);
             }
         }
-        return new ClearReturn(true, offsetId, deleteIdList.size());
+        return new ClearReturn(!deleteIdList.isEmpty(), offsetId, deleteIdList.size());
     }
 }
