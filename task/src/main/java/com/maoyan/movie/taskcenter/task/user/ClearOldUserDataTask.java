@@ -159,35 +159,26 @@ public class ClearOldUserDataTask {
     }
 
     private void scanWithClearWholeTable(ClearPosition cp, int rowLimit, long clearRowBeforeTime, long clearDeadlineTime, ClearFunc clearFunc) {
-        boolean allDone = true;
-        try {
-            int tableIndexMax = TABLE_INDEX_MAP.get(cp.getTableType());
-            for (int dbIndex = cp.getDbIndex(); dbIndex < 4; dbIndex++) {
-                cp.setDbIndex(dbIndex);
+        int tableIndexMax = TABLE_INDEX_MAP.get(cp.getTableType());
+        for (int dbIndex = cp.getDbIndex(); dbIndex < 4; dbIndex++) {
+            cp.setDbIndex(dbIndex);
+            if (System.currentTimeMillis() >= clearDeadlineTime) {
+                throw new ClearTimeoutException(cp, clearDeadlineTime);
+            }
+
+            for (int tableIndex = cp.getTableIndex(); tableIndex < tableIndexMax; tableIndex++) {
+                cp.setTableIndex(tableIndex);
                 if (System.currentTimeMillis() >= clearDeadlineTime) {
                     throw new ClearTimeoutException(cp, clearDeadlineTime);
                 }
 
-                for (int tableIndex = cp.getTableIndex(); tableIndex < tableIndexMax; tableIndex++) {
-                    cp.setTableIndex(tableIndex);
-                    if (System.currentTimeMillis() >= clearDeadlineTime) {
-                        throw new ClearTimeoutException(cp, clearDeadlineTime);
-                    }
-
-                    clearSingleTable(cp, rowLimit, clearRowBeforeTime, clearDeadlineTime, clearFunc);
-                    cp.setTableNextId(1);
-                }
-                onDbFinished(cp);
+                clearSingleTable(cp, rowLimit, clearRowBeforeTime, clearDeadlineTime, clearFunc);
+                cp.setTableNextId(1);
             }
-        } catch (ClearTimeoutException e) {
-            throw e;
-        } catch (Exception e) {
-            allDone = false;
-            LOGGER.error("scan failed, cp: {}", cp, e);
+            onDbFinished(cp);
         }
-        if (allDone) {
-            onTableFinished(cp);
-        }
+
+        onTableFinished(cp);
     }
 
     private int clearSingleTable(ClearPosition cp, int rowLimit, long clearRowBeforeTime, long clearDeadlineTime, ClearFunc clearFunc) {
@@ -220,10 +211,6 @@ public class ClearOldUserDataTask {
                 }
                 cp.setTableNextId(clearReturn.nextId);
             }
-        } catch (ClearTimeoutException e) {
-            throw e;
-        } catch (Exception e) {
-            LOGGER.error("clearTable error, offsetId: {}", cp, e);
         } finally {
             ShardDataSourceHelper.clearAllThreadLocal();
         }
