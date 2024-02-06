@@ -219,8 +219,8 @@ public class ClearOldUserDataTask {
 
     // 缩减tableIndex空间
     private String getTableIndexTag(int tableIndex) {
-        int n = tableIndex / 10;
-        return String.format("%d-%d", 10 * n, 10 * (n + 1));
+        int n = tableIndex / 20;
+        return String.format("%d-%d", 20 * n, 20 * (n + 1));
     }
 
     private ClearReturn testBatchClear(int offsetId, int rowLimit, long clearBeforeTime) {
