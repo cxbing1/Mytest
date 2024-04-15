@@ -104,7 +104,7 @@ public class ClearOldUserDataTask {
         if (rowLimit == 0) {
             rowLimit = 1000;
         }
-        rowLimit = Math.min(rowLimit, 5000);
+        rowLimit = Math.min(rowLimit, 50000);
 
         // redis存着上次任务结束时的进度：db分库、表、表序号、表ID
         StoreKey storeKey = StoreKey.valueOf(CacheConsts.CATEGORY_TASKCENTER, "clearTaskPosition");
