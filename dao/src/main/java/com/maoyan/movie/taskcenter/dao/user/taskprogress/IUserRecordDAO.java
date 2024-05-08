@@ -94,4 +94,17 @@ public interface IUserRecordDAO {
 
     @Select("SELECT * FROM user_record WHERE user_id = #{userId}")
     List<UserRecordPO> getUserAllRecord(@Param("userId") long userId);
+
+
+    @Select("SELECT * FROM user_record WHERE id >= #{startId} ORDER BY id LIMIT #{count}")
+    List<UserRecordPO> getListByPage(@Param("startId") int startId, @Param("count") int count);
+
+    @Delete({"<script>",
+            "DELETE FROM user_record WHERE id IN ",
+            "(<foreach collection='ids' item='item' index='index' separator=','>",
+            "#{item}",
+            "</foreach>)",
+            "</script>"
+    })
+    void batchDeleteById(@Param("ids") List<Integer> ids);
 }
