@@ -250,8 +250,9 @@ class TaskProgressProcessor {
      * @return
      */
     private boolean getRollbackForTask(TaskProgressContext context) {
-        // 仅处理spam类回滚，不处理取消类回滚，但一些老的消息可能没有区分spam状态和cancel状态，就会导致数据不正确，以后在必要时修正
-        if (context.isRollbackRequest() && context.getCurrentUserDataStatus() == UserEventStatusEnum.SPAM) {
+        // 最初仅处理spam类回滚，不处理取消类回滚，但后来发现一些演出订单等取消或退款的场景，也需要拥戴这个规则，这里就可以加上支持；
+        // 从逻辑上看，需要定制回滚规则，就是认为可以用与取消，不用与风控回滚隔离开
+        if (context.isRollbackRequest()) {
             if (context.getCurrentUserDataType() == TaskConditionTypeEnum.EVENT) {
                 TargetConditionProgressPair conditionProgressPair = searchTargetCondition(context, null, context.isRollbackRequest(), false);
                 if (conditionProgressPair != null && conditionProgressPair.getCondition() != null) {
