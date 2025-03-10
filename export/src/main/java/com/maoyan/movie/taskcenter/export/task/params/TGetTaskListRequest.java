@@ -21,6 +21,9 @@ public class TGetTaskListRequest {
     @Comments("任务唯一ID列表")
     private List<String> taskGidList;
 
+    @Comments("应用id")
+    private String appId;
+
     @ThriftField(1)
     public List<Integer> getTaskIdList() {
         return taskIdList;
@@ -41,11 +44,22 @@ public class TGetTaskListRequest {
         this.taskGidList = taskGidList;
     }
 
+    @ThriftField(3)
+    public String getAppId() {
+        return appId;
+    }
+
+    @ThriftField
+    public void setAppId(String appId) {
+        this.appId = appId;
+    }
+
     @Override
     public String toString() {
         return "TGetTaskListRequest{" +
                 "taskIdList=" + taskIdList +
-                "taskGidList=" + taskGidList +
+                ", taskGidList=" + taskGidList +
+                ", appId='" + appId + '\'' +
                 '}';
     }
 }
