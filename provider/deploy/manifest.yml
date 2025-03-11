@@ -1,6 +1,6 @@
 version: v1
 common:
-  os: centos6
+  os: centos7
   tools:
     mt_oraclejdk: 8
   env:
