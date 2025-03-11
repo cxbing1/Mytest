@@ -19,6 +19,7 @@ build:
       - ./*.zip
       - ../deploy
 autodeploy:
+    hulkos: centos7
     targetDir: /opt/meituan/mobile/movie-taskcenter/  # build 成功后会把 build.target 目录下的文件拷贝到该目录下
     env:
     run: sh deploy/run.sh                       # run 和 check 的路径都是相对 targetDir
