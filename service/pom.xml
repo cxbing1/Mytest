@@ -74,7 +74,6 @@
         <dependency>
             <groupId>com.sankuai.inf.leaf</groupId>
             <artifactId>leaf-idl</artifactId>
-            <version>1.0.2</version>
         </dependency>
 
         <dependency>
