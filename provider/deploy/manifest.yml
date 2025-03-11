@@ -2,7 +2,7 @@ version: v1
 common:
   os: centos6
   tools:
-    mt-oraclejdk: 8
+    mt_oraclejdk: 8
   env:
     APPKEY: com.sankuai.movie.taskcenter
     MODULE: movie-taskcenter
