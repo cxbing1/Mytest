@@ -524,6 +524,10 @@
             <artifactId>movie-marketing-thrift</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.maoyan.service</groupId>
+            <artifactId>maoyan-merchandise-vcoin.export</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.maoyan</groupId>
             <artifactId>inf-user-profile.export</artifactId>
         </dependency>

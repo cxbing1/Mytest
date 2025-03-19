@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.util.Date;
 
 /**
- * 用户奖励记录
+ * 用户奖励记录-优惠券
  */
 public class UserCouponReward implements IUserRewardDetail, Serializable {
 

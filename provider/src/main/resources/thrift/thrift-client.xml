@@ -58,6 +58,17 @@
         <property name="timeout" value="5000"/>
     </bean>
 
+    <!--喵币接口-->
+    <bean id="vCoinThriftService" class="com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy"
+          destroy-method="destroy">
+        <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig" />
+        <property name="serviceInterface" value="com.maoyan.service.maoyan.merchandise.vcoin.export.service.VCoinService" />
+        <property name="remoteAppkey" value="com.sankuai.movie.merchandise.vcoin"/>
+        <property name="appKey" value="${oceanus_appkey}"/>
+        <property name="timeout" value="500"/>
+        <property name="remoteServerPort" value="9890" />
+    </bean>
+
     <!--新用户中心服务-->
     <bean id="userCenterThriftService" class="com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy" destroy-method="destroy">
         <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig" />

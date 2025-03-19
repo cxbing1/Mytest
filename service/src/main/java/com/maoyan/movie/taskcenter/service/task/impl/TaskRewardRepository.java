@@ -4,11 +4,8 @@ import com.alibaba.fastjson.JSON;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.dao.task.ITaskRewardDAO;
-import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
-import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardCouponDetail;
+import com.maoyan.movie.taskcenter.domain.task.reward.*;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskRewardPO;
-import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardDetail;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
 import org.apache.commons.lang3.StringUtils;
@@ -147,6 +144,8 @@ class TaskRewardRepository {
         TaskRewardDetail detail = null;
         if (TaskRewardTypeEnum.COUPON == type) {
             detail = JSON.parseObject(taskRewardPO.getDetail(), TaskRewardCouponDetail.class);
+        } else if (TaskRewardTypeEnum.MIAO_COIN == type) {
+            detail = JSON.parseObject(taskRewardPO.getDetail(), TaskRewardMiaoCoinDetail.class);
         }
 
         taskReward.setType(type);

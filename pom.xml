@@ -26,6 +26,7 @@
         <lion-client.version>0.9.1</lion-client.version>
         <movie-number-sdk.version>1.0.1</movie-number-sdk.version>
         <movie-marketing-thrift.version>1.5.10-video-assign-SNAPSHOT</movie-marketing-thrift.version>
+        <movie.merchandise.vcoin.thrift.version>1.0.24</movie.merchandise.vcoin.thrift.version>
         <movie-oceanus-sdk.version>1.6.2</movie-oceanus-sdk.version>
         <mafka-client.version>3.7.5.1</mafka-client.version>
         <jackson.version>2.13.3</jackson.version>
@@ -311,6 +312,11 @@
                 <groupId>com.meituan.service.mobile</groupId>
                 <artifactId>movie-marketing-thrift</artifactId>
                 <version>${movie-marketing-thrift.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.maoyan.service</groupId>
+                <artifactId>maoyan-merchandise-vcoin.export</artifactId>
+                <version>${movie.merchandise.vcoin.thrift.version}</version>
             </dependency>
 
             <dependency>

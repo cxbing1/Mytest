@@ -30,6 +30,18 @@ public class TimeUtils {
         return localDateTimetoDate(today_end);
     }
 
+    public static Date getDayStartTime(long time) {
+        LocalDate localDate = Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDateTime today_start = LocalDateTime.of(localDate, LocalTime.MIN);
+        return localDateTimetoDate(today_start);
+    }
+
+    public static Date getDayEndTime(long time) {
+        LocalDate localDate = Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDateTime today_end = LocalDateTime.of(localDate, LocalTime.MAX);
+        return localDateTimetoDate(today_end);
+    }
+
     public static Date localDateTimetoDate(LocalDateTime localDateTime) {
         ZoneId zoneId = ZoneId.systemDefault();
         ZonedDateTime zonedDateTime = localDateTime.atZone(zoneId);

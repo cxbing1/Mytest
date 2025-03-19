@@ -1,16 +1,19 @@
 package com.maoyan.movie.taskcenter.domain.user.reward;
 
+import lombok.ToString;
+
 import java.io.Serializable;
 import java.util.Date;
 
 /**
  * 用户奖励记录
  */
+@ToString
 public class UserReward implements Serializable {
 
     private static final long serialVersionUID = 4313424783068304291L;
 
-    private int id; // 记录ID
+    private long id; // 记录ID
     private int taskId; // 任务ID
     private long taskProgressId; // 用户任务进度ID
     private long userId; // 用户ID
@@ -21,11 +24,11 @@ public class UserReward implements Serializable {
     private Date created;
     private Date updated;
 
-    public int getId() {
+    public long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(long id) {
         this.id = id;
     }
 
@@ -101,19 +104,4 @@ public class UserReward implements Serializable {
         this.updated = updated;
     }
 
-    @Override
-    public String toString() {
-        return "UserReward{" +
-                "id=" + id +
-                ", taskId=" + taskId +
-                ", taskProgressId=" + taskProgressId +
-                ", userId=" + userId +
-                ", channelId=" + channelId +
-                ", rewardDetail=" + rewardDetail +
-                ", deliverStatus=" + deliverStatus +
-                ", deliverTime=" + deliverTime +
-                ", created=" + created +
-                ", updated=" + updated +
-                '}';
-    }
 }

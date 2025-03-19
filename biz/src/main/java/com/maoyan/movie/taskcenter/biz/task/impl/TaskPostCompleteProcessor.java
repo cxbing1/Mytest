@@ -36,6 +36,8 @@ class TaskPostCompleteProcessor {
         // 1、完成后同步发放奖励
         if (!processResult.isProgressCompletedOldStatus() && processResult.isProgressCompletedNewStatus()) {
             taskRewardProcessor.deliverReward(processContext, processResult);
+        } else if (processResult.isProgressCompletedOldStatus() && !processResult.isProgressCompletedNewStatus()) {
+            taskRewardProcessor.rollbackReward(processContext, processResult);
         }
 
         // 2、通知

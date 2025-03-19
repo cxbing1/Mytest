@@ -13,9 +13,7 @@ import com.maoyan.movie.taskcenter.domain.task.notice.CustomMQNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeTypeEnum;
-import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
-import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardCouponDetail;
-import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.reward.*;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import com.maoyan.movie.taskcenter.service.app.IAppRepository;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
@@ -569,6 +567,61 @@ public class AppBizImpl implements IAppBiz {
 
                     dr.setDetail(detail);
                 }
+            } else if (sr.getType() == TaskRewardTypeEnum.MIAO_COIN) {
+                if (sr.getCouponDetail() != null) {
+                    TaskRewardMiaoCoinDetail dstDetail = new TaskRewardMiaoCoinDetail();
+                    AppTaskRewardMiaoCoinDetail srcDetail = sr.getMiaoCoinDetail();
+                    try {
+                        int miaoCoinType = Integer.parseInt(srcDetail.getMiaoCoinType());
+                        dstDetail.setMiaoCoinType(miaoCoinType);
+                    } catch (NumberFormatException ignored) {
+                        throw new IllegalArgumentException("无效的发喵币业务类型，需要正确数字：" + srcDetail.getMiaoCoinType());
+                    }
+                    dstDetail.setMiaoCoinTitle(srcDetail.getMiaoCoinTitle());
+                    dstDetail.setNumType(srcDetail.getNumType());
+
+                    // 数值
+                    if (srcDetail.getNumType() == TaskRewardMiaoCoinTypeEnum.FIXED) {
+                        try {
+                            int num = Integer.parseInt(srcDetail.getNum());
+                            dstDetail.setNum(num);
+                        } catch (NumberFormatException ignored) {
+                            throw new IllegalArgumentException("无效的发放喵币数，需要正确数字：" + srcDetail.getNum());
+                        }
+                    } else if (srcDetail.getNumType() == TaskRewardMiaoCoinTypeEnum.EVENT_PARAM) {
+                        dstDetail.setNumParamName(srcDetail.getNumParamName());
+                    }
+
+                    // 上限
+                    if (StringUtils.isNotBlank(srcDetail.getLimit())) {
+                        try {
+                            int limit = Integer.parseInt(srcDetail.getLimit());
+                            dstDetail.setLimit(limit);
+                        } catch (NumberFormatException ignored) {
+                            throw new IllegalArgumentException("无效的单次喵币上限，需要正确数字：" + srcDetail.getLimit());
+                        }
+                    }
+                    if (StringUtils.isNotBlank(srcDetail.getLimitDaily())) {
+                        try {
+                            int limitDaily = Integer.parseInt(srcDetail.getLimitDaily());
+                            dstDetail.setLimitDaily(limitDaily);
+                        } catch (NumberFormatException ignored) {
+                            throw new IllegalArgumentException("无效的每日喵币上限，需要正确数字：" + srcDetail.getLimit());
+                        }
+                        try {
+                            List<Integer> limitDailyTypeList = new ArrayList<>();
+                            for (String limitDailyType : srcDetail.getLimitDailyTypes()) {
+                                int t = Integer.parseInt(limitDailyType);
+                                limitDailyTypeList.add(t);
+                            }
+                            dstDetail.setLimitDailyTypes(limitDailyTypeList);
+                        } catch (NumberFormatException ignored) {
+                            throw new IllegalArgumentException("无效的每日上限类型列表，需要正确数字：" + srcDetail.getLimitDailyTypes());
+                        }
+                    }
+
+                    dr.setDetail(dstDetail);
+                }
             }
             rewardList.add(dr);
         });
@@ -1022,6 +1075,25 @@ public class AppBizImpl implements IAppBiz {
                         ad.setRiskCouponProjectId(String.valueOf(td.getRiskCouponProjectId()));
                     }
                     ar.setCouponDetail(ad);
+                } else if (tr.getType() == TaskRewardTypeEnum.MIAO_COIN) {
+                    TaskRewardMiaoCoinDetail td = (TaskRewardMiaoCoinDetail) tr.getDetail();
+                    AppTaskRewardMiaoCoinDetail ad = new AppTaskRewardMiaoCoinDetail();
+                    ad.setMiaoCoinType(String.valueOf(td.getMiaoCoinType()));
+                    ad.setMiaoCoinTitle(td.getMiaoCoinTitle());
+                    ad.setNumType(td.getNumType());
+                    if (td.getNumType() == TaskRewardMiaoCoinTypeEnum.FIXED) {
+                        ad.setNum(String.valueOf(td.getNum()));
+                    } else if (td.getNumType() == TaskRewardMiaoCoinTypeEnum.EVENT_PARAM) {
+                        ad.setNumParamName(td.getNumParamName());
+                    }
+                    if (td.getLimit() > 0) {
+                        ad.setLimit(String.valueOf(td.getLimit()));
+                    }
+                    if (td.getLimitDaily() > 0) {
+                        ad.setLimitDaily(String.valueOf(td.getLimitDaily()));
+                        ad.setLimitDailyTypes(td.getLimitDailyTypes().stream().map(String::valueOf).collect(Collectors.toList()));
+                    }
+                    ar.setMiaoCoinDetail(ad);
                 }
 
                 rewardList.add(ar);

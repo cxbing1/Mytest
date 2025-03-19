@@ -30,6 +30,9 @@ public class TTaskReward {
     @Comments("优惠券奖励的内容")
     private TTaskRewardCouponDetail couponDetail;
 
+    @Comments("优惠券奖励的内容")
+    private TTaskRewardMiaoCoinDetail miaoCoinDetail;
+
     @ThriftField(1)
     public String getTitle() {
         return title;
@@ -100,6 +103,16 @@ public class TTaskReward {
         this.couponDetail = couponDetail;
     }
 
+    @ThriftField(8)
+    public TTaskRewardMiaoCoinDetail getMiaoCoinDetail() {
+        return miaoCoinDetail;
+    }
+
+    @ThriftField
+    public void setMiaoCoinDetail(TTaskRewardMiaoCoinDetail miaoCoinDetail) {
+        this.miaoCoinDetail = miaoCoinDetail;
+    }
+
     @Override
     public String toString() {
         return "TTaskReward{" +
@@ -110,6 +123,7 @@ public class TTaskReward {
                 ", redirectUrl='" + redirectUrl + '\'' +
                 ", type=" + type +
                 ", couponDetail=" + couponDetail +
+                ", miaoCoinDetail=" + miaoCoinDetail +
                 '}';
     }
 }

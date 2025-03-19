@@ -14,6 +14,7 @@ public class Consts {
     public static final String ILLEGAL_ARGUMENT_NAME = "IllegalArgument";
 
     public static final String CAT_EVENT_TYPE_BUSINESS = "Business";
+    public static final String CAT_EVENT_TYPE_BUSINESS_ERROR = "Business.Error";
     public static final String CAT_EVENT_TYPE_BUSINESS_LOCK_USER = "Business.LockUser";
     public static final String CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT = "Business.MqUserEvent";
     public static final String CAT_EVENT_TYPE_BUSINESS_MQ_EVENT = "Business.EventFromMQ";

@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.service.support.impl;
 import com.alibaba.fastjson.JSON;
 import com.maoyan.movie.taskcenter.domain.support.AssignProjectResultDO;
 import com.maoyan.movie.taskcenter.domain.support.enums.AssignCouponResultCode;
+import com.maoyan.movie.taskcenter.domain.support.exceptions.RpcInvokeException;
 import com.maoyan.movie.taskcenter.service.support.IMarketingService;
 import com.meituan.mobile.movie.common.enums.ClientTypeEnum;
 import com.meituan.service.mobile.movie.thrift.marketing.MarketingService;
@@ -97,7 +98,7 @@ public class MarketingServiceImpl implements IMarketingService {
             response = marketingService.assignCouponByProject(assignRequest);
         } catch (TException e) {
             log.error("assignCouponByProject error, request: {}", JSON.toJSONString(assignRequest), e);
-            return null;
+            throw new RpcInvokeException(e);
         }
 
         if (!response.isSuccess()) {

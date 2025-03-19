@@ -9,20 +9,12 @@ import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetai
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardCouponDetail;
+import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardMiaoCoinDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.export.task.enums.*;
-import com.maoyan.movie.taskcenter.export.task.models.TTask;
-import com.maoyan.movie.taskcenter.export.task.models.TTaskCondition;
-import com.maoyan.movie.taskcenter.export.task.models.TTaskConditionComposer;
-import com.maoyan.movie.taskcenter.export.task.models.TTaskConditionEventDetail;
-import com.maoyan.movie.taskcenter.export.task.models.TTaskConditionSubTaskDetail;
-import com.maoyan.movie.taskcenter.export.task.models.TTaskReward;
-import com.maoyan.movie.taskcenter.export.task.models.TTaskRewardCouponDetail;
-import com.maoyan.movie.taskcenter.export.task.models.TTaskTag;
-import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgress;
-import com.maoyan.movie.taskcenter.export.task.models.TUserTaskConditionProgressRecord;
-import com.maoyan.movie.taskcenter.export.task.models.TUserTaskProgress;
+import com.maoyan.movie.taskcenter.export.task.models.*;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -108,6 +100,18 @@ class Transformer {
                     tCouponDetail.setCouponProjectId(couponDetail.getCouponProjectId());
                     tCouponDetail.setRiskCouponProjectId(couponDetail.getRiskCouponProjectId());
                     tReward.setCouponDetail(tCouponDetail);
+                } else if (reward.getType() == TaskRewardTypeEnum.MIAO_COIN) {
+                    TaskRewardMiaoCoinDetail miaoCoinDetail = (TaskRewardMiaoCoinDetail)reward.getDetail();
+                    TTaskRewardMiaoCoinDetail tMiaoCoinDetail = new TTaskRewardMiaoCoinDetail();
+                    tMiaoCoinDetail.setNumType(TTaskRewardMiaoCoinTypeEnum.getByCode(miaoCoinDetail.getNumType().getCode()));
+                    tMiaoCoinDetail.setNum(miaoCoinDetail.getNum());
+                    tMiaoCoinDetail.setNumParamName(miaoCoinDetail.getNumParamName());
+                    tMiaoCoinDetail.setLimit(miaoCoinDetail.getLimit());
+                    tMiaoCoinDetail.setLimitDaily(miaoCoinDetail.getLimitDaily());
+                    if (miaoCoinDetail.getLimitDailyTypes() != null) {
+                        tMiaoCoinDetail.setLimitDailyTypes(miaoCoinDetail.getLimitDailyTypes());
+                    }
+                    tReward.setMiaoCoinDetail(tMiaoCoinDetail);
                 }
 
                 tRewardList.add(tReward);

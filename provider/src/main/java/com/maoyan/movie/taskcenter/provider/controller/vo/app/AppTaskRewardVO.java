@@ -3,12 +3,14 @@ package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 import com.alibaba.fastjson.JSON;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskReward;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskRewardCouponDetail;
+import com.maoyan.movie.taskcenter.domain.app.AppTaskRewardMiaoCoinDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.text.StrSubstitutor;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
 
@@ -21,7 +23,8 @@ public class AppTaskRewardVO {
     private String redirectDesc; // 跳转文案
     private String redirectUrl; // 跳转链接
     private int type; // 类型 TaskRewardTypeEnum
-    private Map<String, Object> couponDetail; // 类型相关的具体内容
+    private Map<String, Object> couponDetail; // 类型相关的具体内容-优惠券
+    private Map<String, Object> miaoCoinDetail; // 类型相关的具体内容-喵币
 
     public int getInstanceRewardId() {
         return instanceRewardId;
@@ -87,6 +90,14 @@ public class AppTaskRewardVO {
         this.couponDetail = couponDetail;
     }
 
+    public Map<String, Object> getMiaoCoinDetail() {
+        return miaoCoinDetail;
+    }
+
+    public void setMiaoCoinDetail(Map<String, Object> miaoCoinDetail) {
+        this.miaoCoinDetail = miaoCoinDetail;
+    }
+
     public AppTaskRewardVO() {
     }
 
@@ -106,6 +117,11 @@ public class AppTaskRewardVO {
             } else {
                 this.couponDetail = JSON.parseObject(JSON.toJSONString(taskReward.getCouponDetail()));
             }
+            if (taskReward.getMiaoCoinDetail() == null) {
+                this.miaoCoinDetail = new HashMap<>();
+            } else {
+                this.miaoCoinDetail = JSON.parseObject(JSON.toJSONString(taskReward.getMiaoCoinDetail()));
+            }
         }
     }
 
@@ -117,16 +133,34 @@ public class AppTaskRewardVO {
         taskReward.setImageUrl(this.imageUrl);
         taskReward.setRedirectDesc(replaceVariable(substitutor, this.redirectDesc));
         taskReward.setRedirectUrl(replaceVariable(substitutor, this.redirectUrl));
-        taskReward.setType(TaskRewardTypeEnum.getByCode(this.getType()));
-        taskReward.setCouponDetail(JSON.parseObject(JSON.toJSONString(this.couponDetail), AppTaskRewardCouponDetail.class));
-        if (taskReward.getType() == TaskRewardTypeEnum.COUPON) {
-            if (taskReward.getCouponDetail() != null) {
-                String couponProjectIdStr = replaceVariable(substitutor, taskReward.getCouponDetail().getCouponProjectId());
-                taskReward.getCouponDetail().setCouponProjectId(couponProjectIdStr);
 
-                if (StringUtils.isNotBlank(taskReward.getCouponDetail().getRiskCouponProjectId())) {
-                    String riskCouponProjectIdStr = replaceVariable(substitutor, taskReward.getCouponDetail().getRiskCouponProjectId());
-                    taskReward.getCouponDetail().setRiskCouponProjectId(riskCouponProjectIdStr);
+        taskReward.setType(TaskRewardTypeEnum.getByCode(this.getType()));
+
+        if (taskReward.getType() == TaskRewardTypeEnum.COUPON) {
+            taskReward.setCouponDetail(JSON.parseObject(JSON.toJSONString(this.couponDetail), AppTaskRewardCouponDetail.class));
+            AppTaskRewardCouponDetail couponDetail = taskReward.getCouponDetail();
+            if (couponDetail != null) {
+                String couponProjectIdStr = replaceVariable(substitutor, couponDetail.getCouponProjectId());
+                couponDetail.setCouponProjectId(couponProjectIdStr);
+
+                if (StringUtils.isNotBlank(couponDetail.getRiskCouponProjectId())) {
+                    String riskCouponProjectIdStr = replaceVariable(substitutor, couponDetail.getRiskCouponProjectId());
+                    couponDetail.setRiskCouponProjectId(riskCouponProjectIdStr);
+                }
+            }
+        } else if (taskReward.getType() == TaskRewardTypeEnum.MIAO_COIN) {
+            taskReward.setMiaoCoinDetail(JSON.parseObject(JSON.toJSONString(this.miaoCoinDetail), AppTaskRewardMiaoCoinDetail.class));
+            AppTaskRewardMiaoCoinDetail miaoCoinDetail = taskReward.getMiaoCoinDetail();
+            if (miaoCoinDetail != null) {
+                // numParamName是不支持参数的，必须直接选择事件中的配置的参数名，不能作为变量任意填
+                miaoCoinDetail.setMiaoCoinType(replaceVariable(substitutor, miaoCoinDetail.getMiaoCoinType()));
+                miaoCoinDetail.setMiaoCoinTitle(replaceVariable(substitutor, miaoCoinDetail.getMiaoCoinTitle()));
+                miaoCoinDetail.setNum(replaceVariable(substitutor, miaoCoinDetail.getNum()));
+                miaoCoinDetail.setLimit(replaceVariable(substitutor, miaoCoinDetail.getLimit()));
+                miaoCoinDetail.setLimitDaily(replaceVariable(substitutor, miaoCoinDetail.getLimitDaily()));
+                if (miaoCoinDetail.getLimitDailyTypes() != null) {
+                    miaoCoinDetail.setLimitDailyTypes(miaoCoinDetail.getLimitDailyTypes().stream().
+                            map(t -> replaceVariable(substitutor, t)).collect(Collectors.toList()));
                 }
             }
         }
@@ -144,6 +178,7 @@ public class AppTaskRewardVO {
                 ", redirectUrl='" + redirectUrl + '\'' +
                 ", type=" + type +
                 ", couponDetail=" + couponDetail +
+                ", miaoCoinDetail=" + miaoCoinDetail +
                 '}';
     }
 }
