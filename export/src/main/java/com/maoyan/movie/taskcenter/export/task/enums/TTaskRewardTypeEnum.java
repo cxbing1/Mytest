@@ -11,7 +11,10 @@ public enum TTaskRewardTypeEnum {
     UNKNOWN(0, "未知奖励"),
 
     @Comments("优惠券")
-    COUPON(1, "优惠券");
+    COUPON(1, "优惠券"),
+
+    @Comments("喵币")
+    MIAO_COIN(2, "喵币");;
 
     private int code;
     private String name;
