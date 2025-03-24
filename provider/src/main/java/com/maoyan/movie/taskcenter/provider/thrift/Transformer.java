@@ -93,14 +93,15 @@ class Transformer {
                 tReward.setImageUrl(reward.getImageUrl());
                 tReward.setRedirectDesc(reward.getRedirectDesc());
                 tReward.setRedirectUrl(reward.getRedirectUrl());
-                tReward.setType(TTaskRewardTypeEnum.getByCode(reward.getType().getCode()));
                 if (reward.getType() == TaskRewardTypeEnum.COUPON) {
+                    tReward.setType(TTaskRewardTypeEnum.COUPON);
                     TaskRewardCouponDetail couponDetail = (TaskRewardCouponDetail)reward.getDetail();
                     TTaskRewardCouponDetail tCouponDetail = new TTaskRewardCouponDetail();
                     tCouponDetail.setCouponProjectId(couponDetail.getCouponProjectId());
                     tCouponDetail.setRiskCouponProjectId(couponDetail.getRiskCouponProjectId());
                     tReward.setCouponDetail(tCouponDetail);
                 } else if (reward.getType() == TaskRewardTypeEnum.MIAO_COIN) {
+                    tReward.setType(TTaskRewardTypeEnum.MIAO_COIN);
                     TaskRewardMiaoCoinDetail miaoCoinDetail = (TaskRewardMiaoCoinDetail)reward.getDetail();
                     TTaskRewardMiaoCoinDetail tMiaoCoinDetail = new TTaskRewardMiaoCoinDetail();
                     tMiaoCoinDetail.setNumType(TTaskRewardMiaoCoinTypeEnum.getByCode(miaoCoinDetail.getNumType().getCode()));
