@@ -110,7 +110,7 @@
             <dependency>
                 <groupId>com.maoyan</groupId>
                 <artifactId>movie-taskcenter-export</artifactId>
-                <version>1.1.6</version>
+                <version>1.1.7-SNAPSHOT</version>
             </dependency>
 
             <dependency>

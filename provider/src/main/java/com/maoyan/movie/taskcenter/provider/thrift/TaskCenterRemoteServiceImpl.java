@@ -3,10 +3,13 @@ package com.maoyan.movie.taskcenter.provider.thrift;
 import com.dianping.cat.Cat;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.biz.ITaskCenterApp;
+import com.maoyan.movie.taskcenter.biz.app.IAppBiz;
 import com.maoyan.movie.taskcenter.biz.discovery.ITagBiz;
 import com.maoyan.movie.taskcenter.biz.event.IEventBiz;
+import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.common.executor.BizExecutor;
 import com.maoyan.movie.taskcenter.common.util.Consts;
+import com.maoyan.movie.taskcenter.domain.app.App;
 import com.maoyan.movie.taskcenter.domain.discovery.Tag;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.EventStatusEnum;
@@ -63,6 +66,10 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     private ITaskCenterApp taskCenterApp;
     @Resource
     private ITagBiz tagBiz;
+    @Resource
+    private IAppBiz appBiz;
+    @Resource
+    private ITaskBiz taskBiz;
 
     @Override
     public TGetTaskResponse getTask(TGetTaskRequest request) {
@@ -93,7 +100,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
     @Override
     public TGetTaskListResponse getTaskList(TGetTaskListRequest request) {
         TGetTaskListResponse response = new TGetTaskListResponse();
-        if (CollectionUtils.isEmpty(request.getTaskIdList()) && CollectionUtils.isEmpty(request.getTaskGidList())) {
+        if (CollectionUtils.isEmpty(request.getTaskIdList()) && CollectionUtils.isEmpty(request.getTaskGidList()) && StringUtils.isBlank(request.getAppId())) {
             response.setData(Collections.emptyList());
             response.setSuccess(true);
             return response;
@@ -101,6 +108,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
         List<TTask> taskList = new ArrayList<>();
         try {
             List<Future<Task>> getTaskFutureList = null;
+            List<Task> taskListByAppId = null;
             if (CollectionUtils.isNotEmpty(request.getTaskIdList())) {
                 getTaskFutureList = request.getTaskIdList().stream()
                         .map(taskId -> BizExecutor.getThreadPool().submit(() -> taskCenterApp.getTask(taskId)))
@@ -109,10 +117,18 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
                 getTaskFutureList = request.getTaskGidList().stream()
                         .map(gid -> BizExecutor.getThreadPool().submit(() -> taskCenterApp.getTask(gid)))
                         .collect(Collectors.toList());
+            } else if (StringUtils.isNotBlank(request.getAppId())) {
+                App app = appBiz.getApp(request.getAppId());
+                taskListByAppId = taskBiz.getTaskByAppId(app.getId());
             }
             if (getTaskFutureList != null) {
                 for (Future<Task> future : getTaskFutureList) {
                     taskList.add(Transformer.buildTTask(future.get()));
+                }
+            }
+            if (CollectionUtils.isNotEmpty(taskListByAppId)) {
+                for (Task task : taskListByAppId) {
+                    taskList.add(Transformer.buildTTask(task));
                 }
             }
             response.setData(taskList);
