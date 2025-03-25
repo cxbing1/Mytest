@@ -6,9 +6,9 @@ import org.apache.ibatis.annotations.*;
 public interface IMiaoCoinRewardRecordDAO {
 
     @Insert({"INSERT INTO user_reward_miao_coin",
-            "(user_id, channel_id, final_num, status, expect_num, before_num_daily)",
+            "(user_id, channel_id, status, final_num, expect_num, before_num_daily)",
             "VALUES(",
-            "#{userId}, #{channelId}, #{finalNum}, #{status}, #{expectNum}, #{beforeNumDaily}",
+            "#{userId}, #{channelId}, #{status}, #{finalNum}, #{expectNum}, #{beforeNumDaily}",
             ")"
     })
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
@@ -17,8 +17,8 @@ public interface IMiaoCoinRewardRecordDAO {
     @Update({"UPDATE user_reward_miao_coin SET ",
             "user_id = #{userId}, ",
             "channel_id = #{channelId}, ",
-            "final_num = #{finalNum}, ",
             "status = #{status}, ",
+            "final_num = #{finalNum}, ",
             "expect_num = #{expectNum}, ",
             "before_num_daily = #{beforeNumDaily} ",
             "WHERE id = #{id} AND user_id = #{userId}"})

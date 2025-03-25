@@ -13,10 +13,10 @@ public class UserMiaoCoinRewardPO {
     private int id;
     private long userId;
     private int channelId;
-    private int finalNum; // 最终发放值
     private int status; // 发放状态，0失败，1成功
+    private int finalNum; // 最终发放值
     private int expectNum; // 原始期望发放值
-    private int beforeNumDaily; // 发放前的日上线，不限制每日上限时，该字段是0
+    private int beforeNumDaily; // 发放前的日发放值，不限制每日上限时，该字段是0
     private Date created;
     private Date updated;
 }
