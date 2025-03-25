@@ -7,8 +7,10 @@ import com.maoyan.movie.taskcenter.domain.task.TaskPeriodLengthUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils;
+import com.maoyan.movie.taskcenter.provider.controller.vo.task.AbTestVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.EnvSettingVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskNoticeVO;
+import lombok.Data;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.text.StrSubstitutor;
@@ -24,6 +26,7 @@ import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorU
  * 应用的VO
  * 注意：boolean对象不要使用is开头，否则jackson无法识别该字段，例如使用boolean template，不要用isTemplate
  */
+@Data
 public class AppVO {
 
     /**
@@ -148,6 +151,11 @@ public class AppVO {
     private EnvSettingVO envSetting;
 
     /**
+     * AB测试配置
+     */
+    private AbTestVO abTest;
+
+    /**
      * 创建人mis号
      */
     private String creatorMis;
@@ -166,222 +174,6 @@ public class AppVO {
      * 更新时间
      */
     private long updated;
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public String getAppId() {
-        return appId;
-    }
-
-    public void setAppId(String appId) {
-        this.appId = appId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public boolean isTemplate() {
-        return template;
-    }
-
-    public void setTemplate(boolean template) {
-        this.template = template;
-    }
-
-    public List<Integer> getChannelList() {
-        return channelList;
-    }
-
-    public void setChannelList(List<Integer> channelList) {
-        this.channelList = channelList;
-    }
-
-    public int getOnlineStatus() {
-        return onlineStatus;
-    }
-
-    public void setOnlineStatus(int onlineStatus) {
-        this.onlineStatus = onlineStatus;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getSubTitle() {
-        return subTitle;
-    }
-
-    public void setSubTitle(String subTitle) {
-        this.subTitle = subTitle;
-    }
-
-    public String getImageUrl() {
-        return imageUrl;
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
-    }
-
-    public Long getStartTime() {
-        return startTime;
-    }
-
-    public void setStartTime(Long startTime) {
-        this.startTime = startTime;
-    }
-
-    public Long getEndTime() {
-        return endTime;
-    }
-
-    public void setEndTime(Long endTime) {
-        this.endTime = endTime;
-    }
-
-    public boolean isAutoStart() {
-        return autoStart;
-    }
-
-    public void setAutoStart(boolean autoStart) {
-        this.autoStart = autoStart;
-    }
-
-    public int getPeriodType() {
-        return periodType;
-    }
-
-    public void setPeriodType(int periodType) {
-        this.periodType = periodType;
-    }
-
-    public long getPeriodLength() {
-        return periodLength;
-    }
-
-    public void setPeriodLength(long periodLength) {
-        this.periodLength = periodLength;
-    }
-
-    public int getPeriodLengthUnit() {
-        return periodLengthUnit;
-    }
-
-    public void setPeriodLengthUnit(int periodLengthUnit) {
-        this.periodLengthUnit = periodLengthUnit;
-    }
-
-    public int getPeriodCountIn() {
-        return periodCountIn;
-    }
-
-    public void setPeriodCountIn(int periodCountIn) {
-        this.periodCountIn = periodCountIn;
-    }
-
-    public int getPeriodCountTotal() {
-        return periodCountTotal;
-    }
-
-    public void setPeriodCountTotal(int periodCountTotal) {
-        this.periodCountTotal = periodCountTotal;
-    }
-
-    public List<AppParamVO> getAppParamList() {
-        return appParamList;
-    }
-
-    public void setAppParamList(List<AppParamVO> appParamList) {
-        this.appParamList = appParamList;
-    }
-
-    public List<AppTaskVO> getTaskList() {
-        return taskList;
-    }
-
-    public void setTaskList(List<AppTaskVO> taskList) {
-        this.taskList = taskList;
-    }
-
-    public List<TaskNoticeVO> getNoticeList() {
-        return noticeList;
-    }
-
-    public void setNoticeList(List<TaskNoticeVO> noticeList) {
-        this.noticeList = noticeList;
-    }
-
-    public List<String> getAdminMisList() {
-        return adminMisList;
-    }
-
-    public void setAdminMisList(List<String> adminMisList) {
-        this.adminMisList = adminMisList;
-    }
-
-    public EnvSettingVO getEnvSetting() {
-        return envSetting;
-    }
-
-    public void setEnvSetting(EnvSettingVO envSetting) {
-        this.envSetting = envSetting;
-    }
-
-    public String getCreatorMis() {
-        return creatorMis;
-    }
-
-    public void setCreatorMis(String creatorMis) {
-        this.creatorMis = creatorMis;
-    }
-
-    public String getLastUpdaterMis() {
-        return lastUpdaterMis;
-    }
-
-    public void setLastUpdaterMis(String lastUpdaterMis) {
-        this.lastUpdaterMis = lastUpdaterMis;
-    }
-
-    public long getCreated() {
-        return created;
-    }
-
-    public void setCreated(long created) {
-        this.created = created;
-    }
-
-    public long getUpdated() {
-        return updated;
-    }
-
-    public void setUpdated(long updated) {
-        this.updated = updated;
-    }
 
     public AppVO() {
     }
@@ -465,6 +257,9 @@ public class AppVO {
         if (app.getEnvSetting() != null) {
             this.envSetting = new EnvSettingVO(app.getEnvSetting(), isClone);
         }
+        if (app.getAbTest() != null) {
+            this.abTest = new AbTestVO(app.getAbTest(), isClone);
+        }
         this.creatorMis = app.getCreatorMis();
         this.lastUpdaterMis = app.getLastUpdaterMis();
         if (app.getCreated() != null) {
@@ -491,7 +286,6 @@ public class AppVO {
 
         App app = new App();
         appWithTasks.setApp(app);
-
 
         List<AppParam> appParamList = null;
         if (this.appParamList != null) {

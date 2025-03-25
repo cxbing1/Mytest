@@ -14,6 +14,7 @@ import com.maoyan.movie.taskcenter.domain.task.notice.OctoThriftNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.reward.*;
+import com.maoyan.movie.taskcenter.domain.task.support.AbTest;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import com.maoyan.movie.taskcenter.service.app.IAppRepository;
 import com.maoyan.movie.taskcenter.service.support.IAdminLogService;
@@ -400,6 +401,12 @@ public class AppBizImpl implements IAppBiz {
         }
 
         task.setCustomParam(appTask.getCustomParam());
+
+        if (appTask.getAbTest() != null) {
+            task.setAbTest(new AbTest(appTask.getAbTest()));
+        } else if (app.getAbTest() != null) {
+            task.setAbTest(new AbTest(app.getAbTest()));
+        }
 
         if (appTask.getTagList() != null) {
             task.setTaskTagList(appTask.getTagList().stream().map(st -> {

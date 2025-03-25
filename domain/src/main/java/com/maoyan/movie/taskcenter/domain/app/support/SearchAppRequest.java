@@ -1,8 +1,11 @@
 package com.maoyan.movie.taskcenter.domain.app.support;
 
+import lombok.ToString;
+
 /**
  * 搜索任务的请求
  */
+@ToString
 public class SearchAppRequest {
 
     private Integer id;
@@ -105,20 +108,4 @@ public class SearchAppRequest {
         this.limit = limit;
     }
 
-    @Override
-    public String toString() {
-        return "SearchAppRequest{" +
-                "id=" + id +
-                ", appId='" + appId + '\'' +
-                ", name='" + name + '\'' +
-                ", titleOrSubTitle='" + titleOrSubTitle + '\'' +
-                ", channelId=" + channelId +
-                ", onlineStatus=" + onlineStatus +
-                ", adminMis='" + adminMis + '\'' +
-                ", mineMis='" + mineMis + '\'' +
-                ", templateOnly=" + templateOnly +
-                ", offset=" + offset +
-                ", limit=" + limit +
-                '}';
-    }
 }

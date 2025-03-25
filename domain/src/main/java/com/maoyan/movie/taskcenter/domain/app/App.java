@@ -3,7 +3,9 @@ package com.maoyan.movie.taskcenter.domain.app;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodLengthUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
+import com.maoyan.movie.taskcenter.domain.task.support.AbTest;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
+import lombok.Data;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -12,6 +14,7 @@ import java.util.List;
 /**
  * 应用，包含了一系列任务的应用信息
  */
+@Data
 public class App implements Serializable {
 
     private static final long serialVersionUID = -1263047010309673304L;
@@ -128,6 +131,11 @@ public class App implements Serializable {
     private EnvSetting envSetting;
 
     /**
+     * AB测试设置
+     */
+    private AbTest abTest;
+
+    /**
      * app原始信息，AppVO类序列化为json结构字符串
      */
     private String originAppJson;
@@ -152,252 +160,4 @@ public class App implements Serializable {
      */
     private Date updated;
 
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public String getAppId() {
-        return appId;
-    }
-
-    public void setAppId(String appId) {
-        this.appId = appId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public boolean isTemplate() {
-        return isTemplate;
-    }
-
-    public void setTemplate(boolean template) {
-        isTemplate = template;
-    }
-
-    public List<Integer> getChannelList() {
-        return channelList;
-    }
-
-    public void setChannelList(List<Integer> channelList) {
-        this.channelList = channelList;
-    }
-
-    public AppStatusEnum getOnlineStatus() {
-        return onlineStatus;
-    }
-
-    public void setOnlineStatus(AppStatusEnum onlineStatus) {
-        this.onlineStatus = onlineStatus;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getSubTitle() {
-        return subTitle;
-    }
-
-    public void setSubTitle(String subTitle) {
-        this.subTitle = subTitle;
-    }
-
-    public String getImageUrl() {
-        return imageUrl;
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
-    }
-
-    public Date getStartTime() {
-        return startTime;
-    }
-
-    public void setStartTime(Date startTime) {
-        this.startTime = startTime;
-    }
-
-    public Date getEndTime() {
-        return endTime;
-    }
-
-    public void setEndTime(Date endTime) {
-        this.endTime = endTime;
-    }
-
-    public boolean isAutoStart() {
-        return autoStart;
-    }
-
-    public void setAutoStart(boolean autoStart) {
-        this.autoStart = autoStart;
-    }
-
-    public TaskPeriodTypeEnum getPeriodType() {
-        return periodType;
-    }
-
-    public void setPeriodType(TaskPeriodTypeEnum periodType) {
-        this.periodType = periodType;
-    }
-
-    public long getPeriodLength() {
-        return periodLength;
-    }
-
-    public void setPeriodLength(long periodLength) {
-        this.periodLength = periodLength;
-    }
-
-    public TaskPeriodLengthUnitEnum getPeriodLengthUnit() {
-        return periodLengthUnit;
-    }
-
-    public void setPeriodLengthUnit(TaskPeriodLengthUnitEnum periodLengthUnit) {
-        this.periodLengthUnit = periodLengthUnit;
-    }
-
-    public int getPeriodCountIn() {
-        return periodCountIn;
-    }
-
-    public void setPeriodCountIn(int periodCountIn) {
-        this.periodCountIn = periodCountIn;
-    }
-
-    public int getPeriodCountTotal() {
-        return periodCountTotal;
-    }
-
-    public void setPeriodCountTotal(int periodCountTotal) {
-        this.periodCountTotal = periodCountTotal;
-    }
-
-    public List<AppParam> getAppParamList() {
-        return appParamList;
-    }
-
-    public void setAppParamList(List<AppParam> appParamList) {
-        this.appParamList = appParamList;
-    }
-
-    public List<TaskNotice> getNoticeList() {
-        return noticeList;
-    }
-
-    public void setNoticeList(List<TaskNotice> noticeList) {
-        this.noticeList = noticeList;
-    }
-
-    public List<String> getAdminMisList() {
-        return adminMisList;
-    }
-
-    public void setAdminMisList(List<String> adminMisList) {
-        this.adminMisList = adminMisList;
-    }
-
-    public EnvSetting getEnvSetting() {
-        return envSetting;
-    }
-
-    public void setEnvSetting(EnvSetting envSetting) {
-        this.envSetting = envSetting;
-    }
-
-    public String getOriginAppJson() {
-        return originAppJson;
-    }
-
-    public void setOriginAppJson(String originAppJson) {
-        this.originAppJson = originAppJson;
-    }
-
-    public String getCreatorMis() {
-        return creatorMis;
-    }
-
-    public void setCreatorMis(String creatorMis) {
-        this.creatorMis = creatorMis;
-    }
-
-    public String getLastUpdaterMis() {
-        return lastUpdaterMis;
-    }
-
-    public void setLastUpdaterMis(String lastUpdaterMis) {
-        this.lastUpdaterMis = lastUpdaterMis;
-    }
-
-    public Date getCreated() {
-        return created;
-    }
-
-    public void setCreated(Date created) {
-        this.created = created;
-    }
-
-    public Date getUpdated() {
-        return updated;
-    }
-
-    public void setUpdated(Date updated) {
-        this.updated = updated;
-    }
-
-    @Override
-    public String toString() {
-        return "App{" +
-                "id=" + id +
-                ", appId='" + appId + '\'' +
-                ", name='" + name + '\'' +
-                ", description='" + description + '\'' +
-                ", isTemplate='" + isTemplate + '\'' +
-                ", channelList=" + channelList +
-                ", onlineStatus=" + onlineStatus +
-                ", title='" + title + '\'' +
-                ", subTitle='" + subTitle + '\'' +
-                ", imageUrl='" + imageUrl + '\'' +
-                ", startTime=" + startTime +
-                ", endTime=" + endTime +
-                ", autoStart=" + autoStart +
-                ", periodType=" + periodType +
-                ", periodLength=" + periodLength +
-                ", periodLengthUnit=" + periodLengthUnit +
-                ", periodCountIn=" + periodCountIn +
-                ", periodCountTotal=" + periodCountTotal +
-                ", appParamList=" + appParamList +
-                ", noticeList=" + noticeList +
-                ", adminMisList=" + adminMisList +
-                ", envSetting=" + envSetting +
-                ", originAppJson=" + originAppJson +
-                ", creatorMis='" + creatorMis + '\'' +
-                ", lastUpdaterMis='" + lastUpdaterMis + '\'' +
-                ", created=" + created +
-                ", updated=" + updated +
-                '}';
-    }
 }

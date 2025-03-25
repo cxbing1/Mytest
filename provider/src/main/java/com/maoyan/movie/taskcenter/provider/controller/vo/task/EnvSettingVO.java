@@ -21,7 +21,7 @@ public class EnvSettingVO {
     }
 
     public EnvSettingVO(EnvSetting envSetting, boolean isClone) {
-        this.prodDisable = envSetting.getProdDisable();
+        this.prodDisable = envSetting.isProdDisable();
         this.prodWhiteList = envSetting.getProdWhiteList();
     }
 

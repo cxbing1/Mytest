@@ -9,6 +9,7 @@ import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetai
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.*;
+import lombok.ToString;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.text.StrSubstitutor;
 
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 
 import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
 
+@ToString
 public class AppTaskConditionVO {
 
     private static final String RULE_TYPE = "type";

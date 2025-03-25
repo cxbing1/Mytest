@@ -5,6 +5,7 @@ import com.maoyan.movie.taskcenter.domain.app.AppTaskReward;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskRewardCouponDetail;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskRewardMiaoCoinDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
+import lombok.ToString;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.text.StrSubstitutor;
 
@@ -14,6 +15,7 @@ import java.util.stream.Collectors;
 
 import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
 
+@ToString
 public class AppTaskRewardVO {
 
     private int instanceRewardId; // 实例奖励ID
