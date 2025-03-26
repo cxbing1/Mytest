@@ -75,15 +75,13 @@ public class AdminUserProgressController {
             if (CollectionUtils.isEmpty(taskList)) {
                 throw new BizException(403, "未找到应用相关的任务");
             }
-            if (taskList != null) {
-                keepAppTaskOrder(appWithTasks, taskList);
-                taskList.forEach(task -> {
-                    List<UserTaskProgressDetailVO> progressDetailList = getUserTaskProgressDetailList(userId, task, statusEnum, startTime, endTime);
-                    if (progressDetailList != null) {
-                        taskProgressList.addAll(progressDetailList);
-                    }
-                });
-            }
+            keepAppTaskOrder(appWithTasks, taskList);
+            taskList.forEach(task -> {
+                List<UserTaskProgressDetailVO> progressDetailList = getUserTaskProgressDetailList(userId, task, statusEnum, startTime, endTime);
+                if (progressDetailList != null) {
+                    taskProgressList.addAll(progressDetailList);
+                }
+            });
 
         } else if (StringUtils.isNotEmpty(taskGid)) {
             Task task = taskBiz.getTask(taskGid);
