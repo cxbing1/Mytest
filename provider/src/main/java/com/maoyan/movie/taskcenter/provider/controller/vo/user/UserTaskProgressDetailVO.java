@@ -1,0 +1,53 @@
+package com.maoyan.movie.taskcenter.provider.controller.vo.user;
+
+import lombok.Data;
+
+import java.util.Date;
+import java.util.List;
+
+/**
+ * [管理后台端]用户进度详情
+ */
+@Data
+public class UserTaskProgressDetailVO {
+
+    private int taskId;
+    private String taskName;
+    private long userId;
+    private int channelId;
+    private boolean finished;
+    private long createTime;
+    private long finishTime;
+
+    private List<ConditionProgressVO> conditionProgressList;
+    private List<RewardDetailVO> rewardList;
+
+    @Data
+    public static class ConditionProgressVO {
+        private int taskConditionId;
+        private long taskConditionProgressId;
+        private String conditionTitle;
+        private boolean finished;
+        private long finishedTime;
+        private long currentValue;
+        private long targetValue;
+        private List<ConditionProgressRecordVO> recordList;
+    }
+
+    @Data
+    public static class ConditionProgressRecordVO {
+        private int bizType;
+        private String bizId;
+        private long count;
+        private String idempotentKey;
+        private long eventTime;
+        private long created;
+    }
+
+    @Data
+    public static class RewardDetailVO {
+        private String title;
+        private int type; // 优惠券、喵币
+        private String detailDesc; // 详情内容，按类型不同
+    }
+}

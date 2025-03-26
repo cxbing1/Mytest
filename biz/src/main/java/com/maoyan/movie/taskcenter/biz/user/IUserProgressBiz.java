@@ -1,10 +1,8 @@
 package com.maoyan.movie.taskcenter.biz.user;
 
 import com.maoyan.movie.taskcenter.domain.task.Task;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.*;
+
 import java.util.Date;
 import java.util.List;
 
@@ -84,6 +82,20 @@ public interface IUserProgressBiz {
      * @return 已完成的和进行中的进度，不包含未开始的
      */
     List<TaskUserProgress> getProgressListAtTimeForRunningTask(long userId, Task task, long progressAtTime);
+
+    /**
+     * 【admin专用】获取用户在时间段内的进度列表；包含已下线任务，不校验任务的进度数量
+     * @param userId 用户ID
+     * @param taskId 任务ID
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 已完成的和进行中的进度，不包含未开始的
+     */
+    List<TaskUserProgress> getProgressListInTimeRange(long userId,
+                                                      int taskId,
+                                                      TaskUserProgressStatusEnum taskUserProgressStatusEnum,
+                                                      Date startTime,
+                                                      Date endTime);
 
     /**
      * 在一个已上线的任务中，获取用户在对应周期的一个已完成进度

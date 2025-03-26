@@ -14,10 +14,7 @@ import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditio
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.CanStartNewStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskRunningStatusEnum;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.*;
 import com.maoyan.movie.taskcenter.service.user.ITaskProgressRepository;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -187,6 +184,23 @@ public class UserProgressBizImpl implements IUserProgressBiz {
                 taskUserProgressList = taskUserProgressList.subList(0, maxProgressCount);
             }
         }
+        return taskUserProgressList;
+    }
+
+    @Override
+    public List<TaskUserProgress> getProgressListInTimeRange(long userId,
+                                                             int taskId,
+                                                             TaskUserProgressStatusEnum statusEnum,
+                                                             Date startTime,
+                                                             Date endTime) {
+        Preconditions.checkArgument(userId > 0, "用户ID无效");
+        Preconditions.checkArgument(taskId > 0, "无效的任务ID");
+        if (startTime != null && endTime != null) {
+            Preconditions.checkArgument(startTime.getTime() < endTime.getTime(), "无效的时间范围参数");
+        }
+
+        List<TaskUserProgress> taskUserProgressList = taskProgressRepository.getProgressListInTimeRange(userId,
+                taskId, statusEnum, startTime, endTime);
         return taskUserProgressList;
     }
 

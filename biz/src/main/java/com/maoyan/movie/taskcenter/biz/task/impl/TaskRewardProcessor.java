@@ -13,10 +13,7 @@ import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.reward.*;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
-import com.maoyan.movie.taskcenter.domain.user.reward.IUserRewardDetail;
-import com.maoyan.movie.taskcenter.domain.user.reward.UserCouponReward;
-import com.maoyan.movie.taskcenter.domain.user.reward.UserMiaoCoinReward;
-import com.maoyan.movie.taskcenter.domain.user.reward.UserReward;
+import com.maoyan.movie.taskcenter.domain.user.reward.*;
 import com.maoyan.movie.taskcenter.service.support.IMarketingService;
 import com.maoyan.movie.taskcenter.service.support.IVCoinService;
 import com.maoyan.movie.taskcenter.service.user.IRewardRecordRepository;
@@ -165,8 +162,8 @@ class TaskRewardProcessor {
             return null;
         }
         // send coupon
-        int couponProjectStatus = 1;
-        int riskCouponProjectStatus = 1;
+        RewardCouponStatusEnum couponProjectStatus = RewardCouponStatusEnum.FAILD;
+        RewardCouponStatusEnum riskCouponProjectStatus = RewardCouponStatusEnum.FAILD;
         AssignProjectResultDO normalCouponResult = assignCoupon(context, processResult, COUPON_TYPE_TASK_NORMAL, taskRewardCouponDetail.getCouponProjectId());
         if (normalCouponResult == null || CollectionUtils.isEmpty(normalCouponResult.getCouponInfoList())) {
             // send fail
@@ -177,23 +174,23 @@ class TaskRewardProcessor {
                     LOGGER.error("deliver risk coupon failed, context: {}, processResult: {}, couponId: {}", context, processResult, taskRewardCouponDetail.getRiskCouponProjectId());
                 } else {
                     // send success
-                    riskCouponProjectStatus = 0;
+                    riskCouponProjectStatus = RewardCouponStatusEnum.SUCCESS;
                 }
             } else {
                 LOGGER.error("deliver normal coupon failed, context: {}, processResult: {}, couponId: {}", context, processResult, taskRewardCouponDetail.getCouponProjectId());
             }
         } else {
             // send success
-            couponProjectStatus = 0;
+            couponProjectStatus = RewardCouponStatusEnum.SUCCESS;
         }
 
         UserCouponReward couponReward = new UserCouponReward();
         couponReward.setUserId(context.getUserId());
         couponReward.setChannelId(context.getChannelId());
         couponReward.setCouponProjectId(taskRewardCouponDetail.getCouponProjectId());
-        couponReward.setCouponProjectStatus(couponProjectStatus);
+        couponReward.setCouponProjectStatus(couponProjectStatus.getCode());
         couponReward.setRiskCouponProjectId(taskRewardCouponDetail.getRiskCouponProjectId());
-        couponReward.setRiskCouponProjectStatus(riskCouponProjectStatus);
+        couponReward.setRiskCouponProjectStatus(riskCouponProjectStatus.getCode());
         return couponReward;
     }
 

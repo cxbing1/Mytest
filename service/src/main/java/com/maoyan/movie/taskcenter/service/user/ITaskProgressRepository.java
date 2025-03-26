@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.service.user;
 
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgressStatusEnum;
 
 import java.util.Date;
 import java.util.List;
@@ -37,11 +38,16 @@ public interface ITaskProgressRepository {
      * 获取一个指定时间段内的用户任务进度
      * @param userId
      * @param taskId
+     * @param taskUserProgressStatusEnum
      * @param beginTime
      * @param endTime
      * @return
      */
-    List<TaskUserProgress> getProgressListInTimeRange(long userId, int taskId, Date beginTime, Date endTime);
+    List<TaskUserProgress> getProgressListInTimeRange(long userId,
+                                                      int taskId,
+                                                      TaskUserProgressStatusEnum taskUserProgressStatusEnum,
+                                                      Date beginTime,
+                                                      Date endTime);
 
     /**
      * 获取一个指定时间段内，最近完成的用户任务进度列表，只查询最近达成的最多limit个
