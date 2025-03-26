@@ -72,6 +72,9 @@ public class AdminUserProgressController {
                 throw new BizException(403, "应用不存在");
             }
             List<Task> taskList = taskBiz.getTaskByAppId(appWithTasks.getApp().getId());
+            if (CollectionUtils.isEmpty(taskList)) {
+                throw new BizException(403, "未找到应用相关的任务");
+            }
             if (taskList != null) {
                 keepAppTaskOrder(appWithTasks, taskList);
                 taskList.forEach(task -> {
