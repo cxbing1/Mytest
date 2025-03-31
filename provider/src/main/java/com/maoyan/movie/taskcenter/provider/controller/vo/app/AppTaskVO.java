@@ -12,6 +12,7 @@ import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEn
 import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.*;
+import lombok.ToString;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.text.StrSubstitutor;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
 
 import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
 
+@ToString
 public class AppTaskVO {
 
     // 任务ID
@@ -103,6 +105,9 @@ public class AppTaskVO {
 
     // 业务自定义参数
     private String customParam;
+
+    // ab测试
+    private AbTestVO abTest;
 
     private Date created;
 
@@ -314,6 +319,14 @@ public class AppTaskVO {
 
     public void setCustomParam(String customParam) {
         this.customParam = customParam;
+    }
+
+    public AbTestVO getAbTest() {
+        return abTest;
+    }
+
+    public void setAbTest(AbTestVO abTest) {
+        this.abTest = abTest;
     }
 
     public Date getCreated() {

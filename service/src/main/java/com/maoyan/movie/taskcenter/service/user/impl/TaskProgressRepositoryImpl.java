@@ -8,10 +8,7 @@ import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskConditionUserProgr
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskConditionUserProgressRecordDAO;
 import com.maoyan.movie.taskcenter.dao.user.taskprogress.ITaskUserProgressDAO;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgress;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecord;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskConditionUserProgressRecordKey;
-import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
+import com.maoyan.movie.taskcenter.domain.user.taskprogress.*;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressPO;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskConditionUserProgressRecordPO;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.po.TaskUserProgressPO;
@@ -54,6 +51,7 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     @Resource
     private ILeafService leafService;
 
+    private static final String ADMIN_SORT_COLUMN = "created_time";
     private static final Date INIT_EVENT_TIME = new Date(2000 - 1900, 1, 1); // 数据库新增的eventTime列，默认值1970-1-1
 
     /**
@@ -198,13 +196,22 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
     }
 
     @Override
-    public List<TaskUserProgress> getProgressListInTimeRange(long userId, int taskId, Date beginTime, Date endTime) {
+    public List<TaskUserProgress> getProgressListInTimeRange(long userId, int taskId,
+                                                             TaskUserProgressStatusEnum taskUserProgressStatusEnum,
+                                                             Date beginTime, Date endTime) {
         Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
         Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
-        Preconditions.checkArgument(beginTime != null && beginTime.getTime() > 0, "beginTime must be greater than 0");
+        Preconditions.checkArgument(beginTime == null || beginTime.getTime() > 0, "beginTime must be null or >0");
         Preconditions.checkArgument(endTime == null || endTime.after(beginTime), "endTime must be null or after beginTime");
 
-        List<Long> progressIdList = taskUserProgressDAO.getProgressIdListInTimeRange(userId, taskId, beginTime, endTime);
+        List<Long> progressIdList = null;
+        if (taskUserProgressStatusEnum == null || taskUserProgressStatusEnum == TaskUserProgressStatusEnum.NO_FILTER) {
+            progressIdList = taskUserProgressDAO.getProgressIdListInTimeRange(userId, taskId, beginTime, endTime);
+        } else {
+            progressIdList = taskUserProgressDAO.getFinishedProgressIdListInTimeRange(userId, taskId,
+                    taskUserProgressStatusEnum == TaskUserProgressStatusEnum.FINISHED,
+                    beginTime, endTime);
+        }
         if (CollectionUtils.isEmpty(progressIdList)) {
             return null;
         }
@@ -212,6 +219,48 @@ public class TaskProgressRepositoryImpl implements ITaskProgressRepository {
                 map(progressId -> cacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
                 filter(Objects::nonNull).
                 sorted(SAME_PERIOD_PROGRESS_COMPARATOR_CREATED).
+                collect(Collectors.toList());
+    }
+
+    @Override
+    public int getProgressListTotalInTimeRange(long userId, int taskId, TaskUserProgressStatusEnum taskUserProgressStatusEnum, Date beginTime, Date endTime) {
+        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(beginTime == null || beginTime.getTime() > 0, "beginTime must be null or >0");
+        Preconditions.checkArgument(endTime == null || endTime.after(beginTime), "endTime must be null or after beginTime");
+
+        if (taskUserProgressStatusEnum == null || taskUserProgressStatusEnum == TaskUserProgressStatusEnum.NO_FILTER) {
+            return taskUserProgressDAO.getProgressIdListTotalInTimeRange(userId, taskId, beginTime, endTime);
+        } else {
+            return taskUserProgressDAO.getFinishedProgressIdListTotalInTimeRange(userId, taskId,
+                    taskUserProgressStatusEnum == TaskUserProgressStatusEnum.FINISHED,
+                    beginTime, endTime);
+        }
+    }
+
+    @Override
+    public List<TaskUserProgress> getProgressListInTimeRangeByPage(long userId, int taskId,
+                                                                   TaskUserProgressStatusEnum taskUserProgressStatusEnum,
+                                                                   Date beginTime, Date endTime,
+                                                                   int offset, int limit) {
+        Preconditions.checkArgument(userId > 0, "userId must be greater than 0");
+        Preconditions.checkArgument(taskId > 0, "taskId must be greater than 0");
+        Preconditions.checkArgument(beginTime == null || beginTime.getTime() > 0, "beginTime must be null or >0");
+        Preconditions.checkArgument(endTime == null || endTime.after(beginTime), "endTime must be null or after beginTime");
+
+        List<Long> progressIdList = null;
+        if (taskUserProgressStatusEnum == null || taskUserProgressStatusEnum == TaskUserProgressStatusEnum.NO_FILTER) {
+            progressIdList = taskUserProgressDAO.getProgressIdListInTimeRangeByPage(userId, taskId, beginTime, endTime, offset, limit, ADMIN_SORT_COLUMN);
+        } else {
+            progressIdList = taskUserProgressDAO.getFinishedProgressIdListInTimeRangeByPage(userId, taskId,
+                    taskUserProgressStatusEnum == TaskUserProgressStatusEnum.FINISHED,
+                    beginTime, endTime, offset, limit, ADMIN_SORT_COLUMN);
+        }
+        if (CollectionUtils.isEmpty(progressIdList)) {
+            return null;
+        }
+        return progressIdList.stream().
+                map(progressId -> cacheService.getCache(Pair.of(progressId, userId), progressCacheFn)).
                 collect(Collectors.toList());
     }
 

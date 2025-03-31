@@ -13,6 +13,7 @@ import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRuleTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
+import com.maoyan.movie.taskcenter.domain.task.support.AbTest;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Equator;
 import org.apache.commons.lang3.ObjectUtils;
@@ -168,6 +169,7 @@ class AppTaskRepository {
         appTask.setNoticeList(JSON.parseArray(po.getNoticeList(), TaskNotice.class));
         appTask.setTagList(JSON.parseArray(po.getTagList(), TaskTag.class));
         appTask.setCustomParam(po.getCustomParam());
+        appTask.setAbTest(JSON.parseObject(po.getAbTest(), AbTest.class));
         return appTask;
     }
 
@@ -276,6 +278,7 @@ class AppTaskRepository {
         po.setNoticeList(appTask.getNoticeList() == null ? null : JSON.toJSONString(appTask.getNoticeList()));
         po.setTagList(appTask.getTagList() == null ? null : JSON.toJSONString(appTask.getTagList()));
         po.setCustomParam(appTask.getCustomParam());
+        po.setAbTest(appTask.getAbTest() == null ? null : JSON.toJSONString(appTask.getAbTest()));
 
         return po;
     }

@@ -1,10 +1,13 @@
 package com.maoyan.movie.taskcenter.domain.app;
 
+import lombok.ToString;
+
 import java.io.Serializable;
 
 /**
  * 应用变量
  */
+@ToString
 public class AppParam implements Serializable {
 
     private static final long serialVersionUID = 296814855853301168L;
@@ -75,14 +78,4 @@ public class AppParam implements Serializable {
         this.valueMovieId = valueMovieId;
     }
 
-    @Override
-    public String toString() {
-        return "AppParam{" +
-                "name='" + name + '\'' +
-                ", type=" + type +
-                ", desc='" + desc + '\'' +
-                ", value='" + value + '\'' +
-                ", valueMovieId=" + valueMovieId +
-                '}';
-    }
 }

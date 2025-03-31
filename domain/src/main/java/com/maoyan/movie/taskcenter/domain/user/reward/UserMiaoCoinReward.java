@@ -18,7 +18,7 @@ public class UserMiaoCoinReward implements IUserRewardDetail, Serializable {
     private long userId;
     private int channelId;
     private int finalNum; // 最终发放值
-    private int status; // 发放状态，0失败，1成功
+    private int sendStatus; // 发放状态，0失败，1成功
     private int expectNum; // 原始期望发放值
     private int beforeNumDaily; // 发放前的日上线，不限制每日上限时，该字段是0
     private Date created;
@@ -62,12 +62,12 @@ public class UserMiaoCoinReward implements IUserRewardDetail, Serializable {
         this.finalNum = finalNum;
     }
 
-    public int getStatus() {
-        return status;
+    public int getSendStatus() {
+        return sendStatus;
     }
 
-    public void setStatus(int status) {
-        this.status = status;
+    public void setSendStatus(int sendStatus) {
+        this.sendStatus = sendStatus;
     }
 
     public int getExpectNum() {

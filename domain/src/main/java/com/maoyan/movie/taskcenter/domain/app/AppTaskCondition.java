@@ -3,6 +3,7 @@ package com.maoyan.movie.taskcenter.domain.app;
 import com.maoyan.movie.taskcenter.domain.task.condition.ConditionTargetNumTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.EventConditionMatchRule;
+import lombok.ToString;
 
 import java.io.Serializable;
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.List;
 /**
  * 任务条件
  */
+@ToString
 public class AppTaskCondition implements Serializable {
 
     private static final long serialVersionUID = 750882344584580396L;
@@ -157,24 +159,4 @@ public class AppTaskCondition implements Serializable {
         this.eventConditionMatchRules = eventConditionMatchRules;
     }
 
-    @Override
-    public String toString() {
-        return "AppTaskCondition{" +
-                "instanceConditionId=" + instanceConditionId +
-                ", sort=" + sort +
-                ", title='" + title + '\'' +
-                ", subTitle='" + subTitle + '\'' +
-                ", imageUrl='" + imageUrl + '\'' +
-                ", redirectDesc='" + redirectDesc + '\'' +
-                ", redirectUrl='" + redirectUrl + '\'' +
-                ", type=" + type +
-                ", eventId=" + eventId +
-                ", subTaskId=" + subTaskId +
-                ", targetNum='" + targetNum + '\'' +
-                ", eventTargetNumSumType=" + eventTargetNumSumType +
-                ", eventProgressParamName='" + eventProgressParamName + '\'' +
-                ", customParam='" + customParam + '\'' +
-                ", eventConditionMatchRules=" + eventConditionMatchRules +
-                '}';
-    }
 }

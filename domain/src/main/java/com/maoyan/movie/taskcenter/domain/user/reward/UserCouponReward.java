@@ -16,9 +16,9 @@ public class UserCouponReward implements IUserRewardDetail, Serializable {
     private long userId;
     private int channelId;
     private int couponProjectId;
-    private int couponProjectStatus;
+    private int couponProjectStatus; // RewardCouponStatusEnum
     private int riskCouponProjectId;
-    private int riskCouponProjectStatus;
+    private int riskCouponProjectStatus; // RewardCouponStatusEnum
     private Date created;
     private Date updated;
 

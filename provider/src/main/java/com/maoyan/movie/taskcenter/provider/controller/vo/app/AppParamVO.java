@@ -2,7 +2,9 @@ package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 
 import com.maoyan.movie.taskcenter.domain.app.AppParam;
 import com.maoyan.movie.taskcenter.domain.app.AppParamType;
+import lombok.ToString;
 
+@ToString
 public class AppParamVO {
 
     /**

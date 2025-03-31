@@ -1,11 +1,14 @@
 package com.maoyan.movie.taskcenter.domain.task.support.notice;
 
+import lombok.Data;
+
 import java.util.Map;
 
 /**
  * @author yangying14
  * @since 2020/6/9
  */
+@Data
 public class TaskProgressNotice {
 
     /**
@@ -63,109 +66,4 @@ public class TaskProgressNotice {
      */
     private Map<String, String> sourceExtInfo;
 
-
-    public long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(long userId) {
-        this.userId = userId;
-    }
-
-    public int getChannelId() {
-        return channelId;
-    }
-
-    public void setChannelId(int channelId) {
-        this.channelId = channelId;
-    }
-
-    public int getTaskId() {
-        return taskId;
-    }
-
-    public void setTaskId(int taskId) {
-        this.taskId = taskId;
-    }
-
-    public String getTaskGid() {
-        return taskGid;
-    }
-
-    public void setTaskGid(String taskGid) {
-        this.taskGid = taskGid;
-    }
-
-    public long getProgressId() {
-        return progressId;
-    }
-
-    public void setProgressId(long progressId) {
-        this.progressId = progressId;
-    }
-
-    public int getProgressStatus() {
-        return progressStatus;
-    }
-
-    public void setProgressStatus(int progressStatus) {
-        this.progressStatus = progressStatus;
-    }
-
-    public int getConditionId() {
-        return conditionId;
-    }
-
-    public void setConditionId(int conditionId) {
-        this.conditionId = conditionId;
-    }
-
-    public int getConditionProgressStatus() {
-        return conditionProgressStatus;
-    }
-
-    public void setConditionProgressStatus(int conditionProgressStatus) {
-        this.conditionProgressStatus = conditionProgressStatus;
-    }
-
-    public long getTimestamp() {
-        return timestamp;
-    }
-
-    public void setTimestamp(long timestamp) {
-        this.timestamp = timestamp;
-    }
-
-    public Map<String, String> getCustomParams() {
-        return customParams;
-    }
-
-    public void setCustomParams(Map<String, String> customParams) {
-        this.customParams = customParams;
-    }
-
-    public Map<String, String> getSourceExtInfo() {
-        return sourceExtInfo;
-    }
-
-    public void setSourceExtInfo(Map<String, String> sourceExtInfo) {
-        this.sourceExtInfo = sourceExtInfo;
-    }
-
-    @Override
-    public String toString() {
-        return "TaskProgressNotice{" +
-                "userId=" + userId +
-                ", channelId=" + channelId +
-                ", taskId=" + taskId +
-                ", taskGid='" + taskGid + '\'' +
-                ", progressId=" + progressId +
-                ", progressStatus=" + progressStatus +
-                ", conditionId=" + conditionId +
-                ", conditionProgressStatus=" + conditionProgressStatus +
-                ", timestamp=" + timestamp +
-                ", customParams=" + customParams +
-                ", sourceExtInfo=" + sourceExtInfo +
-                '}';
-    }
 }

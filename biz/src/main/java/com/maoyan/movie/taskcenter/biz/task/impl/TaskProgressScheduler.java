@@ -67,7 +67,7 @@ class TaskProgressScheduler {
      */
     public boolean isSkippingProdEnv(Task task, long userId) {
         EnvSetting envSetting = task.getEnvSetting();
-        if (envSetting != null && envSetting.getProdDisable() && StringUtils.equals(this.isProd, "true")) {
+        if (envSetting != null && envSetting.isProdDisable() && StringUtils.equals(this.isProd, "true")) {
             if (envSetting.getProdWhiteList() == null || !envSetting.getProdWhiteList().contains(userId)) {
                 return true;
             }

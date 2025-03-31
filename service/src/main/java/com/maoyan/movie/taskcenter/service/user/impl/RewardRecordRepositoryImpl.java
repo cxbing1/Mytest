@@ -263,7 +263,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         c.setUserId(miaoCoinRewardPO.getUserId());
         c.setChannelId(miaoCoinRewardPO.getChannelId());
         c.setFinalNum(miaoCoinRewardPO.getFinalNum());
-        c.setStatus(miaoCoinRewardPO.getStatus());
+        c.setSendStatus(miaoCoinRewardPO.getSendStatus());
         c.setExpectNum(miaoCoinRewardPO.getExpectNum());
         c.setBeforeNumDaily(miaoCoinRewardPO.getBeforeNumDaily());
         return c;
@@ -278,7 +278,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         miaoCoinRewardPO.setUserId(userReward.getUserId());
         miaoCoinRewardPO.setChannelId(userReward.getChannelId());
         miaoCoinRewardPO.setFinalNum(userReward.getFinalNum());
-        miaoCoinRewardPO.setStatus(userReward.getStatus());
+        miaoCoinRewardPO.setSendStatus(userReward.getSendStatus());
         miaoCoinRewardPO.setExpectNum(userReward.getExpectNum());
         miaoCoinRewardPO.setBeforeNumDaily(userReward.getBeforeNumDaily());
         return miaoCoinRewardPO;

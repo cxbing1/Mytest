@@ -4,11 +4,16 @@ import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
+import lombok.Getter;
+import lombok.ToString;
+
 import java.util.Map;
 
 /**
  * 任务进度处理器的上下文，用于在事件驱动任务进度和子任务驱动任务进度两种流程中，抽象出一套处理器需要的数据
  */
+@Getter
+@ToString
 public class TaskProgressContext {
 
     private Task currentTask;
@@ -70,84 +75,4 @@ public class TaskProgressContext {
         this.previousContext = previousContext;
     }
 
-    public Task getCurrentTask() {
-        return currentTask;
-    }
-
-    public long getUserId() {
-        return userId;
-    }
-
-    public int getChannelId() {
-        return channelId;
-    }
-
-    public long getTimestamp() {
-        return timestamp;
-    }
-
-    public long getEventTime() {
-        return eventTime;
-    }
-
-    public TaskConditionTypeEnum getCurrentUserDataType() {
-        return currentUserDataType;
-    }
-
-    public Object getCurrentUserData() {
-        return currentUserData;
-    }
-
-    public Event getMatchedEvent() {
-        return matchedEvent;
-    }
-
-    public int getCurrentUserDataBizType() {
-        return currentUserDataBizType;
-    }
-
-    public String getCurrentUserDataUniqueId() {
-        return currentUserDataUniqueId;
-    }
-
-    public long getAddConditionProgressCount() {
-        return addConditionProgressCount;
-    }
-
-    public boolean isRollbackRequest() {
-        return isRollbackRequest;
-    }
-
-    public Map<String, String> getSourceExtInfo() {
-        return sourceExtInfo;
-    }
-
-    public TaskProgressContext getPreviousContext() {
-        return previousContext;
-    }
-
-    public UserEventStatusEnum getCurrentUserDataStatus() {
-        return currentUserDataStatus;
-    }
-
-    @Override
-    public String toString() {
-        return "TaskProgressContext{" +
-                "currentTask=" + currentTask +
-                ", userId=" + userId +
-                ", channelId=" + channelId +
-                ", timestamp=" + timestamp +
-                ", eventTime=" + eventTime +
-                ", currentUserDataType=" + currentUserDataType +
-                ", currentUserData=" + currentUserData +
-                ", matchedEvent=" + matchedEvent +
-                ", currentUserDataBizType=" + currentUserDataBizType +
-                ", currentUserDataUniqueId='" + currentUserDataUniqueId + '\'' +
-                ", addConditionProgressCount=" + addConditionProgressCount +
-                ", isRollback=" + isRollbackRequest +
-                ", currentUserDataStatus=" + currentUserDataStatus +
-                ", sourceExtInfo=" + sourceExtInfo +
-                ", previousContext=" + previousContext +
-                '}';
-    }
 }

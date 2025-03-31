@@ -1,11 +1,14 @@
 package com.maoyan.movie.taskcenter.domain.task.support;
 
+import lombok.Data;
+
 import java.util.Date;
 import java.util.List;
 
 /**
  * 一次用户事件被处理后，任务进度的处理结果
  */
+@Data
 public class UserTaskProcessResult {
 
     private int taskId; // 任务ID
@@ -39,137 +42,5 @@ public class UserTaskProcessResult {
      */
     public boolean conditionProgressValueChanged() {
         return taskConditionProgressOldValue != taskConditionProgressNewValue;
-    }
-
-    public int getTaskId() {
-        return taskId;
-    }
-
-    public void setTaskId(int taskId) {
-        this.taskId = taskId;
-    }
-
-    public boolean isRollbackResult() {
-        return isRollbackResult;
-    }
-
-    public void setRollbackResult(boolean rollbackResult) {
-        isRollbackResult = rollbackResult;
-    }
-
-    public long getTaskProgressId() {
-        return taskProgressId;
-    }
-
-    public void setTaskProgressId(long taskProgressId) {
-        this.taskProgressId = taskProgressId;
-    }
-
-    public boolean isProgressCompletedNewStatus() {
-        return progressCompletedNewStatus;
-    }
-
-    public void setProgressCompletedNewStatus(boolean progressCompletedNewStatus) {
-        this.progressCompletedNewStatus = progressCompletedNewStatus;
-    }
-
-    public boolean isProgressCompletedOldStatus() {
-        return progressCompletedOldStatus;
-    }
-
-    public void setProgressCompletedOldStatus(boolean progressCompletedOldStatus) {
-        this.progressCompletedOldStatus = progressCompletedOldStatus;
-    }
-
-    public Date getTaskProgressCompletedTime() {
-        return taskProgressCompletedTime;
-    }
-
-    public void setTaskProgressCompletedTime(Date taskProgressCompletedTime) {
-        this.taskProgressCompletedTime = taskProgressCompletedTime;
-    }
-
-    public Date getTaskProgressCompletedRollbackTime() {
-        return taskProgressCompletedRollbackTime;
-    }
-
-    public void setTaskProgressCompletedRollbackTime(Date taskProgressCompletedRollbackTime) {
-        this.taskProgressCompletedRollbackTime = taskProgressCompletedRollbackTime;
-    }
-
-    public int getTaskConditionId() {
-        return taskConditionId;
-    }
-
-    public void setTaskConditionId(int taskConditionId) {
-        this.taskConditionId = taskConditionId;
-    }
-
-    public boolean isTaskConditionProgressNewFinishedStatus() {
-        return taskConditionProgressNewFinishedStatus;
-    }
-
-    public void setTaskConditionProgressNewFinishedStatus(boolean taskConditionProgressNewFinishedStatus) {
-        this.taskConditionProgressNewFinishedStatus = taskConditionProgressNewFinishedStatus;
-    }
-
-    public boolean isTaskConditionProgressOldFinishedStatus() {
-        return taskConditionProgressOldFinishedStatus;
-    }
-
-    public void setTaskConditionProgressOldFinishedStatus(boolean taskConditionProgressOldFinishedStatus) {
-        this.taskConditionProgressOldFinishedStatus = taskConditionProgressOldFinishedStatus;
-    }
-
-    public long getTaskConditionProgressNewValue() {
-        return taskConditionProgressNewValue;
-    }
-
-    public void setTaskConditionProgressNewValue(long taskConditionProgressNewValue) {
-        this.taskConditionProgressNewValue = taskConditionProgressNewValue;
-    }
-
-    public long getTaskConditionProgressOldValue() {
-        return taskConditionProgressOldValue;
-    }
-
-    public void setTaskConditionProgressOldValue(long taskConditionProgressOldValue) {
-        this.taskConditionProgressOldValue = taskConditionProgressOldValue;
-    }
-
-    public long getTaskConditionProgressTargetValue() {
-        return taskConditionProgressTargetValue;
-    }
-
-    public void setTaskConditionProgressTargetValue(long taskConditionProgressTargetValue) {
-        this.taskConditionProgressTargetValue = taskConditionProgressTargetValue;
-    }
-
-    public List<UserTaskProcessResult> getParentUserTaskProcessResultList() {
-        return parentUserTaskProcessResultList;
-    }
-
-    public void setParentUserTaskProcessResultList(List<UserTaskProcessResult> parentUserTaskProcessResultList) {
-        this.parentUserTaskProcessResultList = parentUserTaskProcessResultList;
-    }
-
-    @Override
-    public String toString() {
-        return "UserTaskProcessResult{" +
-                "taskId=" + taskId +
-                ", isRollback=" + isRollbackResult +
-                ", taskProgressId=" + taskProgressId +
-                ", progressCompletedNewStatus=" + progressCompletedNewStatus +
-                ", progressCompletedOldStatus=" + progressCompletedOldStatus +
-                ", taskProgressCompletedTime=" + taskProgressCompletedTime +
-                ", taskProgressCompletedRollbackTime=" + taskProgressCompletedRollbackTime +
-                ", taskConditionId=" + taskConditionId +
-                ", taskConditionProgressNewFinishedStatus=" + taskConditionProgressNewFinishedStatus +
-                ", taskConditionProgressOldFinishedStatus=" + taskConditionProgressOldFinishedStatus +
-                ", taskConditionProgressNewValue=" + taskConditionProgressNewValue +
-                ", taskConditionProgressOldValue=" + taskConditionProgressOldValue +
-                ", taskConditionProgressTargetValue=" + taskConditionProgressTargetValue +
-                ", parentUserTaskProcessResultList=" + parentUserTaskProcessResultList +
-                '}';
     }
 }

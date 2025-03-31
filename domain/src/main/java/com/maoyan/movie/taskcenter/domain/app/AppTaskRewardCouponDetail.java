@@ -2,12 +2,14 @@ package com.maoyan.movie.taskcenter.domain.app;
 
 import com.dianping.zebra.util.StringUtils;
 import com.google.common.base.Preconditions;
+import lombok.ToString;
 
 import java.io.Serializable;
 
 /**
  * 任务奖励-优惠券
  */
+@ToString
 public class AppTaskRewardCouponDetail implements Serializable {
 
     private static final long serialVersionUID = 7630792790102197103L;
@@ -33,13 +35,5 @@ public class AppTaskRewardCouponDetail implements Serializable {
 
     public void validate() {
         Preconditions.checkArgument(StringUtils.isNotBlank(couponProjectId), "优惠券方案ID不能是空");
-    }
-
-    @Override
-    public String toString() {
-        return "TaskRewardCouponDetail{" +
-                "couponProjectId=" + couponProjectId +
-                ", riskCouponProjectId=" + riskCouponProjectId +
-                '}';
     }
 }

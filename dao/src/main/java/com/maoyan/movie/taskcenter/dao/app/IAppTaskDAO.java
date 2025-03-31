@@ -39,6 +39,7 @@ public interface IAppTaskDAO {
             "notice_list, ",
             "tag_list, ",
             "custom_param, ",
+            "ab_test, ",
             "deleted",
             ") VALUES (",
             "#{appId}, ",
@@ -69,6 +70,7 @@ public interface IAppTaskDAO {
             "#{noticeList}, ",
             "#{tagList}, ",
             "#{customParam}, ",
+            "#{abTest}, ",
             "0",
             ")"
     })
@@ -103,7 +105,8 @@ public interface IAppTaskDAO {
             "reward_list = #{rewardList}, ",
             "notice_list = #{noticeList}, ",
             "tag_list = #{tagList}, ",
-            "custom_param = #{customParam} ",
+            "custom_param = #{customParam}, ",
+            "ab_test = #{abTest} ",
             "WHERE id = #{id}"})
     int update(AppTaskPO appTaskPO);
 

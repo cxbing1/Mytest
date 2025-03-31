@@ -85,8 +85,26 @@ public interface ITaskUserProgressDAO {
     List<Long> getProgressIdListInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId,
                                                @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
 
+    @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressIdListTotalInTimeRange")
+    int getProgressIdListTotalInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId,
+                                            @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
+
+    @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressIdListInTimeRange")
+    List<Long> getProgressIdListInTimeRangeByPage(@Param("userId") long userId, @Param("taskId") int taskId,
+                                                  @Param("beginTime") Date beginTime, @Param("endTime") Date endTime,
+                                                  @Param("offset") Integer offset, @Param("limit") Integer limit, @Param("orderBy") String orderBy);
+
     @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressIdListInTimeRange")
     List<Long> getFinishedProgressIdListInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId, @Param("isFinished") Boolean isFinished,
+                                                    @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
+
+    @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressIdListInTimeRange")
+    List<Long> getFinishedProgressIdListInTimeRangeByPage(@Param("userId") long userId, @Param("taskId") int taskId, @Param("isFinished") Boolean isFinished,
+                                                          @Param("beginTime") Date beginTime, @Param("endTime") Date endTime,
+                                                          @Param("offset") Integer offset, @Param("limit") Integer limit, @Param("orderBy") String orderBy);
+
+    @SelectProvider(type = ProgressSQLProvider.class, method = "getProgressIdListTotalInTimeRange")
+    int getFinishedProgressIdListTotalInTimeRange(@Param("userId") long userId, @Param("taskId") int taskId, @Param("isFinished") Boolean isFinished,
                                                     @Param("beginTime") Date beginTime, @Param("endTime") Date endTime);
 
     @Select({"SELECT task_progress_id FROM user_task_progress WHERE user_id = #{userId} AND task_id = #{taskId} ",
