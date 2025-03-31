@@ -22,6 +22,7 @@ import com.maoyan.movie.taskcenter.provider.controller.vo.user.UserTaskProgressD
 import com.maoyan.movie.taskcenter.provider.controller.vo.user.c.UserProgressVO;
 import com.maoyan.movie.taskcenter.provider.utils.exceptions.BizException;
 import com.maoyan.movie.taskcenter.provider.utils.web.ApiResponse;
+import com.maoyan.movie.taskcenter.provider.utils.web.Paging;
 import com.maoyan.movie.taskcenter.service.user.IRewardRecordRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -61,11 +62,14 @@ public class AdminUserProgressController {
                                                @RequestParam(value = "startTime", required = false, defaultValue = "-1") long startTime,
                                                @RequestParam(value = "endTime", required = false, defaultValue = "-1") long endTime,
                                                @RequestParam(value = "status", required = false, defaultValue = "-1") int status,
+                                               @RequestParam(value = "offset", required = false, defaultValue = "0") int offset,
+                                               @RequestParam(value = "limit", required = false, defaultValue = "10") int limit,
                                                @RequestParam("loginMis") String loginMis) throws IOException {
         List<UserTaskProgressDetailVO> taskProgressList = Lists.newArrayList();
 
         TaskUserProgressStatusEnum statusEnum = TaskUserProgressStatusEnum.getByCode(status);
 
+        int total = 0;
         if (StringUtils.isNotEmpty(appId)) {
             AppWithTasks appWithTasks = appBiz.getAppWithTasks(appId);
             if (appWithTasks == null || appWithTasks.getApp() == null) {
@@ -76,41 +80,49 @@ public class AdminUserProgressController {
                 throw new BizException(403, "未找到应用相关的任务");
             }
             keepAppTaskOrder(appWithTasks, taskList);
-            taskList.forEach(task -> {
-                List<UserTaskProgressDetailVO> progressDetailList = getUserTaskProgressDetailList(userId, task, statusEnum, startTime, endTime);
+            for (Task task : taskList) {
+                List<UserTaskProgressDetailVO> progressDetailList = getUserTaskProgressDetailList(userId, task, statusEnum, startTime, endTime, offset, limit);
                 if (progressDetailList != null) {
                     taskProgressList.addAll(progressDetailList);
                 }
-            });
+            }
+            // app的暂时用不到，先写成全量，后面再改造成传入多个任务id再排序的分页
+            total = taskProgressList.size();
+            taskProgressList = taskProgressList.stream().skip(offset).limit(limit).collect(Collectors.toList());
 
         } else if (StringUtils.isNotEmpty(taskGid)) {
             Task task = taskBiz.getTask(taskGid);
             if (task == null) {
                 throw new BizException(403, "任务不存在");
             }
-            List<UserTaskProgressDetailVO> progressDetailList = getUserTaskProgressDetailList(userId, task, statusEnum, startTime, endTime);
+            List<UserTaskProgressDetailVO> progressDetailList = getUserTaskProgressDetailList(userId, task, statusEnum, startTime, endTime, offset, limit);
             if (progressDetailList != null) {
                 taskProgressList.addAll(progressDetailList);
             }
+            total = getUserTaskProgressDetailListTotal(userId, task, statusEnum, startTime, endTime);
         } else if (taskId > 0) {
             Task task = taskBiz.getTask(taskId);
             if (task == null) {
                 throw new BizException(403, "任务不存在");
             }
-            List<UserTaskProgressDetailVO> progressDetailList = getUserTaskProgressDetailList(userId, task, statusEnum, startTime, endTime);
+            List<UserTaskProgressDetailVO> progressDetailList = getUserTaskProgressDetailList(userId, task, statusEnum, startTime, endTime, offset, limit);
             if (progressDetailList != null) {
                 taskProgressList.addAll(progressDetailList);
             }
+            total = getUserTaskProgressDetailListTotal(userId, task, statusEnum, startTime, endTime);
         }
 
-        return ApiResponse.buildSuccess();
+        return ApiResponse.buildSuccess(taskProgressList, new Paging(offset, limit, total, offset + limit < total));
     }
 
     private List<UserTaskProgressDetailVO> getUserTaskProgressDetailList(long userId, Task task,
                                                                          TaskUserProgressStatusEnum statusEnum,
-                                                                         long startTime, long endTime) {
+                                                                         long startTime, long endTime,
+                                                                         int offset, int limit) {
+        Date startTimeDate = startTime > 0 ? new Date(startTime) : null;
+        Date endTimeDate = endTime > 0 ? new Date(endTime) : null;
         List<TaskUserProgress> progressList = userProgressBiz.getProgressListInTimeRange(userId, task.getId(), statusEnum,
-                new Date(startTime), new Date(endTime));
+                startTimeDate, endTimeDate, offset, limit);
         if (CollectionUtils.isEmpty(progressList)) {
             return null;
         }
@@ -137,6 +149,15 @@ public class AdminUserProgressController {
             progressDetailList.add(tpVO);
         }
         return progressDetailList;
+    }
+
+    private int getUserTaskProgressDetailListTotal(long userId, Task task,
+                                                   TaskUserProgressStatusEnum statusEnum,
+                                                   long startTime, long endTime) {
+        Date startTimeDate = startTime > 0 ? new Date(startTime) : null;
+        Date endTimeDate = endTime > 0 ? new Date(endTime) : null;
+        return userProgressBiz.getProgressListTotalInTimeRange(userId, task.getId(), statusEnum,
+                startTimeDate, endTimeDate);
     }
 
     private List<UserTaskProgressDetailVO.RewardDetailVO> getUserTaskRewardList(long userId, Task task, TaskUserProgress progress) {

@@ -168,8 +168,11 @@ public class UserProgressBizImpl implements IUserProgressBiz {
         Date periodBeginTimeForEvent = taskBiz.calculateTaskThisPeriodStartTime(task, progressAtTime);
         Date periodEndTimeForEvent = taskBiz.calculateTaskThisPeriodEndTime(task, progressAtTime);
 
+        Preconditions.checkArgument(periodBeginTimeForEvent != null && periodBeginTimeForEvent.getTime() > 0,
+                "periodBeginTimeForEvent must be greater than 0");
+
         List<TaskUserProgress> taskUserProgressList = taskProgressRepository.getProgressListInTimeRange(userId,
-                task.getId(), periodBeginTimeForEvent, periodEndTimeForEvent);
+                task.getId(), TaskUserProgressStatusEnum.NO_FILTER, periodBeginTimeForEvent, periodEndTimeForEvent);
 
         if (taskUserProgressList != null) {
             int maxProgressCount = 0;
@@ -192,16 +195,34 @@ public class UserProgressBizImpl implements IUserProgressBiz {
                                                              int taskId,
                                                              TaskUserProgressStatusEnum statusEnum,
                                                              Date startTime,
-                                                             Date endTime) {
+                                                             Date endTime,
+                                                             int offset,
+                                                             int limit) {
         Preconditions.checkArgument(userId > 0, "用户ID无效");
         Preconditions.checkArgument(taskId > 0, "无效的任务ID");
         if (startTime != null && endTime != null) {
             Preconditions.checkArgument(startTime.getTime() < endTime.getTime(), "无效的时间范围参数");
         }
 
-        List<TaskUserProgress> taskUserProgressList = taskProgressRepository.getProgressListInTimeRange(userId,
+        if (offset >= 0 && limit > 0) {
+            return taskProgressRepository.getProgressListInTimeRangeByPage(userId,
+                    taskId, statusEnum, startTime, endTime, offset, limit);
+        } else {
+            return taskProgressRepository.getProgressListInTimeRange(userId,
+                    taskId, statusEnum, startTime, endTime);
+        }
+    }
+
+    @Override
+    public int getProgressListTotalInTimeRange(long userId, int taskId, TaskUserProgressStatusEnum statusEnum, Date startTime, Date endTime) {
+        Preconditions.checkArgument(userId > 0, "用户ID无效");
+        Preconditions.checkArgument(taskId > 0, "无效的任务ID");
+        if (startTime != null && endTime != null) {
+            Preconditions.checkArgument(startTime.getTime() < endTime.getTime(), "无效的时间范围参数");
+        }
+
+        return taskProgressRepository.getProgressListTotalInTimeRange(userId,
                 taskId, statusEnum, startTime, endTime);
-        return taskUserProgressList;
     }
 
     @Override

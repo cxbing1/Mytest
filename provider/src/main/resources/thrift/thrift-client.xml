@@ -80,7 +80,7 @@
         <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig"/>
         <property name="serviceInterface"
                   value="com.maoyan.service.movie.abtest.export.service.OlapeExperimentService"/>
-        <property name="appKey" value="${local.appkey}"/>
+        <property name="appKey" value="${oceanus_appkey}" />
         <property name="remoteAppkey" value="com.sankuai.movie.oa.abtest"/>
         <property name="remoteServerPort" value="9088"/>
         <property name="timeout" value="1000"/>
