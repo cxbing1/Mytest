@@ -51,7 +51,7 @@ public class AppTaskRewardMiaoCoinDetailVO {
         miaoCoinDetail.setNum(replaceVariable(substitutor, this.num));
         miaoCoinDetail.setLimit(replaceVariable(substitutor, this.limit));
         miaoCoinDetail.setLimitDaily(replaceVariable(substitutor, this.limitDaily));
-        if (miaoCoinDetail.getLimitDailyTypes() != null) {
+        if (this.limitDailyTypes != null) {
             miaoCoinDetail.setLimitDailyTypes(this.limitDailyTypes.stream().
                     map(t -> replaceVariable(substitutor, t)).collect(Collectors.toList()));
         }

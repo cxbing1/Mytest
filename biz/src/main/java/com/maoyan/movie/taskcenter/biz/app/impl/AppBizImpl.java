@@ -575,7 +575,7 @@ public class AppBizImpl implements IAppBiz {
                     dr.setDetail(detail);
                 }
             } else if (sr.getType() == TaskRewardTypeEnum.MIAO_COIN) {
-                if (sr.getCouponDetail() != null) {
+                if (sr.getMiaoCoinDetail() != null) {
                     TaskRewardMiaoCoinDetail dstDetail = new TaskRewardMiaoCoinDetail();
                     AppTaskRewardMiaoCoinDetail srcDetail = sr.getMiaoCoinDetail();
                     try {
@@ -617,11 +617,13 @@ public class AppBizImpl implements IAppBiz {
                         }
                         try {
                             List<Integer> limitDailyTypeList = new ArrayList<>();
-                            for (String limitDailyType : srcDetail.getLimitDailyTypes()) {
-                                int t = Integer.parseInt(limitDailyType);
-                                limitDailyTypeList.add(t);
+                            if (CollectionUtils.isNotEmpty(srcDetail.getLimitDailyTypes())) {
+                                for (String limitDailyType : srcDetail.getLimitDailyTypes()) {
+                                    int t = Integer.parseInt(limitDailyType);
+                                    limitDailyTypeList.add(t);
+                                }
+                                dstDetail.setLimitDailyTypes(limitDailyTypeList);
                             }
-                            dstDetail.setLimitDailyTypes(limitDailyTypeList);
                         } catch (NumberFormatException ignored) {
                             throw new IllegalArgumentException("无效的每日上限类型列表，需要正确数字：" + srcDetail.getLimitDailyTypes());
                         }
