@@ -5,7 +5,7 @@ package com.maoyan.movie.taskcenter.domain.task.reward;
  */
 public enum TaskRewardMiaoCoinTypeEnum {
 
-    FIXED(0, "固定制"),
+    FIXED(0, "固定值"),
     EVENT_PARAM(1, "用户事件参数");
 
     private int code;

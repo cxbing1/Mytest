@@ -192,6 +192,7 @@ public class AppVO {
     public AppVO(AppWithTasks appWithTasks, boolean isClone, int cloneToTemplate, boolean recoverOriginVariables) {
         App app = appWithTasks.getApp();
 
+        // 使用原始的带有变量的配置项
         AppVO originAppVO = null;
         if (!app.isTemplate() && recoverOriginVariables && StringUtils.isNotBlank(app.getOriginAppJson())) {
             originAppVO = JSON.parseObject(app.getOriginAppJson(), AppVO.class);
