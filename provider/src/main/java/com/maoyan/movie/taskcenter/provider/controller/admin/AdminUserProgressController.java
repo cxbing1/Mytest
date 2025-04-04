@@ -8,6 +8,7 @@ import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.domain.app.AppStatusEnum;
 import com.maoyan.movie.taskcenter.domain.app.AppWithTasks;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskSrcType;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardMiaoCoinDetail;
@@ -35,10 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import java.io.IOException;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
@@ -126,12 +124,22 @@ public class AdminUserProgressController {
         if (CollectionUtils.isEmpty(progressList)) {
             return null;
         }
+        Map<Integer, String> appNames = Collections.emptyMap();
+        if (task.getSrcType() == TaskSrcType.APP_TASK) {
+            appNames = appBiz.getAppNames(Lists.newArrayList(task.getSrcId()));
+        }
         List<UserTaskProgressDetailVO> progressDetailList = Lists.newArrayList();
         for (TaskUserProgress progress : progressList) {
             UserTaskProgressDetailVO tpVO = new UserTaskProgressDetailVO();
+            tpVO.setTaskProgressId(progress.getTaskProgressId());
 
             tpVO.setTaskId(task.getId());
             tpVO.setTaskName(task.getName());
+            tpVO.setTaskGid(task.getGid());
+            tpVO.setTaskSrcType(task.getSrcType().getCode());
+            tpVO.setTaskSrcId(task.getSrcId());
+            tpVO.setTaskSrcName(appNames.get(task.getSrcId()));
+
             tpVO.setUserId(userId);
             tpVO.setChannelId(progress.getChannelId());
             tpVO.setFinished(progress.isFinished());
@@ -162,6 +170,29 @@ public class AdminUserProgressController {
 
     private List<UserTaskProgressDetailVO.RewardDetailVO> getUserTaskRewardList(long userId, Task task, TaskUserProgress progress) {
         List<UserReward> rewardList = rewardRecordRepository.getRecordList(task.getId(), progress.getTaskProgressId(), userId);
+        if (rewardList == null) {
+            rewardList = Lists.newArrayList();
+        }
+        // TODO 测试
+        UserReward ur1 = new UserReward();
+        ur1.setDeliverTime(new Date());
+        UserMiaoCoinReward md = new UserMiaoCoinReward();
+        md.setSendStatus(0);
+        md.setFinalNum(10);
+        md.setExpectNum(20);
+        md.setBeforeNumDaily(50);
+        ur1.setRewardDetail(md);
+        rewardList.add(ur1);
+
+        UserReward ur2 = new UserReward();
+        ur2.setDeliverTime(new Date());
+        UserCouponReward cd = new UserCouponReward();
+        cd.setCouponProjectId(111);
+        cd.setCouponProjectStatus(0);
+        cd.setCouponProjectId(222);
+        cd.setCouponProjectStatus(1);
+        ur2.setRewardDetail(cd);
+        rewardList.add(ur2);
         if (CollectionUtils.isEmpty(rewardList)) {
             return null;
         }
@@ -174,9 +205,15 @@ public class AdminUserProgressController {
             if (taskReward != null) {
                 rdVO.setTitle(taskReward.getTitle());
             }
+            if (userReward.getDeliverStatus() == 0) {
+                if (userReward.getDeliverTime() != null) {
+                    rdVO.setDeliverTime(userReward.getDeliverTime().getTime());
+                }
+            }
+            rdVO.setType(userReward.getRewardDetail().getType().getCode());
             if (userReward.getRewardDetail().getType() == TaskRewardTypeEnum.COUPON) {
                 UserCouponReward cr = (UserCouponReward) userReward.getRewardDetail();
-                rdVO.setDetailDesc(String.format("%s%d/%s%d",
+                rdVO.setDetailDesc(String.format("%s%d-%s%d",
                         RewardCouponStatusEnum.getByCode(cr.getCouponProjectStatus()).getDesc(),
                         cr.getCouponProjectId(),
                         RewardCouponStatusEnum.getByCode(cr.getRiskCouponProjectStatus()).getDesc(),

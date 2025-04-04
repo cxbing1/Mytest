@@ -450,6 +450,10 @@ public class AppTaskVO {
 
         this.customParam = originTask != null ? originTask.getCustomParam() : task.getCustomParam();
 
+        if (task.getAbTest() != null) {
+            this.abTest = new AbTestVO(task.getAbTest(), isClone);
+        }
+
         this.created = isClone ? null : task.getCreated();
         this.updated = isClone ? null : task.getUpdated();
     }
@@ -502,6 +506,9 @@ public class AppTaskVO {
         }
 
         task.setCustomParam(replaceVariable(substitutor, this.customParam));
+        if (this.abTest != null) {
+            task.setAbTest(this.abTest.toAbTest());
+        }
         task.setCreated(this.created);
         task.setUpdated(this.updated);
 

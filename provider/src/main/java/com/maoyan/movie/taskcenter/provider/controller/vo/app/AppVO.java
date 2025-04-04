@@ -332,6 +332,9 @@ public class AppVO {
         if (this.envSetting != null) {
             app.setEnvSetting(this.envSetting.toEnvSetting());
         }
+        if (this.abTest != null) {
+            app.setAbTest(this.abTest.toAbTest());
+        }
         app.setCreatorMis(this.creatorMis);
         app.setLastUpdaterMis(this.lastUpdaterMis);
         app.setCreated(new Date(this.created));

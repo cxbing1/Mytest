@@ -2,7 +2,6 @@ package com.maoyan.movie.taskcenter.provider.controller.vo.user;
 
 import lombok.Data;
 
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -11,8 +10,18 @@ import java.util.List;
 @Data
 public class UserTaskProgressDetailVO {
 
+    // 进度ID
+    private long taskProgressId;
+
+    // 任务信息
     private int taskId;
     private String taskName;
+    private String taskGid;
+    private int taskSrcType;
+    private int taskSrcId;
+    private String taskSrcName;
+
+    // 进度信息
     private long userId;
     private int channelId;
     private boolean finished;
@@ -47,6 +56,7 @@ public class UserTaskProgressDetailVO {
     @Data
     public static class RewardDetailVO {
         private String title;
+        private long deliverTime;
         private int type; // 优惠券、喵币
         private String detailDesc; // 详情内容，按类型不同
     }
