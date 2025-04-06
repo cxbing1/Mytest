@@ -4,9 +4,6 @@ import com.alibaba.fastjson.JSON;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskCondition;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionEventDetail;
-import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionSubTaskDetail;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.*;
 import lombok.ToString;
@@ -18,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
+import static com.maoyan.movie.taskcenter.common.util.SubstitutorUtils.replaceVariable;
 
 @ToString
 public class AppTaskConditionVO {

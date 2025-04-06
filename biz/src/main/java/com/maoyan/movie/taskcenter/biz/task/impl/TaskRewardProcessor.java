@@ -5,6 +5,7 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.util.MetricHelper;
 import com.google.common.base.Preconditions;
 import com.maoyan.movie.taskcenter.common.util.Consts;
+import com.maoyan.movie.taskcenter.common.util.SubstitutorUtils;
 import com.maoyan.movie.taskcenter.domain.support.AssignProjectResultDO;
 import com.maoyan.movie.taskcenter.domain.support.enums.AssignCouponResultCode;
 import com.maoyan.movie.taskcenter.domain.support.enums.MonitorMiaoCoinOpEnum;
@@ -22,6 +23,7 @@ import com.maoyan.service.maoyan.merchandise.vcoin.export.enums.ReduceVCoinTypeE
 import com.maoyan.service.maoyan.merchandise.vcoin.export.model.TUserAccountRecord;
 import com.maoyan.service.maoyan.merchandise.vcoin.export.response.TReduceVCoinByOrderIdResponse;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.text.StrSubstitutor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -241,9 +243,13 @@ class TaskRewardProcessor {
         int miaoCoinType = taskRewardMiaoCoinDetail.getMiaoCoinType();
         String miaoCoinTitle = taskRewardMiaoCoinDetail.getMiaoCoinTitle();
 
+        // TODO 参数替换的title，格式[[varName]]
+        StrSubstitutor substitutor = new StrSubstitutor(context.getSourceExtInfo(), "[[", "]]");
+        String replacedMiaoCoinTitle = SubstitutorUtils.replaceVariable(substitutor, miaoCoinTitle);
+
         boolean success = false;
         if (finalCoin > 0) {
-            success = vCoinRemoteService.assignMiaoCoin(context.getUserId(), finalCoin, processResult.getTaskProgressId(), miaoCoinType, miaoCoinTitle);
+            success = vCoinRemoteService.assignMiaoCoin(context.getUserId(), finalCoin, processResult.getTaskProgressId(), miaoCoinType, replacedMiaoCoinTitle);
             onMonitorMiaoCoin(context, MonitorMiaoCoinOpEnum.ADD, finalCoin);
         } else {
             LOGGER.error("wrong miao coin value, taskId:{}, userId:{}, eventId: {}, miaoCoinDetail: {}, sourceExtInfo: {}",

@@ -3,17 +3,14 @@ package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 import com.alibaba.fastjson.JSON;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskReward;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskRewardCouponDetail;
-import com.maoyan.movie.taskcenter.domain.app.AppTaskRewardMiaoCoinDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.text.StrSubstitutor;
 
-import java.util.HashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
-import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
+import static com.maoyan.movie.taskcenter.common.util.SubstitutorUtils.replaceVariable;
 
 @Data
 public class AppTaskRewardVO {

@@ -1,7 +1,7 @@
 package com.maoyan.movie.taskcenter.provider.controller.vo.task;
 
 import com.maoyan.movie.taskcenter.domain.task.TaskTag;
-import com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils;
+import com.maoyan.movie.taskcenter.common.util.SubstitutorUtils;
 import org.apache.commons.lang3.text.StrSubstitutor;
 
 public class TaskTagVO {

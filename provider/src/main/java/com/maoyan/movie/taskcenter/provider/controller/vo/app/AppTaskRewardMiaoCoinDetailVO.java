@@ -9,7 +9,7 @@ import org.apache.commons.lang3.text.StrSubstitutor;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
+import static com.maoyan.movie.taskcenter.common.util.SubstitutorUtils.replaceVariable;
 
 /**
  * 任务奖励-优惠券
