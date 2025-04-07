@@ -116,7 +116,7 @@
             <dependency>
                 <groupId>com.maoyan</groupId>
                 <artifactId>movie-user-behavior-export</artifactId>
-                <version>1.0.6</version>
+                <version>1.0.10-SNAPSHOT</version>
             </dependency>
 
             <dependency>
