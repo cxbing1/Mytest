@@ -3,17 +3,14 @@ package com.maoyan.movie.taskcenter.provider.controller.vo.app;
 import com.alibaba.fastjson.JSON;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskReward;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskRewardCouponDetail;
-import com.maoyan.movie.taskcenter.domain.app.AppTaskRewardMiaoCoinDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.text.StrSubstitutor;
 
-import java.util.HashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
-import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
+import static com.maoyan.movie.taskcenter.common.util.SubstitutorUtils.replaceVariable;
 
 @Data
 public class AppTaskRewardVO {
@@ -65,7 +62,7 @@ public class AppTaskRewardVO {
         taskReward.setRedirectDesc(replaceVariable(substitutor, this.redirectDesc));
         taskReward.setRedirectUrl(replaceVariable(substitutor, this.redirectUrl));
 
-        taskReward.setType(TaskRewardTypeEnum.getByCode(this.getType()));
+        taskReward.setType(TaskRewardTypeEnum.getByCode(this.type));
 
         if (taskReward.getType() == TaskRewardTypeEnum.COUPON) {
             // 优惠券比较简单，直接写了简单方法，没写单独的类
@@ -83,6 +80,8 @@ public class AppTaskRewardVO {
         } else if (taskReward.getType() == TaskRewardTypeEnum.MIAO_COIN) {
             // 喵币结构比较复杂，用正常方式实现
             taskReward.setMiaoCoinDetail(this.miaoCoinDetail.toTaskReward(substitutor));
+        } else {
+            throw new IllegalArgumentException("不支持的奖励类型：" + this.type);
         }
         return taskReward;
     }

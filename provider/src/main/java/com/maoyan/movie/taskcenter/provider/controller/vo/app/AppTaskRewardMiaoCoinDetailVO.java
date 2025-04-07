@@ -9,7 +9,7 @@ import org.apache.commons.lang3.text.StrSubstitutor;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
+import static com.maoyan.movie.taskcenter.common.util.SubstitutorUtils.replaceVariable;
 
 /**
  * 任务奖励-优惠券
@@ -51,7 +51,7 @@ public class AppTaskRewardMiaoCoinDetailVO {
         miaoCoinDetail.setNum(replaceVariable(substitutor, this.num));
         miaoCoinDetail.setLimit(replaceVariable(substitutor, this.limit));
         miaoCoinDetail.setLimitDaily(replaceVariable(substitutor, this.limitDaily));
-        if (miaoCoinDetail.getLimitDailyTypes() != null) {
+        if (this.limitDailyTypes != null) {
             miaoCoinDetail.setLimitDailyTypes(this.limitDailyTypes.stream().
                     map(t -> replaceVariable(substitutor, t)).collect(Collectors.toList()));
         }

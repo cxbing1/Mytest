@@ -6,7 +6,7 @@ package com.maoyan.movie.taskcenter.domain.user.reward;
 public enum RewardCouponStatusEnum {
     UNKNOWN(-1, "未知状态"),
     SUCCESS(0, "已发放"),
-    FAILD(1, "未发放/发放失败");
+    FAILD(1, "未发放(或失败)");
 
     RewardCouponStatusEnum(int code, String desc) {
         this.code = code;

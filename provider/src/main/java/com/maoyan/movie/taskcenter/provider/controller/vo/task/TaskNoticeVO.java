@@ -3,9 +3,8 @@ package com.maoyan.movie.taskcenter.provider.controller.vo.task;
 import com.alibaba.fastjson.JSON;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeTypeEnum;
-import com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils;
+import com.maoyan.movie.taskcenter.common.util.SubstitutorUtils;
 import org.apache.commons.lang3.text.StrSubstitutor;
-import org.springframework.beans.BeanUtils;
 
 import java.util.HashMap;
 import java.util.Map;

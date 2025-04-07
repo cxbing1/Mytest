@@ -6,7 +6,7 @@ import com.maoyan.movie.taskcenter.domain.app.*;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodLengthUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
-import com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils;
+import com.maoyan.movie.taskcenter.common.util.SubstitutorUtils;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.AbTestVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.EnvSettingVO;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.TaskNoticeVO;
@@ -20,7 +20,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
+import static com.maoyan.movie.taskcenter.common.util.SubstitutorUtils.replaceVariable;
 
 /**
  * 应用的VO
@@ -331,6 +331,9 @@ public class AppVO {
         app.setAdminMisList(this.adminMisList);
         if (this.envSetting != null) {
             app.setEnvSetting(this.envSetting.toEnvSetting());
+        }
+        if (this.abTest != null) {
+            app.setAbTest(this.abTest.toAbTest());
         }
         app.setCreatorMis(this.creatorMis);
         app.setLastUpdaterMis(this.lastUpdaterMis);

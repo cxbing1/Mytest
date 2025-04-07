@@ -13,6 +13,7 @@ import com.maoyan.movie.taskcenter.domain.app.po.AppPO;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodLengthUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.support.AbTest;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
@@ -377,6 +378,22 @@ public class AppRepositoryImpl implements IAppRepository {
                             "任务周期内可完成次数不能为空，且必须大于等于0");
                     Preconditions.checkArgument(t.getRepeatableTotalCount() != null && t.getRepeatableTotalCount() >= 0,
                             "任务可完成总次数不能为空，且必须大于等于0");
+                }
+
+                if (CollectionUtils.isNotEmpty(t.getRewardList())) {
+                    List<AppTaskReward> rewardList = t.getRewardList();
+                    for (int i = 0; i < rewardList.size(); i++) {
+                        AppTaskReward r = rewardList.get(i);
+                        Preconditions.checkArgument(r != null, "奖励不能是null");
+                        Preconditions.checkArgument(r.getType() != null && r.getType() != TaskRewardTypeEnum.UNKNOWN,
+                                "无效奖励的类型，任务名：" + t.getName() + " 奖励顺序:" + i);
+                        if (r.getType() == TaskRewardTypeEnum.COUPON) {
+                            Preconditions.checkArgument(r.getCouponDetail() != null, "优惠券奖励的detail不能是null");
+                        } else if (r.getType() == TaskRewardTypeEnum.MIAO_COIN) {
+                            Preconditions.checkArgument(r.getMiaoCoinDetail() != null, "喵币奖励的detail不能是null");
+
+                        }
+                    }
                 }
 
                 validateAbTest(t.getAbTest());

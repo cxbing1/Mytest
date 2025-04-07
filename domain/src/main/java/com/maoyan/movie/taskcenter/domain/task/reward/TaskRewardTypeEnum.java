@@ -7,7 +7,7 @@ public enum TaskRewardTypeEnum {
 
     UNKNOWN(0, "未知奖励", null),
     COUPON(1, "优惠券", TaskRewardCouponDetail.class),
-    MIAO_COIN(1, "喵币", TaskRewardMiaoCoinDetail.class),;
+    MIAO_COIN(2, "喵币", TaskRewardMiaoCoinDetail.class),;
 
     private int code;
     private String name;
