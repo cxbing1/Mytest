@@ -49,6 +49,7 @@ public class AppTaskRewardMiaoCoinDetailVO {
         miaoCoinDetail.setMiaoCoinTitle(replaceVariable(substitutor, this.miaoCoinTitle));
         miaoCoinDetail.setNumType(TaskRewardMiaoCoinTypeEnum.getByCode(this.numType));
         miaoCoinDetail.setNum(replaceVariable(substitutor, this.num));
+        miaoCoinDetail.setNumParamName(this.numParamName);
         miaoCoinDetail.setLimit(replaceVariable(substitutor, this.limit));
         miaoCoinDetail.setLimitDaily(replaceVariable(substitutor, this.limitDaily));
         if (this.limitDailyTypes != null) {
