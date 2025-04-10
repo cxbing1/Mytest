@@ -146,12 +146,10 @@ public class VCoinServiceImpl implements IVCoinService {
                     LOGGER.error("VCoinRemoteService.queryUserAccountRecord error,request = {}, response = {}", request, response);
                     break;
                 }
-                if (CollectionUtils.isNotEmpty(response.getAccount())) {
-                    recordList.addAll(response.getAccount());
-                } else {
-                    LOGGER.error("invalid response recordList, should not be empty, request = {}, response = {}", request, response);
+                if (CollectionUtils.isEmpty(response.getAccount())) {
                     break;
                 }
+                recordList.addAll(response.getAccount());
                 if (response.getTotal() <= request.getPageSize() * (i + 1)) {
                     break;
                 }
