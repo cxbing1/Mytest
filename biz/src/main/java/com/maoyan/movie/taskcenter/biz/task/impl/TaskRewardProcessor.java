@@ -86,6 +86,8 @@ class TaskRewardProcessor {
                 rewardRecordRepository.add(userReward);
             }
         }
+        LOGGER.info("[reward] deliverReward success, userId: {}, taskId: {}, progressId: {}",
+                context.getUserId(), task.getId(), processResult.getTaskProgressId());
     }
 
     @Transactional
@@ -128,6 +130,8 @@ class TaskRewardProcessor {
                 rewardRecordRepository.delete(userReward);
             }
         }
+        LOGGER.info("[reward] rollbackReward success, userId: {}, taskId: {}, progressId: {}",
+                context.getUserId(), task.getId(), processResult.getTaskProgressId());
     }
 
     private boolean doRollbackRewardMiaoCoin(TaskProgressContext context, UserTaskProcessResult processResult, TaskReward taskReward, Task task) {
