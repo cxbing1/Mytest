@@ -27,6 +27,6 @@ public interface IMiaoCoinRewardRecordDAO {
     @Delete("DELETE FROM user_reward_miao_coin WHERE id = #{id} AND user_id = #{userId}")
     void delete(UserMiaoCoinRewardPO userMiaoCoinRewardPO);
 
-    @Select("SELECT * FROM user_reward_miao_coin WHERE deleted = 0 AND id = #{id} AND user_id = #{userId}")
+    @Select("SELECT * FROM user_reward_miao_coin WHERE id = #{id} AND user_id = #{userId}")
     UserMiaoCoinRewardPO getById(@Param("id") int id, @Param("userId") long userId);
 }
