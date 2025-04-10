@@ -21,8 +21,8 @@ import com.maoyan.service.maoyan.merchandise.vcoin.export.response.TQueryVCoinBy
 import com.maoyan.service.maoyan.merchandise.vcoin.export.response.TReduceVCoinByOrderIdResponse;
 import com.maoyan.service.maoyan.merchandise.vcoin.export.response.TTopUpVCoinResponse;
 import com.maoyan.service.maoyan.merchandise.vcoin.export.service.VCoinService;
-import deps.redis.clients.util.CollectionUtils;
 import oceanus.sdk.exception.OceanusRejectException;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.thrift.TException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
