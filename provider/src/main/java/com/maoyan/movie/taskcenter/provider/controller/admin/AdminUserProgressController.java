@@ -56,7 +56,7 @@ public class AdminUserProgressController {
     public ApiResponse getUserTaskProgressList(@RequestParam(value = "userId") long userId,
                                                @RequestParam(value = "appId", required = false, defaultValue = "") String appId,
                                                @RequestParam(value = "taskGid", required = false, defaultValue = "") String taskGid,
-                                               @RequestParam(value = "taskId", required = false, defaultValue = "") int taskId,
+                                               @RequestParam(value = "taskId", required = false, defaultValue = "-1") int taskId,
                                                @RequestParam(value = "startTime", required = false, defaultValue = "-1") long startTime,
                                                @RequestParam(value = "endTime", required = false, defaultValue = "-1") long endTime,
                                                @RequestParam(value = "status", required = false, defaultValue = "-1") int status,
@@ -108,6 +108,8 @@ public class AdminUserProgressController {
                 taskProgressList.addAll(progressDetailList);
             }
             total = getUserTaskProgressDetailListTotal(userId, task, statusEnum, startTime, endTime);
+        } else {
+            throw new BizException(403, "请填写任务或应用的ID");
         }
 
         return ApiResponse.buildSuccess(taskProgressList, new Paging(offset, limit, total, offset + limit < total));
