@@ -267,7 +267,7 @@ class TaskRewardProcessor {
         miaoCoinReward.setUserId(context.getUserId());
         miaoCoinReward.setChannelId(context.getChannelId());
         miaoCoinReward.setFinalNum(finalCoin);
-        miaoCoinReward.setSendStatus(success ? RewardMiaoCoinStatusEnum.SUCCESS.getCode() : RewardMiaoCoinStatusEnum.FAILD.getCode());
+        miaoCoinReward.setSendStatus(success ? RewardMiaoCoinStatusEnum.SUCCESS.getCode() : RewardMiaoCoinStatusEnum.FAILED.getCode());
         miaoCoinReward.setExpectNum(expectCoin);
         miaoCoinReward.setBeforeNumDaily(beforeDailyCoinSum);
         return miaoCoinReward;

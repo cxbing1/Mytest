@@ -5,8 +5,8 @@ package com.maoyan.movie.taskcenter.domain.user.reward;
  */
 public enum RewardMiaoCoinStatusEnum {
     UNKNOWN(-1, "未知状态"),
-    SUCCESS(0, "已发放"),
-    FAILD(1, "未发放/发放失败");
+    FAILED(0, "未发放/发放失败"),
+    SUCCESS(1, "已发放");
 
     RewardMiaoCoinStatusEnum(int code, String desc) {
         this.code = code;
