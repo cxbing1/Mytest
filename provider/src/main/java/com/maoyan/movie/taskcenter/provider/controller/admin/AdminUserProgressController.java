@@ -13,10 +13,7 @@ import com.maoyan.movie.taskcenter.domain.task.condition.TaskCondition;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardMiaoCoinDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
-import com.maoyan.movie.taskcenter.domain.user.reward.RewardCouponStatusEnum;
-import com.maoyan.movie.taskcenter.domain.user.reward.UserCouponReward;
-import com.maoyan.movie.taskcenter.domain.user.reward.UserMiaoCoinReward;
-import com.maoyan.movie.taskcenter.domain.user.reward.UserReward;
+import com.maoyan.movie.taskcenter.domain.user.reward.*;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgressStatusEnum;
 import com.maoyan.movie.taskcenter.provider.controller.vo.user.UserTaskProgressDetailVO;
@@ -172,29 +169,6 @@ public class AdminUserProgressController {
 
     private List<UserTaskProgressDetailVO.RewardDetailVO> getUserTaskRewardList(long userId, Task task, TaskUserProgress progress) {
         List<UserReward> rewardList = rewardRecordRepository.getRecordList(task.getId(), progress.getTaskProgressId(), userId);
-        if (rewardList == null) {
-            rewardList = Lists.newArrayList();
-        }
-        // TODO 测试
-        UserReward ur1 = new UserReward();
-        ur1.setDeliverTime(new Date());
-        UserMiaoCoinReward md = new UserMiaoCoinReward();
-        md.setSendStatus(0);
-        md.setFinalNum(10);
-        md.setExpectNum(20);
-        md.setBeforeNumDaily(50);
-        ur1.setRewardDetail(md);
-        rewardList.add(ur1);
-
-        UserReward ur2 = new UserReward();
-        ur2.setDeliverTime(new Date());
-        UserCouponReward cd = new UserCouponReward();
-        cd.setCouponProjectId(111);
-        cd.setCouponProjectStatus(0);
-        cd.setCouponProjectId(222);
-        cd.setCouponProjectStatus(1);
-        ur2.setRewardDetail(cd);
-        rewardList.add(ur2);
         if (CollectionUtils.isEmpty(rewardList)) {
             return null;
         }
@@ -224,7 +198,7 @@ public class AdminUserProgressController {
             } else if (userReward.getRewardDetail().getType() == TaskRewardTypeEnum.MIAO_COIN) {
                 UserMiaoCoinReward mr = (UserMiaoCoinReward) userReward.getRewardDetail();
                 String sendDesc = String.format("%s%d/%d",
-                        RewardCouponStatusEnum.getByCode(mr.getSendStatus()).getDesc(),
+                        RewardMiaoCoinStatusEnum.getByCode(mr.getSendStatus()).getDesc(),
                         mr.getFinalNum(),
                         mr.getExpectNum()
                 );
