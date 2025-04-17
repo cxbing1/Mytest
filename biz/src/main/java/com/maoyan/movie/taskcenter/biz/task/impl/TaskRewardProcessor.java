@@ -71,8 +71,10 @@ class TaskRewardProcessor {
             IUserRewardDetail rewardDetail = null;
             if (taskReward.getType() == TaskRewardTypeEnum.COUPON) {
                 rewardDetail = doDeliverRewardCoupon(context, processResult, taskReward);
-            } else {
+            } else if (taskReward.getType() == TaskRewardTypeEnum.MIAO_COIN) {
                 rewardDetail = doDeliverRewardMiaoCoin(context, processResult, taskReward);
+            } else {
+                throw new RuntimeException("不支持的奖励类型, taskId=" + task.getId() + ", userId=" + context.getUserId());
             }
             if (rewardDetail != null) {
                 UserReward userReward = new UserReward();

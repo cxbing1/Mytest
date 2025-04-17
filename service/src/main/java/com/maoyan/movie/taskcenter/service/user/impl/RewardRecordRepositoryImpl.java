@@ -16,6 +16,7 @@ import com.maoyan.movie.taskcenter.domain.user.reward.po.UserCouponRewardPO;
 import com.maoyan.movie.taskcenter.domain.user.reward.po.UserMiaoCoinRewardPO;
 import com.maoyan.movie.taskcenter.domain.user.reward.po.UserRewardPO;
 import com.maoyan.movie.taskcenter.service.user.IRewardRecordRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,7 @@ import javax.annotation.Resource;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service("rewardRecordRepository")
 public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
 
@@ -44,6 +46,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         saveRewardDetail(userReward.getRewardDetail());
         UserRewardPO userRewardPO = transformUserRewardToPO(userReward);
         rewardRecordDAO.add(userRewardPO);
+        log.info("[reward|debug] add rewardRecordPO: {}", userRewardPO);
         userReward.setId(userRewardPO.getId());
     }
 
@@ -58,6 +61,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         Preconditions.checkArgument(oldRewardPO != null, "userReward does not exist");
         UserRewardPO userRewardPO = transformUserRewardToPO(userReward);
         rewardRecordDAO.update(userRewardPO);
+        log.info("[reward|debug] update rewardRecordPO: {}", userRewardPO);
 
         StoreKey key = getRewardCacheKey(userRewardPO.getId(), userRewardPO.getUserId());
         redisClient.delete(key);
@@ -84,6 +88,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         // 不需要转换这步了
         //UserRewardPO userRewardPO = transformUserRewardToPO(userReward);
         rewardRecordDAO.delete(oldRewardPO);
+        log.info("[reward|debug] delete rewardRecordPO: {}", oldRewardPO);
 
         StoreKey key = getRewardCacheKey(oldRewardPO.getId(), oldRewardPO.getUserId());
         redisClient.delete(key);
@@ -151,8 +156,10 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
                 UserMiaoCoinRewardPO oldMiaoCoinRewardPO = miaoCoinRewardRecordDAO.getById(miaoCoinRewardPO.getId(), miaoCoinRewardPO.getUserId());
                 Preconditions.checkArgument(oldMiaoCoinRewardPO != null, "miaoCoin userRewardDetail does not exist");
                 miaoCoinRewardRecordDAO.update(miaoCoinRewardPO);
+                log.info("[reward|debug] update miaoCoinRewardPO: {}", miaoCoinRewardPO);
             } else {
                 miaoCoinRewardRecordDAO.add(miaoCoinRewardPO);
+                log.info("[reward|debug] add miaoCoinRewardPO: {}", miaoCoinRewardPO);
                 miaoCoinReward.setId(miaoCoinRewardPO.getId());
             }
         }
@@ -174,6 +181,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
                 UserMiaoCoinRewardPO oldMiaoCoinRewardPO = miaoCoinRewardRecordDAO.getById(miaoCoinRewardPO.getId(), miaoCoinRewardPO.getUserId());
                 Preconditions.checkArgument(oldMiaoCoinRewardPO != null, "miaoCoin userRewardDetail does not exist");
                 miaoCoinRewardRecordDAO.delete(miaoCoinRewardPO);
+                log.info("[reward|debug] delete miaoCoinRewardPO: {}", miaoCoinRewardPO);
             }
         }
     }
