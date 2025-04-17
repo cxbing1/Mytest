@@ -28,7 +28,7 @@ public interface IRewardRecordDAO {
             "WHERE id = #{id} AND user_id = #{userId}"})
     int update(UserRewardPO userRewardPO);
 
-    @Delete("DELETE FROM user_task_condition_progress WHERE id = #{id} AND user_id = #{userId}")
+    @Delete("DELETE FROM user_reward WHERE id = #{id} AND user_id = #{userId}")
     void delete(UserRewardPO userRewardPO);
 
     @Select("SELECT * FROM user_reward WHERE id = #{id} AND user_id = #{userId}")

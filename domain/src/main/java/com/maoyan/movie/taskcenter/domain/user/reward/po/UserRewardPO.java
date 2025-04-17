@@ -1,7 +1,10 @@
 package com.maoyan.movie.taskcenter.domain.user.reward.po;
 
+import lombok.ToString;
+
 import java.util.Date;
 
+@ToString
 public class UserRewardPO {
 
     private long id;
