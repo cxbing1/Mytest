@@ -9,6 +9,8 @@ public class Consts {
 
     public static final String TASK_CENTER_CONDITION_PROGRESS_LEAF_KEY = "movie.media.taskcenter.conditionprogress";
 
+    public static final String TASK_CENTER_REWARD_MIAO_COIN_LEAF_KEY = "movie.media.taskcenter.rewardMiaoCoin";
+
     public static final String USER_EVENT_CONSUME_ERROR_TYPE = "UserEventConsumeError";
 
     public static final String ILLEGAL_ARGUMENT_NAME = "IllegalArgument";

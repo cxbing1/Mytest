@@ -70,4 +70,9 @@ public class LeafServiceImpl implements ILeafService {
     public long genConditionProgressId() {
         return genId(Consts.TASK_CENTER_CONDITION_PROGRESS_LEAF_KEY);
     }
+
+    @Override
+    public long genRewardMiaoCoinId() {
+        return genId(Consts.TASK_CENTER_REWARD_MIAO_COIN_LEAF_KEY);
+    }
 }

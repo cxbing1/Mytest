@@ -11,6 +11,7 @@ import java.util.Date;
 public class UserMiaoCoinRewardPO {
 
     private int id;
+    private long sendId; // 发放喵币接口的唯一ID
     private long userId;
     private int channelId;
     private int sendStatus; // 发放状态，0失败，1成功

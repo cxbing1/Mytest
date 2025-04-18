@@ -15,6 +15,7 @@ public class UserMiaoCoinReward implements IUserRewardDetail, Serializable {
     private static final long serialVersionUID = 4807936758142820728L;
 
     private int id;
+    private long sendId; // 发放记录ID，leaf记录，发放和回滚时必须
     private long userId;
     private int channelId;
     private int finalNum; // 最终发放值
@@ -32,6 +33,14 @@ public class UserMiaoCoinReward implements IUserRewardDetail, Serializable {
     @Override
     public int getId() {
         return id;
+    }
+
+    public long getSendId() {
+        return sendId;
+    }
+
+    public void setSendId(long sendId) {
+        this.sendId = sendId;
     }
 
     public void setId(int id) {

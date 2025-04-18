@@ -15,6 +15,7 @@ import com.maoyan.movie.taskcenter.domain.task.reward.*;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.reward.*;
+import com.maoyan.movie.taskcenter.service.support.ILeafService;
 import com.maoyan.movie.taskcenter.service.support.IMarketingService;
 import com.maoyan.movie.taskcenter.service.support.IVCoinService;
 import com.maoyan.movie.taskcenter.service.user.IRewardRecordRepository;
@@ -50,6 +51,9 @@ class TaskRewardProcessor {
 
     @Resource
     private IVCoinService vCoinRemoteService;
+
+    @Resource
+    private ILeafService leafService;
 
     @Transactional
     public void deliverReward(TaskProgressContext context, UserTaskProcessResult processResult) {
@@ -125,7 +129,7 @@ class TaskRewardProcessor {
                             context.getUserId(), task.getId(), userReward);
                 }
 
-                rollbackSuccess = doRollbackRewardMiaoCoin(context, processResult, taskReward, task);
+                rollbackSuccess = doRollbackRewardMiaoCoin(context, processResult, taskReward, userReward, task);
             }
             // 成功再删除，否则不删，也可以留下记录
             if (rollbackSuccess) {
@@ -136,8 +140,10 @@ class TaskRewardProcessor {
                 context.getUserId(), task.getId(), processResult.getTaskProgressId());
     }
 
-    private boolean doRollbackRewardMiaoCoin(TaskProgressContext context, UserTaskProcessResult processResult, TaskReward taskReward, Task task) {
+    private boolean doRollbackRewardMiaoCoin(TaskProgressContext context, UserTaskProcessResult processResult,
+                                             TaskReward taskReward, UserReward userReward, Task task) {
         TaskRewardMiaoCoinDetail miaoCoinDetail = (TaskRewardMiaoCoinDetail)taskReward.getDetail();
+        UserMiaoCoinReward userMiaoCoinReward = (UserMiaoCoinReward) userReward.getRewardDetail();
 
         String miaoCoinTitle = miaoCoinDetail.getMiaoCoinTitle();
 
@@ -145,8 +151,14 @@ class TaskRewardProcessor {
         StrSubstitutor substitutor = new StrSubstitutor(context.getSourceExtInfo(), "[[", "]]");
         String replacedMiaoCoinTitle = SubstitutorUtils.replaceVariable(substitutor, miaoCoinTitle);
 
+        long sendForeignId = userMiaoCoinReward.getSendId();
+        if (sendForeignId <= 0) {
+            // TODO 兼容测试期间的老代码，st和线上不需要用这个代码，稍后找机会删掉，并清理测试数据
+            sendForeignId = processResult.getTaskProgressId();
+        }
+
         TReduceVCoinByOrderIdResponse reduceResponse = vCoinRemoteService.reduceMiaoCoin(context.getUserId(),
-                processResult.getTaskProgressId(), replacedMiaoCoinTitle != null ? replacedMiaoCoinTitle : "");
+                sendForeignId, replacedMiaoCoinTitle != null ? replacedMiaoCoinTitle : "");
         if (reduceResponse == null || !reduceResponse.isSuccess()) {
             LOGGER.error("[reward|miaoCoin] rollbackMiaoCoin error, userId: {}, taskId: {}, progressId: {}, response: {}",
                     context.getUserId(), task.getId(), processResult.getTaskProgressId(), reduceResponse);
@@ -260,9 +272,11 @@ class TaskRewardProcessor {
         StrSubstitutor substitutor = new StrSubstitutor(context.getSourceExtInfo(), "[[", "]]");
         String replacedMiaoCoinTitle = SubstitutorUtils.replaceVariable(substitutor, miaoCoinTitle);
 
+        long sendMiaoCoinUniqueId = leafService.genRewardMiaoCoinId();
+
         boolean success = false;
         if (finalCoin > 0) {
-            success = vCoinRemoteService.assignMiaoCoin(context.getUserId(), finalCoin, processResult.getTaskProgressId(), miaoCoinType, replacedMiaoCoinTitle);
+            success = vCoinRemoteService.assignMiaoCoin(context.getUserId(), finalCoin, sendMiaoCoinUniqueId, miaoCoinType, replacedMiaoCoinTitle);
             onMonitorMiaoCoin(context, MonitorMiaoCoinOpEnum.ADD, finalCoin);
         } else {
             LOGGER.error("wrong miao coin value, taskId:{}, userId:{}, eventId: {}, miaoCoinDetail: {}, sourceExtInfo: {}",
@@ -273,6 +287,7 @@ class TaskRewardProcessor {
         }
 
         UserMiaoCoinReward miaoCoinReward = new UserMiaoCoinReward();
+        miaoCoinReward.setSendId(sendMiaoCoinUniqueId);
         miaoCoinReward.setUserId(context.getUserId());
         miaoCoinReward.setChannelId(context.getChannelId());
         miaoCoinReward.setFinalNum(finalCoin);

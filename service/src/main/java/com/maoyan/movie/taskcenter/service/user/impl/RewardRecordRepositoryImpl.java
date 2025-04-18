@@ -130,7 +130,6 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
             UserCouponRewardPO couponRewardPO = couponRewardRecordDAO.getById(userRewardPO.getTypeRewardId(), userRewardPO.getUserId());
             detail = transformCouponRewardFromPO(couponRewardPO);
         } else if (userRewardPO.getRewardType() == TaskRewardTypeEnum.MIAO_COIN.getCode()) {
-            // TODO 喵币表
             UserMiaoCoinRewardPO miaoCoinRewardPO = miaoCoinRewardRecordDAO.getById(userRewardPO.getTypeRewardId(), userRewardPO.getUserId());
             detail = transformMiaoCoinRewardFromPO(miaoCoinRewardPO);
         }
@@ -268,6 +267,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         }
         UserMiaoCoinReward c = new UserMiaoCoinReward();
         c.setId(miaoCoinRewardPO.getId());
+        c.setSendId(miaoCoinRewardPO.getSendId());
         c.setUserId(miaoCoinRewardPO.getUserId());
         c.setChannelId(miaoCoinRewardPO.getChannelId());
         c.setFinalNum(miaoCoinRewardPO.getFinalNum());
@@ -283,6 +283,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         }
         UserMiaoCoinRewardPO miaoCoinRewardPO = new UserMiaoCoinRewardPO();
         miaoCoinRewardPO.setId(userReward.getId());
+        miaoCoinRewardPO.setSendId(userReward.getSendId());
         miaoCoinRewardPO.setUserId(userReward.getUserId());
         miaoCoinRewardPO.setChannelId(userReward.getChannelId());
         miaoCoinRewardPO.setFinalNum(userReward.getFinalNum());
