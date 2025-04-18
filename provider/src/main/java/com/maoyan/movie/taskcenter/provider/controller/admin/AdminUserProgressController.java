@@ -172,12 +172,14 @@ public class AdminUserProgressController {
         if (CollectionUtils.isEmpty(rewardList)) {
             return null;
         }
-        return rewardList.stream().map(userReward -> {
+        return rewardList.stream().
+                filter(r -> r.getRewardDetail() != null).
+                map(userReward -> {
             TaskReward taskReward = null;
             if (task.getRewardList() != null) {
                 // 兼容下脏数据
                 taskReward = task.getRewardList().stream().
-                        filter(r -> userReward.getRewardDetail() != null && r.getType() == userReward.getRewardDetail().getType()).
+                        filter(r -> r.getType() == userReward.getRewardDetail().getType()).
                         findFirst().orElse(null);
             }
             UserTaskProgressDetailVO.RewardDetailVO rdVO = new UserTaskProgressDetailVO.RewardDetailVO();
