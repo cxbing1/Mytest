@@ -138,8 +138,15 @@ class TaskRewardProcessor {
 
     private boolean doRollbackRewardMiaoCoin(TaskProgressContext context, UserTaskProcessResult processResult, TaskReward taskReward, Task task) {
         TaskRewardMiaoCoinDetail miaoCoinDetail = (TaskRewardMiaoCoinDetail)taskReward.getDetail();
+
+        String miaoCoinTitle = miaoCoinDetail.getMiaoCoinTitle();
+
+        // 参数替换的title，格式[[varName]]
+        StrSubstitutor substitutor = new StrSubstitutor(context.getSourceExtInfo(), "[[", "]]");
+        String replacedMiaoCoinTitle = SubstitutorUtils.replaceVariable(substitutor, miaoCoinTitle);
+
         TReduceVCoinByOrderIdResponse reduceResponse = vCoinRemoteService.reduceMiaoCoin(context.getUserId(),
-                processResult.getTaskProgressId(), miaoCoinDetail != null ? miaoCoinDetail.getMiaoCoinTitle() : "");
+                processResult.getTaskProgressId(), replacedMiaoCoinTitle != null ? replacedMiaoCoinTitle : "");
         if (reduceResponse == null || !reduceResponse.isSuccess()) {
             LOGGER.error("[reward|miaoCoin] rollbackMiaoCoin error, userId: {}, taskId: {}, progressId: {}, response: {}",
                     context.getUserId(), task.getId(), processResult.getTaskProgressId(), reduceResponse);
