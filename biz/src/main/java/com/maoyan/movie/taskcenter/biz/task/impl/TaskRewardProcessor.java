@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.dianping.cat.Cat;
 import com.dianping.cat.util.MetricHelper;
 import com.google.common.base.Preconditions;
+import com.maoyan.movie.taskcenter.common.mcc.MccConfig;
 import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.common.util.SubstitutorUtils;
 import com.maoyan.movie.taskcenter.domain.support.AssignProjectResultDO;
@@ -147,6 +148,11 @@ class TaskRewardProcessor {
 
         String miaoCoinTitle = miaoCoinDetail.getMiaoCoinTitle();
 
+        String reduceBizType = null;
+        if (MccConfig.reduceMiaoCoinBizTypeMap != null) {
+            reduceBizType = MccConfig.reduceMiaoCoinBizTypeMap.get(miaoCoinDetail.getMiaoCoinType());
+        }
+
         // 参数替换的title，格式[[varName]]
         StrSubstitutor substitutor = new StrSubstitutor(context.getSourceExtInfo(), "[[", "]]");
         String replacedMiaoCoinTitle = SubstitutorUtils.replaceVariable(substitutor, miaoCoinTitle);
@@ -158,7 +164,9 @@ class TaskRewardProcessor {
         }
 
         TReduceVCoinByOrderIdResponse reduceResponse = vCoinRemoteService.reduceMiaoCoin(context.getUserId(),
-                sendForeignId, replacedMiaoCoinTitle != null ? replacedMiaoCoinTitle : "");
+                sendForeignId,
+                replacedMiaoCoinTitle != null ? replacedMiaoCoinTitle : "",
+                reduceBizType);
         if (reduceResponse == null || !reduceResponse.isSuccess()) {
             LOGGER.error("[reward|miaoCoin] rollbackMiaoCoin error, userId: {}, taskId: {}, progressId: {}, response: {}",
                     context.getUserId(), task.getId(), processResult.getTaskProgressId(), reduceResponse);

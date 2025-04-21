@@ -97,7 +97,7 @@ public class VCoinServiceImpl implements IVCoinService {
     }
 
     @Override
-    public TReduceVCoinByOrderIdResponse reduceMiaoCoin(long userId, long foreignId, String title) {
+    public TReduceVCoinByOrderIdResponse reduceMiaoCoin(long userId, long foreignId, String title, String reduceBizType) {
         TReduceVCoinByOrderIdRequest request = new TReduceVCoinByOrderIdRequest();
         TReduceVCoinByOrderIdResponse response = null;
         try {
@@ -107,7 +107,8 @@ public class VCoinServiceImpl implements IVCoinService {
             request.setForeignId(foreignId);
 
             BizInfoModel bizInfoModel = new BizInfoModel();
-            // 扣减喵币，喵币明细文案 【退票-xxx】，用的字段是，type+BizInfoModel.bizTitle，其中type不用传，喵币中心固定死了
+            // 扣减喵币，喵币明细文案 【退票-xxx】等格式，用的字段是，type+BizInfoModel.bizTitle，其中type不是必传，就几个固定的要单独配置
+            bizInfoModel.setBizType(reduceBizType);
             bizInfoModel.setBizTitle(title);
 
             request.setBizInfoModel(bizInfoModel);

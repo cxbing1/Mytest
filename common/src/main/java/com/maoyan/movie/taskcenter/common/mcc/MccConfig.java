@@ -1,9 +1,12 @@
 package com.maoyan.movie.taskcenter.common.mcc;
 
+import com.google.common.collect.ImmutableMap;
 import com.sankuai.meituan.config.annotation.MtConfig;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+
 import org.apache.commons.lang3.StringUtils;
 
 public class MccConfig {
@@ -98,4 +101,10 @@ public class MccConfig {
      */
     @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "clearTaskMaxMinutes")
     public volatile static int clearTaskMaxMinutes = 1;
+
+    /**
+     * 发放喵币业务的退回type文案前缀，有一部分发放type要定制退回文案
+     */
+    @MtConfig(clientId = "movie.mmdb.celebrity", key = "reduceMiaoCoinBizTypeMap", converter = JSONConverter.class)
+    public volatile static Map<Integer, String> reduceMiaoCoinBizTypeMap = ImmutableMap.of();
 }

@@ -34,7 +34,7 @@ public interface IVCoinService {
      * @param title
      * @return
      */
-    TReduceVCoinByOrderIdResponse reduceMiaoCoin(long userId, long foreignId, String title);
+    TReduceVCoinByOrderIdResponse reduceMiaoCoin(long userId, long foreignId, String title, String reduceBizType);
 
     /**
      * 查询用户在指定时间的当天，获得喵币的记录，包括发放、回退（操作是退回，但数字是正数）
