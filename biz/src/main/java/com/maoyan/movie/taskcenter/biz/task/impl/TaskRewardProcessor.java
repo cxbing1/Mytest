@@ -169,7 +169,7 @@ class TaskRewardProcessor {
                 reduceBizType);
         if (reduceResponse == null || !reduceResponse.isSuccess()) {
             LOGGER.error("[reward|miaoCoin] rollbackMiaoCoin error, userId: {}, taskId: {}, progressId: {}, response: {}",
-                    context.getUserId(), task.getId(), processResult.getTaskProgressId(), reduceResponse);
+                    context.getUserId(), task.getId(), processResult.getTaskProgressId(), JSON.toJSONString(reduceResponse));
             Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS_ERROR, "reward.miaoCoin.rollbackRpcError", "null or error",
                     JSON.toJSONString(reduceResponse));
             return false;

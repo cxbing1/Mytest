@@ -5,6 +5,7 @@
  */
 package com.maoyan.movie.taskcenter.service.support.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.google.common.collect.Lists;
 import com.maoyan.movie.taskcenter.common.util.TimeUtils;
 import com.maoyan.movie.taskcenter.domain.support.exceptions.RpcInvokeException;
@@ -58,7 +59,7 @@ public class VCoinServiceImpl implements IVCoinService {
             if (response != null && response.isSuccess()) {
                 return response.getAccount();
             }
-            LOGGER.error("getCurrentMiaoCoinNum error,request：{},response:{}", request, response == null ? "" : response.toString());
+            LOGGER.error("getCurrentMiaoCoinNum error,request：{},response:{}", JSON.toJSONString(request), JSON.toJSONString(response));
         } catch (Exception e) {
             LOGGER.error("vCoinService.queryVCoinByUserId exception, userId:{}", userId, e);
         }
@@ -84,14 +85,14 @@ public class VCoinServiceImpl implements IVCoinService {
             request.setSign(MIAO_COIN_SIGN);
 
             TTopUpVCoinResponse response = vCoinThriftService.topUpVCoin(request);
-            LOGGER.info("VCoinRemoteService.assignMiaoCoin request = {}, response = {}", request, response);
+            LOGGER.info("VCoinRemoteService.assignMiaoCoin request = {}, response = {}", JSON.toJSONString(request), JSON.toJSONString(response));
             if (response == null || !response.isSuccess()) {
-                LOGGER.error("VCoinRemoteService.assignMiaoCoin error,request = {}, response = {}", request, response);
+                LOGGER.error("VCoinRemoteService.assignMiaoCoin error,request = {}, response = {}",JSON.toJSONString( request), JSON.toJSONString(response));
                 return false;
             }
             return true;
         } catch (Exception e) {
-            LOGGER.error("VCoinRemoteService.assignMiaoCoin exception,request = {}", request, e);
+            LOGGER.error("VCoinRemoteService.assignMiaoCoin exception,request = {}", JSON.toJSONString(request), e);
         }
         return false;
     }
@@ -115,12 +116,12 @@ public class VCoinServiceImpl implements IVCoinService {
             request.setSign(MIAO_COIN_SIGN);
 
             response = vCoinThriftService.reduceVCoinByOrderId(request);
-            LOGGER.info("VCoinRemoteService.reduceMiaoCoin request = {}, response = {}", request, response);
+            LOGGER.info("VCoinRemoteService.reduceMiaoCoin request = {}, response = {}", JSON.toJSONString(request), JSON.toJSONString(response));
             if (response == null || !response.isSuccess()) {
-                LOGGER.error("VCoinRemoteService.reduceMiaoCoin error,request = {}, response = {}", request, response);
+                LOGGER.error("VCoinRemoteService.reduceMiaoCoin error,request = {}, response = {}", JSON.toJSONString(request), JSON.toJSONString(response));
             }
         } catch (Exception e) {
-            LOGGER.error("VCoinRemoteService.reduceMiaoCoin exception,request = {}", request, e);
+            LOGGER.error("VCoinRemoteService.reduceMiaoCoin exception,request = {}", JSON.toJSONString(request), e);
         }
         return response;
     }
@@ -142,9 +143,9 @@ public class VCoinServiceImpl implements IVCoinService {
             for (int i = 0; ; i++) {
                 request.setPageNum(i);
                 TQueryUserAccountRecordResponse response = vCoinThriftService.queryUserAccountRecord(request);
-                LOGGER.info("VCoinRemoteService.queryUserAccountRecord request = {}, response = {}", request, response);
+                LOGGER.info("VCoinRemoteService.queryUserAccountRecord request = {}, response = {}", JSON.toJSONString(request), JSON.toJSONString(response));
                 if (response == null || !response.isSuccess()) {
-                    LOGGER.error("VCoinRemoteService.queryUserAccountRecord error,request = {}, response = {}", request, response);
+                    LOGGER.error("VCoinRemoteService.queryUserAccountRecord error,request = {}, response = {}", JSON.toJSONString(request), JSON.toJSONString(response));
                     break;
                 }
                 if (CollectionUtils.isEmpty(response.getAccount())) {
@@ -157,7 +158,7 @@ public class VCoinServiceImpl implements IVCoinService {
             }
             return recordList;
         } catch (TException | OceanusRejectException e) {
-            LOGGER.error("VCoinRemoteService.queryUserAccountRecord exception,request = {}", request, e);
+            LOGGER.error("VCoinRemoteService.queryUserAccountRecord exception,request = {}", JSON.toJSONString(request), e);
             throw new RpcInvokeException(e);
         }
     }

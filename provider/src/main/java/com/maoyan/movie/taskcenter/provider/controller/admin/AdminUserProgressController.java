@@ -130,7 +130,7 @@ public class AdminUserProgressController {
         List<UserTaskProgressDetailVO> progressDetailList = Lists.newArrayList();
         for (TaskUserProgress progress : progressList) {
             UserTaskProgressDetailVO tpVO = new UserTaskProgressDetailVO();
-            tpVO.setTaskProgressId(progress.getTaskProgressId());
+            tpVO.setTaskProgressId(String.valueOf(progress.getTaskProgressId()));
 
             tpVO.setTaskId(task.getId());
             tpVO.setTaskName(task.getName());

@@ -10,8 +10,8 @@ import java.util.List;
 @Data
 public class UserTaskProgressDetailVO {
 
-    // 进度ID
-    private long taskProgressId;
+    // 进度ID；使用字符串格式，因为前端js存在long精度问题，只有53位，并非64位
+    private String taskProgressId;
 
     // 任务信息
     private int taskId;
