@@ -105,6 +105,6 @@ public class MccConfig {
     /**
      * 发放喵币业务的退回type文案前缀，有一部分发放type要定制退回文案
      */
-    @MtConfig(clientId = "movie.mmdb.celebrity", key = "reduceMiaoCoinBizTypeMap", converter = JSONConverter.class)
+    @MtConfig(clientId = "com.sankuai.movie.taskcenter", key = "reduceMiaoCoinBizTypeMap", converter = JSONConverter.class)
     public volatile static Map<Integer, String> reduceMiaoCoinBizTypeMap = ImmutableMap.of();
 }
