@@ -199,7 +199,7 @@ public class TaskCenterRemoteServiceImpl implements ITaskCenterRemoteService {
             response.setSuccess(true);
 
         } catch (IllegalArgumentException e) {
-            LOGGER.warn("startUserTaskProgress failed, request: {}", request, e);
+            LOGGER.warn("startUserTaskProgress failed, request: {}, message: {}", request, e.getMessage());
             response.setError(new Error(ErrorCodeEnum.INVALID_PARAM, e.getMessage()));
         } catch (Exception e) {
             LOGGER.error("startUserTaskProgress failed, request: {}", request, e);
