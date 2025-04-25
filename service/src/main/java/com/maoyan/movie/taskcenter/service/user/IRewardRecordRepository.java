@@ -10,9 +10,11 @@ import java.util.List;
  */
 public interface IRewardRecordRepository {
 
-    void add(UserReward taskReward);
+    void add(UserReward userReward);
 
-    void update(UserReward taskReward);
+    void update(UserReward userReward);
 
-    List<UserReward> getRecordList(int taskId, int taskProgressId, long userId);
+    void delete(UserReward userReward);
+
+    List<UserReward> getRecordList(int taskId, long taskProgressId, long userId);
 }

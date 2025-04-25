@@ -28,9 +28,12 @@ public interface IRewardRecordDAO {
             "WHERE id = #{id} AND user_id = #{userId}"})
     int update(UserRewardPO userRewardPO);
 
+    @Delete("DELETE FROM user_reward WHERE id = #{id} AND user_id = #{userId}")
+    void delete(UserRewardPO userRewardPO);
+
     @Select("SELECT * FROM user_reward WHERE id = #{id} AND user_id = #{userId}")
-    UserRewardPO getById(@Param("id") int id, @Param("userId") long userId);
+    UserRewardPO getById(@Param("id") long id, @Param("userId") long userId);
 
     @Select("SELECT id FROM user_reward WHERE user_id = #{userId} AND task_id = #{taskId} AND task_progress_id = #{taskProgressId}")
-    List<Integer> getIdByTaskProgress(@Param("userId") long userId, @Param("taskId") int taskId, @Param("taskProgressId") int taskProgressId);
+    List<Integer> getIdByTaskProgress(@Param("userId") long userId, @Param("taskId") int taskId, @Param("taskProgressId") long taskProgressId);
 }

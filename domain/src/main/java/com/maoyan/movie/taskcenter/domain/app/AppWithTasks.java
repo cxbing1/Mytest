@@ -1,10 +1,13 @@
 package com.maoyan.movie.taskcenter.domain.app;
 
+import lombok.ToString;
+
 import java.util.List;
 
 /**
  * 应用与关联任务
  */
+@ToString
 public class AppWithTasks {
 
     /**
@@ -41,11 +44,4 @@ public class AppWithTasks {
         this.taskList = taskList;
     }
 
-    @Override
-    public String toString() {
-        return "AppWithTasks{" +
-                "app=" + app +
-                ", taskList=" + taskList +
-                '}';
-    }
 }

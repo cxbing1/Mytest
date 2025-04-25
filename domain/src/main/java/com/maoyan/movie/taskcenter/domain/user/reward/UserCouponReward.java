@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.util.Date;
 
 /**
- * 用户奖励记录
+ * 用户奖励记录-优惠券
  */
 public class UserCouponReward implements IUserRewardDetail, Serializable {
 
@@ -16,9 +16,9 @@ public class UserCouponReward implements IUserRewardDetail, Serializable {
     private long userId;
     private int channelId;
     private int couponProjectId;
-    private int couponProjectStatus;
+    private int couponProjectStatus; // RewardCouponStatusEnum
     private int riskCouponProjectId;
-    private int riskCouponProjectStatus;
+    private int riskCouponProjectStatus; // RewardCouponStatusEnum
     private Date created;
     private Date updated;
 

@@ -20,4 +20,10 @@ public interface ILeafService {
      * @return
      */
     long genConditionProgressId();
+
+    /**
+     * 生成发放喵币的记录ID
+     * @return
+     */
+    long genRewardMiaoCoinId();
 }

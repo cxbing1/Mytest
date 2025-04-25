@@ -12,6 +12,7 @@ import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEn
 import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
 import com.maoyan.movie.taskcenter.provider.controller.vo.task.*;
+import lombok.ToString;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.text.StrSubstitutor;
@@ -22,8 +23,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
+import static com.maoyan.movie.taskcenter.common.util.SubstitutorUtils.replaceVariable;
 
+@ToString
 public class AppTaskVO {
 
     // 任务ID
@@ -103,6 +105,9 @@ public class AppTaskVO {
 
     // 业务自定义参数
     private String customParam;
+
+    // ab测试
+    private AbTestVO abTest;
 
     private Date created;
 
@@ -316,6 +321,14 @@ public class AppTaskVO {
         this.customParam = customParam;
     }
 
+    public AbTestVO getAbTest() {
+        return abTest;
+    }
+
+    public void setAbTest(AbTestVO abTest) {
+        this.abTest = abTest;
+    }
+
     public Date getCreated() {
         return created;
     }
@@ -437,6 +450,10 @@ public class AppTaskVO {
 
         this.customParam = originTask != null ? originTask.getCustomParam() : task.getCustomParam();
 
+        if (task.getAbTest() != null) {
+            this.abTest = new AbTestVO(task.getAbTest(), isClone);
+        }
+
         this.created = isClone ? null : task.getCreated();
         this.updated = isClone ? null : task.getUpdated();
     }
@@ -489,6 +506,9 @@ public class AppTaskVO {
         }
 
         task.setCustomParam(replaceVariable(substitutor, this.customParam));
+        if (this.abTest != null) {
+            task.setAbTest(this.abTest.toAbTest());
+        }
         task.setCreated(this.created);
         task.setUpdated(this.updated);
 

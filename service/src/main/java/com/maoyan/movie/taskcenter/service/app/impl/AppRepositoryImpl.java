@@ -13,6 +13,8 @@ import com.maoyan.movie.taskcenter.domain.app.po.AppPO;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodLengthUnitEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
+import com.maoyan.movie.taskcenter.domain.task.support.AbTest;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import com.maoyan.movie.taskcenter.domain.app.support.SearchAppRequest;
 import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
@@ -322,8 +324,17 @@ public class AppRepositoryImpl implements IAppRepository {
         });
         app.setAdminMisList(Lists.newArrayList(adminMisSet));
 
+        validateAbTest(app.getAbTest());
+
         Preconditions.checkArgument(StringUtils.isNotBlank(app.getCreatorMis()), "应用创建人不能为空");
         Preconditions.checkArgument(StringUtils.isNotBlank(app.getLastUpdaterMis()), "应用更新人不能为空");
+    }
+
+    private void validateAbTest(AbTest abTest) {
+        if (abTest != null && abTest.isEnable()) {
+            Preconditions.checkArgument(abTest.getOlapeId() > 0, "不合法的AB测试olapeId: %s", abTest.getOlapeId());
+            Preconditions.checkArgument(abTest.getExperimentId() > 0, "不合法的AB测试experimentId: %s", abTest.getExperimentId());
+        }
     }
 
     private void validAppId(String appId) {
@@ -368,6 +379,24 @@ public class AppRepositoryImpl implements IAppRepository {
                     Preconditions.checkArgument(t.getRepeatableTotalCount() != null && t.getRepeatableTotalCount() >= 0,
                             "任务可完成总次数不能为空，且必须大于等于0");
                 }
+
+                if (CollectionUtils.isNotEmpty(t.getRewardList())) {
+                    List<AppTaskReward> rewardList = t.getRewardList();
+                    for (int i = 0; i < rewardList.size(); i++) {
+                        AppTaskReward r = rewardList.get(i);
+                        Preconditions.checkArgument(r != null, "奖励不能是null");
+                        Preconditions.checkArgument(r.getType() != null && r.getType() != TaskRewardTypeEnum.UNKNOWN,
+                                "无效奖励的类型，任务名：" + t.getName() + " 奖励顺序:" + i);
+                        if (r.getType() == TaskRewardTypeEnum.COUPON) {
+                            Preconditions.checkArgument(r.getCouponDetail() != null, "优惠券奖励的detail不能是null");
+                        } else if (r.getType() == TaskRewardTypeEnum.MIAO_COIN) {
+                            Preconditions.checkArgument(r.getMiaoCoinDetail() != null, "喵币奖励的detail不能是null");
+
+                        }
+                    }
+                }
+
+                validateAbTest(t.getAbTest());
             }
         }
     }
@@ -399,6 +428,7 @@ public class AppRepositoryImpl implements IAppRepository {
         appPO.setTaskNoticeList(app.getNoticeList() == null ? StringUtils.EMPTY : formatNoticeList(app.getNoticeList()));
         appPO.setAdminMisList(formatStringList(app.getAdminMisList(), "|"));
         appPO.setEnvSetting(JSON.toJSONString(app.getEnvSetting()));
+        appPO.setAbTest(JSON.toJSONString(app.getAbTest()));
         appPO.setOriginAppJson(StringUtils.defaultIfEmpty(app.getOriginAppJson(), StringUtils.EMPTY));
         appPO.setCreatorMis(app.getCreatorMis());
         appPO.setLastUpdaterMis(app.getLastUpdaterMis());
@@ -473,6 +503,7 @@ public class AppRepositoryImpl implements IAppRepository {
         app.setNoticeList(parseNoticeList(appPO.getTaskNoticeList()));
         app.setAdminMisList(parseStringList(appPO.getAdminMisList(), "|"));
         app.setEnvSetting(JSON.parseObject(appPO.getEnvSetting(), EnvSetting.class));
+        app.setAbTest(JSON.parseObject(appPO.getAbTest(), AbTest.class));
         app.setOriginAppJson(appPO.getOriginAppJson());
         app.setCreatorMis(appPO.getCreatorMis());
         app.setLastUpdaterMis(appPO.getLastUpdaterMis());

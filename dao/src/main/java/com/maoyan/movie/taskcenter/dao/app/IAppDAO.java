@@ -31,6 +31,7 @@ public interface IAppDAO {
             "period_count_total, ",
             "task_notice_list, ",
             "env_setting, ",
+            "ab_test, ",
             "origin_app_json, ",
             "creator_mis, ",
             "last_updater_mis, ",
@@ -58,6 +59,7 @@ public interface IAppDAO {
             "#{periodCountTotal}, ",
             "#{taskNoticeList}, ",
             "#{envSetting}, ",
+            "#{abTest}, ",
             "#{originAppJson}, ",
             "#{creatorMis}, ",
             "#{lastUpdaterMis}, ",
@@ -89,6 +91,7 @@ public interface IAppDAO {
             "period_count_total = #{periodCountTotal}, ",
             "task_notice_list = #{taskNoticeList}, ",
             "env_setting = #{envSetting}, ",
+            "ab_test = #{abTest}, ",
             "origin_app_json = #{originAppJson}, ",
             "last_updater_mis = #{lastUpdaterMis} ",
             "WHERE id  = #{id}"})

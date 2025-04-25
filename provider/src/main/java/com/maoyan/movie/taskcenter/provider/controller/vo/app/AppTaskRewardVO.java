@@ -4,14 +4,15 @@ import com.alibaba.fastjson.JSON;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskReward;
 import com.maoyan.movie.taskcenter.domain.app.AppTaskRewardCouponDetail;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
+import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.text.StrSubstitutor;
 
-import java.util.HashMap;
 import java.util.Map;
 
-import static com.maoyan.movie.taskcenter.provider.controller.utils.SubstitutorUtils.replaceVariable;
+import static com.maoyan.movie.taskcenter.common.util.SubstitutorUtils.replaceVariable;
 
+@Data
 public class AppTaskRewardVO {
 
     private int instanceRewardId; // 实例奖励ID
@@ -21,71 +22,8 @@ public class AppTaskRewardVO {
     private String redirectDesc; // 跳转文案
     private String redirectUrl; // 跳转链接
     private int type; // 类型 TaskRewardTypeEnum
-    private Map<String, Object> couponDetail; // 类型相关的具体内容
-
-    public int getInstanceRewardId() {
-        return instanceRewardId;
-    }
-
-    public void setInstanceRewardId(int instanceRewardId) {
-        this.instanceRewardId = instanceRewardId;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getSubTitle() {
-        return subTitle;
-    }
-
-    public void setSubTitle(String subTitle) {
-        this.subTitle = subTitle;
-    }
-
-    public String getImageUrl() {
-        return imageUrl;
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
-    }
-
-    public String getRedirectDesc() {
-        return redirectDesc;
-    }
-
-    public void setRedirectDesc(String redirectDesc) {
-        this.redirectDesc = redirectDesc;
-    }
-
-    public String getRedirectUrl() {
-        return redirectUrl;
-    }
-
-    public void setRedirectUrl(String redirectUrl) {
-        this.redirectUrl = redirectUrl;
-    }
-
-    public int getType() {
-        return type;
-    }
-
-    public void setType(int type) {
-        this.type = type;
-    }
-
-    public Map<String, Object> getCouponDetail() {
-        return couponDetail;
-    }
-
-    public void setCouponDetail(Map<String, Object> couponDetail) {
-        this.couponDetail = couponDetail;
-    }
+    private Map<String, Object> couponDetail; // 类型相关的具体内容-优惠券
+    private AppTaskRewardMiaoCoinDetailVO miaoCoinDetail; // 类型相关的具体内容-喵币
 
     public AppTaskRewardVO() {
     }
@@ -99,12 +37,18 @@ public class AppTaskRewardVO {
         this.redirectUrl = originReward != null ? originReward.getRedirectUrl() : taskReward.getRedirectUrl();
         this.type = taskReward.getType().getCode();
         if (originReward != null) {
-            this.couponDetail = originReward.getCouponDetail();
+            if (originReward.getCouponDetail() != null) {
+                this.couponDetail = originReward.getCouponDetail();
+            }
+            if (originReward.getMiaoCoinDetail() != null) {
+                this.miaoCoinDetail = new AppTaskRewardMiaoCoinDetailVO(taskReward.getMiaoCoinDetail(), isClone, originReward.getMiaoCoinDetail());
+            }
         } else {
-            if (taskReward.getCouponDetail() == null) {
-                this.couponDetail = new HashMap<>();
-            } else {
+            if (taskReward.getCouponDetail() != null) {
                 this.couponDetail = JSON.parseObject(JSON.toJSONString(taskReward.getCouponDetail()));
+            }
+            if (taskReward.getMiaoCoinDetail() != null) {
+                this.miaoCoinDetail = new AppTaskRewardMiaoCoinDetailVO(taskReward.getMiaoCoinDetail(), isClone, null);
             }
         }
     }
@@ -117,33 +61,29 @@ public class AppTaskRewardVO {
         taskReward.setImageUrl(this.imageUrl);
         taskReward.setRedirectDesc(replaceVariable(substitutor, this.redirectDesc));
         taskReward.setRedirectUrl(replaceVariable(substitutor, this.redirectUrl));
-        taskReward.setType(TaskRewardTypeEnum.getByCode(this.getType()));
-        taskReward.setCouponDetail(JSON.parseObject(JSON.toJSONString(this.couponDetail), AppTaskRewardCouponDetail.class));
-        if (taskReward.getType() == TaskRewardTypeEnum.COUPON) {
-            if (taskReward.getCouponDetail() != null) {
-                String couponProjectIdStr = replaceVariable(substitutor, taskReward.getCouponDetail().getCouponProjectId());
-                taskReward.getCouponDetail().setCouponProjectId(couponProjectIdStr);
 
-                if (StringUtils.isNotBlank(taskReward.getCouponDetail().getRiskCouponProjectId())) {
-                    String riskCouponProjectIdStr = replaceVariable(substitutor, taskReward.getCouponDetail().getRiskCouponProjectId());
-                    taskReward.getCouponDetail().setRiskCouponProjectId(riskCouponProjectIdStr);
+        taskReward.setType(TaskRewardTypeEnum.getByCode(this.type));
+
+        if (taskReward.getType() == TaskRewardTypeEnum.COUPON) {
+            // 优惠券比较简单，直接写了简单方法，没写单独的类
+            taskReward.setCouponDetail(JSON.parseObject(JSON.toJSONString(this.couponDetail), AppTaskRewardCouponDetail.class));
+            AppTaskRewardCouponDetail couponDetail = taskReward.getCouponDetail();
+            if (couponDetail != null) {
+                String couponProjectIdStr = replaceVariable(substitutor, couponDetail.getCouponProjectId());
+                couponDetail.setCouponProjectId(couponProjectIdStr);
+
+                if (StringUtils.isNotBlank(couponDetail.getRiskCouponProjectId())) {
+                    String riskCouponProjectIdStr = replaceVariable(substitutor, couponDetail.getRiskCouponProjectId());
+                    couponDetail.setRiskCouponProjectId(riskCouponProjectIdStr);
                 }
             }
+        } else if (taskReward.getType() == TaskRewardTypeEnum.MIAO_COIN) {
+            // 喵币结构比较复杂，用正常方式实现
+            taskReward.setMiaoCoinDetail(this.miaoCoinDetail.toTaskReward(substitutor));
+        } else {
+            throw new IllegalArgumentException("不支持的奖励类型：" + this.type);
         }
         return taskReward;
     }
 
-    @Override
-    public String toString() {
-        return "AppTaskRewardVO{" +
-                "instanceRewardId=" + instanceRewardId +
-                ", title='" + title + '\'' +
-                ", subTitle='" + subTitle + '\'' +
-                ", imageUrl='" + imageUrl + '\'' +
-                ", redirectDesc='" + redirectDesc + '\'' +
-                ", redirectUrl='" + redirectUrl + '\'' +
-                ", type=" + type +
-                ", couponDetail=" + couponDetail +
-                '}';
-    }
 }

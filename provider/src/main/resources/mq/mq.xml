@@ -14,6 +14,7 @@
         <property name="listener" ref="consumerListener"/>
         <!--与发送消息类型一致，用于解码-->
         <property name="className" value="java.lang.String"/>
+        <property name="consumerType" value="CommonConsumer"/>
     </bean>
 
 </beans>

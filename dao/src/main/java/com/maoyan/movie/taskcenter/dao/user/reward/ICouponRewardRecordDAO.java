@@ -24,7 +24,7 @@ public interface ICouponRewardRecordDAO {
             "WHERE id = #{id} AND user_id = #{userId}"})
     int update(UserCouponRewardPO userCouponRewardPO);
 
-    @Update("UPDATE user_reward_coupon SET deleted = 1 WHERE id = #{id} AND user_id = #{userId}")
+    @Delete("DELETE FROM user_reward_coupon WHERE id = #{id} AND user_id = #{userId}")
     void delete(UserCouponRewardPO userCouponRewardPO);
 
     @Select("SELECT * FROM user_reward_coupon WHERE deleted = 0 AND id = #{id} AND user_id = #{userId}")

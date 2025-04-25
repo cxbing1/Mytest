@@ -1,4 +1,4 @@
-package com.maoyan.movie.taskcenter.provider.controller.utils;
+package com.maoyan.movie.taskcenter.common.util;
 
 import com.maoyan.movie.taskcenter.domain.app.AppParam;
 import com.maoyan.movie.taskcenter.domain.app.AppParamType;
@@ -19,6 +19,10 @@ public class SubstitutorUtils {
     public static final String VARIABLE_END = "}}";
 
     public static StrSubstitutor createSubstitutor(List<AppParam> appParamList) {
+        return createSubstitutor(appParamList, VARIABLE_BEGIN, VARIABLE_END);
+    }
+
+    public static StrSubstitutor createSubstitutor(List<AppParam> appParamList, String prefix, String suffix) {
         if (CollectionUtils.isEmpty(appParamList)) {
             return null;
         }
@@ -34,7 +38,7 @@ public class SubstitutorUtils {
                 paramMap.put(p.getName(), value);
             }
         });
-        return new StrSubstitutor(paramMap, VARIABLE_BEGIN, VARIABLE_END);
+        return new StrSubstitutor(paramMap, prefix, suffix);
     }
 
     public static String replaceVariable(StrSubstitutor substitutor, String content) {

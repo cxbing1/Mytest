@@ -1,5 +1,7 @@
 package com.maoyan.movie.taskcenter.domain.task.support;
 
+import lombok.Data;
+
 import java.io.Serializable;
 import java.util.List;
 
@@ -8,6 +10,7 @@ import java.util.List;
  * @author yangying14
  * @since 2020-08-05
  */
+@Data
 public class EnvSetting implements Serializable {
 
     private static final long serialVersionUID = 1291807276441765787L;
@@ -17,28 +20,4 @@ public class EnvSetting implements Serializable {
 
     // 线上环境是否只计算
     private List<Long> prodWhiteList;
-
-    public boolean getProdDisable() {
-        return prodDisable;
-    }
-
-    public void setProdDisable(boolean prodDisable) {
-        this.prodDisable = prodDisable;
-    }
-
-    public List<Long> getProdWhiteList() {
-        return prodWhiteList;
-    }
-
-    public void setProdWhiteList(List<Long> prodWhiteList) {
-        this.prodWhiteList = prodWhiteList;
-    }
-
-    @Override
-    public String toString() {
-        return "EnvSetting{" +
-                "prodDisable=" + prodDisable +
-                ", prodWhiteList=" + prodWhiteList +
-                '}';
-    }
 }

@@ -13,6 +13,7 @@ import com.maoyan.movie.taskcenter.domain.task.notice.TaskNoticeTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskNoticeWrapperPO;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskReward;
 import com.maoyan.movie.taskcenter.domain.task.po.TaskPO;
+import com.maoyan.movie.taskcenter.domain.task.support.AbTest;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
 import com.maoyan.movie.taskcenter.domain.task.support.SearchTaskRequest;
 import com.maoyan.movie.taskcenter.service.support.ITransactionCacheService;
@@ -67,7 +68,7 @@ public class TaskRepositoryImpl implements ITaskRepository {
 
         @Override
         public String key(Integer taskId) {
-            return "task:v3:"+taskId;
+            return "task:v4:"+taskId;
         }
 
         @Override
@@ -90,7 +91,7 @@ public class TaskRepositoryImpl implements ITaskRepository {
 
         @Override
         public String key(String gid) {
-            return "task:gid:v2"+gid;
+            return "task:gid:v3"+gid;
         }
 
         @Override
@@ -368,6 +369,15 @@ public class TaskRepositoryImpl implements ITaskRepository {
                 taskNotice.validate();
             }
         }
+
+        validateAbTest(task.getAbTest());
+    }
+
+    private void validateAbTest(AbTest abTest) {
+        if (abTest != null && abTest.isEnable()) {
+            Preconditions.checkArgument(abTest.getOlapeId() > 0, "不合法的AB测试olapeId: %s", abTest.getOlapeId());
+            Preconditions.checkArgument(abTest.getExperimentId() > 0, "不合法的AB测试experimentId: %s", abTest.getExperimentId());
+        }
     }
 
     private void validGid(String gid) {
@@ -418,6 +428,9 @@ public class TaskRepositoryImpl implements ITaskRepository {
         if (StringUtils.isNotBlank(taskPO.getEnvSetting())) {
             task.setEnvSetting(JSON.parseObject(taskPO.getEnvSetting(), EnvSetting.class));
         }
+        if (StringUtils.isNotBlank(taskPO.getAbTest())) {
+            task.setAbTest(JSON.parseObject(taskPO.getAbTest(), AbTest.class));
+        }
         task.setSrcType(TaskSrcType.getByCode(taskPO.getSrcType()));
         task.setSrcId(taskPO.getSrcId());
         task.setCreatorMis(taskPO.getCreatorMis());
@@ -452,6 +465,9 @@ public class TaskRepositoryImpl implements ITaskRepository {
         taskPO.setAdminMisList(JSON.toJSONString(task.getAdminMisList()));
         if (task.getEnvSetting() != null) {
             taskPO.setEnvSetting(JSON.toJSONString(task.getEnvSetting()));
+        }
+        if (task.getAbTest() != null) {
+            taskPO.setAbTest(JSON.toJSONString(task.getAbTest()));
         }
         taskPO.setSrcType(task.getSrcType() == null ? TaskSrcType.STANDALONE.getCode(): task.getSrcType().getCode());
         taskPO.setSrcId(task.getSrcId());

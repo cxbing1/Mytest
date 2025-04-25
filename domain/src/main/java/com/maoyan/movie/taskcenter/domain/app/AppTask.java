@@ -8,6 +8,8 @@ import com.maoyan.movie.taskcenter.domain.task.condition.ConditionProgressTypeEn
 import com.maoyan.movie.taskcenter.domain.task.condition.ContinuousRecordType;
 import com.maoyan.movie.taskcenter.domain.task.condition.TaskConditionComposeTypeEnum;
 import com.maoyan.movie.taskcenter.domain.task.notice.TaskNotice;
+import com.maoyan.movie.taskcenter.domain.task.support.AbTest;
+import lombok.Data;
 
 import java.io.Serializable;
 import java.lang.reflect.Field;
@@ -19,6 +21,7 @@ import java.util.Map;
 /**
  * 应用中的任务
  */
+@Data
 public class AppTask implements Serializable {
 
     private static final long serialVersionUID = -3980559188258827605L;
@@ -163,6 +166,11 @@ public class AppTask implements Serializable {
     private String customParam;
 
     /**
+     * AB测试
+     */
+    private AbTest abTest;
+
+    /**
      * 创建时间
      */
     private Date created;
@@ -171,238 +179,6 @@ public class AppTask implements Serializable {
      * 更新时间
      */
     private Date updated;
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public Integer getInstanceTaskId() {
-        return instanceTaskId;
-    }
-
-    public void setInstanceTaskId(Integer instanceTaskId) {
-        this.instanceTaskId = instanceTaskId;
-    }
-
-    public String getGid() {
-        return gid;
-    }
-
-    public void setGid(String gid) {
-        this.gid = gid;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public TaskStatusEnum getOnlineStatus() {
-        return onlineStatus;
-    }
-
-    public void setOnlineStatus(TaskStatusEnum onlineStatus) {
-        this.onlineStatus = onlineStatus;
-    }
-
-    public Date getStartTime() {
-        return startTime;
-    }
-
-    public void setStartTime(Date startTime) {
-        this.startTime = startTime;
-    }
-
-    public Date getEndTime() {
-        return endTime;
-    }
-
-    public void setEndTime(Date endTime) {
-        this.endTime = endTime;
-    }
-
-    public Boolean getAutoStart() {
-        return autoStart;
-    }
-
-    public void setAutoStart(Boolean autoStart) {
-        this.autoStart = autoStart;
-    }
-
-    public TaskRollbackTypeEnum getRollbackType() {
-        return rollbackType;
-    }
-
-    public void setRollbackType(TaskRollbackTypeEnum rollbackType) {
-        this.rollbackType = rollbackType;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getSubTitle() {
-        return subTitle;
-    }
-
-    public void setSubTitle(String subTitle) {
-        this.subTitle = subTitle;
-    }
-
-    public String getImageUrl() {
-        return imageUrl;
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
-    }
-
-    public String getRedirectDesc() {
-        return redirectDesc;
-    }
-
-    public void setRedirectDesc(String redirectDesc) {
-        this.redirectDesc = redirectDesc;
-    }
-
-    public String getRedirectUrl() {
-        return redirectUrl;
-    }
-
-    public void setRedirectUrl(String redirectUrl) {
-        this.redirectUrl = redirectUrl;
-    }
-
-    public TaskPeriodTypeEnum getRepeatablePeriodType() {
-        return repeatablePeriodType;
-    }
-
-    public void setRepeatablePeriodType(TaskPeriodTypeEnum repeatablePeriodType) {
-        this.repeatablePeriodType = repeatablePeriodType;
-    }
-
-    public Long getRepeatablePeriod() {
-        return repeatablePeriod;
-    }
-
-    public void setRepeatablePeriod(Long repeatablePeriod) {
-        this.repeatablePeriod = repeatablePeriod;
-    }
-
-    public RepeatedPeriodUnitEnum getRepeatablePeriodUnit() {
-        return repeatablePeriodUnit;
-    }
-
-    public void setRepeatablePeriodUnit(RepeatedPeriodUnitEnum repeatablePeriodUnit) {
-        this.repeatablePeriodUnit = repeatablePeriodUnit;
-    }
-
-    public Integer getRepeatableCountInPeriod() {
-        return repeatableCountInPeriod;
-    }
-
-    public void setRepeatableCountInPeriod(Integer repeatableCountInPeriod) {
-        this.repeatableCountInPeriod = repeatableCountInPeriod;
-    }
-
-    public Integer getRepeatableTotalCount() {
-        return repeatableTotalCount;
-    }
-
-    public void setRepeatableTotalCount(Integer repeatableTotalCount) {
-        this.repeatableTotalCount = repeatableTotalCount;
-    }
-
-    public TaskConditionComposeTypeEnum getComposeType() {
-        return composeType;
-    }
-
-    public void setComposeType(TaskConditionComposeTypeEnum composeType) {
-        this.composeType = composeType;
-    }
-
-    public ConditionProgressTypeEnum getProgressType() {
-        return progressType;
-    }
-
-    public void setProgressType(ConditionProgressTypeEnum progressType) {
-        this.progressType = progressType;
-    }
-
-    public ContinuousRecordType getContinuousRecordType() {
-        return continuousRecordType;
-    }
-
-    public void setContinuousRecordType(ContinuousRecordType continuousRecordType) {
-        this.continuousRecordType = continuousRecordType;
-    }
-
-    public List<AppTaskCondition> getConditionList() {
-        return conditionList;
-    }
-
-    public void setConditionList(List<AppTaskCondition> conditionList) {
-        this.conditionList = conditionList;
-    }
-
-    public List<AppTaskReward> getRewardList() {
-        return rewardList;
-    }
-
-    public void setRewardList(List<AppTaskReward> rewardList) {
-        this.rewardList = rewardList;
-    }
-
-    public List<TaskNotice> getNoticeList() {
-        return noticeList;
-    }
-
-    public void setNoticeList(List<TaskNotice> noticeList) {
-        this.noticeList = noticeList;
-    }
-
-    public List<TaskTag> getTagList() {
-        return tagList;
-    }
-
-    public void setTagList(List<TaskTag> tagList) {
-        this.tagList = tagList;
-    }
-
-    public String getCustomParam() {
-        return customParam;
-    }
-
-    public void setCustomParam(String customParam) {
-        this.customParam = customParam;
-    }
-
-    public Date getCreated() {
-        return created;
-    }
-
-    public void setCreated(Date created) {
-        this.created = created;
-    }
-
-    public Date getUpdated() {
-        return updated;
-    }
-
-    public void setUpdated(Date updated) {
-        this.updated = updated;
-    }
 
     private static void scanFields(Object obj, int deep) throws IllegalAccessException, InstantiationException {
         Class tClass = obj.getClass();
@@ -449,38 +225,4 @@ public class AppTask implements Serializable {
         }
     }
 
-    @Override
-    public String toString() {
-        return "AppTask{" +
-                "id=" + id +
-                ", instanceTaskId=" + instanceTaskId +
-                ", gid='" + gid + '\'' +
-                ", name='" + name + '\'' +
-                ", onlineStatus=" + onlineStatus +
-                ", startTime=" + startTime +
-                ", endTime=" + endTime +
-                ", autoStart=" + autoStart +
-                ", rollbackType=" + rollbackType +
-                ", title='" + title + '\'' +
-                ", subTitle='" + subTitle + '\'' +
-                ", imageUrl='" + imageUrl + '\'' +
-                ", redirectDesc='" + redirectDesc + '\'' +
-                ", redirectUrl='" + redirectUrl + '\'' +
-                ", repeatablePeriodType=" + repeatablePeriodType +
-                ", repeatablePeriod=" + repeatablePeriod +
-                ", repeatablePeriodUnit=" + repeatablePeriodUnit +
-                ", repeatableCountInPeriod=" + repeatableCountInPeriod +
-                ", repeatableTotalCount=" + repeatableTotalCount +
-                ", composeType=" + composeType +
-                ", progressType=" + progressType +
-                ", continuousRecordType=" + continuousRecordType +
-                ", conditionList=" + conditionList +
-                ", rewardList=" + rewardList +
-                ", noticeList=" + noticeList +
-                ", tagList=" + tagList +
-                ", customParam='" + customParam + '\'' +
-                ", created=" + created +
-                ", updated=" + updated +
-                '}';
-    }
 }

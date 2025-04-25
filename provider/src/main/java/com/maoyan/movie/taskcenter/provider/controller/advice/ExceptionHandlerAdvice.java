@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -50,9 +51,9 @@ public class ExceptionHandlerAdvice {
         return ApiResponse.buildFailure(HttpStatus.FORBIDDEN.value(), "无法访问" + url);
     }
 
-    @ExceptionHandler(value = {IllegalArgumentException.class})
+    @ExceptionHandler(value = {IllegalArgumentException.class, HttpMessageNotReadableException.class})
     @ResponseBody
-    public ApiResponse illegalArgumentExceptionHandler(IllegalArgumentException ex, HttpServletRequest request) {
+    public ApiResponse illegalArgumentExceptionHandler(Exception ex, HttpServletRequest request) {
         String url = request.getRequestURL().toString();
         LOGGER.warn("illegalArgumentExceptionHandler, url: {}", url, ex);
         return ApiResponse.buildFailure(HttpStatus.FORBIDDEN.value(), ex.getMessage());

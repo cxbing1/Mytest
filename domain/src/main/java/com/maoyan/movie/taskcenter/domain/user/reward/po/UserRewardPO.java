@@ -1,10 +1,13 @@
 package com.maoyan.movie.taskcenter.domain.user.reward.po;
 
+import lombok.ToString;
+
 import java.util.Date;
 
+@ToString
 public class UserRewardPO {
 
-    private int id;
+    private long id;
     private int taskId;
     private long taskProgressId;
     private long userId;
@@ -16,11 +19,11 @@ public class UserRewardPO {
     private Date created;
     private Date updated;
 
-    public int getId() {
+    public long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(long id) {
         this.id = id;
     }
 

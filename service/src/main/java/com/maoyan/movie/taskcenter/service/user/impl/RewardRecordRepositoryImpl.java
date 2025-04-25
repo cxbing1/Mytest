@@ -5,14 +5,18 @@ import com.maoyan.hermes.client.StoreKey;
 import com.maoyan.hermes.client.impl.redis.RedisStoreClient;
 import com.maoyan.movie.taskcenter.common.util.CacheConsts;
 import com.maoyan.movie.taskcenter.dao.user.reward.ICouponRewardRecordDAO;
+import com.maoyan.movie.taskcenter.dao.user.reward.IMiaoCoinRewardRecordDAO;
 import com.maoyan.movie.taskcenter.dao.user.reward.IRewardRecordDAO;
 import com.maoyan.movie.taskcenter.domain.task.reward.TaskRewardTypeEnum;
 import com.maoyan.movie.taskcenter.domain.user.reward.IUserRewardDetail;
 import com.maoyan.movie.taskcenter.domain.user.reward.UserCouponReward;
+import com.maoyan.movie.taskcenter.domain.user.reward.UserMiaoCoinReward;
 import com.maoyan.movie.taskcenter.domain.user.reward.UserReward;
 import com.maoyan.movie.taskcenter.domain.user.reward.po.UserCouponRewardPO;
+import com.maoyan.movie.taskcenter.domain.user.reward.po.UserMiaoCoinRewardPO;
 import com.maoyan.movie.taskcenter.domain.user.reward.po.UserRewardPO;
 import com.maoyan.movie.taskcenter.service.user.IRewardRecordRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +25,7 @@ import javax.annotation.Resource;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service("rewardRecordRepository")
 public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
 
@@ -28,6 +33,8 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
     private IRewardRecordDAO rewardRecordDAO;
     @Resource
     private ICouponRewardRecordDAO couponRewardRecordDAO;
+    @Resource
+    private IMiaoCoinRewardRecordDAO miaoCoinRewardRecordDAO;
     @Resource(name = "redisClient")
     private RedisStoreClient redisClient;
 
@@ -39,6 +46,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         saveRewardDetail(userReward.getRewardDetail());
         UserRewardPO userRewardPO = transformUserRewardToPO(userReward);
         rewardRecordDAO.add(userRewardPO);
+        log.info("[reward|debug] add rewardRecordPO: {}", userRewardPO);
         userReward.setId(userRewardPO.getId());
     }
 
@@ -53,6 +61,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         Preconditions.checkArgument(oldRewardPO != null, "userReward does not exist");
         UserRewardPO userRewardPO = transformUserRewardToPO(userReward);
         rewardRecordDAO.update(userRewardPO);
+        log.info("[reward|debug] update rewardRecordPO: {}", userRewardPO);
 
         StoreKey key = getRewardCacheKey(userRewardPO.getId(), userRewardPO.getUserId());
         redisClient.delete(key);
@@ -69,7 +78,24 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
     }
 
     @Override
-    public List<UserReward> getRecordList(int taskId, int taskProgressId, long userId) {
+    public void delete(UserReward userReward) {
+        Preconditions.checkArgument(userReward.getId() > 0, "userReward id cannot be negative");
+        validate(userReward);
+
+        deleteRewardDetail(userReward.getRewardDetail());
+        UserRewardPO oldRewardPO = rewardRecordDAO.getById(userReward.getId(), userReward.getUserId());
+        Preconditions.checkArgument(oldRewardPO != null, "userReward does not exist");
+        // 不需要转换这步了
+        //UserRewardPO userRewardPO = transformUserRewardToPO(userReward);
+        rewardRecordDAO.delete(oldRewardPO);
+        log.info("[reward|debug] delete rewardRecordPO: {}", oldRewardPO);
+
+        StoreKey key = getRewardCacheKey(oldRewardPO.getId(), oldRewardPO.getUserId());
+        redisClient.delete(key);
+    }
+
+    @Override
+    public List<UserReward> getRecordList(int taskId, long taskProgressId, long userId) {
         List<Integer> rewardRecordIdList = rewardRecordDAO.getIdByTaskProgress(userId, taskId, taskProgressId);
         if (CollectionUtils.isEmpty(rewardRecordIdList)) {
             return null;
@@ -94,7 +120,7 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         return userReward;
     }
 
-    private StoreKey getRewardCacheKey(int id, long userId) {
+    private StoreKey getRewardCacheKey(long id, long userId) {
         return new StoreKey(CacheConsts.CATEGORY_TASKCENTER, String.format("user:reward:%s:userid:%s", id, userId));
     }
 
@@ -103,6 +129,9 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         if (userRewardPO.getRewardType() == TaskRewardTypeEnum.COUPON.getCode()) {
             UserCouponRewardPO couponRewardPO = couponRewardRecordDAO.getById(userRewardPO.getTypeRewardId(), userRewardPO.getUserId());
             detail = transformCouponRewardFromPO(couponRewardPO);
+        } else if (userRewardPO.getRewardType() == TaskRewardTypeEnum.MIAO_COIN.getCode()) {
+            UserMiaoCoinRewardPO miaoCoinRewardPO = miaoCoinRewardRecordDAO.getById(userRewardPO.getTypeRewardId(), userRewardPO.getUserId());
+            detail = transformMiaoCoinRewardFromPO(miaoCoinRewardPO);
         }
         return detail;
     }
@@ -113,11 +142,45 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
             UserCouponRewardPO couponRewardPO = transformCouponRewardToPO(couponReward);
             if (couponRewardPO.getId() > 0) {
                 UserCouponRewardPO oldCouponRewardPO = couponRewardRecordDAO.getById(couponRewardPO.getId(), couponRewardPO.getUserId());
-                Preconditions.checkArgument(oldCouponRewardPO != null, "userRewardDetail does not exist");
+                Preconditions.checkArgument(oldCouponRewardPO != null, "coupon userRewardDetail does not exist");
                 couponRewardRecordDAO.update(couponRewardPO);
             } else {
                 couponRewardRecordDAO.add(couponRewardPO);
                 couponReward.setId(couponRewardPO.getId());
+            }
+        } else if (userRewardDetail.getType() == TaskRewardTypeEnum.MIAO_COIN) {
+            UserMiaoCoinReward miaoCoinReward = (UserMiaoCoinReward)userRewardDetail;
+            UserMiaoCoinRewardPO miaoCoinRewardPO = transformMiaoCoinRewardToPO(miaoCoinReward);
+            if (miaoCoinRewardPO.getId() > 0) {
+                UserMiaoCoinRewardPO oldMiaoCoinRewardPO = miaoCoinRewardRecordDAO.getById(miaoCoinRewardPO.getId(), miaoCoinRewardPO.getUserId());
+                Preconditions.checkArgument(oldMiaoCoinRewardPO != null, "miaoCoin userRewardDetail does not exist");
+                miaoCoinRewardRecordDAO.update(miaoCoinRewardPO);
+                log.info("[reward|debug] update miaoCoinRewardPO: {}", miaoCoinRewardPO);
+            } else {
+                miaoCoinRewardRecordDAO.add(miaoCoinRewardPO);
+                log.info("[reward|debug] add miaoCoinRewardPO: {}", miaoCoinRewardPO);
+                miaoCoinReward.setId(miaoCoinRewardPO.getId());
+            }
+        }
+    }
+
+    private void deleteRewardDetail(IUserRewardDetail userRewardDetail) {
+        if (userRewardDetail.getType() == TaskRewardTypeEnum.COUPON) {
+            UserCouponReward couponReward = (UserCouponReward)userRewardDetail;
+            UserCouponRewardPO couponRewardPO = transformCouponRewardToPO(couponReward);
+            if (couponRewardPO.getId() > 0) {
+                UserCouponRewardPO oldCouponRewardPO = couponRewardRecordDAO.getById(couponRewardPO.getId(), couponRewardPO.getUserId());
+                Preconditions.checkArgument(oldCouponRewardPO != null, "coupon userRewardDetail does not exist");
+                couponRewardRecordDAO.delete(couponRewardPO);
+            }
+        } else if (userRewardDetail.getType() == TaskRewardTypeEnum.MIAO_COIN) {
+            UserMiaoCoinReward miaoCoinReward = (UserMiaoCoinReward)userRewardDetail;
+            UserMiaoCoinRewardPO miaoCoinRewardPO = transformMiaoCoinRewardToPO(miaoCoinReward);
+            if (miaoCoinRewardPO.getId() > 0) {
+                UserMiaoCoinRewardPO oldMiaoCoinRewardPO = miaoCoinRewardRecordDAO.getById(miaoCoinRewardPO.getId(), miaoCoinRewardPO.getUserId());
+                Preconditions.checkArgument(oldMiaoCoinRewardPO != null, "miaoCoin userRewardDetail does not exist");
+                miaoCoinRewardRecordDAO.delete(miaoCoinRewardPO);
+                log.info("[reward|debug] delete miaoCoinRewardPO: {}", miaoCoinRewardPO);
             }
         }
     }
@@ -196,5 +259,37 @@ public class RewardRecordRepositoryImpl implements IRewardRecordRepository {
         couponRewardPO.setRiskCouponProjectId(userReward.getRiskCouponProjectId());
         couponRewardPO.setRiskCouponProjectStatus(userReward.getRiskCouponProjectStatus());
         return couponRewardPO;
+    }
+
+    private UserMiaoCoinReward transformMiaoCoinRewardFromPO(UserMiaoCoinRewardPO miaoCoinRewardPO) {
+        if (miaoCoinRewardPO == null) {
+            return null;
+        }
+        UserMiaoCoinReward c = new UserMiaoCoinReward();
+        c.setId(miaoCoinRewardPO.getId());
+        c.setSendId(miaoCoinRewardPO.getSendId());
+        c.setUserId(miaoCoinRewardPO.getUserId());
+        c.setChannelId(miaoCoinRewardPO.getChannelId());
+        c.setFinalNum(miaoCoinRewardPO.getFinalNum());
+        c.setSendStatus(miaoCoinRewardPO.getSendStatus());
+        c.setExpectNum(miaoCoinRewardPO.getExpectNum());
+        c.setBeforeNumDaily(miaoCoinRewardPO.getBeforeNumDaily());
+        return c;
+    }
+
+    private UserMiaoCoinRewardPO transformMiaoCoinRewardToPO(UserMiaoCoinReward userReward) {
+        if (userReward == null) {
+            return null;
+        }
+        UserMiaoCoinRewardPO miaoCoinRewardPO = new UserMiaoCoinRewardPO();
+        miaoCoinRewardPO.setId(userReward.getId());
+        miaoCoinRewardPO.setSendId(userReward.getSendId());
+        miaoCoinRewardPO.setUserId(userReward.getUserId());
+        miaoCoinRewardPO.setChannelId(userReward.getChannelId());
+        miaoCoinRewardPO.setFinalNum(userReward.getFinalNum());
+        miaoCoinRewardPO.setSendStatus(userReward.getSendStatus());
+        miaoCoinRewardPO.setExpectNum(userReward.getExpectNum());
+        miaoCoinRewardPO.setBeforeNumDaily(userReward.getBeforeNumDaily());
+        return miaoCoinRewardPO;
     }
 }

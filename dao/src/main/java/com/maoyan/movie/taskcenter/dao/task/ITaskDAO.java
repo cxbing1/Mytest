@@ -34,6 +34,7 @@ public interface ITaskDAO {
             "custom_param, ",
             "admin_mis_list, ",
             "env_setting, ",
+            "ab_test, ",
             "creator_mis, ",
             "last_updater_mis, ",
             "deleted",
@@ -62,6 +63,7 @@ public interface ITaskDAO {
             "#{customParam}, ",
             "#{adminMisList}, ",
             "#{envSetting}, ",
+            "#{abTest}, ",
             "#{creatorMis}, ",
             "#{lastUpdaterMis}, ",
             "0",
@@ -94,6 +96,7 @@ public interface ITaskDAO {
             "custom_param = #{customParam}, ",
             "admin_mis_list = #{adminMisList}, ",
             "env_setting = #{envSetting}, ",
+            "ab_test = #{abTest}, ",
             "last_updater_mis = #{lastUpdaterMis} ",
             "WHERE id = #{id}"})
     void update(TaskPO taskPO);

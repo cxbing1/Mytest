@@ -9,11 +9,14 @@ public class Consts {
 
     public static final String TASK_CENTER_CONDITION_PROGRESS_LEAF_KEY = "movie.media.taskcenter.conditionprogress";
 
+    public static final String TASK_CENTER_REWARD_MIAO_COIN_LEAF_KEY = "movie.media.taskcenter.rewardMiaoCoin";
+
     public static final String USER_EVENT_CONSUME_ERROR_TYPE = "UserEventConsumeError";
 
     public static final String ILLEGAL_ARGUMENT_NAME = "IllegalArgument";
 
     public static final String CAT_EVENT_TYPE_BUSINESS = "Business";
+    public static final String CAT_EVENT_TYPE_BUSINESS_ERROR = "Business.Error";
     public static final String CAT_EVENT_TYPE_BUSINESS_LOCK_USER = "Business.LockUser";
     public static final String CAT_EVENT_TYPE_BUSINESS_MQ_USER_EVENT = "Business.MqUserEvent";
     public static final String CAT_EVENT_TYPE_BUSINESS_MQ_EVENT = "Business.EventFromMQ";

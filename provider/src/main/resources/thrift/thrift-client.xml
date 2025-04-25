@@ -5,27 +5,6 @@
        default-autowire="byName">
 
 
-    <!--  thrift client 配置示例
-    <bean id="mtThriftPoolConfig" class="com.meituan.service.mobile.mtthrift.client.pool.MTThriftPoolConfig">
-        <property name="maxActive" value="400" />
-        <property name="maxIdle" value="20" />
-        <property name="minIdle" value="20" />
-        <property name="maxWait" value="3000" />
-        <property name="testOnBorrow" value="false" />
-        <property name="testOnReturn" value="false" />
-        <property name="testWhileIdle" value="true" />
-    </bean>
-
-    <bean id="activityGroupRemoteService" class="com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy" destroy-method="destroy">
-        <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig" />
-        <property name="serviceInterface" value="com.meituan.service.mobile.movie.thrift.inventory.activitygroup.ActivityGroupRemoteService" />
-        <property name="appKey" value="com.meituan.movie.activity" />
-        <property name="remoteAppkey" value="com.meituan.movie.inventory.activitygroup" />
-        <property name="timeout" value="3000" />
-    </bean>
-
-  -->
-
     <bean id="mtThriftPoolConfig" class="com.meituan.service.mobile.mtthrift.client.pool.MTThriftPoolConfig">
         <property name="normalSize" value="4"/> <!-- 最大连接数，不建议设置太大 -->
         <property name="initialSize" value="4"/> <!-- 初始连接数，可以与最大连接数保持一致 -->
@@ -58,6 +37,17 @@
         <property name="timeout" value="5000"/>
     </bean>
 
+    <!--喵币接口-->
+    <bean id="vCoinThriftService" class="com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy"
+          destroy-method="destroy">
+        <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig" />
+        <property name="serviceInterface" value="com.maoyan.service.maoyan.merchandise.vcoin.export.service.VCoinService" />
+        <property name="remoteAppkey" value="com.sankuai.movie.merchandise.vcoin"/>
+        <property name="appKey" value="${oceanus_appkey}"/>
+        <property name="timeout" value="500"/>
+        <property name="remoteServerPort" value="9890" />
+    </bean>
+
     <!--新用户中心服务-->
     <bean id="userCenterThriftService" class="com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy" destroy-method="destroy">
         <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig" />
@@ -85,4 +75,14 @@
         <property name="timeout" value="3000" /> <!-- thrift rpc 超时时间（毫秒） -->
     </bean>
 
+    <bean id="olapeExperimentService" class="com.meituan.service.mobile.mtthrift.proxy.ThriftClientProxy"
+          destroy-method="destroy">
+        <property name="mtThriftPoolConfig" ref="mtThriftPoolConfig"/>
+        <property name="serviceInterface"
+                  value="com.maoyan.service.movie.abtest.export.service.OlapeExperimentService"/>
+        <property name="appKey" value="${oceanus_appkey}" />
+        <property name="remoteAppkey" value="com.sankuai.movie.oa.abtest"/>
+        <property name="remoteServerPort" value="9088"/>
+        <property name="timeout" value="1000"/>
+    </bean>
 </beans>

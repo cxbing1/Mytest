@@ -9,15 +9,18 @@ import com.maoyan.movie.taskcenter.biz.task.impl.rollback.AbstractRollbackStrate
 import com.maoyan.movie.taskcenter.biz.task.impl.rollback.RollbackStrategyFactory;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressBiz;
 import com.maoyan.movie.taskcenter.common.mcc.MccConfig;
+import com.maoyan.movie.taskcenter.common.util.Consts;
 import com.maoyan.movie.taskcenter.domain.event.Event;
 import com.maoyan.movie.taskcenter.domain.event.UserEvent;
-import com.maoyan.movie.taskcenter.domain.event.UserEventStatusEnum;
+import com.maoyan.movie.taskcenter.domain.support.enums.AbtestHitEnum;
 import com.maoyan.movie.taskcenter.domain.task.Task;
 import com.maoyan.movie.taskcenter.domain.task.condition.*;
 import com.maoyan.movie.taskcenter.domain.task.condition.matchrule.*;
+import com.maoyan.movie.taskcenter.domain.task.support.AbTest;
 import com.maoyan.movie.taskcenter.domain.task.support.TaskProgressContext;
 import com.maoyan.movie.taskcenter.domain.task.support.UserTaskProcessResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.*;
+import com.maoyan.movie.taskcenter.service.support.IAbtestService;
 import com.maoyan.movie.taskcenter.service.user.IUserConditionRecordRepository;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
@@ -51,6 +54,8 @@ class TaskProgressProcessor {
     private IUserConditionRecordRepository userConditionRecordRepository;
     @Resource
     private EventConditionMatchProcessor eventConditionMatchProcessor;
+    @Resource
+    private IAbtestService abtestService;
 
     private static class TargetConditionProgressPair {
         private TaskCondition condition = null;
@@ -225,6 +230,12 @@ class TaskProgressProcessor {
             return null;
         }
 
+        // ab测试过滤
+        if (shouldIgnoreByAbTest(context, task)) {
+            LOGGER.info("QuitPoint userId: {}, taskId: {}, reason: {}, eventTime: {}", context.getUserId(), task.getId(), "task.notPassAbTest", context.getEventTime());
+            return null;
+        }
+
         boolean willRollbackForTask = getRollbackForTask(context);
         if (willRollbackForTask != context.isRollbackRequest()) {
             // 重建当前的context，不修改原始context(保留原始数据)，但后续计算步骤以此为准
@@ -242,6 +253,31 @@ class TaskProgressProcessor {
                 return tryIncreaseStaticProgress(context, task);
             }
         }
+    }
+
+    private boolean shouldIgnoreByAbTest(TaskProgressContext context, Task task) {
+        AbTest abTest = task.getAbTest();
+        // 未配置或ab测试禁用后，则默认执行，不再忽略
+        if (abTest == null || !abTest.isEnable()) {
+            return false;
+        }
+        boolean shouldProcess;
+        AbtestHitEnum hitResult = abtestService.getSingleAbtestHitResult(abTest.getOlapeId(), abTest.getExperimentId(), String.valueOf(context.getUserId()), 0);
+        Cat.logEvent(Consts.CAT_EVENT_TYPE_BUSINESS,
+                String.format("abTest.%s.%s", abTest.isProcess() ? "process" : "notProcess", hitResult == AbtestHitEnum.NEW ? "new" : "old"),
+                "0",
+                "taskId=" + task.getId());
+        if (abTest.isProcess() && hitResult == AbtestHitEnum.NEW) {
+            // 命中实验新方案时执行
+            shouldProcess = true;
+        } else if (!abTest.isProcess() && hitResult == AbtestHitEnum.OLD) {
+            // 命中实验新方案时不执行（即命中旧方案才执行）
+            shouldProcess = true;
+        } else {
+            // 其他的，都是不执行
+            shouldProcess = false;
+        }
+        return !shouldProcess;
     }
 
     /**

@@ -2,6 +2,7 @@ package com.maoyan.movie.taskcenter.provider.controller.vo.task;
 
 import com.maoyan.movie.taskcenter.domain.task.*;
 import com.maoyan.movie.taskcenter.domain.task.support.EnvSetting;
+import lombok.ToString;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.collections4.CollectionUtils;
 
@@ -10,6 +11,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@ToString
 public class TaskVO {
 
     // 任务ID
@@ -92,6 +94,9 @@ public class TaskVO {
 
     // 环境设置
     private EnvSettingVO envSetting;
+
+    // ab测试
+    private AbTestVO abTest;
 
     // 创建人mis号
     private String creatorMis;
@@ -317,6 +322,14 @@ public class TaskVO {
 
     public void setEnvSetting(EnvSettingVO envSetting) {
         this.envSetting = envSetting;
+    }
+
+    public AbTestVO getAbTest() {
+        return abTest;
+    }
+
+    public void setAbTest(AbTestVO abTest) {
+        this.abTest = abTest;
     }
 
     public String getCreatorMis() {
