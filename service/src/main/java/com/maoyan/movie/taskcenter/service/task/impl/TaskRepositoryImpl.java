@@ -68,7 +68,7 @@ public class TaskRepositoryImpl implements ITaskRepository {
 
         @Override
         public String key(Integer taskId) {
-            return "task:v3:"+taskId;
+            return "task:v4:"+taskId;
         }
 
         @Override
@@ -91,7 +91,7 @@ public class TaskRepositoryImpl implements ITaskRepository {
 
         @Override
         public String key(String gid) {
-            return "task:gid:v2"+gid;
+            return "task:gid:v3"+gid;
         }
 
         @Override
