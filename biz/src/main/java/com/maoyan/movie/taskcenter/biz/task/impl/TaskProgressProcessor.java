@@ -232,6 +232,7 @@ class TaskProgressProcessor {
 
         // ab测试过滤
         if (shouldIgnoreByAbTest(context, task)) {
+            LOGGER.info("QuitPoint userId: {}, taskId: {}, reason: {}, eventTime: {}", context.getUserId(), task.getId(), "task.notPassAbTest", context.getEventTime());
             return null;
         }
 
