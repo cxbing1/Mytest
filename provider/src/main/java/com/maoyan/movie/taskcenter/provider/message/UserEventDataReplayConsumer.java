@@ -73,7 +73,7 @@ public class UserEventDataReplayConsumer {
             properties.setProperty(ConsumerConstants.SubscribeGroup, SUBSCRIBE_GROUP);
 
             // 创建topic对应的consumer对象（注意每次build调用会产生一个新的实例）
-            this.consumerProcessor = MafkaClient.buildConsumerFactory(properties, topic);
+            this.consumerProcessor = MafkaClient.buildCommonConsumerFactory(properties, topic);
 
             consumerProcessor.recvMessageWithParallel(String.class, new IMessageListener<String>() {
 

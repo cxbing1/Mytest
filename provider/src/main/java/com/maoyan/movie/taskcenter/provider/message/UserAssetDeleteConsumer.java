@@ -63,7 +63,7 @@ public class UserAssetDeleteConsumer {
             properties.setProperty(ConsumerConstants.CONSUME_RETRY_MAX_BACKOFF_MS, "20000");//重发消息最大等待时间，默认1000ms
 
             // 创建topic对应的consumer对象（注意每次build调用会产生一个新的实例）
-            this.consumerProcessor = MafkaClient.buildConsumerFactory(properties, topic);
+            this.consumerProcessor = MafkaClient.buildCommonConsumerFactory(properties, topic);
 
             consumerProcessor.recvMessageWithParallel(String.class, new IMessageListener<String>() {
 
