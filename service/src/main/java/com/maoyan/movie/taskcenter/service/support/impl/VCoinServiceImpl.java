@@ -132,7 +132,7 @@ public class VCoinServiceImpl implements IVCoinService {
         try {
             request.setUserId(userId);
             request.setCoinType(CoinTypeEnum.MIAOCOIN.getType());
-            request.setCoinType(0); // 0是增加、退回都要
+            request.setType(0); // 0是增加、退回都要
 
             request.setStartTime(TimeUtils.getDayStartTime(eventTime).getTime());
             request.setEndTime(TimeUtils.getDayEndTime(eventTime).getTime());
