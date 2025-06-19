@@ -12,6 +12,7 @@ import com.google.common.util.concurrent.Uninterruptibles;
 import com.maoyan.movie.taskcenter.biz.task.ITaskBiz;
 import com.maoyan.movie.taskcenter.biz.user.IUserProgressMergeBiz;
 import com.maoyan.movie.taskcenter.domain.task.Task;
+import com.maoyan.movie.taskcenter.domain.task.TaskPeriodTypeEnum;
 import com.maoyan.movie.taskcenter.domain.user.merge.MergeResult;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.TaskUserProgress;
 import com.maoyan.movie.taskcenter.domain.user.taskprogress.UserRecord;
@@ -258,10 +259,15 @@ public class UserProgressMergeBizImpl implements IUserProgressMergeBiz {
                 taskMap.put(taskId, task);
             }
             int maxProgressCount = 0;
-            if (task.getRepeatableCountInPeriod() < 0) {
-                maxProgressCount = 1;
-            } else {
-                maxProgressCount = task.getRepeatableCountInPeriod();
+            if (task.getRepeatablePeriodType() != TaskPeriodTypeEnum.NONE) {
+                if (task.getRepeatableCountInPeriod() < 0) {
+                    maxProgressCount = 1;
+                } else {
+                    maxProgressCount = task.getRepeatableCountInPeriod();
+                }
+            }
+            if (task.getRepeatableTotalCount() > 0) {
+                maxProgressCount = Math.min(maxProgressCount, task.getRepeatableTotalCount());
             }
 
             Date periodBeginTimeForProgress = taskBiz.calculateTaskThisPeriodStartTime(task, destUserProgress.getCreatedTime().getTime());

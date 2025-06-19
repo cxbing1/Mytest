@@ -176,10 +176,17 @@ public class UserProgressBizImpl implements IUserProgressBiz {
 
         if (taskUserProgressList != null) {
             int maxProgressCount = 0;
-            if (task.getRepeatableCountInPeriod() < 0) {
-                maxProgressCount = 1;
-            } else {
-                maxProgressCount = task.getRepeatableCountInPeriod();
+            if (task.getRepeatablePeriodType() != TaskPeriodTypeEnum.NONE) {
+                // 周期内的数量，仅在有周期配置时生效
+                if (task.getRepeatableCountInPeriod() < 0) {
+                    maxProgressCount = 1;
+                } else {
+                    maxProgressCount = task.getRepeatableCountInPeriod();
+                }
+            }
+            if (task.getRepeatableTotalCount() > 0) {
+                // 周期总数
+                maxProgressCount = Math.min(maxProgressCount, task.getRepeatableTotalCount());
             }
 
             if (maxProgressCount > 0 && taskUserProgressList.size() > maxProgressCount) {
@@ -358,7 +365,9 @@ public class UserProgressBizImpl implements IUserProgressBiz {
             if (notFinished > 0) {
                 return CanStartNewStatusEnum.ALREADY_STARTED;
             }
-            if (task.getRepeatableCountInPeriod() > 0 && finished >= task.getRepeatableCountInPeriod()) {
+            if (task.getRepeatablePeriodType() != TaskPeriodTypeEnum.NONE &&
+                    task.getRepeatableCountInPeriod() > 0 &&
+                    finished >= task.getRepeatableCountInPeriod()) {
                 return CanStartNewStatusEnum.OVER_COUNT_IN_PERIOD;
             }
         }
