@@ -780,7 +780,7 @@ public class AppBizImpl implements IAppBiz {
             if (appTask == null) {
                 continue;
             }
-            setAppTaskStatus(app.getAppId(), appTask.getId(), appTask.getOnlineStatus(), mis, platform);
+            setAppTaskStatus(appWithTasks, appTask.getId(), appTask.getOnlineStatus(), mis, platform);
         }
     }
 
