@@ -724,38 +724,41 @@ public class AppBizImpl implements IAppBiz {
         List<AppTask> taskList = appWithTasks.getTaskList();
         if (taskList != null) {
             for (AppTask appTask : taskList) {
-                if (appTask != null && appTask.getId() == appTaskId &&
-                        appTask.getInstanceTaskId() != null && appTask.getInstanceTaskId() > 0) {
-                    Preconditions.checkArgument(appTask.getInstanceTaskId() != null, "应用任务未正确绑定实例");
-                    if (appTask.getOnlineStatus() != newStatus) {
-                        appTask.setOnlineStatus(newStatus);
-                        appRepository.update(appWithTasks, mis, false);
-                    }
-
-                    TaskStatusEnum instanceTaskStatus = app.getOnlineStatus().getTaskStatus();
-                    if (newStatus != TaskStatusEnum.NOT_SET) {
-                        instanceTaskStatus = newStatus;
-                    }
-                    Task task = taskBiz.getTask(appTask.getInstanceTaskId());
-                    if (task.getOnlineStatus() != instanceTaskStatus) {
-                        taskBiz.setTaskStatus(task, instanceTaskStatus, mis, TaskSrcType.APP_TASK);
-
-                        String logEvent = "";
-                        switch (newStatus) {
-                            case ONLINE:
-                                logEvent = IAdminLogService.EVENT_ONLINE;
-                                break;
-                            case ONLINE_STAGING:
-                                logEvent = IAdminLogService.EVENT_ONLINE_STAGING;
-                                break;
-                            case OFFLINE:
-                                logEvent = IAdminLogService.EVENT_OFFLINE;
-                                break;
+                if (appTask != null && appTask.getId() == appTaskId) {
+                    LOGGER.info("new appTask id:{}, name:{}, instanceTaskId:{}, onlineStatus:{}", appTask.getId(), appTask.getName(), appTask.getInstanceTaskId(), appTask.getOnlineStatus());
+                    if (appTask.getInstanceTaskId() != null && appTask.getInstanceTaskId() > 0) {
+                        Preconditions.checkArgument(appTask.getInstanceTaskId() != null, "应用任务未正确绑定实例");
+                        if (appTask.getOnlineStatus() != newStatus) {
+                            appTask.setOnlineStatus(newStatus);
+                            appRepository.update(appWithTasks, mis, false);
                         }
-                        adminLogService.addLog(mis,
-                                String.format("应用ID: %s 任务ID: %d", app.getId(), appTaskId),
-                                String.format("应用名: %s 任务名: %s", app.getName(), appTask.getName()), appTask.toString(),
-                                logEvent, platform);
+
+                        TaskStatusEnum instanceTaskStatus = app.getOnlineStatus().getTaskStatus();
+                        if (newStatus != TaskStatusEnum.NOT_SET) {
+                            instanceTaskStatus = newStatus;
+                        }
+                        Task task = taskBiz.getTask(appTask.getInstanceTaskId());
+                        LOGGER.info("task instance status:{}, change status to:{}", task.getOnlineStatus(), instanceTaskStatus);
+                        if (task.getOnlineStatus() != instanceTaskStatus) {
+                            taskBiz.setTaskStatus(task, instanceTaskStatus, mis, TaskSrcType.APP_TASK);
+
+                            String logEvent = "";
+                            switch (newStatus) {
+                                case ONLINE:
+                                    logEvent = IAdminLogService.EVENT_ONLINE;
+                                    break;
+                                case ONLINE_STAGING:
+                                    logEvent = IAdminLogService.EVENT_ONLINE_STAGING;
+                                    break;
+                                case OFFLINE:
+                                    logEvent = IAdminLogService.EVENT_OFFLINE;
+                                    break;
+                            }
+                            adminLogService.addLog(mis,
+                                    String.format("应用ID: %s 任务ID: %d", app.getId(), appTaskId),
+                                    String.format("应用名: %s 任务名: %s", app.getName(), appTask.getName()), appTask.toString(),
+                                    logEvent, platform);
+                        }
                     }
                     break;
                 }
